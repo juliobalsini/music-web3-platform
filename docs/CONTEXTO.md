@@ -41,7 +41,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
    usado nesses chunks (Lighthouse "unused-javascript") ou fontes (2 WOFF, 53 KB). Medir sempre lado a lado com a
    `main` (`git worktree` em :3001), servidor recém-iniciado (`ss -ltnp`; `lsof` não acha o `next-server`), `npx lighthouse@12`
    (`CHROME_PATH=/usr/bin/google-chrome`). Números do Lighthouse no CI variam muito (Supabase fictício; DECISIONS 131).
-3. 2026-11-30 (51ª): auditoria feita (4 baixos, GRANT a anon já coberto por teste); Sprint 2026-48 (#213) fechado; Sprint 2026-49 aberto (#223), aguardando 'aprovado'. #221 fechada.
+3. 2026-11-30 (51ª): auditoria feita (4 baixos, GRANT a anon já coberto por teste); Sprint 2026-48 (#213) fechado; Sprint 2026-49 (#223) aprovado pelo Julio em 30/11 (52ª: item 3 Dependabot sem PR aberto; item 2 sem flakes nem falhas no CI das últimas 30 execuções; item 1 JS não usado do LCP segue livre). #221 fechada.
 
 ## Pendências do Julio (detalhes na issue "Sessão manual", #135)
 
