@@ -9,7 +9,9 @@ Toda segunda, a 1ª execução abre a issue **"Sprint AAAA-SS"** (label `sprint`
 com objetivo, risco (baixo/médio/alto), se toca protegidos e execuções estimadas. "aprovado" do Julio aprova o sprint
 inteiro ("aprovado exceto X" remove itens). Ao fechar o sprint, o que sobrou volta para o backlog abaixo.
 
-**Sprint 2026-48 (#213, aberto em 23/11):** aprovado em 24/11. (1) PR protegido #212 ✅; (2) #78 Fase C ✅; (3) TS 6 / @types/node 26 ✅ (DECISIONS 132);
+**Sprint 2026-49 (#223, aberto em 30/11):** qualidade (JS do caminho crítico), testes/axe, Dependabot; aguardando aprovação.
+
+**Sprint 2026-48 (#213, fechado em 30/11):** aprovado em 24/11. (1) PR protegido #212 ✅; (2) #78 Fase C ✅; (3) TS 6 / @types/node 26 ✅ (DECISIONS 132);
 (4) revisão pré-beta de qualidade (fatias 1–3 ✅, DECISIONS 129–131); (5) #120 após o SMTP.
 
 **Sprint 2026-47 (fechado em 23/11; replanejado pelo Julio em 16/11, foco no beta):** (1) #188 Eficiência do agente (urgente); (2) #156 ✅;
