@@ -1,7 +1,7 @@
 // Preferências da pessoa (Configurações). Regras puras: valores padrão, saneamento e mescla.
 // Aparelho = localStorage; conta = tabela user_settings (escrita só pelo servidor).
 
-import { GENEROS, type GeneroId } from "../radio/generos.ts";
+import { CLIMAS, GENEROS, type ClimaId, type GeneroId } from "../radio/generos.ts";
 
 /** Cores de destaque (tokens `--ds-destaque` em app/globals.css; âmbar é o padrão e não muda a logo). */
 export const DESTAQUES = ["ambar", "azul", "verde", "rosa", "lilas"] as const;
@@ -36,6 +36,14 @@ export function preGanhoEq(eq: Eq): number {
 export const MAX_GOSTOS = 5;
 export const GENEROS_GOSTO = GENEROS.filter((g) => g.id !== "outro").map((g) => g.id) as GeneroId[];
 
+/** Climas preferidos (perfil de ouvinte): até 3 da lista fixa; a Home sobe as seleções deles depois dos gêneros. */
+export const MAX_CLIMAS = 3;
+export const CLIMAS_GOSTO = CLIMAS.map((c) => c.id) as ClimaId[];
+
+/** Modo descoberta: quanto a pessoa quer ouvir de artistas novos (Familiar ↔ Novo). */
+export const DESCOBERTAS = ["familiar", "equilibrio", "novo"] as const;
+export type Descoberta = (typeof DESCOBERTAS)[number];
+
 /** Primeiro acesso: pede até 3 gêneros (pulável); em Configurações dá para chegar a 5. */
 export const GOSTOS_INICIO = 3;
 
@@ -50,6 +58,14 @@ export function sanearGostos(v: unknown): GeneroId[] | null {
   const r: GeneroId[] = [];
   for (const x of v) if (typeof x === "string" && (GENEROS_GOSTO as string[]).includes(x) && !r.includes(x as GeneroId)) r.push(x as GeneroId);
   return r.slice(0, MAX_GOSTOS);
+}
+
+/** Lista de climas saneada (mesmas regras dos gostos, até 3); não-lista → null. */
+export function sanearClimas(v: unknown): ClimaId[] | null {
+  if (!Array.isArray(v)) return null;
+  const r: ClimaId[] = [];
+  for (const x of v) if (typeof x === "string" && (CLIMAS_GOSTO as string[]).includes(x) && !r.includes(x as ClimaId)) r.push(x as ClimaId);
+  return r.slice(0, MAX_CLIMAS);
 }
 
 export type Preferencias = {
@@ -71,6 +87,10 @@ export type Preferencias = {
   storyBio: boolean;
   /** Seus gostos: gêneros preferidos (a Home mostra as seleções deles primeiro). */
   gostos: GeneroId[];
+  /** Perfil de ouvinte: climas preferidos. */
+  climas: ClimaId[];
+  /** Perfil de ouvinte: modo descoberta. */
+  descoberta: Descoberta;
   /** Aparência: tema escuro, claro ou do sistema. */
   tema: Tema;
   /** Aparência: cor de destaque (botões, play, aba ativa, foco). */
@@ -91,6 +111,8 @@ export const PADRAO: Preferencias = {
   mostrarOuvindo: true,
   storyBio: true,
   gostos: [],
+  climas: [],
+  descoberta: "equilibrio",
   tema: "escuro",
   destaque: "ambar",
   textoMaior: false,
@@ -111,8 +133,12 @@ function ehEq(v: unknown): v is Eq {
   return typeof v === "string" && (EQS as readonly string[]).includes(v);
 }
 
+function ehDescoberta(v: unknown): v is Descoberta {
+  return typeof v === "string" && (DESCOBERTAS as readonly string[]).includes(v);
+}
+
 /** Validador por chave de lista fechada; as demais são booleanas. */
-const LISTAS: Partial<Record<keyof Preferencias, (v: unknown) => boolean>> = { destaque: ehDestaque, tema: ehTema, eq: ehEq };
+const LISTAS: Partial<Record<keyof Preferencias, (v: unknown) => boolean>> = { destaque: ehDestaque, tema: ehTema, eq: ehEq, descoberta: ehDescoberta };
 
 /** Só as chaves conhecidas, com o tipo do padrão (destaque, tema e eq: só da lista; gostos: lista saneada); o resto é descartado (cliente ou banco). */
 export function sanear(entrada: unknown): Partial<Preferencias> {
@@ -122,8 +148,8 @@ export function sanear(entrada: unknown): Partial<Preferencias> {
   for (const k of CHAVES) {
     if (!Object.prototype.hasOwnProperty.call(o, k)) continue;
     const v = o[k];
-    if (k === "gostos") {
-      const g = sanearGostos(v);
+    if (k === "gostos" || k === "climas") {
+      const g = k === "gostos" ? sanearGostos(v) : sanearClimas(v);
       if (g) r[k] = g;
       continue;
     }

@@ -119,3 +119,14 @@ test("axe: editor de playlist e painel de adicionar faixas", async ({ page, base
   await expect(page.getByRole("dialog", { name: "Adicionar faixas" })).toBeVisible();
   await auditar(page, "editor-adicionar", testInfo);
 });
+
+// Perfil logado com identidades (#231): perfil de demonstração pelo cookie de teste (só fora de produção).
+test("axe: perfil logado nas três abas", async ({ page, baseURL }, testInfo) => {
+  test.setTimeout(120_000);
+  await page.context().addCookies([{ name: "radioon_demo_perfil", value: "1", url: baseURL! }]);
+  for (const aba of ["ouvinte", "artista", "playlister"] as const) {
+    await abrir(page, `/minha-radio?aba=${aba}`);
+    await expect(page.getByRole("main").getByTestId(`painel-${aba}`)).toBeVisible({ timeout: 20_000 });
+    await auditar(page, `perfil-${aba}`, testInfo);
+  }
+});

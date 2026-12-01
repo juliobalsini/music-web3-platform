@@ -11,8 +11,8 @@ import { capaGerada } from "@/lib/radio/rules";
 
 /** Seleção radioOn: playlists automáticas da plataforma (gêneros dos seus gostos primeiro). */
 export function SelecaoRadioOn({ lista: base }: { lista: Selecao[] }) {
-  const { gostos } = usePreferencias();
-  const lista = ordenarPorGostos(base, gostos);
+  const { gostos, climas } = usePreferencias();
+  const lista = ordenarPorGostos(base, gostos, climas);
   if (lista.length === 0) return null;
   return (
     <section aria-label="Seleção radioOn" className="flex flex-col gap-2">

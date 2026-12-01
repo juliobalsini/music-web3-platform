@@ -137,3 +137,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 131. Revisão pré-beta (fatia 3): TBT alto da Home era artefato do Supabase fictício (medir contra a `main` lado a lado); Explorar em paralelo; favicon 63 → 20 KB
 132. TypeScript 6 e `@types/node` 26 aceitos (Sprint 2026-48): sem mudança de código nem do tsconfig; runtime segue Node 24
 133. Login por código ligado (#120): `LOGIN_CODIGO_POR_PADRAO = true` após o SMTP do Julio; reverter sem deploy com `NEXT_PUBLIC_LOGIN_CODIGO=0`
+134. Perfil com identidades (#231): abas Ouvinte/Artista/Playlister com convite em vez de aba vazia; gostos e perfil de artista saem de Configurações; escutas da playlist = soma das escutas das faixas; demo logado por cookie no E2E

@@ -20,6 +20,8 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  // Só o campo do código de login usa a mono: não pré-carregar em toda página (menos 1 WOFF no caminho crítico).
+  preload: false,
 });
 
 // Base dos links absolutos (Open Graph). Na Vercel usa o domínio de produção; local, localhost.

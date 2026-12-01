@@ -848,3 +848,17 @@ modelos com `{{ .Token }}` no Supabase). `LOGIN_CODIGO_POR_PADRAO` passa a `true
 visitante diz "Entrar com código por e-mail". O link mágico continua no código como reserva: se o e-mail com código
 falhar em produção, `NEXT_PUBLIC_LOGIN_CODIGO=0` na Vercel volta ao link sem mudar código (precisa de redeploy).
 Risco aceito: o agente não consegue ver o e-mail real; conferir no celular fica na lista do Julio (Sessão manual).
+
+## 134. Perfil com identidades: Ouvinte, Artista e Playlister (2026-12-01)
+Issue #231 (fila do Julio). `/minha-radio` ganha o seletor segmentado deslizante (DS `Abas`, agora com indicador que
+desliza e respeita reduzir movimento). As três abas aparecem sempre para quem tem conta: sem faixa publicada (Artista)
+ou sem playlist publicada (Playlister), a aba mostra um convite curto ("Envie sua primeira música" / "Monte sua primeira
+playlist"), nunca vazia. Visitante anônimo vê só a aba Ouvinte. Aba lembrada por `?aba=` (vale mais) e `localStorage`
+(`radioon:aba-perfil`); "voce" antigo vira Ouvinte. "Seus gostos", "Perfil de artista" e o interruptor "Story de bio"
+saem de Configurações. Perfil de ouvinte: gêneros (até 5), climas (até 3, novos; a Home sobe as seleções deles depois
+dos gêneros) e modo descoberta (Familiar/Misto/Novo, guardado nas preferências para as recomendações; ainda sem efeito).
+O rótulo do perfil sonoro é calculado das escutas da semana (não editável). Sem migration: tudo em `user_settings.prefs`.
+Playlister: não existe escuta por playlist no banco; "escutas" = soma das escutas válidas das faixas dela (dito na
+Ajuda). Perfil público: mesmo seletor, só abas com lado público (gêneros preferidos se o perfil for público, faixas e
+bio, playlists); aba inicial Artista > Playlister > Ouvinte. E2E logado: cookie `radioon_demo_perfil=1` (só fora de
+produção, como o editor demo da #122) abre a artista demo Lia Norte; nada é gravado na conta.
