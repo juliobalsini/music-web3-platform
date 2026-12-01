@@ -82,12 +82,9 @@ test("configurações: ajustes do aparelho valem para o visitante e ficam salvos
     }).toPass({ timeout: 15_000 });
   await ligar(economia, "true");
   await ligar(continua, "false");
-  // Equalizador: Normal por padrão; "Voz" fica marcada (rádio nativo, toque no rótulo).
-  await expect(page.getByTestId("pref-eq-plano")).toBeChecked();
-  await expect(async () => {
-    await page.getByText("Voz", { exact: true }).click();
-    await expect(page.getByTestId("pref-eq-voz")).toBeChecked({ timeout: 500 });
-  }).toPass({ timeout: 15_000 });
+  // Som: só o atalho do equalizador e Normalizar volume (#232).
+  await expect(page.getByTestId("abrir-equalizador")).toBeVisible();
+  await expect(page.getByTestId("pref-normalizar")).toBeVisible();
   // Seus gostos e o perfil de artista moraram aqui; agora ficam no Perfil (#231).
   await expect(page.getByTestId("pref-gosto-rock")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Perfil de artista" })).toHaveCount(0);
@@ -97,37 +94,98 @@ test("configurações: ajustes do aparelho valem para o visitante e ficam salvos
   await expect(page.getByTestId("pref-economia")).toHaveAttribute("aria-checked", "true");
   await expect(page.getByTestId("pref-continua")).toHaveAttribute("aria-checked", "false");
   const salvo = await page.evaluate(() => JSON.parse(localStorage.getItem("radioon:prefs") ?? "{}"));
-  expect(salvo).toMatchObject({ economia: true, continua: false, eq: "voz" });
-  await expect(page.getByTestId("pref-eq-voz")).toBeChecked();
+  expect(salvo).toMatchObject({ economia: true, continua: false });
 });
 
-test("configurações: aparência muda o destaque e o texto e vale antes de pintar ao recarregar", async ({ page }, testInfo) => {
+test("configurações: três temas trocam na hora, com a barra do navegador, e valem antes de pintar ao recarregar", async ({ page }, testInfo) => {
   await page.goto("/ajustes");
   await expect(page.getByRole("heading", { name: "Aparência" })).toBeVisible();
   const raiz = page.locator("html");
-  await expect(raiz).not.toHaveAttribute("data-destaque", /.+/);
-  const verde = page.getByTestId("pref-destaque-verde");
-  await expect(verde).toHaveCount(1);
-  // Só responde depois de hidratar: repete o toque até o atributo aparecer.
-  await expect(async () => {
-    await page.getByText("Verde", { exact: true }).click();
-    await expect(raiz).toHaveAttribute("data-destaque", "verde", { timeout: 500 });
-  }).toPass({ timeout: 15_000 });
-  await expect(verde).toHaveCount(1);
-  await expect(verde).toBeChecked();
+  // O Next pode repetir a meta no streaming: todas acompanham o tema.
+  const barra = { cores: () => page.evaluate(() => [...new Set([...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.getAttribute("content")))]) };
+  await expect(raiz).not.toHaveAttribute("data-tema", /.+/);
+  await expect(page.getByTestId("pref-tema-original")).toBeChecked();
+  // Sem tema claro nem cor de destaque.
+  await expect(page.getByTestId("pref-tema-claro")).toHaveCount(0);
+  await expect(page.getByText("Cor de destaque")).toHaveCount(0);
+  for (const [tema, nome, cor] of [["grafite", "Grafite", "#141416"], ["azul", "Azul On", "#071a3d"]] as const) {
+    // Só responde depois de hidratar: repete o toque até o atributo aparecer.
+    await expect(async () => {
+      await page.getByText(nome, { exact: true }).click();
+      await expect(raiz).toHaveAttribute("data-tema", tema, { timeout: 500 });
+    }).toPass({ timeout: 15_000 });
+    await expect.poll(barra.cores).toEqual([cor]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await foto(page, `09-tema-${tema}`, testInfo);
+  }
   const texto = page.getByTestId("pref-texto-maior");
   await expect(async () => {
     if ((await texto.getAttribute("aria-checked")) !== "true") await texto.click();
     await expect(raiz).toHaveAttribute("data-texto", "maior", { timeout: 500 });
   }).toPass({ timeout: 15_000 });
-  const fonte = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
-  expect(fonte).toBe("18px");
-  await foto(page, "09-aparencia", testInfo);
-  // Recarregar: o script do <head> aplica antes da hidratação (sem piscar o âmbar).
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("18px");
+  // Recarregar: o script do <head> aplica antes da hidratação (sem piscar o marinho).
   await page.reload();
-  await expect(raiz).toHaveAttribute("data-destaque", "verde");
+  await expect(raiz).toHaveAttribute("data-tema", "azul");
   await expect(raiz).toHaveAttribute("data-texto", "maior");
-  // O conteúdo chega por streaming (cópia oculta por um instante): espera a cópia única.
-  await expect(page.getByTestId("pref-destaque-verde")).toHaveCount(1);
-  await expect(page.getByTestId("pref-destaque-verde")).toBeChecked();
+  await expect(page.getByTestId("pref-tema-azul")).toHaveCount(1);
+  await expect(page.getByTestId("pref-tema-azul")).toBeChecked();
+  // Volta ao Original e confere o print dele.
+  await expect(async () => {
+    await page.getByText("Original", { exact: true }).click();
+    await expect(raiz).not.toHaveAttribute("data-tema", /.+/, { timeout: 500 });
+  }).toPass({ timeout: 15_000 });
+  await expect.poll(barra.cores).toEqual(["#00112a"]);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await foto(page, "09-tema-original", testInfo);
+});
+
+test("tema antigo (claro) volta ao Original", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("radioon:prefs", JSON.stringify({ tema: "claro", destaque: "verde" })));
+  await page.goto("/ajustes");
+  await expect(page.getByTestId("pref-tema-original")).toBeChecked({ timeout: 20_000 });
+  await expect(page.locator("html")).not.toHaveAttribute("data-tema", /.+/);
+  await expect(page.locator("html")).not.toHaveAttribute("data-destaque", /.+/);
+});
+
+test("equalizador ao vivo: abre de Configurações, toca um trecho, aplica predefinição, ajusta banda e compara", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  await page.goto("/ajustes");
+  const abrir = page.getByTestId("abrir-equalizador");
+  await expect(abrir).toHaveCount(1);
+  const painel = page.getByRole("dialog", { name: "Equalizador" });
+  await expect(async () => {
+    await abrir.click();
+    await expect(painel).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  // Nada tocava: o painel toca um trecho (mini player aparece) e a música segue com o painel aberto.
+  await expect(page.getByTestId("eq-padrao")).toBeChecked();
+  await expect(painel.getByRole("slider")).toHaveCount(11);
+  await painel.getByText("Rock", { exact: true }).click();
+  await expect(page.getByTestId("eq-rock")).toBeChecked();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("radioon:prefs") ?? "{}").eq)).toBe("rock");
+  // Ajustar uma banda pelo teclado vira curva manual.
+  const graves = page.getByTestId("eq-banda-60");
+  await graves.focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(graves).toHaveAttribute("aria-valuetext", "+5,5 dB");
+  const salvo = await page.evaluate(() => JSON.parse(localStorage.getItem("radioon:prefs") ?? "{}"));
+  expect(salvo.eq).toBe("manual");
+  expect(salvo.eqManual.ganhos[0]).toBe(5.5);
+  // Comparar liga/desliga o EQ na hora.
+  const comparar = page.getByTestId("eq-comparar");
+  await comparar.click();
+  await expect(comparar).toHaveAttribute("aria-pressed", "true");
+  await foto(page, "10-equalizador", testInfo);
+  await comparar.click();
+  await expect(comparar).toHaveAttribute("aria-pressed", "false");
+  // Personalizado com nome.
+  await painel.getByRole("textbox", { name: "Salvar como" }).fill("Carro");
+  await page.getByTestId("eq-salvar").click();
+  await expect(painel.getByText("“Carro” salvo.")).toBeVisible();
+  // Faixa de demonstração é do mesmo domínio: o EQ vale nela (sem aviso de indisponível).
+  await expect(painel.getByText("Esta faixa toca sem equalizador", { exact: false })).toHaveCount(0);
+  await expect(page.getByTestId("eq-salvo")).toHaveText(["Carro"]);
+  await painel.getByRole("button", { name: "Fechar" }).click();
+  await expect(painel).toBeHidden();
 });

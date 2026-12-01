@@ -12,18 +12,21 @@ describe("design system", () => {
     assert.equal(f[1].inicio, 0.25);
     assert.deepEqual(fatiasDoGrafico([]), []);
   });
-  it("tokens de tema claro e destaque existem e o movimento reduzido está tratado", () => {
+  it("temas Original, Grafite e Azul On com paleta completa; âmbar fixo; movimento reduzido tratado", () => {
     const css = readFileSync("app/globals.css", "utf8");
-    assert.match(css, /data-tema="claro"/);
-    assert.match(css, /data-destaque="azul"/);
-    // Configurações > Aparência: cada destaque tem token escuro e claro, e os utilitários brand seguem o token.
-    for (const c of ["azul", "verde", "rosa", "lilas"]) {
-      assert.match(css, new RegExp(`:root\\[data-destaque="${c}"\\]`));
-      assert.match(css, new RegExp(`\\[data-tema="claro"\\]\\[data-destaque="${c}"\\]`));
+    assert.doesNotMatch(css, /data-tema="claro"/);
+    assert.doesNotMatch(css, /data-destaque=/);
+    // Cada tema (e a prévia dele em Configurações) redefine fundo, superfícies, bordas, textos e o texto sobre o âmbar.
+    for (const t of ["grafite", "azul"]) {
+      const bloco = css.slice(css.indexOf(`:root[data-tema="${t}"]`));
+      const corpo = bloco.slice(0, bloco.indexOf("}"));
+      assert.ok(corpo.includes(`[data-tema-previa="${t}"]`), t);
+      for (const tk of ["--ds-bg:", "--ds-bg-2:", "--ds-surface:", "--ds-surface-2:", "--ds-texto:", "--ds-texto-2:", "--ds-borda:", "--ds-sobre-destaque:"]) assert.ok(corpo.includes(tk), `${t} ${tk}`);
+      assert.ok(!corpo.includes("--ds-destaque:"), `${t}: âmbar fixo`);
     }
+    assert.match(css, /--ds-destaque: #e89a3c/);
     assert.match(css, /--color-brand: var\(--ds-destaque\)/);
-    // Tema claro: utilitários de cor seguem tokens; telas imersivas ficam escuras.
-    for (const t of ["tinta: var(--ds-texto)", "fundo: var(--ds-bg)", "fundo-2: var(--ds-bg-2)", "sobre-destaque: var(--ds-sobre-destaque)"]) {
+    for (const t of ["tinta: var(--ds-texto)", "fundo: var(--ds-bg)", "fundo-2: var(--ds-bg-2)", "sobre-destaque: var(--ds-sobre-destaque)", "night-900: var(--ds-bg)"]) {
       assert.ok(css.includes(`--color-${t}`), t);
     }
     assert.match(css, /\.tema-escuro \{/);

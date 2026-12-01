@@ -1,11 +1,12 @@
 "use client";
 
-import { Bookmark, ChevronDown, Heart, HeartHandshake, Pause, Play, Share2, SkipBack, SkipForward } from "lucide-react";
+import { Bookmark, ChevronDown, Heart, HeartHandshake, Pause, Play, Share2, SkipBack, SkipForward, SlidersVertical } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Capa } from "@/components/capa";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 import { Onda } from "@/components/onda";
+import { abrirEq } from "@/lib/player/painel-eq";
 import { usePlayer, useTempo, type TipoReacao } from "@/components/player-provider";
 
 const MOTIVO_REACAO: Record<TipoReacao, string> = {
@@ -108,7 +109,16 @@ export function PlayerCheio() {
             <ChevronDown className="size-7" aria-hidden="true" />
           </button>
           <span className="text-sm font-semibold text-white/70">No ar</span>
-          <span className="size-11" />
+          <button
+            type="button"
+            onClick={() => abrirEq()}
+            aria-label="EQ: abrir o equalizador"
+            data-testid="abrir-eq"
+            className="flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 text-sm font-bold tracking-wide text-white/90 hover:bg-white/10"
+          >
+            <SlidersVertical className="size-5" aria-hidden="true" />
+            EQ
+          </button>
         </div>
 
         {/* Vinil: borda escura com sulcos, capa grande ao centro; gira só tocando. */}

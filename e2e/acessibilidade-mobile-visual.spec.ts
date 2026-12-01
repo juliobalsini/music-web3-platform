@@ -94,20 +94,30 @@ for (const [caminho, nome] of [
   });
 }
 
-// Tema claro (Configurações > Aparência, #125): as mesmas regras com o tema gravado no aparelho antes da 1ª pintura.
-test("axe: tema claro (Home, Explorar, Configurações)", async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
-  await page.addInitScript(() => localStorage.setItem("radioon:prefs", JSON.stringify({ tema: "claro" })));
-  for (const [caminho, nome] of [
-    ["/", "claro-home"],
-    ["/explorar", "claro-explorar"],
-    ["/ajustes", "claro-configuracoes"],
-  ] as const) {
-    await abrir(page, caminho);
-    await expect(page.locator("html")).toHaveAttribute("data-tema", "claro");
-    await auditar(page, nome, testInfo);
-  }
-});
+// Temas Grafite e Azul On (#232): as mesmas regras com o tema gravado no aparelho antes da 1ª pintura (Original é o padrão
+// já auditado acima). Inclui o painel do equalizador.
+for (const tema of ["grafite", "azul"] as const) {
+  test(`axe: tema ${tema} (Home, Explorar, Configurações, Perfil, equalizador)`, async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    await page.addInitScript((t) => localStorage.setItem("radioon:prefs", JSON.stringify({ tema: t })), tema);
+    for (const [caminho, nome] of [
+      ["/", `${tema}-home`],
+      ["/explorar", `${tema}-explorar`],
+      ["/minha-radio", `${tema}-perfil`],
+      ["/ajustes", `${tema}-configuracoes`],
+    ] as const) {
+      await abrir(page, caminho);
+      await expect(page.locator("html")).toHaveAttribute("data-tema", tema);
+      await auditar(page, nome, testInfo);
+    }
+    const painel = page.getByRole("dialog", { name: "Equalizador" });
+    await expect(async () => {
+      await page.getByTestId("abrir-equalizador").click();
+      await expect(painel).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15_000 });
+    await auditar(page, `${tema}-equalizador`, testInfo);
+  });
+}
 
 // Editor de playlist logado (#122): rascunho de demonstração aberto como dono pelo cookie de teste (só fora de produção).
 test("axe: editor de playlist e painel de adicionar faixas", async ({ page, baseURL }, testInfo) => {

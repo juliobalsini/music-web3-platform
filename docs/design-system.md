@@ -7,10 +7,10 @@ Fonte: `app/globals.css` (tokens `--ds-*`), `components/ds/index.tsx` (sem estad
 **Regra:** toda tela nova ou alterada usa estes componentes; texto explicativo longo vira `Ajuda` (abre ao tocar).
 
 ## Tokens
-- **Cor** (escuro padrão; `data-tema="claro"` no `<html>` troca): `--ds-bg`, `--ds-surface`, `--ds-surface-2`, `--ds-texto`,
-  `--ds-texto-2`, `--ds-borda`, `--ds-destaque`, `--ds-destaque-2`, `--ds-sobre-destaque`, `--ds-ok`, `--ds-erro`, `--ds-aviso`.
-  **Destaque** (`data-destaque="azul|verde|rosa"`; âmbar é o padrão) — usado pela futura tela Configurações. No tema claro os destaques
-  são escurecidos para manter contraste AA (≥ 4,5:1 do texto sobre o destaque e do destaque sobre o fundo).
+- **Cor** (Original/marinho é o padrão; `data-tema="grafite|azul"` no `<html>` troca a paleta inteira, #232):
+  `--ds-bg`, `--ds-bg-2`, `--ds-surface`, `--ds-surface-2`, `--ds-texto`, `--ds-texto-2`, `--ds-borda`, `--ds-destaque`,
+  `--ds-destaque-2`, `--ds-sobre-destaque`, `--ds-ok`, `--ds-erro`, `--ds-aviso`. O âmbar (`--ds-destaque`) é fixo em todos os
+  temas. `[data-tema-previa="…"]` aplica a paleta de um tema só num trecho (cartões de prévia em Configurações).
 - **Utilitários de tema** (Tailwind, seguem os tokens): `tinta` (texto/ícone base: `text-tinta/70`, `bg-tinta/10`), `fundo`
   (`--ds-bg`), `fundo-2` (`--ds-bg-2`), `sobre-destaque` (texto e ícone em botão de destaque). Não usar `text-white`,
   `bg-night-*` nem `text-night-900` em tela nova. Exceção: telas sobre capa ou foto (player cheio, stories, "No ar",

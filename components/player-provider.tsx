@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { PlayerCheio } from "@/components/player-cheio";
@@ -8,6 +9,7 @@ import { salvarPosicao } from "@/lib/radio/continuar-local";
 import { createUrlCache } from "@/lib/player/url-cache";
 import { lerPreferencias } from "@/lib/preferencias/cliente";
 import { criarGanho } from "@/lib/player/ganho";
+import { usePainelEq } from "@/lib/player/painel-eq";
 import { resolverAudioBaseUrl } from "@/lib/audio/base-url";
 
 export type FaixaTocavel = FaixaListada;
@@ -46,7 +48,15 @@ export const useTempo = () => useContext(TempoCtx);
 
 const lufsPorFaixa = new Map<string, number | null>();
 const BASE_PROXY = resolverAudioBaseUrl(process.env.NEXT_PUBLIC_AUDIO_BASE_URL);
-const ehProxy = (url: string) => !!BASE_PROXY && url.startsWith(`${BASE_PROXY}/`);
+// Áudio que o Web Audio pode ler: o proxy (responde CORS) ou o mesmo domínio (faixas de demonstração das prévias).
+const ehProxy = (url: string) => {
+  if (BASE_PROXY && url.startsWith(`${BASE_PROXY}/`)) return true;
+  try {
+    return new URL(url, location.href).origin === location.origin;
+  } catch {
+    return false;
+  }
+};
 
 // Cota diária do B2: uma URL assinada por faixa, reusada (decisão 22 do DECISIONS.md).
 const cache = createUrlCache(async (id) => {
@@ -63,6 +73,15 @@ const vazio = (): Record<TipoReacao, Set<string>> => ({ like: new Set(), save: n
  * Player único e persistente (vive no layout): um <audio> com preload="none", sem pré-busca da
  * próxima faixa, no máx. 1 nova tentativa em erro do bucket. Heartbeat de escuta a cada 10 s.
  */
+// Painel do equalizador: código baixado só na 1ª abertura.
+const PainelEq = dynamic(() => import("@/components/painel-eq").then((m) => m.PainelEq), { ssr: false });
+function PainelEqSob() {
+  const { aberto } = usePainelEq();
+  const [usado, setUsado] = useState(false);
+  if (aberto && !usado) setUsado(true); // monta na 1ª abertura e mantém
+  return usado ? <PainelEq /> : null;
+}
+
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null);
   const ganho = useRef<ReturnType<typeof criarGanho> | null>(null);
@@ -297,6 +316,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       <TempoCtx.Provider value={tempo}>
         {children}
         <PlayerCheio />
+        <PainelEqSob />
       </TempoCtx.Provider>
       <audio
         ref={audio}
