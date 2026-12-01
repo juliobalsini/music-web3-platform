@@ -33,13 +33,16 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 - [x] **#231 Perfil com identidades** — PR #233 mergeado (DECISIONS 134; E2E logado por cookie `radioon_demo_perfil`).
 - [x] **#232 Temas + equalizador ao vivo** — PR #234 mergeado (DECISIONS 135).
 - [~] **#237 Player On sincronizado + fila** (urgente) — PR `item-237-player-on` (`components/cartao-no-ar.tsx`, `painel-fila.tsx`, `lib/player/fila.ts`).
-- [ ] **Fila `fila` (ordem)**: #239 Caixa de entrada sem perda (urgente; toca workflows → PR protegido semanal), #235 Capas v2, #236 Trilhos, #238 Topo/fundo único.
+- [x] **#237 Player On** — PR #240 mergeado.
+- [~] **#239 Caixa sem perda** (urgente) — PR `item-239-caixa` (protegido: prompt do `autonomo.yml` + `scripts/caixa-pendentes.mjs`, aguarda trava).
+- [ ] **Fila `fila` (ordem)**: #235 Capas v2, #236 Trilhos, #238 Topo/fundo único.
 - [x] **#188 Eficiência** — fechada em 2026-11-23 (medição na #71: PRs/item 6,9 → 3,0; minutos/item 67 → 36).
 - Pausados até depois do beta (label `pausado`): #140, #189, #145, #146 (ver `docs/PLANO.md`).
 
 ## Próximo passo (arranque rápido)
 
-0. 2026-12-01 (55ª): pacotes da #128 (7312891817, 7313724077, 7326251145) → #237, #238, #239. #237 no PR `item-237-player-on`; depois #239, #235, #236, #238.
+0. 2026-12-01 (56ª): #239 no PR `item-239-caixa` (espera a trava); próximo #235, #236, #238.
+   (55ª): pacotes da #128 (7312891817, 7313724077, 7326251145) → #237, #238, #239. #237 no PR `item-237-player-on`; depois #239, #235, #236, #238.
    (54ª): #231 em produção (PR #233). #232 (temas + EQ ao vivo) no PR `item-232-temas-eq`. Próximo: conferir
    a fila; sem item livre, Sprint 2026-49 item 1 (JS não usado no LCP; a fonte mono já não é pré-carregada).
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
@@ -70,12 +73,11 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Últimas execuções (as anteriores estão no histórico)
 
+- 2026-12-01 (56ª) — #237 mergeado (#240); #239 no PR `item-239-caixa`.
 - 2026-12-01 (54ª) — #231 em produção (#233; #227 incorporado e fechado). #232 no PR `item-232-temas-eq`.
 - 2026-11-25 (50ª) — #120: SMTP feito pelo Julio (24/11); login por código ligado no PR `item-120-codigo-ligado`. Sprint 2026-48 sem item pendente.
 - 2026-11-24 (49ª) — Sprint 2026-48 aprovado. TS 6 / `@types/node` 26 no PR `deps-ts6` (typecheck, testes e build verdes sem mudar código).
 - 2026-11-24 (48ª) — Sprint 2026-48 sem aprovação. #212 mergeado (trava); #78 fechada (Fase C). Fatia 3 (#217) em produção (deploy criado pela API: webhook falhou).
-- 2026-11-24 (47ª) — Sprint 2026-48 sem aprovação; #212 aguarda a trava. Revisão pré-beta fatia 2 no PR `revisao-pre-beta-2`.
-- 2026-11-23 (46ª) — Sprint 2026-48 sem aprovação; #212 aguarda a trava. Revisão pré-beta fatia 1 no PR `revisao-pre-beta`.
 - 2026-11-23 (45ª) — Segunda: auditoria (4 baixos conhecidos), #211 (Dependabot minor) mergeado, Sprint 2026-48 (#213),
   PR protegido #212, #188 fechada com a medição na #71. Sem entrega de código não protegida (PR só de docs, exceção).
 - 2026-11-18 (44ª) — Caixa de entrada: pacote das 21:10 virou a #206 (urgente). #206 (instalar o app) no PR `item-206-instalar`.
