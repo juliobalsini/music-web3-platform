@@ -107,3 +107,14 @@ test("One Tap: aparece uma vez por sessão para visitante e some quando uma tela
   await page.waitForTimeout(4_000);
   expect((await gis(page))?.prompts ?? 0).toBe(0);
 });
+
+test("Gaveta do visitante usa o botão oficial do Google, sem redirecionamento", async ({ page, context, baseURL }, testInfo) => {
+  await preparar(page, context, baseURL!);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Abrir menu" }).click();
+  const gaveta = page.getByRole("dialog", { name: "Menu" });
+  await expect(gaveta.getByTestId("google-oficial")).toBeVisible({ timeout: 20_000 });
+  await expect(gaveta.getByRole("button", { name: "Fazer login com o Google" })).toBeVisible();
+  await expect(gaveta.getByRole("button", { name: "Continuar com Google" })).toHaveCount(0);
+  await foto(page, "gaveta-gis", testInfo);
+});

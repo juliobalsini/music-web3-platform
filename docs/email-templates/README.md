@@ -11,16 +11,16 @@ sem rolagem lateral. O fundo já é escuro, então o modo escuro do Gmail não i
 
 | Aba do Supabase | Arquivo | Assunto |
 | --- | --- | --- |
-| Magic Link | `magic-link.html` | `Seu código radioOn: {{ .Token }}` |
-| Confirm signup | `confirm-signup.html` | `Seu código radioOn: {{ .Token }}` |
-| Change Email Address | `change-email.html` | `Seu código radioOn: {{ .Token }}` |
+| Magic Link | `magic-link.html` | `{{ .Token }} é seu código de verificação da radioOn` |
+| Confirm signup | `confirm-signup.html` | `{{ .Token }} é seu código de verificação da radioOn` |
+| Change Email Address | `change-email.html` | `{{ .Token }} é seu código de verificação da radioOn` |
 
 "Change Email Address" é usado quando uma sessão anônima (quem ouviu sem conta) vira conta: o app troca o e-mail da
 sessão anônima e confirma com o código, mantendo pontos e histórico.
 
 ## Ajustes no painel (Authentication → Providers → Email)
 
-- **Email OTP Expiration:** `600` segundos (o e-mail diz "Vale por 10 minutos").
+- **Email OTP Expiration:** `600` segundos (o e-mail diz "Ele expira em 10 minutos").
 - **Email OTP Length:** `6`.
 - Manter "Confirm email" ligado.
 

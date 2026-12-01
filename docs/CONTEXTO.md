@@ -35,6 +35,8 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+0. 2026-12-01 (53ª): #228 (login Google GIS na gaveta, navegador interno, e-mails com código copiável) em PR #229; falta o Julio colar os modelos no Supabase (Sessão manual #135) e conferir o gate/prévia.
+
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
 2. Sem item livre: qualidade direta. LCP simulado 3,2–3,8 s vem do caminho crítico de JS
    (chunks `32zdoe…`/`37qiu…`, ~135 KB gzip, React + Next); o render do elemento já é rápido. Próximo alvo possível: JS não
