@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { PlayerCheio } from "@/components/player-cheio";
+import { moverItem, removerDaLista } from "@/lib/player/fila";
 import { capaGerada, type FaixaListada } from "@/lib/radio/rules";
 import { salvarPosicao } from "@/lib/radio/continuar-local";
 import { createUrlCache } from "@/lib/player/url-cache";
@@ -28,6 +29,10 @@ type Acoes = {
   proxima: () => void;
   anterior: () => void;
   buscar: (segundos: number) => void;
+  /** Reordena a fila real (índices da lista `fila`). */
+  moverNaFila: (de: number, para: number) => void;
+  /** Tira da fila uma faixa que não está tocando. */
+  removerDaFila: (id: string) => void;
   aberto: boolean;
   abrir: (v: boolean) => void;
   reacoes: Record<TipoReacao, Set<string>>;
@@ -264,6 +269,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (el && Number.isFinite(s)) el.currentTime = Math.max(0, s);
   }, []);
 
+  const moverNaFila = useCallback((de: number, para: number) => setFila((f) => moverItem(f, de, para)), []);
+  const removerDaFila = useCallback((id: string) => setFila((f) => removerDaLista(f, id, refs.current.atual?.id ?? null)), []);
+
   const reagir = useCallback<Acoes["reagir"]>(async (tipo, faixaId) => {
     const ligada = !reacoesRef.current[tipo].has(faixaId);
     try {
@@ -307,8 +315,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   }
 
   const acoes = useMemo<Acoes>(
-    () => ({ atual, estado, fila, tocar, usuarioId, alternar, proxima, anterior, buscar, aberto, abrir, reacoes, reagir }),
-    [atual, estado, fila, tocar, usuarioId, alternar, proxima, anterior, buscar, aberto, reacoes, reagir],
+    () => ({ atual, estado, fila, tocar, usuarioId, alternar, proxima, anterior, buscar, moverNaFila, removerDaFila, aberto, abrir, reacoes, reagir }),
+    [atual, estado, fila, tocar, usuarioId, alternar, proxima, anterior, buscar, moverNaFila, removerDaFila, aberto, reacoes, reagir],
   );
 
   return (
