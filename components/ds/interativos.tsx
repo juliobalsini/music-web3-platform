@@ -1,9 +1,12 @@
 "use client";
 
-import { CircleHelp, Ellipsis, X } from "lucide-react";
+import { CircleHelp, Ellipsis, X, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-/** Abas segmentadas (controladas). Teclas ← → movem a seleção; alvo mínimo 44 px. */
+/**
+ * Abas segmentadas (controladas) com indicador que desliza até a aba ativa. Teclas ← → movem a seleção; alvo mínimo
+ * 44 px. O deslize respeita "reduzir movimento" (sistema e Configurações).
+ */
 export function Abas<T extends string>({
   opcoes,
   valor,
@@ -21,8 +24,14 @@ export function Abas<T extends string>({
     e.preventDefault();
     aoMudar(opcoes[(i + d + opcoes.length) % opcoes.length].id);
   };
+  const ativa = Math.max(0, opcoes.findIndex((o) => o.id === valor));
   return (
-    <div role="radiogroup" aria-label={rotulo} className="flex gap-1 rounded-[var(--ds-raio)] bg-[var(--ds-surface)] p-1">
+    <div role="radiogroup" aria-label={rotulo} className="relative flex rounded-[var(--ds-raio)] bg-[var(--ds-surface)] p-1">
+      <span
+        aria-hidden="true"
+        style={{ width: `calc((100% - 0.5rem) / ${opcoes.length})`, transform: `translateX(${ativa * 100}%)` }}
+        className="absolute inset-y-1 left-1 rounded-lg bg-[var(--ds-destaque)] transition-transform duration-[var(--ds-mov)] ease-[var(--ds-ease)] motion-reduce:transition-none"
+      />
       {opcoes.map((o, i) => (
         <button
           key={o.id}
@@ -32,14 +41,62 @@ export function Abas<T extends string>({
           tabIndex={valor === o.id ? 0 : -1}
           onClick={() => aoMudar(o.id)}
           onKeyDown={(e) => mover(e, i)}
-          className={`min-h-11 flex-1 rounded-lg px-3 text-sm font-semibold transition-colors duration-150 ${
-            valor === o.id ? "bg-[var(--ds-destaque)] text-[var(--ds-sobre-destaque)]" : "text-[var(--ds-texto-2)]"
+          className={`relative min-h-11 flex-1 rounded-lg px-3 text-sm font-semibold transition-colors duration-[var(--ds-mov)] ${
+            valor === o.id ? "text-[var(--ds-sobre-destaque)]" : "text-[var(--ds-texto-2)] hover:text-[var(--ds-texto)]"
           }`}
         >
           {o.rotulo}
         </button>
       ))}
     </div>
+  );
+}
+
+/** Controle segmentado: rádios nativos (setas do teclado, leitor de tela), alvos de 48 px. */
+export function Segmentado<T extends string>({
+  titulo,
+  nome,
+  valores,
+  opcoes,
+  valor,
+  aoMudar,
+}: {
+  titulo: string;
+  nome: string;
+  valores: readonly T[];
+  opcoes: Record<T, { nome: string; Icone?: LucideIcon }>;
+  valor: T;
+  aoMudar: (v: T) => void;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-3 p-4">
+      <legend className="float-left mb-1 font-semibold">{titulo}</legend>
+      <div
+        style={{ gridTemplateColumns: `repeat(${valores.length}, minmax(0, 1fr))` }}
+        className="clear-left grid gap-1 rounded-[var(--ds-raio)] bg-[var(--ds-surface)] p-1"
+      >
+        {valores.map((v) => {
+          const { nome: rotulo, Icone } = opcoes[v];
+          return (
+            <label key={v} className="relative cursor-pointer">
+              <input
+                type="radio"
+                name={nome}
+                value={v}
+                checked={valor === v}
+                onChange={() => aoMudar(v)}
+                data-testid={`pref-${nome}-${v}`}
+                className="peer sr-only"
+              />
+              <span className="flex min-h-12 items-center justify-center gap-2 rounded-[calc(var(--ds-raio)-0.25rem)] px-1 text-sm font-semibold text-[var(--ds-texto-2)] transition-colors duration-[var(--ds-mov-rapido)] peer-checked:bg-[var(--ds-surface-2)] peer-checked:text-[var(--ds-texto)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--ds-destaque)]">
+                {Icone && <Icone className="size-4" aria-hidden="true" />}
+                {rotulo}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 

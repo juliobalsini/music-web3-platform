@@ -67,12 +67,13 @@ export function selecaoRadioOn<T extends F>(faixas: T[], agora: number): Selecao
 }
 
 /**
- * Seus gostos: seleções dos gêneros preferidos sobem logo após "Novidades da semana", na ordem escolhida;
- * o resto mantém a ordem. Sem gostos, a lista volta igual (mesmo objeto).
+ * Seus gostos: seleções dos gêneros preferidos sobem logo após "Novidades da semana", na ordem escolhida, seguidas
+ * das dos climas preferidos; o resto mantém a ordem. Sem gostos nem climas, a lista volta igual (mesmo objeto).
  */
-export function ordenarPorGostos(lista: Selecao[], gostos: readonly string[]): Selecao[] {
-  if (gostos.length === 0) return lista;
-  const pos = (s: Selecao) => (s.tipo === "genero" ? gostos.findIndex((g) => s.id === `${PREFIXO_SELECAO}genero-${g}`) : -1);
+export function ordenarPorGostos(lista: Selecao[], gostos: readonly string[], climas: readonly string[] = []): Selecao[] {
+  if (gostos.length === 0 && climas.length === 0) return lista;
+  const chaves = [...gostos.map((g) => `${PREFIXO_SELECAO}genero-${g}`), ...climas.map((c) => `${PREFIXO_SELECAO}clima-${c}`)];
+  const pos = (s: Selecao) => (s.tipo === "novidades" ? -1 : chaves.indexOf(s.id));
   const fav = lista.filter((s) => pos(s) >= 0).sort((a, b) => pos(a) - pos(b));
   if (fav.length === 0) return lista;
   const novidades = lista.filter((s) => s.tipo === "novidades");

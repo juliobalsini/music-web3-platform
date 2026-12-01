@@ -2,7 +2,9 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { emailAnonimo, mesclar, NOME_EXCLUIDA, sanear, type Preferencias } from "./rules";
+import { demoAtivo, PERFIS_DEMO } from "@/lib/radio/demo";
+
+import { emailAnonimo, mesclar, NOME_EXCLUIDA, sanear, sanearGostos, type Preferencias } from "./rules";
 
 type Cliente = { from: ReturnType<typeof createAdminClient>["from"] };
 
@@ -19,6 +21,20 @@ export async function salvarPreferenciasConta(userId: string, parcial: unknown):
   const prefs = mesclar((data as { prefs?: unknown } | null)?.prefs, parcial);
   const { error } = await admin.from("user_settings").upsert({ user_id: userId, prefs, updated_at: new Date().toISOString() });
   return error ? null : prefs;
+}
+
+/** Lado público das preferências: perfil público e gêneros preferidos (só mostrados se o perfil for público). */
+export async function ladoPublico(userId: string): Promise<{ publico: boolean; gostos: Preferencias["gostos"] }> {
+  const demo = demoAtivo() ? PERFIS_DEMO[userId]?.gostos : undefined;
+  if (demo) return { publico: true, gostos: sanearGostos(demo) ?? [] };
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin.from("user_settings").select("prefs").eq("user_id", userId).maybeSingle();
+    const p = mesclar((data as { prefs?: unknown } | null)?.prefs);
+    return { publico: p.perfilPublico, gostos: p.perfilPublico ? p.gostos : [] };
+  } catch {
+    return { publico: true, gostos: [] }; // sem service_role (prévias): comportamento de antes
+  }
 }
 
 /** Perfil privado? Lido pelo servidor para quem visita /perfil/[id] (preferência não é pública). */

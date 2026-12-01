@@ -9,7 +9,7 @@ import { progressoTrilha, type Passo, type PassoId } from "@/lib/artista/trilha"
 import { assinarCompartilhou, jaCompartilhou, marcarCompartilhou } from "@/lib/artista/trilha-cliente";
 
 const DESTINOS: Partial<Record<PassoId, { href: string; rotulo: string }>> = {
-  perfil: { href: "/ajustes", rotulo: "Completar" },
+  perfil: { href: "/minha-radio?aba=artista#perfil-artista", rotulo: "Completar" },
   segunda: { href: "/enviar", rotulo: "Enviar" },
   story: { href: "/stories/novo", rotulo: "Publicar" },
   playlist: { href: "/explorar", rotulo: "Ver playlisters" },

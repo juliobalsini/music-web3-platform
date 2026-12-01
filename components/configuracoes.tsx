@@ -6,15 +6,13 @@ import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
-import { definirFoto, excluir, salvarNome, salvarPerfilArtista, salvarPreferencias, trocarEmail, type Resultado } from "@/app/ajustes/actions";
-import { Ajuda, Interruptor, PainelInferior } from "@/components/ds/interativos";
-import { EscolherGostos } from "@/components/escolher-gostos";
+import { definirFoto, excluir, salvarNome, salvarPreferencias, trocarEmail, type Resultado } from "@/app/ajustes/actions";
+import { Ajuda, Interruptor, PainelInferior, Segmentado } from "@/components/ds/interativos";
 import { BotaoEntrar } from "@/components/login-contextual";
 import { abrirFoto, enviarImagem, RecorteFoto, type Foto } from "@/components/recorte-foto";
 import { botao, campo, Mensagem } from "@/components/ui";
 import { gravarPreferencias, usePreferencias } from "@/lib/preferencias/cliente";
-import { DESTAQUES, EQS, MAX_GOSTOS, PALAVRA_EXCLUIR, TEMAS, type Destaque, type Eq, type Preferencias, type Tema } from "@/lib/preferencias/rules";
-import { MAX_BIO } from "@/lib/stories/bio";
+import { DESTAQUES, EQS, PALAVRA_EXCLUIR, TEMAS, type Destaque, type Eq, type Preferencias, type Tema } from "@/lib/preferencias/rules";
 
 export type DadosConta = {
   /** Necessário para enviar a foto própria (rota /api/perfil/<id>/foto). */
@@ -24,15 +22,11 @@ export type DadosConta = {
   foto: string | null;
   /** A foto atual é a própria (enviada na radioOn), não a do Google. */
   fotoPropria?: boolean;
-  /** Perfil de artista: story de bio (frase e foto pública). */
-  artista?: boolean;
-  bio?: string | null;
-  fotoNoPerfil?: boolean;
 };
 
-const grupo = "flex flex-col divide-y divide-[var(--ds-borda)] overflow-hidden rounded-[var(--ds-raio)] bg-[var(--ds-surface)]";
+export const grupo = "flex flex-col divide-y divide-[var(--ds-borda)] overflow-hidden rounded-[var(--ds-raio)] bg-[var(--ds-surface)]";
 
-function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section aria-label={titulo} className="flex flex-col gap-2">
       <h2 className="px-1 text-lg font-bold">{titulo}</h2>
@@ -41,7 +35,7 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-function Enviar({ children, perigo = false, desabilitado = false }: { children: ReactNode; perigo?: boolean; desabilitado?: boolean }) {
+export function Enviar({ children, perigo = false, desabilitado = false }: { children: ReactNode; perigo?: boolean; desabilitado?: boolean }) {
   const { pending } = useFormStatus();
   const cor = perigo ? "!bg-none !bg-[var(--ds-erro)] !text-sobre-destaque" : "";
   return (
@@ -63,54 +57,6 @@ const OPCAO_EQ: Record<Eq, { nome: string }> = {
   voz: { nome: "Voz" },
   agudos: { nome: "Agudos" },
 };
-
-/** Controle segmentado: rádios nativos (setas do teclado, leitor de tela), alvos de 48 px. */
-function Segmentado<T extends string>({
-  titulo,
-  nome,
-  valores,
-  opcoes,
-  valor,
-  aoMudar,
-}: {
-  titulo: string;
-  nome: string;
-  valores: readonly T[];
-  opcoes: Record<T, { nome: string; Icone?: typeof Moon }>;
-  valor: T;
-  aoMudar: (v: T) => void;
-}) {
-  return (
-    <fieldset className="flex flex-col gap-3 p-4">
-      <legend className="float-left mb-1 font-semibold">{titulo}</legend>
-      <div
-        style={{ gridTemplateColumns: `repeat(${valores.length}, minmax(0, 1fr))` }}
-        className="clear-left grid gap-1 rounded-[var(--ds-raio)] bg-[var(--ds-surface)] p-1"
-      >
-        {valores.map((v) => {
-          const { nome: rotulo, Icone } = opcoes[v];
-          return (
-            <label key={v} className="relative cursor-pointer">
-              <input
-                type="radio"
-                name={nome}
-                value={v}
-                checked={valor === v}
-                onChange={() => aoMudar(v)}
-                data-testid={`pref-${nome}-${v}`}
-                className="peer sr-only"
-              />
-              <span className="flex min-h-12 items-center justify-center gap-2 rounded-[calc(var(--ds-raio)-0.25rem)] px-1 text-sm font-semibold text-[var(--ds-texto-2)] transition-colors duration-[var(--ds-mov-rapido)] peer-checked:bg-[var(--ds-surface-2)] peer-checked:text-[var(--ds-texto)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--ds-destaque)]">
-                {Icone && <Icone className="size-4" aria-hidden="true" />}
-                {rotulo}
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
 
 const NOME_DESTAQUE: Record<Destaque, string> = { ambar: "Âmbar", azul: "Azul", verde: "Verde", rosa: "Rosa", lilas: "Lilás" };
 
@@ -146,7 +92,7 @@ function EscolherDestaque({ valor, aoMudar }: { valor: Destaque; aoMudar: (d: De
   );
 }
 
-function Retorno({ estado }: { estado: Resultado | null }) {
+export function Retorno({ estado }: { estado: Resultado | null }) {
   if (!estado) return null;
   if (!estado.ok) return <Mensagem tipo="erro">{estado.erro}</Mensagem>;
   return estado.aviso ? <Mensagem>{estado.aviso}</Mensagem> : null;
@@ -177,15 +123,6 @@ export function Configuracoes({ conta }: { conta: DadosConta | null }) {
         </div>
       </Secao>
 
-      <Secao titulo="Seus gostos">
-        <div className={grupo}>
-          <EscolherGostos valor={prefs.gostos} aoMudar={(g) => mudar("gostos", g)} />
-        </div>
-        <Ajuda titulo="Para que serve">
-          As playlists da Seleção radioOn desses gêneros aparecem primeiro na Home. Escolha até {MAX_GOSTOS}; dá para mudar quando quiser.
-        </Ajuda>
-      </Secao>
-
       <Secao titulo="Reprodução">
         <div className={grupo}>
           <Interruptor titulo="Normalizar volume" apoio="Faixas com volume parecido." ligado={prefs.normalizar} aoMudar={(v) => mudar("normalizar", v)} testId="pref-normalizar" />
@@ -214,17 +151,13 @@ export function Configuracoes({ conta }: { conta: DadosConta | null }) {
       {conta ? (
         <>
           <SecaoConta conta={conta} />
-          {conta.artista && <SecaoArtista conta={conta} />}
           <Secao titulo="Privacidade">
             <div className={grupo}>
               <Interruptor titulo="Perfil público" apoio="Outras pessoas veem seu perfil." ligado={prefs.perfilPublico} aoMudar={(v) => mudar("perfilPublico", v)} testId="pref-perfil-publico" />
               <Interruptor titulo="Mostrar o que estou ouvindo" ligado={prefs.mostrarOuvindo} aoMudar={(v) => mudar("mostrarOuvindo", v)} testId="pref-ouvindo" />
-              {conta.artista && (
-                <Interruptor titulo="Story de bio" apoio="Seu card em Artistas para conhecer." ligado={prefs.storyBio} aoMudar={(v) => mudar("storyBio", v)} testId="pref-story-bio" />
-              )}
             </div>
             <Ajuda>
-              Com o perfil privado, quem visita vê só seu nome; suas faixas e playlists publicadas continuam tocando na radioOn.
+              Seus gostos, o perfil de artista e o story de bio ficam no Perfil. Com o perfil privado, quem visita vê só seu nome; suas faixas e playlists publicadas continuam tocando na radioOn.
               Hoje nenhuma tela mostra o que você ouve; quando houver, ela seguirá esta escolha.
             </Ajuda>
           </Secao>
@@ -383,47 +316,6 @@ function FotoPerfil({ conta }: { conta: DadosConta }) {
         )}
       </PainelInferior>
     </div>
-  );
-}
-
-/** Perfil de artista: frase da bio e foto pública. Com foto, nome e uma faixa publicada, o story de bio entra no ar. */
-function SecaoArtista({ conta }: { conta: DadosConta }) {
-  const [estado, acao] = useActionState(salvarPerfilArtista, null);
-  const [bio, setBio] = useState(conta.bio ?? "");
-  return (
-    <Secao titulo="Perfil de artista">
-      <form action={acao} className={`${grupo} divide-y-0 gap-4 p-4`}>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="cfg-bio" className="text-sm font-semibold">Frase da bio</label>
-          <textarea
-            id="cfg-bio"
-            name="bio"
-            value={bio}
-            onChange={(e) => setBio(e.target.value.slice(0, MAX_BIO))}
-            maxLength={MAX_BIO}
-            rows={2}
-            placeholder="O som que você faz, em uma frase"
-            className={`${campo} min-h-20 resize-none py-3`}
-          />
-          <p aria-live="polite" className="self-end text-xs tabular-nums text-[var(--ds-texto-2)]">{bio.length}/{MAX_BIO}</p>
-        </div>
-        {conta.foto ? (
-          <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" name="foto" value="1" defaultChecked={conta.fotoNoPerfil} className="size-5 accent-[var(--ds-destaque)]" />
-            <span className="text-pretty">{conta.fotoPropria ? "Mostrar minha foto no perfil" : "Usar a foto da minha conta Google no perfil"}</span>
-          </label>
-        ) : (
-          <p className="text-sm text-pretty text-[var(--ds-texto-2)]">Escolha uma foto em Conta, logo acima, para mostrar no perfil.</p>
-        )}
-        <Retorno estado={estado} />
-        <Enviar>Salvar perfil</Enviar>
-      </form>
-      <Ajuda titulo="Como funciona o story de bio">
-        Com foto, nome e ao menos uma faixa publicada, seu story de bio aparece em Artistas para conhecer e no Explorar: foto,
-        gênero principal, esta frase e 15 s da sua faixa mais ouvida, com Ouvir e Seguir. Ele se atualiza sozinho e não expira.
-        Para tirar do ar, desligue Story de bio em Privacidade.
-      </Ajuda>
-    </Secao>
   );
 }
 

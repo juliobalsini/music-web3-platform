@@ -72,6 +72,8 @@ export type Radio = {
   ouvindo: number;
   /** Seguidores por perfil (só contagens, sem quem segue). */
   seguidores: Record<string, number>;
+  /** Salvamentos por playlist, desde sempre (só contagens). */
+  salvos: Record<string, number>;
 };
 
 const VAZIO: Radio = {
@@ -88,6 +90,7 @@ const VAZIO: Radio = {
   programa: { atual: null, proximo: null },
   noAr: null,
   ouvindo: 1,
+  salvos: {},
   seguidores: {},
 };
 
@@ -415,6 +418,7 @@ export const carregarRadio = cache(async (): Promise<Radio> => {
     return {
       hub,
       seguidores: Object.fromEntries(seguidores),
+      salvos: salvamentos.reduce<Record<string, number>>((m, s) => ((m[s.playlistId] = (m[s.playlistId] ?? 0) + 1), m), {}),
       faixas,
       noAr,
       emAlta,

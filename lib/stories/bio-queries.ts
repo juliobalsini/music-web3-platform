@@ -83,3 +83,10 @@ export async function fotosDePerfis(ids: string[]): Promise<Map<string, string>>
   }
   return r;
 }
+
+/** Frase da bio pública de um perfil (demo ou banco). Falha → null. */
+export async function bioDePerfil(id: string): Promise<string | null> {
+  if (id in PERFIS_DEMO) return PERFIS_DEMO[id].bio;
+  const [l] = await lerPerfis([id]).catch(() => []);
+  return l && !l.deleted_at ? (l.bio?.trim() || null) : null;
+}

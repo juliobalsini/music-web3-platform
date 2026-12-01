@@ -16,11 +16,14 @@ import Link from "next/link";
 import { curadoresAtivos, curadorOficial, IDS_OFICIAIS, selecoesDoCurador } from "@/lib/radio/curadores";
 import { PLATAFORMA_ID, selecaoRadioOn, type Selecao } from "@/lib/radio/home";
 import { carregarRadio } from "@/lib/radio/queries";
-import { fotosDePerfis } from "@/lib/stories/bio-queries";
+import { bioDePerfil, fotosDePerfis } from "@/lib/stories/bio-queries";
 import { carregarStories } from "@/lib/stories/queries";
 import { ativo } from "@/lib/stories/rules";
 import { podeSeguir } from "@/lib/seguir/rules";
-import { perfilEhPublico } from "@/lib/preferencias/conta";
+import { ladoPublico } from "@/lib/preferencias/conta";
+import { AbasPerfil } from "@/components/abas-perfil";
+import { abaInicialPublica, abasPublicas } from "@/lib/perfil/abas";
+import { rotuloGenero } from "@/lib/radio/generos";
 import { getSessionRole } from "@/lib/session";
 
 /** O usuário (com conta) segue este perfil? Visitante/anônimo: false (o botão leva ao login). */
@@ -111,11 +114,12 @@ function OficialSelecao({ lista }: { lista: Selecao[] }) {
 }
 
 /** Perfil público de artista e/ou curador: só nome, faixas publicadas e playlists públicas. */
-async function Conteudo({ params }: Pick<PageProps<"/perfil/[id]">, "params">) {
+async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
   if (curadorOficial(id)) return <PerfilCurador id={id} />;
-  const [radio, todosStories, seguir, publico, presenca] = await Promise.all([carregarRadio(), carregarStories().catch(() => []), seguindoPerfil(id), perfilEhPublico(id), presencaEmPlaylists(id)]);
+  const [radio, todosStories, seguir, lado, presenca] = await Promise.all([carregarRadio(), carregarStories().catch(() => []), seguindoPerfil(id), ladoPublico(id), presencaEmPlaylists(id)]);
+  const publico = lado.publico;
   const stories = todosStories.filter((s) => s.authorId === id);
   const agora = new Date().getTime();
   const faixas = radio.faixas.filter((f) => f.artistId === id);
@@ -139,7 +143,31 @@ async function Conteudo({ params }: Pick<PageProps<"/perfil/[id]">, "params">) {
       </div>
     );
   }
-  const foto = (await fotosDePerfis([id]).catch(() => new Map<string, string>())).get(id) ?? null;
+  const [fotos, bio, pedida] = await Promise.all([fotosDePerfis([id]).catch(() => new Map<string, string>()), faixas.length > 0 ? bioDePerfil(id).catch(() => null) : null, searchParams.then((q) => q.aba)]);
+  const foto = fotos.get(id) ?? null;
+  // Mesmo seletor do próprio perfil, só com o lado público (estatísticas seguem privadas). Perfil oficial: lista direta.
+  const abas = id === PLATAFORMA_ID ? [] : abasPublicas({ gostos: lado.gostos.length, faixas: faixas.length, playlists: playlists.length });
+  const paineis = {
+    ouvinte: (
+      <section aria-label="Gêneros preferidos" className="flex flex-col gap-2">
+        <h2 className="text-lg font-bold">Gêneros preferidos</h2>
+        <ul className="flex flex-wrap gap-2" data-testid="gostos-publicos">
+          {lado.gostos.map((g) => <li key={g}><ChipStatus>{rotuloGenero(g) ?? g}</ChipStatus></li>)}
+        </ul>
+      </section>
+    ),
+    artista: (
+      <>
+        {bio && <p data-testid="bio-publica" className="text-pretty text-[var(--ds-texto)]">{bio}</p>}
+        <section aria-label="Faixas do artista" className="flex flex-col gap-1">
+          <h2 className="text-lg font-bold">Faixas</h2>
+          <ListaFaixas rotulo="Faixas do artista" faixas={faixas} />
+        </section>
+      </>
+    ),
+    playlister: <PlaylistsDaSemana titulo="Playlists" lista={playlists} />,
+  };
+  const inicial = abaInicialPublica(abas, pedida);
   return (
     <>
       <RegistrarVisita tipo="perfil" id={id} titulo={nome} sub={id === PLATAFORMA_ID ? "Perfil oficial" : "Perfil"} />
@@ -174,13 +202,14 @@ async function Conteudo({ params }: Pick<PageProps<"/perfil/[id]">, "params">) {
         </div>
       </div>
       {seguir.mostrar && <BotaoSeguir id={id} seguindo={seguir.seguindo} />}
-      {faixas.length > 0 && (
-        <section aria-label="Faixas do artista" className="flex flex-col gap-1">
-          <h2 className="text-lg font-bold">Faixas</h2>
-          <ListaFaixas rotulo="Faixas do artista" faixas={faixas} />
-        </section>
+      {inicial ? (
+        <AbasPerfil abas={abas} inicial={inicial} pedida paineis={paineis} />
+      ) : (
+        <>
+          {faixas.length > 0 && paineis.artista}
+          <PlaylistsDaSemana titulo="Playlists" lista={playlists} />
+        </>
       )}
-      <PlaylistsDaSemana titulo="Playlists" lista={playlists} />
       {id === PLATAFORMA_ID && <OficialSelecao lista={selecaoRadioOn(radio.faixas, agora)} />}
       {stories.length > 0 && (
         <section aria-label="Stories do perfil" className="flex flex-col gap-2">
@@ -201,11 +230,11 @@ async function Conteudo({ params }: Pick<PageProps<"/perfil/[id]">, "params">) {
   );
 }
 
-export default function PerfilPage({ params }: PageProps<"/perfil/[id]">) {
+export default function PerfilPage({ params, searchParams }: PageProps<"/perfil/[id]">) {
   return (
     <Tela>
       <Suspense>
-        <Conteudo params={params} />
+        <Conteudo params={params} searchParams={searchParams} />
       </Suspense>
     </Tela>
   );

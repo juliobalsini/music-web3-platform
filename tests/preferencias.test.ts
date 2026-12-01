@@ -7,7 +7,7 @@ describe("Configurações — preferências", () => {
   it("padrão: som e continuidade ligados, economia desligada, perfil público", () => {
     assert.deepEqual(PADRAO, {
       normalizar: true, continua: true, eq: "plano", somStories: true, economia: false, perfilPublico: true, mostrarOuvindo: true, storyBio: true,
-      gostos: [], tema: "escuro", destaque: "ambar", textoMaior: false, reduzirAnimacoes: false,
+      gostos: [], climas: [], descoberta: "equilibrio", tema: "escuro", destaque: "ambar", textoMaior: false, reduzirAnimacoes: false,
     });
   });
 

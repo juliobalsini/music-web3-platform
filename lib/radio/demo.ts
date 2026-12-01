@@ -22,8 +22,8 @@ const ARTISTAS = [
   { id: id(603), nome: "Duo Vitrola" },
 ];
 /** Perfil público dos artistas demo (story de bio). Duo Vitrola não tem foto: sem story de bio. */
-export const PERFIS_DEMO: Record<string, { foto: string | null; bio: string | null }> = {
-  [id(601)]: { foto: "/demo/artista-lia.svg", bio: "Canções de porto, violão e voz para ouvir devagar." },
+export const PERFIS_DEMO: Record<string, { foto: string | null; bio: string | null; gostos?: string[] }> = {
+  [id(601)]: { foto: "/demo/artista-lia.svg", bio: "Canções de porto, violão e voz para ouvir devagar.", gostos: ["mpb", "folk", "bossa-nova"] },
   [id(602)]: { foto: "/demo/artista-mare.svg", bio: null },
   [id(603)]: { foto: null, bio: "Dois amigos e uma vitrola." },
 };
