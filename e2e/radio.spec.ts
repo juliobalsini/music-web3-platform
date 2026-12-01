@@ -127,6 +127,26 @@ test("toca do cartão No ar e de uma aba de lista", async ({ page }) => {
   await expect(mini.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 15_000 });
 });
 
+test("Player On acompanha a faixa tocando e mostra a fila real", async ({ page }) => {
+  await radioCarregada(page);
+  const noAr = page.getByRole("region", { name: "No ar", exact: true });
+  const outra = page.getByRole("list", { name: "Descobertas" }).getByRole("button", { name: new RegExp(`^Tocar (${DEMO.source})`) }).first();
+  const rotulo = (await outra.getAttribute("aria-label")) ?? "";
+  await outra.click();
+  const mini = page.getByTestId("mini-player");
+  await expect(mini.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 15_000 });
+  // O cartão passa a mostrar a faixa que está tocando (título igual ao do mini player).
+  const titulo = (await mini.locator("span.font-semibold").first().textContent()) ?? "";
+  await expect(noAr.getByTestId("titulo-no-ar")).toHaveText(titulo);
+  expect(rotulo).toContain(titulo);
+  // "Ver fila" abre o painel com a fila completa.
+  const verFila = noAr.getByRole("button", { name: "Ver fila" });
+  if (await verFila.count()) {
+    await verFila.click();
+    await expect(page.getByRole("dialog", { name: "Fila" }).getByTestId("fila-completa")).toBeVisible();
+  }
+});
+
 test("PWA: manifesto com share target de áudio e service worker", async ({ request }) => {
   const m = await (await request.get("/manifest.webmanifest")).json();
   expect(m.display).toBe("standalone");

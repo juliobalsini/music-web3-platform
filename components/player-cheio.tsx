@@ -1,8 +1,9 @@
 "use client";
 
-import { Bookmark, ChevronDown, Heart, HeartHandshake, Pause, Play, Share2, SkipBack, SkipForward, SlidersVertical } from "lucide-react";
+import { Bookmark, ChevronDown, Heart, HeartHandshake, Pause, Play, Share2, SkipBack, SkipForward, ListMusic, SlidersVertical } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { PainelFila } from "@/components/painel-fila";
 import { Capa } from "@/components/capa";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 import { Onda } from "@/components/onda";
@@ -22,6 +23,7 @@ export function PlayerCheio() {
   const { atual, estado, aberto, abrir, alternar, proxima, anterior, reacoes, reagir } = usePlayer();
   const { atual: t, duracao } = useTempo();
   const ref = useRef<HTMLDialogElement>(null);
+  const [filaAberta, setFilaAberta] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; login?: boolean } | null>(null);
   const { pedirLogin } = useLoginContextual();
 
@@ -174,6 +176,10 @@ export function PlayerCheio() {
           {botaoRodape("like", "Curtir", Heart)}
           {botaoRodape("save", "Salvar", Bookmark)}
           {botaoRodape("support", "Apoiar", HeartHandshake)}
+          <button type="button" onClick={() => setFilaAberta(true)} className="flex min-h-14 min-w-14 flex-col items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-white/80 hover:bg-white/10">
+            <ListMusic className="size-6" aria-hidden="true" />
+            Fila
+          </button>
           <button type="button" onClick={() => void compartilhar()} className="flex min-h-14 min-w-14 flex-col items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-white/80 hover:bg-white/10">
             <Share2 className="size-6" aria-hidden="true" />
             Compartilhar
@@ -212,6 +218,7 @@ export function PlayerCheio() {
           </details>
         )}
       </div>
+      <PainelFila aberto={filaAberta} aoFechar={() => setFilaAberta(false)} />
     </dialog>
   );
 }
