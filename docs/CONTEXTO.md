@@ -30,19 +30,15 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 - [x] **#120 Login v2** — código de 6 dígitos ligado (50ª, PR `item-120-codigo-ligado`; DECISIONS 133) após o item 6 da
   Sessão manual. Reverter sem código: `NEXT_PUBLIC_LOGIN_CODIGO=0` na Vercel.
 - [~] **#221 Vercel: Function Storage no limite** — PR `vercel-storage`: `scripts/vercel-ignore.sh` (sem prévia p/ PR só de .md e Dependabot; produção pula só .md). Medição: `.next/server` 42 MB; rotas OG/cartão (`next/og`) ~25–28 MB cada, demais ≤5 MB; nada podável sem remover o recurso. Retention Policy é do Julio.
-- [~] **#231 Perfil com identidades** — PR `item-231-perfil-identidades` (DECISIONS 134; E2E logado por cookie demo).
-- [ ] **#232 Temas + equalizador ao vivo** — fila do Julio (label `complexa`).
+- [x] **#231 Perfil com identidades** — PR #233 mergeado (DECISIONS 134; E2E logado por cookie `radioon_demo_perfil`).
+- [~] **#232 Temas + equalizador ao vivo** — PR `item-232-temas-eq` (DECISIONS 135).
 - [x] **#188 Eficiência** — fechada em 2026-11-23 (medição na #71: PRs/item 6,9 → 3,0; minutos/item 67 → 36).
 - Pausados até depois do beta (label `pausado`): #140, #189, #145, #146 (ver `docs/PLANO.md`).
 
 ## Próximo passo (arranque rápido)
 
-0. 2026-12-01 (54ª): #231 (Perfil com identidades) no PR `item-231-perfil-identidades` (inclui o preload da Geist Mono do
-   #227, fechado). Próximo: **#232** (fila, `complexa`): temas Original/Grafite/Azul On em `app/globals.css`
-   (`[data-tema]`) e `lib/preferencias/rules.ts` (TEMAS, COR_BARRA, remover claro/auto e `destaque`, migrar para Original),
-   cartões de prévia em `components/configuracoes.tsx`; EQ ao vivo de 10 bandas (`components/equalizador.tsx`,
-   `player-provider.tsx`, `player-cheio.tsx`); E2E e axe por tema (trocar o teste "tema claro" do axe).
-
+0. 2026-12-01 (54ª): #231 em produção (PR #233). #232 (temas + EQ ao vivo) no PR `item-232-temas-eq`. Próximo: conferir
+   a fila; sem item livre, Sprint 2026-49 item 1 (JS não usado no LCP; a fonte mono já não é pré-carregada).
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
 2. Sem item livre: qualidade direta. LCP simulado 3,2–3,8 s vem do caminho crítico de JS
    (chunks `32zdoe…`/`37qiu…`, ~135 KB gzip, React + Next); o render do elemento já é rápido. Próximo alvo possível: JS não
@@ -71,7 +67,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Últimas execuções (as anteriores estão no histórico)
 
-- 2026-12-01 (54ª) — #231 no PR `item-231-perfil-identidades`; #227 incorporado e fechado. #232 em seguida.
+- 2026-12-01 (54ª) — #231 em produção (#233; #227 incorporado e fechado). #232 no PR `item-232-temas-eq`.
 - 2026-11-25 (50ª) — #120: SMTP feito pelo Julio (24/11); login por código ligado no PR `item-120-codigo-ligado`. Sprint 2026-48 sem item pendente.
 - 2026-11-24 (49ª) — Sprint 2026-48 aprovado. TS 6 / `@types/node` 26 no PR `deps-ts6` (typecheck, testes e build verdes sem mudar código).
 - 2026-11-24 (48ª) — Sprint 2026-48 sem aprovação. #212 mergeado (trava); #78 fechada (Fase C). Fatia 3 (#217) em produção (deploy criado pela API: webhook falhou).

@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { atributosAparencia, destinoInicio, GOSTOS_INICIO, BANDAS_EQ, EQS, MAX_GOSTOS, preGanhoEq, sanearGostos, confirmouExclusao, temaClaro, emailAnonimo, mesclar, PADRAO, parseEmail, parseNome, sanear } from "../lib/preferencias/rules.ts";
+import { PLANO } from "../lib/player/eq.ts";
+import { atributosAparencia, COR_BARRA, destinoInicio, GOSTOS_INICIO, MAX_GOSTOS, sanearGostos, confirmouExclusao, emailAnonimo, mesclar, PADRAO, parseEmail, parseNome, sanear } from "../lib/preferencias/rules.ts";
 
 describe("Configurações — preferências", () => {
-  it("padrão: som e continuidade ligados, economia desligada, perfil público", () => {
+  it("padrão: som e continuidade ligados, economia desligada, perfil público, tema Original", () => {
     assert.deepEqual(PADRAO, {
-      normalizar: true, continua: true, eq: "plano", somStories: true, economia: false, perfilPublico: true, mostrarOuvindo: true, storyBio: true,
-      gostos: [], climas: [], descoberta: "equilibrio", tema: "escuro", destaque: "ambar", textoMaior: false, reduzirAnimacoes: false,
+      normalizar: true, continua: true, eq: "padrao", eqManual: PLANO, eqSalvos: [], somStories: true, economia: false, perfilPublico: true,
+      mostrarOuvindo: true, storyBio: true, gostos: [], climas: [], descoberta: "equilibrio", tema: "original", textoMaior: false, reduzirAnimacoes: false,
     });
   });
 
@@ -16,34 +17,26 @@ describe("Configurações — preferências", () => {
     for (const v of [null, undefined, 1, "x", [true]]) assert.deepEqual(sanear(v), {});
   });
 
-  it("aparência: destaque só da lista; texto maior e animações booleanos", () => {
-    assert.deepEqual(sanear({ destaque: "lilas", textoMaior: true, reduzirAnimacoes: false }), { destaque: "lilas", textoMaior: true, reduzirAnimacoes: false });
-    for (const v of ["roxo", "", 1, true, null, "AZUL"]) assert.deepEqual(sanear({ destaque: v }), {});
+  it("aparência: cor de destaque saiu (descartada); texto maior e animações booleanos", () => {
+    assert.deepEqual(sanear({ destaque: "lilas", textoMaior: true, reduzirAnimacoes: false }), { textoMaior: true, reduzirAnimacoes: false });
     assert.deepEqual(sanear({ textoMaior: "sim" }), {});
-    assert.deepEqual(sanear(JSON.parse('{"__proto__": {"destaque": "azul"}}')), {});
   });
 
-  it("aparência vira atributos de <html> (âmbar e desligados removem o atributo)", () => {
-    assert.deepEqual(atributosAparencia(PADRAO), { "data-tema": null, "data-destaque": null, "data-texto": null, "data-movimento": null });
-    // Escuro é o padrão mesmo com o sistema claro (só "auto" segue o sistema).
-    assert.equal(atributosAparencia(PADRAO, true)["data-tema"], null);
-    assert.deepEqual(atributosAparencia({ tema: "claro", destaque: "verde", textoMaior: true, reduzirAnimacoes: true }), {
-      "data-tema": "claro", "data-destaque": "verde", "data-texto": "maior", "data-movimento": "reduzido",
+  it("aparência vira atributos de <html> (Original e desligados removem o atributo)", () => {
+    assert.deepEqual(atributosAparencia(PADRAO), { "data-tema": null, "data-texto": null, "data-movimento": null });
+    assert.deepEqual(atributosAparencia({ tema: "grafite", textoMaior: true, reduzirAnimacoes: true }), {
+      "data-tema": "grafite", "data-texto": "maior", "data-movimento": "reduzido",
     });
+    assert.equal(atributosAparencia({ tema: "azul", textoMaior: false, reduzirAnimacoes: false })["data-tema"], "azul");
   });
 
-  it("equalizador: só predefinições da lista; plano é neutro; reforço ≤ +5 dB com pré-ganho", () => {
-    assert.equal(PADRAO.eq, "plano");
-    for (const e of EQS) assert.deepEqual(sanear({ eq: e }), { eq: e });
+  it("equalizador: modos da lista; nomes antigos de 3 bandas migram; curva manual saneada", () => {
+    for (const e of ["padrao", "graves", "vocal", "acustico", "rock", "eletronica", "noite", "manual"]) assert.deepEqual(sanear({ eq: e }), { eq: e });
+    assert.deepEqual(sanear({ eq: "plano" }), { eq: "padrao" });
+    assert.deepEqual(sanear({ eq: "voz" }), { eq: "vocal" });
     for (const v of ["bass", "GRAVES", "", 3, true, null, { grave: 12 }]) assert.deepEqual(sanear({ eq: v }), {});
-    assert.deepEqual(BANDAS_EQ.plano, { grave: 0, medio: 0, agudo: 0 });
-    assert.equal(preGanhoEq("plano"), -0);
-    for (const e of EQS) {
-      const b = BANDAS_EQ[e];
-      for (const db of [b.grave, b.medio, b.agudo]) assert.ok(db <= 5 && db >= -6, `${e}: ${db} dB`);
-      assert.ok(preGanhoEq(e) <= 0);
-    }
-    assert.equal(preGanhoEq("graves"), -2.5);
+    assert.deepEqual(sanear({ eqManual: { pre: -30, ganhos: [1, 2, 3, 4, 5, 6, 7, 8, 9, 13.3] } }).eqManual, { pre: -12, ganhos: [1, 2, 3, 4, 5, 6, 7, 8, 9, 12] });
+    assert.deepEqual(sanear({ eqManual: { pre: 0, ganhos: [1, 2] } }), {});
   });
 
   it("gostos: só gêneros da lista, sem repetir, na ordem, no máx. 5; 'outro' não conta", () => {
@@ -54,13 +47,11 @@ describe("Configurações — preferências", () => {
     assert.deepEqual(sanearGostos(muitos), muitos.slice(0, MAX_GOSTOS));
   });
 
-  it("tema: só escuro, claro ou auto; auto segue o sistema", () => {
-    for (const t of ["escuro", "claro", "auto"]) assert.deepEqual(sanear({ tema: t }), { tema: t });
-    for (const v of ["dark", "CLARO", "", 1, true, null]) assert.deepEqual(sanear({ tema: v }), {});
-    assert.equal(temaClaro("escuro", true), false);
-    assert.equal(temaClaro("claro", false), true);
-    assert.equal(temaClaro("auto", true), true);
-    assert.equal(temaClaro("auto", false), false);
+  it("tema: só Original, Grafite ou Azul On; antigos (escuro, claro, auto) voltam ao Original", () => {
+    for (const t of ["original", "grafite", "azul"]) assert.deepEqual(sanear({ tema: t }), { tema: t });
+    for (const v of ["escuro", "claro", "auto", "dark", "", 1, true, null]) assert.deepEqual(sanear({ tema: v }), {});
+    assert.equal(mesclar({ tema: "claro", destaque: "rosa" }).tema, "original");
+    assert.deepEqual(COR_BARRA, { original: "#00112a", grafite: "#141416", azul: "#071a3d" });
   });
 
   it("mescla da esquerda para a direita (a conta vence o aparelho quando vem depois)", () => {

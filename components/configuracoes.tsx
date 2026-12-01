@@ -1,18 +1,20 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google) ou redirecionado ao bucket, sem otimizador (cota). */
 
-import { Camera, Check, Download, ImagePlus, Moon, SunMedium, SunMoon, Trash2, TriangleAlert } from "lucide-react";
+import { Camera, Check, ChevronRight, Download, ImagePlus, SlidersVertical, Trash2, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
 import { definirFoto, excluir, salvarNome, salvarPreferencias, trocarEmail, type Resultado } from "@/app/ajustes/actions";
-import { Ajuda, Interruptor, PainelInferior, Segmentado } from "@/components/ds/interativos";
+import { Ajuda, Interruptor, PainelInferior } from "@/components/ds/interativos";
 import { BotaoEntrar } from "@/components/login-contextual";
 import { abrirFoto, enviarImagem, RecorteFoto, type Foto } from "@/components/recorte-foto";
 import { botao, campo, Mensagem } from "@/components/ui";
 import { gravarPreferencias, usePreferencias } from "@/lib/preferencias/cliente";
-import { DESTAQUES, EQS, PALAVRA_EXCLUIR, TEMAS, type Destaque, type Eq, type Preferencias, type Tema } from "@/lib/preferencias/rules";
+import { abrirEq } from "@/lib/player/painel-eq";
+import { PALAVRA_EXCLUIR, TEMAS, type Preferencias, type Tema } from "@/lib/preferencias/rules";
+import type { FaixaListada } from "@/lib/radio/rules";
 
 export type DadosConta = {
   /** Necessário para enviar a foto própria (rota /api/perfil/<id>/foto). */
@@ -45,46 +47,36 @@ export function Enviar({ children, perigo = false, desabilitado = false }: { chi
   );
 }
 
-const OPCAO_TEMA: Record<Tema, { nome: string; Icone?: typeof Moon }> = {
-  escuro: { nome: "Escuro", Icone: Moon },
-  claro: { nome: "Claro", Icone: SunMedium },
-  auto: { nome: "Sistema", Icone: SunMoon },
-};
+const NOME_TEMA: Record<Tema, string> = { original: "Original", grafite: "Grafite", azul: "Azul On" };
 
-const OPCAO_EQ: Record<Eq, { nome: string }> = {
-  plano: { nome: "Normal" },
-  graves: { nome: "Graves" },
-  voz: { nome: "Voz" },
-  agudos: { nome: "Agudos" },
-};
-
-const NOME_DESTAQUE: Record<Destaque, string> = { ambar: "Âmbar", azul: "Azul", verde: "Verde", rosa: "Rosa", lilas: "Lilás" };
-
-/** Cor de destaque: rádios nativos (setas do teclado, leitor de tela) com amostras redondas de 44 px. */
-function EscolherDestaque({ valor, aoMudar }: { valor: Destaque; aoMudar: (d: Destaque) => void }) {
+/** Temas em cartões com prévia em miniatura (paleta do próprio tema via `data-tema-previa`); troca na hora. */
+function EscolherTema({ valor, aoMudar }: { valor: Tema; aoMudar: (t: Tema) => void }) {
   return (
     <fieldset className="flex flex-col gap-3 p-4">
-      <legend className="float-left mb-1 font-semibold">Cor de destaque</legend>
-      <div className="clear-left flex flex-wrap gap-3">
-        {DESTAQUES.map((d) => (
-          <label key={d} className="flex cursor-pointer flex-col items-center gap-1 text-xs text-[var(--ds-texto-2)]">
-            <input
-              type="radio"
-              name="destaque"
-              value={d}
-              checked={valor === d}
-              onChange={() => aoMudar(d)}
-              data-testid={`pref-destaque-${d}`}
-              className="peer sr-only"
-            />
+      <legend className="float-left mb-1 font-semibold">Tema</legend>
+      <div className="clear-left grid grid-cols-3 gap-2">
+        {TEMAS.map((t) => (
+          <label key={t} className="group cursor-pointer">
+            <input type="radio" name="tema" value={t} checked={valor === t} onChange={() => aoMudar(t)} data-testid={`pref-tema-${t}`} className="peer sr-only" />
             <span
-              aria-hidden="true"
-              data-cor={d}
-              className="ds-amostra flex size-11 items-center justify-center rounded-full ring-offset-2 ring-offset-[var(--ds-bg)] transition-shadow duration-[var(--ds-mov-rapido)] peer-checked:ring-2 peer-checked:ring-[var(--ds-texto)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-[var(--ds-texto)]"
+              data-tema-previa={t}
+              className="flex flex-col gap-2 rounded-[var(--ds-raio)] border-2 border-transparent bg-[var(--ds-bg)] p-2 text-[var(--ds-texto)] transition-[border-color] duration-[var(--ds-mov-rapido)] peer-checked:border-[var(--ds-destaque)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--ds-texto)]"
             >
-              {valor === d && <Check className="size-5" strokeWidth={2.5} />}
+              <span aria-hidden="true" className="flex aspect-[4/3] flex-col justify-between rounded-lg bg-gradient-to-b from-[var(--ds-bg)] to-[var(--ds-bg-2)] p-2">
+                <span className="flex flex-col gap-1">
+                  <span className="h-1.5 w-3/4 rounded-full bg-[var(--ds-texto)]" />
+                  <span className="h-1.5 w-1/2 rounded-full bg-[var(--ds-texto-2)]" />
+                </span>
+                <span className="flex items-center gap-1.5 rounded-md bg-[var(--ds-surface-2)] p-1">
+                  <span className="size-3 shrink-0 rounded-full bg-[var(--ds-destaque)]" />
+                  <span className="h-1.5 flex-1 rounded-full bg-[var(--ds-surface-2)]" />
+                </span>
+              </span>
+              <span className="flex items-center justify-center gap-1 text-sm font-semibold">
+                {valor === t && <Check className="size-4 text-[var(--ds-destaque)]" strokeWidth={2.5} aria-hidden="true" />}
+                {NOME_TEMA[t]}
+              </span>
             </span>
-            {NOME_DESTAQUE[d]}
           </label>
         ))}
       </div>
@@ -99,7 +91,7 @@ export function Retorno({ estado }: { estado: Resultado | null }) {
 }
 
 /** Configurações: aparelho (todos) e conta (só quem entrou). Preferências salvam no aparelho e, com conta, na conta. */
-export function Configuracoes({ conta }: { conta: DadosConta | null }) {
+export function Configuracoes({ conta, amostra = null }: { conta: DadosConta | null; amostra?: FaixaListada | null }) {
   const prefs = usePreferencias();
   const [erroConta, setErroConta] = useState<string | null>(null);
 
@@ -116,24 +108,28 @@ export function Configuracoes({ conta }: { conta: DadosConta | null }) {
     <div className="flex flex-col gap-8">
       <Secao titulo="Aparência">
         <div className={grupo}>
-          <Segmentado titulo="Tema" nome="tema" valores={TEMAS} opcoes={OPCAO_TEMA} valor={prefs.tema} aoMudar={(t) => mudar("tema", t)} />
-          <EscolherDestaque valor={prefs.destaque} aoMudar={(d) => mudar("destaque", d)} />
+          <EscolherTema valor={prefs.tema} aoMudar={(t) => mudar("tema", t)} />
           <Interruptor titulo="Texto maior" ligado={prefs.textoMaior} aoMudar={(v) => mudar("textoMaior", v)} testId="pref-texto-maior" />
           <Interruptor titulo="Reduzir animações" apoio="Telas sem movimento." ligado={prefs.reduzirAnimacoes} aoMudar={(v) => mudar("reduzirAnimacoes", v)} testId="pref-reduzir-animacoes" />
         </div>
       </Secao>
 
+      <Secao titulo="Som">
+        <div className={grupo}>
+          <button type="button" onClick={() => abrirEq(amostra)} data-testid="abrir-equalizador" className="flex min-h-14 items-center gap-3 px-4 text-left font-semibold transition-colors hover:bg-[var(--ds-surface-2)]">
+            <SlidersVertical className="size-5 text-[var(--ds-destaque)]" aria-hidden="true" />
+            <span className="flex-1">Abrir equalizador</span>
+            <ChevronRight className="size-5 text-[var(--ds-texto-2)]" aria-hidden="true" />
+          </button>
+          <Interruptor titulo="Normalizar volume" apoio="Faixas com volume parecido." ligado={prefs.normalizar} aoMudar={(v) => mudar("normalizar", v)} testId="pref-normalizar" />
+        </div>
+      </Secao>
+
       <Secao titulo="Reprodução">
         <div className={grupo}>
-          <Interruptor titulo="Normalizar volume" apoio="Faixas com volume parecido." ligado={prefs.normalizar} aoMudar={(v) => mudar("normalizar", v)} testId="pref-normalizar" />
           <Interruptor titulo="Reprodução contínua" apoio="Ao fim da faixa, toca a próxima." ligado={prefs.continua} aoMudar={(v) => mudar("continua", v)} testId="pref-continua" />
           <Interruptor titulo="Som nos stories" apoio="Stories abrem com som." ligado={prefs.somStories} aoMudar={(v) => mudar("somStories", v)} testId="pref-som-stories" />
-          <Segmentado titulo="Equalizador" nome="eq" valores={EQS} opcoes={OPCAO_EQ} valor={prefs.eq} aoMudar={(e) => mudar("eq", e)} />
         </div>
-        <Ajuda titulo="Sobre o equalizador">
-          Graves reforça o grave, Voz destaca vozes e Agudos dá brilho. Vale para as faixas do player, na hora, e não muda o arquivo do artista.
-          Se o navegador não permitir, a faixa toca normal.
-        </Ajuda>
       </Secao>
 
       <Secao titulo="Dados">

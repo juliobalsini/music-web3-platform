@@ -1,36 +1,16 @@
 // Preferências da pessoa (Configurações). Regras puras: valores padrão, saneamento e mescla.
 // Aparelho = localStorage; conta = tabela user_settings (escrita só pelo servidor).
 
+import { lerModoEq, PLANO, sanearAjuste, sanearSalvos, type AjusteEq, type ModoEq, type Salvo } from "../player/eq.ts";
 import { CLIMAS, GENEROS, type ClimaId, type GeneroId } from "../radio/generos.ts";
 
-/** Cores de destaque (tokens `--ds-destaque` em app/globals.css; âmbar é o padrão e não muda a logo). */
-export const DESTAQUES = ["ambar", "azul", "verde", "rosa", "lilas"] as const;
-export type Destaque = (typeof DESTAQUES)[number];
-
-/** Tema: escuro (padrão, marca marinho), claro ou automático (segue o sistema). */
-export const TEMAS = ["escuro", "claro", "auto"] as const;
+/**
+ * Temas (#232): Original (marinho da marca, padrão), Grafite (carvão neutro levemente quente) e Azul On (cobalto
+ * profundo). Paletas completas em app/globals.css (`data-tema`); o âmbar #E89A3C é fixo em todos.
+ * Temas antigos (escuro, claro, auto) e a "cor de destaque" saíram: quem usava volta ao Original.
+ */
+export const TEMAS = ["original", "grafite", "azul"] as const;
 export type Tema = (typeof TEMAS)[number];
-
-/** Equalizador do player: predefinições fechadas (3 bandas). "plano" é o padrão e não liga o Web Audio. */
-export const EQS = ["plano", "graves", "voz", "agudos"] as const;
-export type Eq = (typeof EQS)[number];
-
-/** Frequências das 3 bandas (Hz): prateleira grave, pico médio (Q 0,9) e prateleira aguda. */
-export const FREQ_EQ = { grave: 120, medio: 1000, agudo: 8000 } as const;
-
-/** Ganho (dB) de cada banda por predefinição. Reforços moderados (≤ +5 dB); o limitador do player evita clipping. */
-export const BANDAS_EQ: Record<Eq, { grave: number; medio: number; agudo: number }> = {
-  plano: { grave: 0, medio: 0, agudo: 0 },
-  graves: { grave: 5, medio: 0, agudo: -1 },
-  voz: { grave: -2, medio: 3, agudo: 1 },
-  agudos: { grave: -1, medio: 0, agudo: 4 },
-};
-
-/** Pré-ganho (dB) que compensa metade do maior reforço: menos trabalho para o limitador, volume parecido. */
-export function preGanhoEq(eq: Eq): number {
-  const b = BANDAS_EQ[eq];
-  return -Math.max(0, b.grave, b.medio, b.agudo) / 2;
-}
 
 /** Seus gostos: até 5 gêneros da lista fixa ("outro" não conta como gosto). */
 export const MAX_GOSTOS = 5;
@@ -73,8 +53,12 @@ export type Preferencias = {
   normalizar: boolean;
   /** Reprodução: ao fim da faixa, toca a próxima da fila. */
   continua: boolean;
-  /** Reprodução: equalizador (predefinição; só com o áudio do proxy, que responde CORS). */
-  eq: Eq;
+  /** Som: equalizador (predefinição ou "manual"; só com o áudio do proxy, que responde CORS). */
+  eq: ModoEq;
+  /** Som: curva manual (10 bandas + pré). */
+  eqManual: AjusteEq;
+  /** Som: até 3 personalizados com nome. */
+  eqSalvos: Salvo[];
   /** Reprodução: stories abrem com som. */
   somStories: boolean;
   /** Dados: não pré-carrega o próximo story nem baixa o áudio de story antes de pedir som. */
@@ -91,10 +75,8 @@ export type Preferencias = {
   climas: ClimaId[];
   /** Perfil de ouvinte: modo descoberta. */
   descoberta: Descoberta;
-  /** Aparência: tema escuro, claro ou do sistema. */
+  /** Aparência: Original, Grafite ou Azul On. */
   tema: Tema;
-  /** Aparência: cor de destaque (botões, play, aba ativa, foco). */
-  destaque: Destaque;
   /** Aparência: texto um pouco maior em todo o app. */
   textoMaior: boolean;
   /** Aparência: corta animações e transições (além do "reduzir movimento" do sistema). */
@@ -104,7 +86,9 @@ export type Preferencias = {
 export const PADRAO: Preferencias = {
   normalizar: true,
   continua: true,
-  eq: "plano",
+  eq: "padrao",
+  eqManual: PLANO,
+  eqSalvos: [],
   somStories: true,
   economia: false,
   perfilPublico: true,
@@ -113,24 +97,15 @@ export const PADRAO: Preferencias = {
   gostos: [],
   climas: [],
   descoberta: "equilibrio",
-  tema: "escuro",
-  destaque: "ambar",
+  tema: "original",
   textoMaior: false,
   reduzirAnimacoes: false,
 };
 
 export const CHAVES = Object.keys(PADRAO) as (keyof Preferencias)[];
 
-function ehDestaque(v: unknown): v is Destaque {
-  return typeof v === "string" && (DESTAQUES as readonly string[]).includes(v);
-}
-
 function ehTema(v: unknown): v is Tema {
   return typeof v === "string" && (TEMAS as readonly string[]).includes(v);
-}
-
-function ehEq(v: unknown): v is Eq {
-  return typeof v === "string" && (EQS as readonly string[]).includes(v);
 }
 
 function ehDescoberta(v: unknown): v is Descoberta {
@@ -138,9 +113,9 @@ function ehDescoberta(v: unknown): v is Descoberta {
 }
 
 /** Validador por chave de lista fechada; as demais são booleanas. */
-const LISTAS: Partial<Record<keyof Preferencias, (v: unknown) => boolean>> = { destaque: ehDestaque, tema: ehTema, eq: ehEq, descoberta: ehDescoberta };
+const LISTAS: Partial<Record<keyof Preferencias, (v: unknown) => boolean>> = { tema: ehTema, descoberta: ehDescoberta };
 
-/** Só as chaves conhecidas, com o tipo do padrão (destaque, tema e eq: só da lista; gostos: lista saneada); o resto é descartado (cliente ou banco). */
+/** Só as chaves conhecidas, com o tipo do padrão (tema, eq e descoberta: só da lista; gostos: lista saneada); o resto é descartado (cliente ou banco). */
 export function sanear(entrada: unknown): Partial<Preferencias> {
   if (!entrada || typeof entrada !== "object" || Array.isArray(entrada)) return {};
   const o = entrada as Record<string, unknown>;
@@ -148,6 +123,16 @@ export function sanear(entrada: unknown): Partial<Preferencias> {
   for (const k of CHAVES) {
     if (!Object.prototype.hasOwnProperty.call(o, k)) continue;
     const v = o[k];
+    if (k === "eq") {
+      const m = lerModoEq(v);
+      if (m) r[k] = m;
+      continue;
+    }
+    if (k === "eqManual" || k === "eqSalvos") {
+      const e = k === "eqManual" ? sanearAjuste(v) : sanearSalvos(v);
+      if (e) r[k] = e;
+      continue;
+    }
     if (k === "gostos" || k === "climas") {
       const g = k === "gostos" ? sanearGostos(v) : sanearClimas(v);
       if (g) r[k] = g;
@@ -159,22 +144,13 @@ export function sanear(entrada: unknown): Partial<Preferencias> {
   return r as Partial<Preferencias>;
 }
 
-/** Tema efetivo: "auto" segue o sistema (`prefers-color-scheme: light`). */
-export function temaClaro(tema: Tema, sistemaClaro: boolean): boolean {
-  return tema === "claro" || (tema === "auto" && sistemaClaro);
-}
+/** Cor da barra do navegador (meta theme-color) e do PWA para cada tema: o fundo da página. */
+export const COR_BARRA: Record<Tema, string> = { original: "#00112a", grafite: "#141416", azul: "#071a3d" };
 
-/** Cor da barra do navegador (meta theme-color) para cada tema: o fundo da página. */
-export const COR_BARRA = { escuro: "#00112a", claro: "#f6f8fc" } as const;
-
-/** Atributos aplicados em <html> pela aparência (lidos pelo CSS de app/globals.css). */
-export function atributosAparencia(
-  p: Pick<Preferencias, "tema" | "destaque" | "textoMaior" | "reduzirAnimacoes">,
-  sistemaClaro = false,
-) {
+/** Atributos aplicados em <html> pela aparência (lidos pelo CSS de app/globals.css). Original = sem atributo. */
+export function atributosAparencia(p: Pick<Preferencias, "tema" | "textoMaior" | "reduzirAnimacoes">) {
   return {
-    "data-tema": temaClaro(p.tema, sistemaClaro) ? "claro" : null,
-    "data-destaque": p.destaque === "ambar" ? null : p.destaque,
+    "data-tema": p.tema === "original" ? null : p.tema,
     "data-texto": p.textoMaior ? "maior" : null,
     "data-movimento": p.reduzirAnimacoes ? "reduzido" : null,
   } as const;

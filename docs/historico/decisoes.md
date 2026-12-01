@@ -862,3 +862,18 @@ Playlister: não existe escuta por playlist no banco; "escutas" = soma das escut
 Ajuda). Perfil público: mesmo seletor, só abas com lado público (gêneros preferidos se o perfil for público, faixas e
 bio, playlists); aba inicial Artista > Playlister > Ouvinte. E2E logado: cookie `radioon_demo_perfil=1` (só fora de
 produção, como o editor demo da #122) abre a artista demo Lia Norte; nada é gravado na conta.
+
+## 135. Temas Original, Grafite e Azul On + equalizador ao vivo (2026-12-01)
+Issue #232 (fila do Julio, feedback). **Temas:** três, todos escuros, com paleta completa por tema em `app/globals.css`
+(`data-tema="grafite|azul"`; Original = sem atributo): fundo, degradê, superfícies, bordas, textos e texto sobre o âmbar.
+O âmbar #E89A3C é fixo. Tema claro, automático e "cor de destaque" saíram: o saneamento descarta os valores antigos, então
+quem usava volta ao Original sem migration. `night-900/800` agora seguem o tema; `.tema-escuro` (telas imersivas) só fixa
+`color-scheme`. A meta `theme-color` acompanha o tema (todas as cópias que o Next inserir); o `manifest` do PWA é estático e
+fica com o marinho (não dá para variar por pessoa). Prévias em miniatura usam `[data-tema-previa]` com os mesmos tokens.
+**EQ:** 10 bandas (60 Hz–16 kHz; prateleiras nas pontas, picos Q 1,4) + pré, rampas `setTargetAtTime` (sem estalos),
+compressor leve só na predefinição Noite, limitador e `AnalyserNode` para o espectro. "Comparar" zera a curva na hora sem
+mudar o ajuste. Personalizados (até 3, nome único; mesmo nome substitui) e a curva manual ficam em `user_settings.prefs`
+(conta) ou no aparelho (visitante). Áudio do mesmo domínio (faixas demo das prévias) também passa pelo Web Audio, o que
+deixa o E2E exercitar o EQ de verdade. Sem CORS (B2 direto), o painel avisa e a faixa toca sem EQ. O painel é carregado
+só na 1ª abertura (`next/dynamic`). Configurações › Som fica só com "Abrir equalizador" e "Normalizar volume"; se nada
+estiver tocando, o painel toca um trecho da faixa "No ar".

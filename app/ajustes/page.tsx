@@ -4,6 +4,7 @@ import { Esqueleto } from "@/components/ds";
 import { Configuracoes, type DadosConta } from "@/components/configuracoes";
 import { Tela } from "@/components/ui";
 import { fotoDaConta } from "@/lib/perfil/foto";
+import { carregarRadio } from "@/lib/radio/queries";
 import { getSessionRole } from "@/lib/session";
 
 export const metadata = { title: "Configurações · radioOn" };
@@ -28,7 +29,9 @@ async function dadosConta(): Promise<DadosConta | null> {
 
 /** Configurações: Reprodução e Dados valem para todos (aparelho); Conta e Privacidade só com conta. */
 async function Conteudo() {
-  return <Configuracoes conta={await dadosConta()} />;
+  // Amostra do equalizador: a faixa "No ar" (ou a 1ª do catálogo) toca um trecho se nada estiver tocando.
+  const [conta, radio] = await Promise.all([dadosConta(), carregarRadio()]);
+  return <Configuracoes conta={conta} amostra={radio.noAr?.faixa ?? radio.faixas[0] ?? null} />;
 }
 
 export default function AjustesPage() {
