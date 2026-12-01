@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { entrarComGoogle, sair } from "@/app/login/actions";
+import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
 import { ItemInstalar } from "@/components/instalar-app";
 import { botao } from "@/components/ui";
 import { loginPorCodigoLigado } from "@/lib/auth/codigo";
@@ -112,9 +113,14 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
               <p className="text-sm text-tinta/80 text-pretty">Salve seus pontos, crie playlists e envie música.</p>
               <form action={entrarComGoogle} className="flex flex-col gap-2">
                 <input type="hidden" name="next" value={caminho} />
-                <button className={`${botao} !bg-none !bg-white !text-night-900 ring-1 ring-inset ring-[var(--ds-borda)]`}>
-                  <LogIn className="size-5" aria-hidden="true" /> Continuar com Google
-                </button>
+                <BotaoGoogle
+                  next={caminho}
+                  reserva={
+                    <button className={`${botao} !bg-none !bg-white !text-night-900 ring-1 ring-inset ring-[var(--ds-borda)]`}>
+                      <LogIn className="size-5" aria-hidden="true" /> Continuar com Google
+                    </button>
+                  }
+                />
               </form>
               <Link href={`/login?next=${encodeURIComponent(caminho)}`} className="foco-claro flex min-h-11 items-center justify-center text-sm font-semibold text-brand underline underline-offset-2">
                 {loginPorCodigoLigado() ? "Entrar com código por e-mail" : "Entrar com link por e-mail"}
@@ -128,7 +134,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
             <Link href="/privacidade" className={item}><ShieldCheck className="size-5 text-tinta/70" aria-hidden="true" />Privacidade</Link>
             <Link href="/termos" className={item}><FileText className="size-5 text-tinta/70" aria-hidden="true" />Termos</Link>
             {conta.logado && (
-              <form action={sair}>
+              <form action={sair} onSubmit={esquecerEntradaAutomatica}>
                 <button className={`${item} w-full`}><LogOut className="size-5 text-tinta/70" aria-hidden="true" />Sair</button>
               </form>
             )}

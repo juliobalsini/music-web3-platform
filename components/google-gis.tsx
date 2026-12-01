@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { entrarComGoogleToken } from "@/app/login/actions";
 import { Mensagem } from "@/components/ui";
+import { Copy } from "lucide-react";
 import {
   COOKIE_TESTE_GIS,
   gerarNonce,
@@ -27,6 +28,7 @@ type Gis = {
       renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
       prompt: () => void;
       cancel: () => void;
+      disableAutoSelect: () => void;
     };
   };
 };
@@ -75,10 +77,55 @@ async function iniciar(g: Gis, aoEntrar: (token: string, nonce: string) => void,
   });
 }
 
+const CHAVE_JA_ENTROU = "radioon:gis-entrou";
+
+/** Ao sair: o Google não deve reentrar sozinho neste aparelho. */
+export function esquecerEntradaAutomatica() {
+  try {
+    localStorage.removeItem(CHAVE_JA_ENTROU);
+  } catch {
+    /* sem armazenamento */
+  }
+  window.google?.accounts?.id?.disableAutoSelect?.();
+}
+
+/** WhatsApp, Instagram, Facebook etc. bloqueiam o login do Google; aí só abrir no navegador resolve. */
+function navegadorInterno() {
+  return /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|Messenger|TikTok/i.test(navigator.userAgent);
+}
+
+function AbrirNoNavegador() {
+  const [copiado, setCopiado] = useState(false);
+  return (
+    <div className="flex flex-col gap-2 rounded-xl bg-tinta/10 p-3" data-testid="google-navegador-interno">
+      <p className="text-sm text-pretty">Para entrar com Google, abra no navegador.</p>
+      <button
+        type="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(location.href);
+            setCopiado(true);
+          } catch {
+            window.prompt("Copie o link:", location.href);
+          }
+        }}
+        className="foco-claro flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 font-semibold text-night-900 ring-1 ring-inset ring-[var(--ds-borda)]"
+      >
+        <Copy className="size-5" aria-hidden="true" /> {copiado ? "Link copiado" : "Copiar link"}
+      </button>
+    </div>
+  );
+}
+
 /** Troca o token por sessão e recarrega a tela de origem (todos os componentes leem a sessão nova). */
 async function concluir(token: string, nonce: string, next: string): Promise<string | undefined> {
   const r = await entrarComGoogleToken(token, nonce, next);
   if (r.entrou) {
+    try {
+      localStorage.setItem(CHAVE_JA_ENTROU, "1");
+    } catch {
+      /* sem armazenamento */
+    }
     window.location.assign(r.entrou);
     return undefined;
   }
@@ -101,6 +148,13 @@ export function BotaoGoogle({ next, reserva }: { next: string; reserva: ReactNod
       if (!vivo) return;
       if (!g || !caixa.current) return setEstado("reserva");
       try {
+        const jaEntrou = (() => {
+          try {
+            return localStorage.getItem(CHAVE_JA_ENTROU) === "1";
+          } catch {
+            return false;
+          }
+        })();
         await iniciar(g, async (token, nonce) => {
           setEntrando(true);
           setErro(undefined);
@@ -109,7 +163,8 @@ export function BotaoGoogle({ next, reserva }: { next: string; reserva: ReactNod
             setErro(e);
             setEntrando(false);
           }
-        });
+        }, { auto_select: jaEntrou, use_fedcm_for_button: true, button_auto_select: jaEntrou });
+        if (jaEntrou) g.accounts.id.prompt();
         const largura = Math.min(400, Math.max(200, Math.round(caixa.current.getBoundingClientRect().width) || 320));
         g.accounts.id.renderButton(caixa.current, {
           type: "standard",
@@ -131,7 +186,13 @@ export function BotaoGoogle({ next, reserva }: { next: string; reserva: ReactNod
     };
   }, [next]);
 
-  if (estado === "reserva") return <>{reserva}</>;
+  if (estado === "reserva") {
+    return (
+      <div className="flex flex-col gap-2">
+        {typeof navigator !== "undefined" && navegadorInterno() ? <AbrirNoNavegador /> : reserva}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-2">
       <div

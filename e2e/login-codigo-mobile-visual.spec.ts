@@ -84,7 +84,7 @@ test("Modelos de e-mail com código cabem no celular, claro e escuro", async ({ 
       await page.setViewportSize({ width: 360, height: 640 });
       await page.setContent(html, { waitUntil: "domcontentloaded" });
       await expect(page.getByText("482915")).toBeVisible();
-      await expect(page.getByText("Vale por 10 minutos.")).toBeVisible();
+      await expect(page.getByText("Ele expira em 10 minutos.")).toBeVisible();
       const largura = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(largura, `${nome} (${esquema}) estoura a largura`).toBeLessThanOrEqual(360);
       if (nome === "magic-link") {

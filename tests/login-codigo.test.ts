@@ -67,7 +67,7 @@ describe("modelos de e-mail (#120)", () => {
       for (const s of [html, txt]) {
         assert.ok(s.includes("{{ .Token }}"));
         assert.ok(!s.includes("ConfirmationURL"));
-        assert.ok(s.includes("Vale por 10 minutos."));
+        assert.ok(s.includes("Ele expira em 10 minutos."));
         assert.ok(s.includes("Se não foi você, ignore este e-mail."));
         assert.ok(s.includes("radioOn · Música para os melhores ouvintes."));
       }
