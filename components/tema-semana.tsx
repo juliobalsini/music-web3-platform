@@ -61,9 +61,9 @@ export function TemaDaSemana({ tema }: { tema: Hub["tema"] }) {
         </LinkConta>
       </BannerTema>
       {secaoVisivel(tema.marcadas) && (
-        <Trilho aria-label="Playlists com o tema">
+        <Trilho visiveis={2} aria-label="Playlists com o tema">
           {tema.marcadas.map((p) => (
-            <li key={p.id} className="w-36 shrink-0 snap-start">
+            <li key={p.id} className="snap-start">
               <CartaoPlaylist p={p} apoio={<span className="truncate">{p.curator ?? "Playlist"}</span>} />
             </li>
           ))}
@@ -74,9 +74,9 @@ export function TemaDaSemana({ tema }: { tema: Hub["tema"] }) {
           <h3 className="flex items-center gap-1.5 font-semibold">
             <Trophy className="size-4 text-brand" aria-hidden="true" /> Destaques do tema passado
           </h3>
-          <Trilho>
+          <Trilho visiveis={2}>
             {tema.destaques.map((p) => (
-              <li key={p.id} className="w-36 shrink-0 snap-start">
+              <li key={p.id} className="snap-start">
                 <CartaoPlaylist
                   p={p}
                   apoio={

@@ -38,6 +38,8 @@ Fonte: `app/globals.css` (tokens `--ds-*`), `components/ds/index.tsx` (sem estad
 | `Interruptor` | liga/desliga em linha de lista (`role=switch`), título + apoio curto; agrupar em cartão com `divide-y` (Configurações) |
 | `MenuMais` | menu ⋯ (Esc, toque fora, `role=menu`) |
 | `Ajuda` | `<details>` que guarda o texto longo |
+| `Trilho` | lista horizontal sem barra, encaixe e setas no desktop; `visiveis={n}` mede os cards para o próximo aparecer ~20% na borda |
+| `Prateleira` | seção com título/apoio + `Trilho`; com mais de 8 itens, "Ver tudo" abre a grade completa no lugar |
 
 Acessibilidade: contraste AA, foco visível global, nenhum estado só por cor, sem bibliotecas de gráfico (SVG/divs).
 
