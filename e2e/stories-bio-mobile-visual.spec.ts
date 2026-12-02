@@ -44,7 +44,7 @@ test("Home: Player On primeiro, sem círculos; Artistas para conhecer com cards 
   await linha.scrollIntoViewIfNeeded();
   await foto(page, "bio-01-home", testInfo);
 
-  // Card de bio: foto, nome, gênero, frase, trecho da faixa com Ouvir e Seguir.
+  // Card de bio: foto, nome, gênero, frase, trecho da faixa com Conhecer artista e Seguir.
   await linha.getByRole("button", { name: "Conhecer Lia Norte" }).click();
   const visor = page.getByRole("dialog", { name: "Stories de Lia Norte" });
   await expect(visor).toBeVisible();
@@ -52,7 +52,7 @@ test("Home: Player On primeiro, sem círculos; Artistas para conhecer com cards 
   await expect(bio.getByRole("img", { name: "Foto de Lia Norte" })).toBeVisible();
   await expect(bio.getByRole("heading", { name: "Lia Norte" })).toBeVisible();
   await expect(bio.getByText("Canções de porto, violão e voz para ouvir devagar.")).toBeVisible();
-  await expect(bio.getByTestId("story-faixa").getByRole("link", { name: "Ouvir" })).toHaveAttribute("href", /\/faixa\//);
+  await expect(bio.getByTestId("story-faixa").getByRole("button", { name: "Conhecer artista" })).toBeVisible();
   await expect(bio.getByTestId("botao-seguir")).toHaveText("Seguir");
   // Bio é o próprio perfil: sem comentar, curtir, compartilhar nem menu.
   await expect(visor.getByRole("textbox", { name: "Comentar" })).toHaveCount(0);

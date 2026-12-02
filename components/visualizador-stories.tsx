@@ -3,6 +3,7 @@
 
 import { Heart, MessageCircle, MoreHorizontal, Send, Volume2, VolumeX, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CapaArte } from "@/components/capa";
@@ -46,6 +47,8 @@ export function VisualizadorStories({
   seguidos?: string[];
 }) {
   const player = usePlayer();
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const router = useRouter();
   const dialogo = useRef<HTMLDialogElement>(null);
   const [pos, setPos] = useState<Posicao>(inicio);
   const [fim, setFim] = useState(false);
@@ -94,6 +97,20 @@ export function VisualizadorStories({
     else if (convite) setFim(true);
     else fechar();
   }, [grupos, convite, fechar]);
+  // "Conhecer artista": a música segue no mini player, da posição atual, e o perfil abre sem corte.
+  const conhecerArtista = useCallback(() => {
+    const el = audio.current;
+    const f = faixa;
+    const desde = el && el.currentTime > 0 ? el.currentTime : 0;
+    el?.pause();
+    if (f && grupo) {
+      const t = { id: f.id, title: f.title, artistId: grupo.authorId, artistName: f.artistName, durationSec: f.durationSec, hasCover: !!f.hasCover, createdAt: "", composer: null, performers: null, album: null, label: null, genre: null, mood: null, albumId: null, trackNo: null, plays: 0, likes: 0, note: null, playlister: null };
+      player.tocar(t, [t], false, desde);
+    }
+    dialogo.current?.close();
+    onFechar();
+    if (grupo) router.push(`/perfil/${grupo.authorId}`);
+  }, [faixa, grupo, player, onFechar, router]);
   const voltar = useCallback(() => setPos(anterior(grupos, posRef.current)), [grupos]);
   const avancarRef = useRef(avancar);
   useEffect(() => {
@@ -141,7 +158,6 @@ export function VisualizadorStories({
   }, [idStory, pausado, duracao]);
 
   // Áudio do trecho: um <audio> reaproveitado; URLs assinadas guardadas (uma por faixa; sem HEAD/LIST).
-  const audio = useRef<HTMLAudioElement | null>(null);
   const urls = useRef(new Map<string, string>());
   const urlDe = useCallback(async (id: string) => {
     const guardada = urls.current.get(id);
@@ -351,13 +367,13 @@ export function VisualizadorStories({
                       {faixa.hasCover ? <img src={`/api/tracks/${faixa.id}/capa`} alt="" className="size-full object-cover" /> : <CapaArte title={faixa.title} className="size-full" />}
                     </div>
                     <p className="min-w-0 flex-1 truncate font-bold">{faixa.title}</p>
-                    <Link
-                      href={`/faixa/${faixa.id}`}
-                      onClick={() => audio.current?.pause()}
+                    <button
+                      type="button"
+                      onClick={conhecerArtista}
                       className="flex min-h-11 shrink-0 items-center rounded-full bg-gradient-to-br from-brand to-brand-2 px-5 text-sm font-bold text-night-900"
                     >
-                      Ouvir
-                    </Link>
+                      Conhecer artista
+                    </button>
                   </div>
                 )}
                 <div className="flex justify-center">
