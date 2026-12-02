@@ -45,6 +45,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+00. 2026-12-02 (63ª): Caixa 7360578925 → #266 (WhatsApp/OG) e 7360834419 → #267 (urgente, stories). #267 item 2 feito no PR `item-267-conhecer-artista` ("Conhecer artista" no story de bio: música passa ao mini player na posição atual e abre o perfil). **Faltam na #267:** item 1 (card vertical do Explorar em Home/Rádio/perfil/Explorar; ver `components/faixa-stories.tsx`), item 3 (editor estilo Instagram em `components/editor-story/editor.tsx`, 914 linhas: ícones brancos à direita, X, pílula "Seu story", lixeira ao arrastar, texto com fundo escuro) e item 4 (E2E/prints); não fechar a #267. Depois, #266. Investigar também o bug do "Ouvir" antigo (era link /faixa/id pausando o áudio do story).
 0a. 2026-12-02 (62ª): #264 (urgente; Caixa 7360513132) no PR #265: sem "Colar código", e-mails alinhados, botão Google sem FedCM (DECISIONS 142). Ao mergear: comentar na #264, remover `fila`, fechar. #249 fatia 4 já em produção (#263): fechar a #249 se aberta.
 0. 2026-12-02 (61ª): #260, #261, #262 em produção; #249 fatia 4 no PR `item-249-selos` (ao mergear, comentar e fechar a
    #249). Fila `fila` vazia depois disso: seguir o item 2 abaixo (qualidade) ou o Sprint da semana.
