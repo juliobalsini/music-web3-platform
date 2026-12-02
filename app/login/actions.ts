@@ -7,6 +7,7 @@ import {
   CODIGO_TESTE_EXPIRADO,
   CODIGO_TESTE_OK,
   COOKIE_TESTE_CODIGO,
+  DESTINO_CODIGO_COOKIE,
   mensagemErroCodigo,
   normalizarCodigo,
   parseTipoCodigo,
@@ -123,10 +124,23 @@ async function modoTesteCodigo(): Promise<boolean> {
   return (await cookies()).get(COOKIE_TESTE_CODIGO)?.value === "1";
 }
 
+/** Guarda o destino para quem entra pelo botão "Entrar agora" do e-mail, no mesmo navegador (#254). */
+async function lembrarDestino(form: FormData) {
+  const destino = safeNext(form.get("next"), "");
+  const jar = await cookies();
+  if (!destino) {
+    jar.set(DESTINO_CODIGO_COOKIE, "", { path: "/", maxAge: 0 });
+    return;
+  }
+  const proto = (await headers()).get("x-forwarded-proto") ?? "https";
+  jar.set(DESTINO_CODIGO_COOKIE, destino, { httpOnly: true, sameSite: "lax", secure: proto === "https", path: "/", maxAge: 60 * 60 });
+}
+
 /** Envia o código de 6 dígitos (OTP sem link). Sessão anônima: troca de e-mail, mantendo o mesmo id. */
 export async function enviarCodigo(_: CodigoState, form: FormData): Promise<CodigoState> {
   const email = parseEmail(form.get("email"));
   if (!email) return { erro: "Digite um e-mail válido." };
+  await lembrarDestino(form);
   if (await modoTesteCodigo()) return { etapa: "codigo", email, tipo: "email", enviadoEm: Date.now() };
   try {
     const supabase = await createClient();
@@ -158,7 +172,9 @@ export async function verificarCodigo(_: CodigoState, form: FormData): Promise<C
   const base = { etapa: "codigo" as const, email: email ?? "", tipo, enviadoEm };
   if (!email) return { erro: "Digite um e-mail válido." };
   if (token.length !== 6) return { ...base, erro: "O código tem 6 dígitos." };
-  const destino = safeNext(form.get("next"), "/");
+  // Sem "next" no formulário (entrada pelo botão do e-mail): o destino lembrado no pedido do código, ou a Home.
+  const jar = await cookies();
+  const destino = safeNext(form.get("next") || jar.get(DESTINO_CODIGO_COOKIE)?.value, "/");
   if (await modoTesteCodigo()) {
     if (token === CODIGO_TESTE_OK) return { ...base, entrou: destino };
     return { ...base, erro: mensagemErroCodigo(token === CODIGO_TESTE_EXPIRADO ? { code: "otp_expired" } : { code: "otp_invalid" }) };
@@ -167,6 +183,7 @@ export async function verificarCodigo(_: CodigoState, form: FormData): Promise<C
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ email, token, type: tipo });
     if (error) return { ...base, erro: mensagemErroCodigo(error) };
+    jar.set(DESTINO_CODIGO_COOKIE, "", { path: "/", maxAge: 0 });
     return { ...base, entrou: destino };
   } catch {
     return { ...base, erro: "Login indisponível no momento." };

@@ -34,9 +34,11 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 - [x] **#232 Temas + equalizador ao vivo** — PR #234 mergeado (DECISIONS 135).
 - [x] **#237 Player On** (#240), **#235 Capas v2** (#243), **#247 capas com ícones** (#250) — em produção.
 - [x] **#236 Trilhos** (#244, #251) e **#238 Topo/fundo único** (#245) — em produção; issues fechadas.
-- [!] **#239 Caixa de entrada sem perda** (urgente) — PR #241 protegido, espera a trava do Julio.
-- [~] **#248 Story de bio com interações** — fatia 1 (migration `stories.bio`, #252) aplicada; fatia 2 (visualizador, menu
-  Ocultar, página/cartão) no PR `item-248-bio-interacoes`. Fechar a #248 ao mergear.
+- [!] **#239 Caixa de entrada sem perda** (urgente) — #241 barrado (commits de merge da main); recriado em 1 commit no
+  PR #255 (protegido), espera a trava. Depois do merge: pacote 7351117557 da #128 ("Voltar faixa no Player On e no mini player").
+- [~] **#254 Código sem digitar** (urgente) — PR `item-254-codigo-link`: botão "Entrar agora" nos 3 modelos, `/entrar?codigo&email`
+  entra sozinho, "Colar código". Falta o Julio colar o HTML no Supabase (item na Sessão manual #135).
+- [x] **#248 Story de bio com interações** — fatias 1 (#252) e 2 (#253) em produção.
 - [ ] **#249 Editor visual de story** (complexa) — fatiar: 1) editor 9:16 com fundos + texto por gesto; 2) foto com filtros;
   3) figurinha de música com trecho de 15 s; 4) publicar + compartilhar.
 - [x] **#188 Eficiência** — fechada em 2026-11-23 (medição na #71: PRs/item 6,9 → 3,0; minutos/item 67 → 36).
@@ -44,15 +46,14 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-0. 2026-12-02 (58ª): #246 feito (PR #241 atualizado sobre a main; espera a trava). #247 (capas: reverte #243 e 8 ícones musicais) no PR `item-247-capas-icones`. Fila: #248 (story de bio), #249 (editor de story, complexa), #236 (faltam "Ver tudo" e cards cortados), #238.
+0. 2026-12-02 (60ª): #239 recriado no PR #255 (trava); #254 no PR `item-254-codigo-link`. Regra nova no CLAUDE.md: nunca
+   mesclar a main num branch de PR (rebase ou recriar). Próximo: #249 fatia 1 — `app/story/novo` vira editor em tela cheia
+   (novo `components/editor-story/*`), sem mudar a API `POST /api/stories` (body, image, trackId, clipStart).
+
 0. 2026-12-02 (59ª): #247, #236, #238 em produção; #248 fatia 1 aplicada, fatia 2 no PR `item-248-bio-interacoes`
    (`bio.ref` = uuid da linha; id virtual segue como chave de "visto"; `.is("bio", null)` nas listagens de posts).
    Próximo: #249 fatia 1 — `app/story/novo` vira editor em tela cheia (novo `components/editor-story/*`), sem mudar a API
    `POST /api/stories` (body, image, trackId, clipStart). #241 segue esperando a trava.
-0. 2026-12-02 (56ª): #239 no PR #241 (protegido, espera a trava). #235 (capas v2, itens 1–6 + OG) no PR `item-235-capas-v2`; falta no #235 só o cartão 9:16/mosaico (item 7). Próximos: #236, #238.
-   2026-12-01 (55ª): pacotes da #128 (7312891817, 7313724077, 7326251145) → #237, #238, #239. #237 no PR `item-237-player-on`; depois #239, #235, #236, #238.
-   (54ª): #231 em produção (PR #233). #232 (temas + EQ ao vivo) no PR `item-232-temas-eq`. Próximo: conferir
-   a fila; sem item livre, Sprint 2026-49 item 1 (JS não usado no LCP; a fonte mono já não é pré-carregada).
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
 2. Sem item livre: qualidade direta. LCP simulado 3,2–3,8 s vem do caminho crítico de JS
    (chunks `32zdoe…`/`37qiu…`, ~135 KB gzip, React + Next); o render do elemento já é rápido. Próximo alvo possível: JS não
@@ -81,4 +82,5 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Últimas execuções (as anteriores estão no histórico)
 
+- 2026-12-02 (60ª) — #239 recriado (PR #255, trava); #254 (código sem digitar).
 - 2026-12-02 (59ª) — #247 (#250), #236 (#251), #238 (#245) em produção; #248 fatia 1 (#252, migration aplicada), fatia 2 no PR.

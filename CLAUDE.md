@@ -90,6 +90,8 @@ configurável; mesma faixa pontua no máx. 3x/dia por usuário; artista não pon
    no CONTEXTO.md e tentar na próxima execução, sem alertar; (b) consultar o Supabase Knowledge Base antes de tentar soluções.
 - **Antes de pedir qualquer secret ao Julio**, verificar se um secret/conexão já existente resolve (ex.: `SUPABASE_DB_URL`
   em vez de `SUPABASE_SECRET_KEY`).
+- **Nunca mesclar a `main` dentro de um branch de PR** (commit de merge barra o merge pela regra
+  `require_extra_approval_for_unattributed_changes`; #239). Para atualizar: `git rebase origin/main` ou recriar o branch a partir da `main`.
 ## Segurança contínua (defensiva, só no próprio projeto)
 - **Dependabot** (`.github/dependabot.yml`): PR patch/minor com todo o gate verde pode ser mergeado pelo agente;
   **major nunca** — vai para proposta no relatório. Não existe `codeql.yml` (CodeQL em modo Default; um avançado conflita).
