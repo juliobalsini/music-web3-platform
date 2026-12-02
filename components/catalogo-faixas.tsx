@@ -1,5 +1,6 @@
 "use client";
 
+import { Trilho } from "@/components/ds/interativos";
 import { Headphones, Heart, Pause, Play, Shuffle } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -32,7 +33,7 @@ export function CatalogoFaixas({ faixas }: { faixas: FaixaListada[] }) {
     <div className="flex flex-col gap-4">
       <section aria-label="Últimas adicionadas" className="flex flex-col gap-2">
         <h2 className="text-lg font-bold">Últimas adicionadas</h2>
-        <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+        <Trilho>
           {ultimas.map((f) => (
             <li key={f.id} className="w-28 shrink-0 snap-start">
               <button type="button" onClick={() => tocar(f, ultimas)} aria-label={`Tocar ${f.title}, ${f.artistName}`} className="flex w-full flex-col gap-1 rounded-xl text-left">
@@ -42,7 +43,7 @@ export function CatalogoFaixas({ faixas }: { faixas: FaixaListada[] }) {
               </button>
             </li>
           ))}
-        </ul>
+        </Trilho>
       </section>
 
       <div className="flex gap-2">

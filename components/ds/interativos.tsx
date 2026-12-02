@@ -1,7 +1,7 @@
 "use client";
 
-import { CircleHelp, Ellipsis, X, type LucideIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, CircleHelp, Ellipsis, X, type LucideIcon } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 /**
  * Abas segmentadas (controladas) com indicador que desliza até a aba ativa. Teclas ← → movem a seleção; alvo mínimo
@@ -223,5 +223,51 @@ export function Interruptor({
         <span className={`size-5 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.35)] transition-transform duration-[var(--ds-mov-rapido)] ease-[var(--ds-ease)] ${ligado ? "translate-x-5" : ""}`} />
       </span>
     </button>
+  );
+}
+
+/**
+ * Trilho: lista horizontal de cards. Sem barra de rolagem visível (toque, mouse, teclado e setas seguem funcionando),
+ * encaixe suave (scroll-snap), margem alinhada à página e setas discretas no desktop, ocultas no início/fim.
+ */
+export function Trilho({ children, className = "", ...resto }: ComponentPropsWithoutRef<"ul">) {
+  const ref = useRef<HTMLUListElement>(null);
+  const [pode, setPode] = useState({ esq: false, dir: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const medir = () => setPode({ esq: el.scrollLeft > 4, dir: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    medir();
+    el.addEventListener("scroll", medir, { passive: true });
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", medir);
+      ro.disconnect();
+    };
+  }, []);
+  const mover = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: "smooth" });
+  const seta = "foco-claro absolute top-1/3 z-10 hidden size-9 items-center justify-center rounded-full bg-[var(--ds-fundo)]/85 text-[var(--ds-texto)] shadow-md backdrop-blur-sm [@media(hover:hover)]:flex";
+  return (
+    <div className="group/trilho relative">
+      <ul
+        ref={ref}
+        tabIndex={0}
+        {...resto}
+        className={`trilho -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 ${className}`}
+      >
+        {children}
+      </ul>
+      {pode.esq && (
+        <button type="button" aria-label="Rolar para a esquerda" onClick={() => mover(-1)} className={`${seta} left-1 opacity-0 group-hover/trilho:opacity-100 focus-visible:opacity-100`}>
+          <ChevronLeft aria-hidden="true" className="size-5" />
+        </button>
+      )}
+      {pode.dir && (
+        <button type="button" aria-label="Rolar para a direita" onClick={() => mover(1)} className={`${seta} right-1 opacity-0 group-hover/trilho:opacity-100 focus-visible:opacity-100`}>
+          <ChevronRight aria-hidden="true" className="size-5" />
+        </button>
+      )}
+    </div>
   );
 }

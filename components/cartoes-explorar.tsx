@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Trilho } from "@/components/ds/interativos";
 import { capaGerada } from "@/lib/radio/rules";
 
 export type ItemCartao = { id: string; rotulo: string; href: string; detalhe?: string };
@@ -34,7 +35,7 @@ export function Artistas({ lista }: { lista: { id: string; nome: string; faixas:
   return (
     <section aria-label="Artistas" className="flex flex-col gap-2">
       <h2 className="text-lg font-bold">Artistas</h2>
-      <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <Trilho>
         {lista.map((a) => (
           <li key={a.id} className="w-20 shrink-0">
             <Link href={`/perfil/${a.id}`} className="flex flex-col items-center gap-1 rounded-lg py-1 text-center">
@@ -50,7 +51,7 @@ export function Artistas({ lista }: { lista: { id: string; nome: string; faixas:
             </Link>
           </li>
         ))}
-      </ul>
+      </Trilho>
     </section>
   );
 }

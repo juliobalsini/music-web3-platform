@@ -1,4 +1,5 @@
 import { Bookmark, CalendarHeart, ListPlus, Trophy } from "lucide-react";
+import { Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 
 import { Capa, CapaArte } from "@/components/capa";
@@ -60,20 +61,20 @@ export function TemaDaSemana({ tema }: { tema: Hub["tema"] }) {
         </LinkConta>
       </BannerTema>
       {secaoVisivel(tema.marcadas) && (
-        <ul aria-label="Playlists com o tema" className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+        <Trilho aria-label="Playlists com o tema">
           {tema.marcadas.map((p) => (
             <li key={p.id} className="w-36 shrink-0 snap-start">
               <CartaoPlaylist p={p} apoio={<span className="truncate">{p.curator ?? "Playlist"}</span>} />
             </li>
           ))}
-        </ul>
+        </Trilho>
       )}
       {tema.destaques.length > 0 && (
         <div className="flex flex-col gap-2" data-testid="tema-destaques">
           <h3 className="flex items-center gap-1.5 font-semibold">
             <Trophy className="size-4 text-brand" aria-hidden="true" /> Destaques do tema passado
           </h3>
-          <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+          <Trilho>
             {tema.destaques.map((p) => (
               <li key={p.id} className="w-36 shrink-0 snap-start">
                 <CartaoPlaylist
@@ -87,7 +88,7 @@ export function TemaDaSemana({ tema }: { tema: Hub["tema"] }) {
                 />
               </li>
             ))}
-          </ul>
+          </Trilho>
         </div>
       )}
       <Ajuda titulo="Como funciona">

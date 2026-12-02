@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- capas do bucket e fotos do Google por URL; sem otimizador (cota). */
 
+import { Trilho } from "@/components/ds/interativos";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { CapaArte } from "@/components/capa";
@@ -143,13 +144,13 @@ export function LinhaStories({
   return (
     <section aria-label={titulo} className="flex flex-col gap-2">
       <h2 className="text-lg font-bold">{titulo}</h2>
-      {cards.length > 0 && <ul data-testid={modo === "home" ? "linha-artistas" : "stories-linha"} onPointerDown={precarregar} onFocus={precarregar} className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-1">
+      {cards.length > 0 && <Trilho data-testid={modo === "home" ? "linha-artistas" : "stories-linha"} onPointerDown={precarregar} onFocus={precarregar} className="pt-1">
         {cards.map((c, idx) => (
           <li key={c.grupo.authorId} className="w-32 shrink-0 snap-start">
             <CartaoStory g={c.grupo} tipo={c.tipo} vistos={vistos} faixas={faixas} visivel={idx < 3} onAbrir={() => abrir(idx)} />
           </li>
         ))}
-      </ul>}
+      </Trilho>}
       {reserva}
       {aberto && VisualizadorStories && <VisualizadorStories grupos={aberto.grupos} faixas={faixas} agora={agora} inicio={aberto.inicio} seguidos={seguidosIds} onFechar={() => setAberto(null)} />}
     </section>

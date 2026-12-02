@@ -1,5 +1,6 @@
 "use client";
 
+import { Trilho } from "@/components/ds/interativos";
 import { Pause, Play } from "lucide-react";
 
 import { Capa } from "@/components/capa";
@@ -16,7 +17,7 @@ export function CarrosselFaixas({ titulo, dica, faixas }: { titulo: string; dica
         <h2 className="text-lg font-bold">{titulo}</h2>
         {dica && <p className="text-sm text-tinta/70">{dica}</p>}
       </div>
-      <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+      <Trilho>
         {faixas.map((f) => {
           const tocando = atual?.id === f.id && estado === "tocando";
           return (
@@ -39,7 +40,7 @@ export function CarrosselFaixas({ titulo, dica, faixas }: { titulo: string; dica
             </li>
           );
         })}
-      </ul>
+      </Trilho>
     </section>
   );
 }
