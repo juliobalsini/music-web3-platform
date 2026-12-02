@@ -194,6 +194,9 @@ jobs:
           Nunca aguarde resposta humana: bloqueios vão para bash scripts/notify.sh.
           Antes de terminar, atualize docs/CONTEXTO.md (com o próximo passo) no último PR de código da execução
           (PR só de docs é exceção) e rode bash scripts/painel.sh.
+          Caixa de entrada (#128): no início de TODA execução rode node scripts/caixa-pendentes.mjs; processe cada id listado
+          (pacotes 'aprovado: novas issues' de juliobalsini sem resposta com <!-- agente --> citando o id), em ordem cronológica,
+          e responda citando id e horário de cada pacote tratado. Faça o mesmo com 'aprovado'/'recusado' nas issues de sprint e fila.
           Fila por issues (CLAUDE.md, seção 'Fila de tarefas por issues'): depois de ler o CONTEXTO.md,
           liste as issues abertas com label fila (gh issue list --label fila --state open --json number,author,labels,createdAt),
           processe só as criadas por juliobalsini, urgente primeiro e depois da mais antiga para a mais nova.
