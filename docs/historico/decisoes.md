@@ -886,3 +886,16 @@ true) e índice único parcial `(author_id) where bio`. O servidor (service_role
 bio; o id virtual segue como chave de "visto" (muda quando foto/bio/faixa mudam) e a linha dá o uuid das interações.
 Sem policy nova: curtidas e visualizações valem para sessão anônima, comentários só com conta (como nos outros stories).
 Fatiado: migration primeiro (PR próprio), código depois. Listagens de posts filtram `bio is null`.
+
+## 137. Editor visual de story (#249, fatia 1) — 2026-12-02
+
+Criar > Story abre um editor em tela cheia 9:16: deslizar troca entre 8 fundos (3 tons dos temas + 5 gradientes da marca),
+tocar cria texto (3 letras, 7 cores, alinhamento, destaque), arrastar move, dois dedos escalam e giram, soltar na faixa de
+baixo apaga. O palco trabalha em unidades de exportação (1080 × 1920) e a tela só reduz com `transform: scale`; quebra de
+linha e posições vêm da mesma função (`lib/stories/editor.ts`), então a tela e o canvas coincidem.
+Opção mais segura e reversível: **sem mudar API nem banco**. "Publicar" gera um WebP 1080 × 1920 e usa `POST /api/stories`
+(texto dos blocos vira o `body`, para leitores de tela e o cartão) + upload assinado. O formulário antigo limita o lado maior
+a 1080 px, então nenhuma imagem antiga tem 1080 × 1920: o visualizador usa esse tamanho exato para mostrar o story em tela
+cheia (`object-contain` sobre a própria imagem desfocada) sem repetir o texto. Foto e trecho de música seguem no formulário
+simples (`/stories/novo?simples=1`, botão no topo do editor) até as fatias 2 e 3. E2E: cookie `radioon_demo_perfil` abre o
+editor sem conta fora de produção e o "Publicar" só monta a imagem no aparelho.

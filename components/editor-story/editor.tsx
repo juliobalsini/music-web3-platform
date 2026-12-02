@@ -1,0 +1,529 @@
+"use client";
+
+import { AlignCenter, AlignLeft, AlignRight, Check, Highlighter, ImagePlus, Palette, Send, Trash2, Type, X } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { Mensagem } from "@/components/ui";
+import { erroDoBucket } from "@/lib/storage/messages";
+import {
+  ALINHAMENTOS,
+  ALTURA,
+  CORES_TEXTO,
+  corSobre,
+  cssDoFundo,
+  ESTILOS,
+  estiloDe,
+  FUNDOS,
+  fonteCanvas,
+  gestoDoisDedos,
+  girarIndice,
+  LARGURA,
+  montarBloco,
+  naLixeira,
+  PADDING_DESTAQUE,
+  resumoDosTextos,
+  textoExibido,
+  type TextoStory,
+} from "@/lib/stories/editor";
+import { MAX_TEXTO } from "@/lib/stories/rules";
+
+import { carregarFontes, exportarWebp, familias, medirCom } from "./exportar";
+
+type Ponto = { x: number; y: number };
+type Gesto = {
+  alvo: string | null;
+  ponteiros: Map<number, Ponto>;
+  inicio: Map<number, Ponto>;
+  base: { x: number; y: number; escala: number; rotacao: number };
+  movido: boolean;
+};
+
+const ICONE_ALINHAR = { center: AlignCenter, left: AlignLeft, right: AlignRight } as const;
+const NOME_ALINHAR = { center: "centro", left: "esquerda", right: "direita" } as const;
+const botaoTopo =
+  "foco-claro flex size-11 items-center justify-center rounded-full bg-night-900/45 text-white backdrop-blur-sm transition-colors duration-150 hover:bg-night-900/65";
+
+/**
+ * Editor de story em tela cheia (#249, fatia 1): deslizar troca o fundo; tocar cria texto; arrastar move;
+ * dois dedos escalam e giram; soltar na lixeira apaga. "Publicar" desenha o palco num WebP 1080 × 1920 e usa
+ * a mesma API de antes (`POST /api/stories` + upload assinado).
+ */
+export function EditorStory({ teste = false }: { teste?: boolean }) {
+  const router = useRouter();
+  const palco = useRef<HTMLDivElement>(null);
+  const gesto = useRef<Gesto | null>(null);
+  const [k, setK] = useState(0);
+  const [fam, setFam] = useState<{ sans: string; mono: string } | null>(null);
+  const [fundoIdx, setFundoIdx] = useState(0);
+  const [textos, setTextos] = useState<TextoStory[]>([]);
+  const [editando, setEditando] = useState<string | null>(null);
+  const [lixeira, setLixeira] = useState<"oculta" | "visivel" | "ativa">("oculta");
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [publicado, setPublicado] = useState<{ id: string; aviso: string } | null>(null);
+  const fundo = FUNDOS[fundoIdx];
+  const atual = textos.find((t) => t.id === editando) ?? null;
+
+  // Escala do palco (unidades 1080 × 1920 → pixels da tela) e fontes reais antes de medir.
+  useEffect(() => {
+    const el = palco.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setK(el.clientWidth / LARGURA));
+    ro.observe(el);
+    const f = familias();
+    carregarFontes(f).then(() => setFam(f));
+    return () => ro.disconnect();
+  }, []);
+
+  const blocos = useMemo(() => {
+    if (!fam) return new Map<string, ReturnType<typeof montarBloco> & { fonte: string }>();
+    return new Map(
+      textos.map((t) => {
+        const fonte = fonteCanvas(t.estilo, fam);
+        return [t.id, { ...montarBloco(textoExibido(t), t.alinhamento, medirCom(fonte)), fonte }];
+      }),
+    );
+  }, [textos, fam]);
+
+  function mudar(id: string, parcial: Partial<TextoStory>) {
+    setTextos((ts) => ts.map((t) => (t.id === id ? { ...t, ...parcial } : t)));
+  }
+
+  function novoTexto(x = LARGURA / 2, y = ALTURA / 2) {
+    const id = crypto.randomUUID();
+    setTextos((ts) => [...ts, { id, texto: "", x, y, escala: 1, rotacao: 0, estilo: "classica", cor: "#ffffff", alinhamento: "center", destaque: false }]);
+    setEditando(id);
+  }
+
+  function concluirEdicao() {
+    setTextos((ts) => ts.filter((t) => t.texto.trim()));
+    setEditando(null);
+  }
+
+  function trocarFundo(delta: number) {
+    setFundoIdx((i) => girarIndice(i, delta, FUNDOS.length));
+  }
+
+  function noPalco(e: React.PointerEvent): Ponto {
+    const r = palco.current!.getBoundingClientRect();
+    const escala = k || 1;
+    return { x: (e.clientX - r.left) / escala, y: (e.clientY - r.top) / escala };
+  }
+
+  function rebasear(g: Gesto) {
+    g.inicio = new Map(g.ponteiros);
+    const t = g.alvo ? textos.find((x) => x.id === g.alvo) : null;
+    if (t) g.base = { x: t.x, y: t.y, escala: t.escala, rotacao: t.rotacao };
+  }
+
+  function aoPressionar(e: React.PointerEvent<HTMLDivElement>) {
+    if (editando || publicado) return;
+    const p = noPalco(e);
+    const g = gesto.current;
+    if (g) {
+      // Segundo dedo (em qualquer lugar do palco) entra no gesto do texto.
+      if (!g.alvo || g.ponteiros.size >= 2) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      g.ponteiros.set(e.pointerId, p);
+      g.movido = true;
+      rebasear(g);
+      return;
+    }
+    const alvo = (e.target as HTMLElement).closest<HTMLElement>("[data-texto-id]")?.dataset.textoId ?? null;
+    const t = alvo ? textos.find((x) => x.id === alvo) : null;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    gesto.current = {
+      alvo,
+      ponteiros: new Map([[e.pointerId, p]]),
+      inicio: new Map([[e.pointerId, p]]),
+      base: t ? { x: t.x, y: t.y, escala: t.escala, rotacao: t.rotacao } : { x: 0, y: 0, escala: 1, rotacao: 0 },
+      movido: false,
+    };
+  }
+
+  function aoMover(e: React.PointerEvent<HTMLDivElement>) {
+    const g = gesto.current;
+    if (!g || !g.ponteiros.has(e.pointerId)) return;
+    const p = noPalco(e);
+    g.ponteiros.set(e.pointerId, p);
+    if (!g.alvo) return;
+    const ids = [...g.ponteiros.keys()];
+    if (ids.length === 2) {
+      const ini = ids.map((i) => g.inicio.get(i)!) as [Ponto, Ponto];
+      const agora = ids.map((i) => g.ponteiros.get(i)!) as [Ponto, Ponto];
+      const { escala, rotacao } = gestoDoisDedos(ini, agora, g.base);
+      const meio = (a: [Ponto, Ponto]) => ({ x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 });
+      const m0 = meio(ini);
+      const m1 = meio(agora);
+      mudar(g.alvo, { escala, rotacao, x: g.base.x + m1.x - m0.x, y: g.base.y + m1.y - m0.y });
+      return;
+    }
+    const p0 = g.inicio.get(e.pointerId);
+    if (!p0) return;
+    const dx = p.x - p0.x;
+    const dy = p.y - p0.y;
+    if (!g.movido && Math.hypot(dx, dy) < 12) return;
+    g.movido = true;
+    mudar(g.alvo, { x: g.base.x + dx, y: g.base.y + dy });
+    setLixeira(naLixeira(p.y) ? "ativa" : "visivel");
+  }
+
+  function aoSoltar(e: React.PointerEvent<HTMLDivElement>) {
+    const g = gesto.current;
+    if (!g || !g.ponteiros.has(e.pointerId)) return;
+    const p = noPalco(e);
+    const p0 = g.inicio.get(e.pointerId) ?? p;
+    const eraDois = g.ponteiros.size === 2;
+    g.ponteiros.delete(e.pointerId);
+    if (eraDois) {
+      rebasear(g);
+      return;
+    }
+    gesto.current = null;
+    setLixeira("oculta");
+    const dx = p.x - p0.x;
+    const dy = p.y - p0.y;
+    if (g.alvo) {
+      if (!g.movido) setEditando(g.alvo);
+      else if (naLixeira(p.y)) setTextos((ts) => ts.filter((t) => t.id !== g.alvo));
+      return;
+    }
+    if (Math.abs(dx) > 90 && Math.abs(dx) > Math.abs(dy) * 1.5) trocarFundo(dx < 0 ? 1 : -1);
+    else if (Math.hypot(dx, dy) < 20) novoTexto(p.x, Math.min(p.y, ALTURA * 0.8));
+  }
+
+  function aoCancelar(e: React.PointerEvent<HTMLDivElement>) {
+    gesto.current?.ponteiros.delete(e.pointerId);
+    if (!gesto.current?.ponteiros.size) {
+      gesto.current = null;
+      setLixeira("oculta");
+    }
+  }
+
+  function fechar() {
+    if (window.history.length > 1) router.back();
+    else router.push("/");
+  }
+
+  async function publicar() {
+    setEnviando(true);
+    setErro(null);
+    try {
+      let arquivo: File;
+      try {
+        arquivo = await exportarWebp(fundo, textos);
+      } catch {
+        return setErro("Não consegui montar a imagem do story. Tente de novo.");
+      }
+      if (teste) return setPublicado({ id: "teste", aviso: "" });
+      const r = await fetch("/api/stories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          body: resumoDosTextos(textos, MAX_TEXTO),
+          trackId: null,
+          clipStart: null,
+          image: { contentType: arquivo.type, size: arquivo.size },
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return setErro(typeof j.error === "string" ? j.error : "Não foi possível publicar agora.");
+      let aviso = "";
+      if (j.imageUploadUrl) {
+        const st = await fetch(j.imageUploadUrl, { method: "PUT", headers: { "Content-Type": j.imageContentType }, body: arquivo })
+          .then((x) => x.status)
+          .catch(() => 0);
+        if (st >= 200 && st < 300) await fetch(`/api/stories/${j.storyId}/imagem`, { method: "POST" });
+        else aviso = `A imagem não subiu: ${st ? erroDoBucket(st) : "falha de rede ou limite diário."}`;
+      }
+      setPublicado({ id: j.storyId, aviso });
+    } catch {
+      setErro("Envio interrompido. Tente de novo.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  const vazio = textos.length === 0;
+
+  return (
+    <div className="tema-escuro fixed inset-0 z-[60] flex items-center justify-center bg-night-900 text-white" data-testid="editor-story">
+      <h1 className="sr-only">Novo story</h1>
+      <p aria-live="polite" className="sr-only">
+        Fundo: {fundo.nome}
+      </p>
+      <div
+        ref={palco}
+        data-testid="editor-palco"
+        className="relative aspect-[9/16] max-h-dvh w-[min(100vw,calc(100dvh*9/16))] touch-none overflow-hidden select-none sm:rounded-2xl"
+        style={{ background: cssDoFundo(fundo) }}
+        onPointerDown={aoPressionar}
+        onPointerMove={aoMover}
+        onPointerUp={aoSoltar}
+        onPointerCancel={aoCancelar}
+      >
+        {/* Camada em unidades de exportação (1080 × 1920), reduzida para a tela: o que se vê é o que publica. */}
+        <div className="absolute top-0 left-0 origin-top-left" style={{ width: LARGURA, height: ALTURA, transform: `scale(${k})` }}>
+          {textos.map((t) => {
+            const b = blocos.get(t.id);
+            if (!b || t.id === editando) return null;
+            const passo = b.altura / Math.max(1, b.linhas.length);
+            return (
+              <div
+                key={t.id}
+                className="absolute"
+                style={{ left: t.x, top: t.y, transform: `rotate(${t.rotacao}rad) scale(${t.escala})` }}
+              >
+                <div
+                  data-texto-id={t.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Editar texto: ${t.texto}`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setEditando(t.id);
+                    }
+                  }}
+                  className="absolute cursor-grab rounded-lg outline-offset-8 focus-visible:outline-[6px] focus-visible:outline-white"
+                  style={{ left: -b.largura / 2, top: -b.altura / 2, width: b.largura, height: b.altura, font: b.fonte }}
+                >
+                  {b.linhas.map((l, i) => (
+                    <span
+                      key={i}
+                      aria-hidden="true"
+                      className="absolute whitespace-pre"
+                      style={{
+                        left: l.x + b.largura / 2 - (t.destaque ? PADDING_DESTAQUE.x : 0),
+                        top: l.y + b.altura / 2 - (t.destaque ? PADDING_DESTAQUE.y : 0),
+                        lineHeight: `${passo}px`,
+                        color: t.destaque ? corSobre(t.cor) : t.cor,
+                        background: t.destaque && l.texto ? t.cor : undefined,
+                        padding: t.destaque ? `${PADDING_DESTAQUE.y}px ${PADDING_DESTAQUE.x}px` : undefined,
+                        borderRadius: 14,
+                      }}
+                    >
+                      {l.texto}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {vazio && !editando && !publicado && (
+          <p aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 px-8 text-center text-lg font-semibold text-white/75">
+            Toque para escrever
+            <span className="mt-1 block text-sm font-normal text-white/60">Deslize para trocar o fundo</span>
+          </p>
+        )}
+
+        {/* Pontos dos fundos. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+4.25rem)] flex justify-center gap-1.5">
+          {FUNDOS.map((f, i) => (
+            <span key={f.id} className={`h-1.5 rounded-full bg-white transition-all duration-200 ${i === fundoIdx ? "w-4 opacity-100" : "w-1.5 opacity-45"}`} />
+          ))}
+        </div>
+
+        {/* Topo: fechar e ferramentas. */}
+        {!editando && !publicado && (
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]" onPointerDown={(e) => e.stopPropagation()}>
+            <button type="button" onClick={fechar} aria-label="Fechar" className={botaoTopo}>
+              <X className="size-6" aria-hidden="true" />
+            </button>
+            <div className="flex items-center gap-2">
+              <Link href="/stories/novo?simples=1" aria-label="Foto ou música (formulário simples)" className={botaoTopo}>
+                <ImagePlus className="size-5" aria-hidden="true" />
+              </Link>
+              <button type="button" onClick={() => trocarFundo(1)} aria-label={`Trocar fundo (agora: ${fundo.nome})`} className={botaoTopo}>
+                <Palette className="size-5" aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => novoTexto()} aria-label="Adicionar texto" className={botaoTopo}>
+                <Type className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Lixeira enquanto arrasta um texto. */}
+        {lixeira !== "oculta" && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[14%] items-center justify-center">
+            <span
+              className={`flex size-14 items-center justify-center rounded-full border-2 transition-transform duration-150 motion-reduce:transition-none ${
+                lixeira === "ativa" ? "scale-125 border-white bg-[var(--ds-erro)] text-night-900" : "border-white/80 bg-night-900/50 text-white"
+              }`}
+            >
+              <Trash2 className="size-6" />
+            </span>
+          </div>
+        )}
+
+        {/* Base: publicar. */}
+        {!editando && !publicado && lixeira === "oculta" && (
+          <div className="absolute inset-x-0 bottom-0 flex flex-col items-end gap-2 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]" onPointerDown={(e) => e.stopPropagation()}>
+            {erro && (
+              <div className="w-full rounded-xl bg-night-900/75 p-2">
+                <Mensagem tipo="erro">{erro}</Mensagem>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={publicar}
+              disabled={enviando}
+              className="foco-claro inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-6 font-bold text-sobre-destaque shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-[1.03] disabled:opacity-70 disabled:hover:scale-100"
+            >
+              <Send className="size-5" aria-hidden="true" /> {enviando ? "Publicando…" : "Publicar"}
+            </button>
+          </div>
+        )}
+
+        {atual && <PainelTexto texto={atual} mudar={(p) => mudar(atual.id, p)} concluir={concluirEdicao} fam={fam} />}
+
+        {publicado && (
+          <div role="dialog" aria-modal="true" aria-labelledby="story-publicado" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-night-900/75 p-8 text-center backdrop-blur-sm">
+            <p id="story-publicado" className="text-2xl font-bold">Story publicado</p>
+            {publicado.aviso && <Mensagem>{publicado.aviso}</Mensagem>}
+            {publicado.id !== "teste" && (
+              <Link
+                href={`/story/${publicado.id}`}
+                className="foco-claro inline-flex min-h-12 items-center rounded-full bg-brand px-6 font-bold text-sobre-destaque"
+              >
+                Ver e compartilhar
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setPublicado(null);
+                setTextos([]);
+              }}
+              className="foco-claro min-h-11 px-2 text-white/85 underline underline-offset-4"
+            >
+              Criar outro
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Edição do texto: digitar, estilo, alinhamento, destaque e cor (tamanho, posição e giro são por gesto no palco). */
+function PainelTexto({
+  texto,
+  mudar,
+  concluir,
+  fam,
+}: {
+  texto: TextoStory;
+  mudar: (p: Partial<TextoStory>) => void;
+  concluir: () => void;
+  fam: { sans: string; mono: string } | null;
+}) {
+  const campo = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    campo.current?.focus();
+  }, []);
+  const estilo = estiloDe(texto.estilo);
+  const IconeAlinhar = ICONE_ALINHAR[texto.alinhamento];
+  const proximoEstilo = ESTILOS[(ESTILOS.findIndex((e) => e.id === texto.estilo) + 1) % ESTILOS.length];
+  const proximoAlinhamento = ALINHAMENTOS[(ALINHAMENTOS.indexOf(texto.alinhamento) + 1) % ALINHAMENTOS.length];
+  const familia = fam ? (estilo.mono ? fam.mono : fam.sans) : undefined;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Editar texto"
+      className="absolute inset-0 flex flex-col bg-night-900/60"
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget) concluir();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") concluir();
+      }}
+    >
+      <div className="flex items-center justify-between gap-2 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => mudar({ estilo: proximoEstilo.id })}
+            aria-label={`Letra: ${estilo.nome}. Trocar para ${proximoEstilo.nome}`}
+            className={`${botaoTopo} w-auto px-4 text-sm`}
+            style={{ fontFamily: familia, fontWeight: estilo.peso }}
+          >
+            {estilo.nome}
+          </button>
+          <button
+            type="button"
+            onClick={() => mudar({ alinhamento: proximoAlinhamento })}
+            aria-label={`Alinhamento: ${NOME_ALINHAR[texto.alinhamento]}. Trocar para ${NOME_ALINHAR[proximoAlinhamento]}`}
+            className={botaoTopo}
+          >
+            <IconeAlinhar className="size-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => mudar({ destaque: !texto.destaque })}
+            aria-pressed={texto.destaque}
+            aria-label="Fundo de destaque"
+            className={`${botaoTopo} ${texto.destaque ? "!bg-white !text-night-900" : ""}`}
+          >
+            <Highlighter className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={concluir}
+          className="foco-claro inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 font-bold text-night-900"
+        >
+          <Check className="size-5" aria-hidden="true" /> Pronto
+        </button>
+      </div>
+
+      <div className="flex flex-1 items-center justify-center px-6" onPointerDown={(e) => e.target === e.currentTarget && concluir()}>
+        <textarea
+          ref={campo}
+          value={texto.texto}
+          onChange={(e) => mudar({ texto: e.target.value.slice(0, MAX_TEXTO) })}
+          rows={3}
+          aria-label="Texto do story"
+          placeholder="Escreva…"
+          className="field-sizing-content max-h-[50%] w-full resize-none rounded-lg bg-transparent px-3 py-1 text-[1.75rem] leading-tight placeholder:text-white/55 focus:outline-none focus-visible:outline-2 focus-visible:outline-white/40"
+          style={{
+            fontFamily: familia,
+            fontWeight: estilo.peso,
+            textTransform: estilo.caixaAlta ? "uppercase" : undefined,
+            textAlign: texto.alinhamento,
+            color: texto.destaque ? corSobre(texto.cor) : texto.cor,
+            background: texto.destaque ? texto.cor : undefined,
+          }}
+        />
+      </div>
+
+      <div role="radiogroup" aria-label="Cor do texto" className="flex justify-center gap-3 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+        {CORES_TEXTO.map((c) => (
+          <button
+            key={c.cor}
+            type="button"
+            role="radio"
+            aria-checked={texto.cor === c.cor}
+            aria-label={c.nome}
+            onClick={() => mudar({ cor: c.cor })}
+            className="foco-claro flex size-11 items-center justify-center rounded-full"
+          >
+            <span
+              aria-hidden="true"
+              className={`block size-8 rounded-full border-2 transition-transform duration-150 ${texto.cor === c.cor ? "scale-110 border-white" : "border-white/60"}`}
+              style={{ background: c.cor }}
+            />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
