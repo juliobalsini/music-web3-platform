@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- capa do bucket como fundo ambiente; sem otimizador (cota). */
 
-import { Pause, Play, SkipForward } from "lucide-react";
+import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { useState } from "react";
 
 import { Capa } from "@/components/capa";
@@ -13,6 +13,8 @@ import { capaGerada, formatDuracao, type FaixaListada, type Programa } from "@/l
 
 /** O selo "Ao vivo" só aparece com público de verdade (evita "1 ouvindo"). */
 export const LIMITE_AO_VIVO = 10;
+
+const botaoLado = "foco-claro flex size-14 items-center justify-center rounded-full bg-white/15 transition-colors duration-150 hover:bg-white/25";
 
 const hora = (h: number) => `${String(h % 24).padStart(2, "0")}h`;
 
@@ -88,26 +90,37 @@ export function CartaoNoAr({
         </div>
       </div>
       {tocandoAlgo && <Progresso />}
-      <div className="flex items-center gap-3">
+      {tocandoAlgo ? (
+        <div className="flex items-center justify-center gap-6" role="group" aria-label="Controles">
+          <button type="button" onClick={p.anterior} aria-label="Faixa anterior" className={botaoLado}>
+            <SkipBack className="size-6 fill-white" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            data-testid="play"
+            onClick={p.alternar}
+            disabled={p.estado === "carregando"}
+            aria-label={tocando ? `Pausar ${faixa.title}` : `Tocar ${faixa.title}`}
+            className="foco-claro flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-night-900 shadow-[0_8px_16px_-8px_rgba(232,154,60,0.8)] transition-transform duration-150 active:scale-95 disabled:opacity-70 motion-reduce:transition-none"
+          >
+            {tocando ? <Pause className="size-7 fill-night-900" aria-hidden="true" /> : <Play className="ml-1 size-7 fill-night-900" aria-hidden="true" />}
+          </button>
+          <button type="button" onClick={p.proxima} aria-label="Próxima faixa" className={botaoLado}>
+            <SkipForward className="size-6 fill-white" aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
         <button
           type="button"
           data-testid="play"
-          onClick={() => (tocandoAlgo ? p.alternar() : p.tocar(faixa, fila, continuo))}
-          aria-label={tocando ? `Pausar ${faixa.title}` : `${tocandoAlgo ? "Tocar" : "Ouvir agora"} ${faixa.title}`}
-          className="foco-claro flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-brand to-brand-2 font-bold text-night-900 shadow-[0_8px_16px_-8px_rgba(232,154,60,0.8)]"
+          onClick={() => p.tocar(faixa, fila, continuo)}
+          aria-label={`Ouvir agora ${faixa.title}`}
+          className="foco-claro flex h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-brand to-brand-2 font-bold text-night-900 shadow-[0_8px_16px_-8px_rgba(232,154,60,0.8)]"
         >
-          {tocando ? <Pause className="size-6 fill-night-900" aria-hidden="true" /> : <Play className="ml-0.5 size-6 fill-night-900" aria-hidden="true" />}
-          {tocando ? "Pausar" : tocandoAlgo ? "Tocar" : "Ouvir agora"}
+          <Play className="ml-0.5 size-6 fill-night-900" aria-hidden="true" />
+          Ouvir agora
         </button>
-        <button
-          type="button"
-          onClick={() => (tocandoAlgo ? p.proxima() : p.tocar(aSeguir[0] ?? faixa, fila, continuo))}
-          aria-label="Próxima faixa"
-          className="flex size-14 items-center justify-center rounded-full bg-white/15 hover:bg-white/20"
-        >
-          <SkipForward className="size-5 fill-white" aria-hidden="true" />
-        </button>
-      </div>
+      )}
       {faixa.note && (
         <p className="text-pretty rounded-xl bg-night-900/50 px-3 py-2 text-sm text-white/90">
           <span className="font-semibold text-brand">{faixa.playlister ?? "Playlister"}: </span>

@@ -909,3 +909,15 @@ usa `filter: url(#…)` com `feColorMatrix` (sRGB) e a exportação aplica a mes
 resultado é igual em todo navegador (sem depender de `ctx.filter`, ausente em Safari antigo). Nada da foto original sobe:
 "Publicar" gera o WebP 1080 × 1920 de sempre (compressão no navegador, qualidade cai até 0,35 para ficar ≤ 1,5 MB), pela
 mesma API e upload assinado (servido pelo proxy). Música segue no formulário simples (`?simples=1`, ícone de nota) até a fatia 3.
+
+## 139. Voltar faixa no Player On e no mini player (#258) — 2026-12-02
+
+Uma função pura (`acaoAnterior` em `lib/player/fila.ts`) decide o "anterior" para o player cheio, o Player On, o mini player
+e a tela de bloqueio (Media Session): posição > 3 s reinicia; senão toca a anterior da fila; no início da fila (ou fora
+dela) reinicia. Antes, no início da fila nada acontecia. Player On: com faixa tocando, anterior · play/pause · próxima
+centralizados (56/64 px); parado, só "Ouvir agora". Mini player: mantém play/pause e próxima e ganha o deslize horizontal
+na faixa (≥ 64 px e mais horizontal que vertical; `touch-action: pan-y` preserva a rolagem); a capa acompanha o dedo, exceto
+com "reduzir animações" (do app ou do sistema), quando o gesto vale sem a animação. Deslizar para cima não existia: não criado.
+Junto: o CodeQL marcou 2 alertas altos ("DOM text reinterpreted as HTML") no `<img src>` com o `blob:` da foto do editor
+(#260). Na prática era seguro (endereço do próprio `createObjectURL`), mas o PAT não dispensa alertas: a foto passou a ser
+desenhada em `<canvas>` (prévia ≤ 1440 px, amostras ≤ 96 px) e o endereço temporário é liberado logo após decodificar.

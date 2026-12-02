@@ -1,15 +1,54 @@
 "use client";
 
 import { Pause, Play, SkipForward } from "lucide-react";
+import { useRef, useState } from "react";
 
 import { Capa } from "@/components/capa";
 import { usePlayer, useTempo } from "@/components/player-provider";
+import { acaoDoDeslize } from "@/lib/player/fila";
 
-/** Mini player fixo (acima da navegação inferior), persistente entre páginas. Toque abre o player cheio. */
+/** Reduzir animações (preferência do app ou do sistema): o gesto vale, mas a capa não acompanha o dedo. */
+function movimentoReduzido() {
+  return document.documentElement.dataset.movimento === "reduzido" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * Mini player fixo (acima da navegação inferior), persistente entre páginas. Toque abre o player cheio; deslizar na faixa
+ * para a direita volta (mesma regra do "anterior") e para a esquerda avança, com a capa acompanhando o dedo.
+ */
 export function MiniPlayer() {
-  const { atual, estado, alternar, proxima, abrir } = usePlayer();
+  const { atual, estado, alternar, proxima, anterior, abrir } = usePlayer();
   const { atual: t, duracao } = useTempo();
+  const inicio = useRef<{ id: number; x: number; y: number } | null>(null);
+  const deslizou = useRef(false);
+  const [dx, setDx] = useState(0);
   if (!atual) return null;
+
+  function aoPressionar(e: React.PointerEvent<HTMLButtonElement>) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    inicio.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    deslizou.current = false;
+  }
+  function aoMover(e: React.PointerEvent<HTMLButtonElement>) {
+    const i = inicio.current;
+    if (!i || i.id !== e.pointerId) return;
+    const d = e.clientX - i.x;
+    if (!deslizou.current && Math.abs(d) > 10 && Math.abs(d) > Math.abs(e.clientY - i.y)) {
+      deslizou.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    if (deslizou.current && !movimentoReduzido()) setDx(Math.max(-120, Math.min(120, d)));
+  }
+  function aoSoltar(e: React.PointerEvent<HTMLButtonElement>) {
+    const i = inicio.current;
+    inicio.current = null;
+    setDx(0);
+    if (!i || i.id !== e.pointerId || !deslizou.current) return;
+    const acao = acaoDoDeslize(e.clientX - i.x, e.clientY - i.y);
+    if (acao === "anterior") anterior();
+    else if (acao === "proxima") proxima();
+  }
+
   const tocando = estado === "tocando";
   const apoio = estado === "limite" ? "Limite diário atingido" : estado === "erro" ? "Não foi possível tocar" : atual.artistName;
   const pct = duracao > 0 ? Math.min(100, (t / duracao) * 100) : 0;
@@ -21,14 +60,31 @@ export function MiniPlayer() {
       <div className="flex items-center gap-1 pr-1">
         <button
           type="button"
-          onClick={() => abrir(true)}
+          data-testid="mini-faixa"
+          onClick={() => {
+            // O clique que encerra um deslize não abre o player.
+            if (deslizou.current) deslizou.current = false;
+            else abrir(true);
+          }}
+          onPointerDown={aoPressionar}
+          onPointerMove={aoMover}
+          onPointerUp={aoSoltar}
+          onPointerCancel={() => {
+            inicio.current = null;
+            setDx(0);
+          }}
           aria-label={`Abrir player: ${atual.title}, ${apoio}`}
-          className="flex min-h-14 min-w-0 flex-1 items-center gap-3 p-2 text-left"
+          className="flex min-h-14 min-w-0 flex-1 touch-pan-y items-center gap-3 p-2 text-left select-none"
         >
-          <Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-10" />
-          <span className="min-w-0">
+          <span
+            className={`flex min-w-0 items-center gap-3 ${dx === 0 ? "transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none" : ""}`}
+            style={dx ? { transform: `translateX(${dx}px)`, opacity: 1 - Math.abs(dx) / 240 } : undefined}
+          >
+            <Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-10" />
+            <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">{atual.title}</span>{" "}
             <span className="block truncate text-xs text-tinta/70">{apoio}</span>
+          </span>
           </span>
         </button>
         <button

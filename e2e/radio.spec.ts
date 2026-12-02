@@ -581,3 +581,45 @@ test("Trilhos: próximo card cortado na borda e Ver tudo abre a lista completa",
     await expect(verTudo).toHaveCount(0);
   }
 });
+
+// #258: anterior · play/pause · próxima no Player On e deslizar no mini player (direita = anterior, esquerda = próxima).
+test("Player On e mini player: voltar e avançar faixa por botão e por gesto", async ({ page }) => {
+  await radioCarregada(page);
+  const noAr = page.getByRole("region", { name: "No ar", exact: true });
+  // Parado: só "Ouvir agora".
+  await expect(noAr.getByRole("button", { name: "Faixa anterior" })).toHaveCount(0);
+  await expect(noAr.getByRole("button", { name: "Próxima faixa" })).toHaveCount(0);
+  await noAr.getByTestId("play").click();
+  const mini = page.getByTestId("mini-player");
+  await expect(mini.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 15_000 });
+  const titulo = noAr.getByTestId("titulo-no-ar");
+  const primeira = (await titulo.textContent()) ?? "";
+
+  // Botões de 44 px ou mais, centralizados.
+  for (const n of ["Faixa anterior", "Próxima faixa"]) {
+    const b = (await noAr.getByRole("button", { name: n }).boundingBox())!;
+    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+  }
+  await noAr.getByRole("button", { name: "Próxima faixa" }).click();
+  await expect(titulo).not.toHaveText(primeira);
+  await noAr.getByRole("button", { name: "Faixa anterior" }).click();
+  await expect(titulo).toHaveText(primeira);
+
+  // Gesto no mini player: esquerda avança, direita volta.
+  const faixa = mini.getByTestId("mini-faixa");
+  const arrastar = async (dx: number) => {
+    const c = (await faixa.boundingBox())!;
+    const y = c.y + c.height / 2;
+    const x0 = c.x + c.width / 2;
+    await page.mouse.move(x0, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) await page.mouse.move(x0 + (dx * i) / 8, y);
+    await page.mouse.up();
+  };
+  await arrastar(-120);
+  await expect(titulo).not.toHaveText(primeira);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await arrastar(120);
+  await expect(titulo).toHaveText(primeira);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

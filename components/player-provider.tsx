@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { PlayerCheio } from "@/components/player-cheio";
-import { moverItem, removerDaLista } from "@/lib/player/fila";
+import { acaoAnterior, moverItem, removerDaLista } from "@/lib/player/fila";
 import { capaGerada, type FaixaListada } from "@/lib/radio/rules";
 import { salvarPosicao } from "@/lib/radio/continuar-local";
 import { createUrlCache } from "@/lib/player/url-cache";
@@ -260,9 +260,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const proxima = useCallback(() => void vizinha(1), [vizinha]);
   const anterior = useCallback(() => {
     const el = audio.current;
-    if (el && el.currentTime > 3) el.currentTime = 0;
-    else void vizinha(-1);
-  }, [vizinha]);
+    const { atual: a, fila: f } = refs.current;
+    const acao = acaoAnterior(f, a?.id ?? null, el?.currentTime ?? 0);
+    if (acao.tipo === "tocar") tocar(acao.faixa);
+    else if (el) el.currentTime = 0;
+  }, [tocar]);
 
   const buscar = useCallback((s: number) => {
     const el = audio.current;
