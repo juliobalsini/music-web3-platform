@@ -21,8 +21,12 @@ export type Story = {
   trackId: string | null;
   clipStart: number | null;
   createdAt: string;
-  /** Story de bio automático do artista (virtual, sem linha no banco): foto e gênero principal. */
-  bio?: { foto: string; genero: string | null };
+  /**
+   * Story de bio automático do artista: foto e gênero principal. O `id` é virtual (muda com foto, frase ou faixa, para
+   * voltar a "não visto"); `ref` é o uuid da linha `stories` (bio = true) usada por curtidas, comentários, visualizações e
+   * menu. Sem `ref` (demo, prévia sem banco), o story de bio fica sem essas interações.
+   */
+  bio?: { foto: string; genero: string | null; ref?: string };
 };
 
 export const ativo = (createdAt: string, agora: number) => agora - Date.parse(createdAt) < ATIVO_MS;

@@ -21,7 +21,7 @@ export function LogoCabecalho() {
         }
       }}
     >
-      <Logo className="h-[62px] w-auto" />
+      <Logo className="h-12 w-auto translate-y-px" />
     </Link>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Trilho } from "@/components/ds/interativos";
+import { Prateleira, Trilho } from "@/components/ds/interativos";
 import { Pause, Play } from "lucide-react";
 
 import { Capa } from "@/components/capa";
@@ -12,16 +12,12 @@ export function CarrosselFaixas({ titulo, dica, faixas }: { titulo: string; dica
   const { atual, estado, tocar } = usePlayer();
   if (faixas.length === 0) return null;
   return (
-    <section aria-label={titulo} className="flex flex-col gap-2">
-      <div className="flex flex-col">
-        <h2 className="text-lg font-bold">{titulo}</h2>
-        {dica && <p className="text-sm text-tinta/70">{dica}</p>}
-      </div>
-      <Trilho>
+    <Prateleira titulo={titulo} apoio={dica} total={faixas.length}>
+      <Trilho visiveis={2}>
         {faixas.map((f) => {
           const tocando = atual?.id === f.id && estado === "tocando";
           return (
-            <li key={f.id} className="w-36 shrink-0 snap-start">
+            <li key={f.id} className="snap-start">
               <button
                 type="button"
                 onClick={() => tocar(f, faixas)}
@@ -29,7 +25,7 @@ export function CarrosselFaixas({ titulo, dica, faixas }: { titulo: string; dica
                 className="flex w-full flex-col gap-1.5 rounded-xl text-left"
               >
                 <span className="relative block">
-                  <Capa id={f.id} title={f.title} hasCover={f.hasCover} artista={f.artistName} genero={f.genre} clima={f.mood} className="aspect-square w-full !rounded-xl" />
+                  <Capa id={f.id} title={f.title} hasCover={f.hasCover} className="aspect-square w-full !rounded-xl" />
                   <span aria-hidden="true" className="absolute bottom-2 right-2 flex size-10 items-center justify-center rounded-full bg-brand text-sobre-destaque shadow-lg">
                     {tocando ? <Pause className="size-5 fill-sobre-destaque" /> : <Play className="ml-0.5 size-5 fill-sobre-destaque" />}
                   </span>
@@ -41,6 +37,6 @@ export function CarrosselFaixas({ titulo, dica, faixas }: { titulo: string; dica
           );
         })}
       </Trilho>
-    </section>
+    </Prateleira>
   );
 }

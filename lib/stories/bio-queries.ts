@@ -47,6 +47,33 @@ async function ocultos(ids: string[]): Promise<Set<string>> {
 }
 
 /**
+ * Linha `stories` (bio = true) de cada artista, criada pelo servidor quando falta (uma por artista, índice único).
+ * Devolve autor → { id, hidden }. Falha (sem service_role, migration ausente) → mapa vazio: bio sem interações.
+ */
+async function linhasDeBio(ids: string[]): Promise<Map<string, { id: string; hidden: boolean }>> {
+  const r = new Map<string, { id: string; hidden: boolean }>();
+  if (ids.length === 0) return r;
+  try {
+    const admin = createAdminClient();
+    const ler = async () => {
+      const { data, error } = await admin.from("stories").select("id,author_id,hidden").eq("bio", true).in("author_id", ids);
+      if (error) throw new Error(error.message);
+      for (const l of (data ?? []) as { id: string; author_id: string; hidden: boolean }[]) r.set(l.author_id, { id: l.id, hidden: l.hidden });
+    };
+    await ler();
+    const faltam = ids.filter((id) => !r.has(id));
+    if (faltam.length > 0) {
+      // Corrida com outra requisição: o índice único recusa a duplicata e a releitura acha a linha criada.
+      await admin.from("stories").insert(faltam.map((author_id) => ({ author_id, bio: true })));
+      await ler();
+    }
+  } catch {
+    /* sem service_role ou coluna ainda não aplicada */
+  }
+  return r;
+}
+
+/**
  * Stories de bio de todos os artistas com faixas publicadas no catálogo. Derivados a cada leitura (nada é gravado):
  * mudou foto, frase ou faixa mais ouvida → story novo. Falha → lista vazia (a Home nunca quebra por isso).
  */
@@ -64,8 +91,22 @@ export const carregarBios = cache(async (faixas: FaixaListada[]): Promise<Story[
     ...demo.map((id) => ({ id, nome: nomes.get(id) ?? null, foto: PERFIS_DEMO[id].foto, bio: PERFIS_DEMO[id].bio, oculto: false })),
   ];
   const lista = faixas.map((f) => ({ id: f.id, artistId: f.artistId, genre: f.genre, plays: f.plays, createdAt: f.createdAt }));
-  return storiesDeBio(perfis, lista, (g) => rotuloGenero(g) ?? null);
+  const bios = storiesDeBio(perfis, lista, (g) => rotuloGenero(g) ?? null);
+  const linhasBio = await linhasDeBio(bios.map((s) => s.authorId).filter((id) => !(id in PERFIS_DEMO)));
+  // Muito denunciado (3 denúncias ocultam a linha): sai do ar como os outros stories.
+  return bios
+    .filter((s) => !linhasBio.get(s.authorId)?.hidden)
+    .map((s) => {
+      const ref = linhasBio.get(s.authorId)?.id;
+      return ref && s.bio ? { ...s, bio: { ...s.bio, ref } } : s;
+    });
 });
+
+/** Story de bio pelo uuid da linha (página e cartão de compartilhar), com o id trocado pelo uuid. */
+export async function storyDeBioPorRef(ref: string, faixas: FaixaListada[]): Promise<Story | null> {
+  const s = (await carregarBios(faixas)).find((b) => b.bio?.ref === ref);
+  return s ? { ...s, id: ref } : null;
+}
 
 /** Fotos públicas (validadas por `fotoSegura`) de alguns perfis, para listas curtas. Falha → mapa vazio. */
 export async function fotosDePerfis(ids: string[]): Promise<Map<string, string>> {

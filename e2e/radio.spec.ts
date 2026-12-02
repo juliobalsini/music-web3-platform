@@ -253,7 +253,7 @@ test("capas geradas são distintas entre faixas", async ({ page }) => {
   const lista = page.getByRole("list", { name: "Todas as faixas" });
   await expect(lista.getByRole("button").first()).toBeVisible({ timeout: 20_000 });
   const sig = await lista.locator('[data-testid="capa-gerada"]').evaluateAll((els) =>
-    els.map((e) => `${e.getAttribute("data-glifo")}|${e.getAttribute("data-textura")}|${e.getAttribute("src")}`),
+    els.map((e) => `${e.getAttribute("data-glifo")}|${e.getAttribute("data-textura")}|${e.innerHTML.match(/stop-color="([^"]+)"/)?.[1]}`),
   );
   expect(new Set(sig).size).toBeGreaterThanOrEqual(5);
 });
@@ -264,7 +264,7 @@ test("Explorar: recomendações, carrosséis, artistas, gêneros e climas naveg�
     await expect(page.getByRole("region", { name: n, exact: true })).toBeVisible({ timeout: 20_000 });
   }
   // Recomendação toca com um toque.
-  await page.getByRole("region", { name: "Para você", exact: true }).getByRole("button").first().click();
+  await page.getByRole("region", { name: "Para você", exact: true }).getByRole("listitem").first().getByRole("button").click();
   await expect(page.getByTestId("mini-player").getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 15_000 });
   // Gênero vira uma lista de faixas.
   await page.getByRole("region", { name: "Gêneros", exact: true }).getByRole("link").first().click();
@@ -557,4 +557,27 @@ test("Login contextual: Criar playlist abre o painel inferior (Google primeiro) 
   await page.keyboard.press("Escape");
   await expect(painel).toBeHidden();
   await expect(page).toHaveURL("/");
+});
+
+test("Trilhos: próximo card cortado na borda e Ver tudo abre a lista completa", async ({ page }) => {
+  await page.goto("/explorar");
+  const secao = page.getByRole("region", { name: "Para você", exact: true });
+  await expect(secao).toBeVisible({ timeout: 20_000 });
+  const lista = secao.getByRole("list");
+  const itens = lista.getByRole("listitem");
+  const [caixa, terceiro] = await Promise.all([lista.boundingBox(), itens.nth(2).boundingBox()]);
+  // Sem barra visível; o terceiro card começa dentro da área visível e termina fora dela (cortado na borda).
+  expect(terceiro!.x).toBeLessThan(caixa!.x + caixa!.width);
+  expect(terceiro!.x + terceiro!.width).toBeGreaterThan(caixa!.x + caixa!.width);
+  const total = await itens.count();
+  const verTudo = secao.getByRole("button", { name: "Ver tudo" });
+  if (total > 8) {
+    await verTudo.click();
+    await expect(secao.getByRole("button", { name: "Ver menos" })).toHaveAttribute("aria-expanded", "true");
+    // Em grade, todos os cards cabem na largura da tela.
+    const ultimo = await itens.last().boundingBox();
+    expect(ultimo!.x + ultimo!.width).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
+  } else {
+    await expect(verTudo).toHaveCount(0);
+  }
 });

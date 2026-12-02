@@ -148,7 +148,7 @@ function hash(texto: string): number {
   return h >>> 0;
 }
 
-export const GLIFOS = ["onda", "disco", "estrela", "triangulo", "arco", "losango"] as const;
+export const GLIFOS = ["nota", "colcheias", "equalizador", "vinil", "fone", "microfone", "onda", "clave"] as const;
 export type Glifo = (typeof GLIFOS)[number];
 export const TEXTURAS = ["linhas", "pontos", "diagonais", "ondas"] as const;
 export type Textura = (typeof TEXTURAS)[number];

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { capaSvgInterno } from "../lib/radio/capa-svg.ts";
 
 import {
   rankingPlaylistsPorEscutas,
@@ -7,6 +8,7 @@ import {
   lerBusca,
   normalizarBusca,
   capaGerada,
+  GLIFOS,
   fluxoRadio,
   menosOuvidas,
   descobertas,
@@ -116,6 +118,21 @@ describe("capaGerada", () => {
     assert.match(c.cor, /^hsl\(/);
     assert.ok(c.aneis >= 0 && c.aneis <= 4);
   });
+  it("usa só os 8 ícones musicais e a capa não leva texto", () => {
+    assert.deepEqual([...GLIFOS], ["nota", "colcheias", "equalizador", "vinil", "fone", "microfone", "onda", "clave"]);
+    const vistos = new Set(Array.from({ length: 200 }, (_, i) => capaGerada(`faixa ${i}`).glifo));
+    assert.equal(vistos.size, 8);
+    for (const t of ["Aurora", "Faróis", "Vitrola azul"]) assert.ok(!capaSvgInterno(t).includes("<text"));
+  });
+  it("só nota, colcheias e vinil giram, no máximo ±20°", () => {
+    for (let i = 0; i < 200; i++) {
+      const t = `faixa ${i}`;
+      const m = capaSvgInterno(t).match(/translate\(50 50\) rotate\((-?\d+)\)/);
+      const g = capaGerada(t).glifo;
+      assert.ok(Math.abs(Number(m![1])) <= 20);
+      if (!["nota", "colcheias", "vinil"].includes(g)) assert.equal(Number(m![1]), 0);
+    }
+  });
 });
 
 import { progressoMeta, resumirMinhaRadio } from "../lib/radio/minha.ts";
@@ -220,31 +237,5 @@ describe("fallbacks e fluxo da Rádio radioOn", () => {
   it("giro muda a partida; vazio dá vazio", () => {
     assert.notEqual(fluxoRadio(base, 1)[0].id, fluxoRadio(base, 0)[0].id);
     assert.deepEqual(fluxoRadio([]), []);
-  });
-});
-
-import { capaSvgInterno, layoutCapa, paletaCapa, quebrar } from "../lib/radio/capa-svg.ts";
-
-describe("capa v2", () => {
-  it("escapa texto do usuário e é determinística", () => {
-    const svg = capaSvgInterno('<script>alert("x")</script> & cia', "t", { artista: "<b>Eu</b>" });
-    assert.ok(!svg.includes("<script>") && !svg.includes("<b>"));
-    assert.ok(svg.includes("&lt;script&gt;"));
-    assert.equal(svg, capaSvgInterno('<script>alert("x")</script> & cia', "t", { artista: "<b>Eu</b>" }));
-  });
-  it("miniatura só tem a inicial", () => {
-    const svg = capaSvgInterno("Aurora Boreal", "m", { artista: "Lia", mini: true });
-    assert.ok(svg.includes(">A</text>") && !svg.includes("Boreal") && !svg.includes("LIA"));
-  });
-  it("paleta por gênero, clima e neutra; layouts variam", () => {
-    assert.notDeepEqual(paletaCapa("rock"), paletaCapa("jazz"));
-    assert.deepEqual(paletaCapa("outro", "chuva"), paletaCapa(null, "chuva"));
-    assert.deepEqual(paletaCapa(null, null), paletaCapa("outro", null));
-    const ls = new Set(["Aurora", "Faróis", "Ondas curtas", "Vitrola azul", "Porto sem pressa", "Sinal âmbar", "Maré", "Cais"].map(layoutCapa));
-    assert.ok(ls.size >= 3);
-  });
-  it("quebra títulos longos em poucas linhas", () => {
-    const l = quebrar("Uma canção extremamente comprida para caber numa capa pequena", 14, 3);
-    assert.ok(l.length <= 3 && l.every((x) => x.length <= 14));
   });
 });

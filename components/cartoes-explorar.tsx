@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Trilho } from "@/components/ds/interativos";
+import { Prateleira, Trilho } from "@/components/ds/interativos";
 import { capaGerada } from "@/lib/radio/rules";
 
 export type ItemCartao = { id: string; rotulo: string; href: string; detalhe?: string };
@@ -33,11 +33,10 @@ export function CartoesColoridos({ titulo, itens }: { titulo: string; itens: Ite
 export function Artistas({ lista }: { lista: { id: string; nome: string; faixas: number }[] }) {
   if (lista.length === 0) return null;
   return (
-    <section aria-label="Artistas" className="flex flex-col gap-2">
-      <h2 className="text-lg font-bold">Artistas</h2>
-      <Trilho>
+    <Prateleira titulo="Artistas" total={lista.length}>
+      <Trilho visiveis={4}>
         {lista.map((a) => (
-          <li key={a.id} className="w-20 shrink-0">
+          <li key={a.id}>
             <Link href={`/perfil/${a.id}`} className="flex flex-col items-center gap-1 rounded-lg py-1 text-center">
               <span
                 aria-hidden="true"
@@ -52,6 +51,6 @@ export function Artistas({ lista }: { lista: { id: string; nome: string; faixas:
           </li>
         ))}
       </Trilho>
-    </section>
+    </Prateleira>
   );
 }

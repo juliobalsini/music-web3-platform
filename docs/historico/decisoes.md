@@ -877,3 +877,12 @@ mudar o ajuste. Personalizados (até 3, nome único; mesmo nome substitui) e a c
 deixa o E2E exercitar o EQ de verdade. Sem CORS (B2 direto), o painel avisa e a faixa toca sem EQ. O painel é carregado
 só na 1ª abertura (`next/dynamic`). Configurações › Som fica só com "Abrir equalizador" e "Normalizar volume"; se nada
 estiver tocando, o painel toca um trecho da faixa "No ar".
+
+## 136. Story de bio com interações (2026-12-02)
+
+O story de bio era virtual (id `bio-<artista>-<hash>`, sem linha no banco), e todas as tabelas de interação têm FK para
+`stories(id)` e as rotas exigem uuid. Opção escolhida (mais segura e aditiva): coluna `stories.bio boolean` (nula ou
+true) e índice único parcial `(author_id) where bio`. O servidor (service_role) cria a linha quando o artista tem story de
+bio; o id virtual segue como chave de "visto" (muda quando foto/bio/faixa mudam) e a linha dá o uuid das interações.
+Sem policy nova: curtidas e visualizações valem para sessão anônima, comentários só com conta (como nos outros stories).
+Fatiado: migration primeiro (PR próprio), código depois. Listagens de posts filtram `bio is null`.

@@ -4,7 +4,8 @@
 import { Cog, FileText, FolderOpen, LogIn, LogOut, Menu, ShieldCheck, Star, Upload, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 import { entrarComGoogle, sair } from "@/app/login/actions";
 import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
@@ -16,9 +17,13 @@ import type { ResumoConta } from "@/lib/session";
 
 const item = "foco-claro flex min-h-12 items-center gap-3 rounded-lg px-3 text-base font-semibold hover:bg-tinta/10";
 
+const semInscricao = () => () => {};
+
 /** Menu ☰ e gaveta lateral (desliza da direita; fecha com toque fora, deslize para a direita, Esc ou ao navegar). */
 export function MenuGaveta({ conta }: { conta: ResumoConta }) {
   const [aberta, setAberta] = useState(false);
+  // A gaveta vai para o <body>: o topo sticky com desfoque criaria um bloco de contenção para o `fixed`.
+  const noCliente = useSyncExternalStore(semInscricao, () => true, () => false);
   const caminho = usePathname();
   const inicioX = useRef<number | null>(null);
   const [anterior, setAnterior] = useState(caminho);
@@ -51,9 +56,10 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
         data-testid="menu-abrir"
         className="foco-claro flex size-11 items-center justify-center rounded-full hover:bg-tinta/10"
       >
-        <Menu className="size-7" aria-hidden="true" />
+        <Menu className="size-6" aria-hidden="true" />
       </button>
 
+      {noCliente && createPortal(
       <div className={`fixed inset-0 z-50 ${aberta ? "" : "pointer-events-none"}`} aria-hidden={!aberta}>
         <button
           type="button"
@@ -73,7 +79,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
             if (inicioX.current !== null && e.changedTouches[0].clientX - inicioX.current > 70) setAberta(false);
             inicioX.current = null;
           }}
-          className={`absolute inset-y-0 right-0 flex w-[min(20rem,88vw)] flex-col gap-4 overflow-y-auto bg-fundo-2 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl transition-transform duration-200 ease-out ${aberta ? "translate-x-0" : "translate-x-full"}`}
+          className={`absolute inset-y-0 right-0 flex w-[min(20rem,88vw)] flex-col gap-4 overflow-y-auto overscroll-contain bg-fundo-2 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl transition-transform duration-200 ease-out ${aberta ? "translate-x-0" : "translate-x-full"}`}
         >
           <div className="flex justify-end">
             <button type="button" onClick={() => setAberta(false)} aria-label="Fechar" className="foco-claro flex size-11 items-center justify-center rounded-full hover:bg-tinta/10">
@@ -140,7 +146,9 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
             )}
           </nav>
         </aside>
-      </div>
+      </div>,
+      document.body,
+      )}
     </>
   );
 }

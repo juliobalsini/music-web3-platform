@@ -95,6 +95,7 @@ describe("rotas de servidor recusam anônimos", () => {
       "app/seguindo/actions.ts", // getSessionRole (anônimo = null) + RLS restritiva de follows
       "app/ajustes/actions.ts", // cada ação começa com getSessionRole (anônimo = null); o dono vem da sessão
       "lib/preferencias/conta.ts", // só chamada de app/ajustes/actions.ts, depois de getSessionRole; filtra pelo dono
+      "lib/stories/bio-queries.ts", // só insere a linha de bio (author_id, bio = true) de artistas elegíveis derivados do catálogo no servidor; nenhum dado do cliente
       "lib/envios/apagar.ts", // só chamada de app/meus-envios/actions.ts e app/playlist/actions.ts, depois de getSessionRole; filtra pelo dono
     ]);
     const achados = ["app", "lib", "components"]

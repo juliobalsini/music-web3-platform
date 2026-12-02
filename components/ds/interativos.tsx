@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, CircleHelp, Ellipsis, X, type LucideIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { createContext, use, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from "react";
 
 /**
  * Abas segmentadas (controladas) com indicador que desliza até a aba ativa. Teclas ← → movem a seleção; alvo mínimo
@@ -226,16 +226,64 @@ export function Interruptor({
   );
 }
 
+/** Estado da Prateleira para o Trilho dentro dela: lista aberta em grade ("Ver tudo") e id da lista. */
+const PrateleiraCtx = createContext<{ aberta: boolean; idLista: string; idTitulo: string } | null>(null);
+
+/** Acima disso a Prateleira oferece "Ver tudo". */
+export const LIMITE_TRILHO = 8;
+
+/**
+ * Prateleira: seção com título (e apoio opcional) e um Trilho. Com mais de 8 itens, "Ver tudo" ao lado do título abre a
+ * lista completa em grade, no lugar (sem nova página); "Ver menos" volta ao trilho.
+ */
+export function Prateleira({
+  titulo,
+  apoio,
+  total,
+  children,
+  ...resto
+}: { titulo: ReactNode; apoio?: ReactNode; total: number } & Omit<ComponentPropsWithoutRef<"section">, "title">) {
+  const [aberta, setAberta] = useState(false);
+  const idTitulo = useId();
+  const idLista = useId();
+  return (
+    <section aria-labelledby={idTitulo} {...resto} className={`flex flex-col gap-2 ${resto.className ?? ""}`}>
+      <div className="flex items-end justify-between gap-3">
+        <div className="flex min-w-0 flex-col">
+          <h2 id={idTitulo} className="text-lg font-bold">{titulo}</h2>
+          {apoio && <p className="text-sm text-[var(--ds-texto-2)]">{apoio}</p>}
+        </div>
+        {total > LIMITE_TRILHO && (
+          <button
+            type="button"
+            aria-expanded={aberta}
+            aria-controls={idLista}
+            onClick={() => setAberta((a) => !a)}
+            className="foco-claro -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-full px-2 text-sm font-semibold text-brand hover:underline"
+          >
+            {aberta ? "Ver menos" : "Ver tudo"}
+          </button>
+        )}
+      </div>
+      <PrateleiraCtx value={{ aberta, idLista, idTitulo }}>{children}</PrateleiraCtx>
+    </section>
+  );
+}
+
 /**
  * Trilho: lista horizontal de cards. Sem barra de rolagem visível (toque, mouse, teclado e setas seguem funcionando),
  * encaixe suave (scroll-snap), margem alinhada à página e setas discretas no desktop, ocultas no início/fim.
+ * `visiveis`: quantos cards inteiros cabem; a largura sai da tela, e o próximo aparece cortado (~20%) na borda.
+ * Dentro de uma Prateleira aberta ("Ver tudo"), vira grade com todos os itens.
  */
-export function Trilho({ children, className = "", ...resto }: ComponentPropsWithoutRef<"ul">) {
+export function Trilho({ children, className = "", visiveis, style, ...resto }: ComponentPropsWithoutRef<"ul"> & { visiveis?: number }) {
+  const prateleira = use(PrateleiraCtx);
   const ref = useRef<HTMLUListElement>(null);
   const [pode, setPode] = useState({ esq: false, dir: false });
+  const aberta = prateleira?.aberta ?? false;
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || aberta) return;
     const medir = () => setPode({ esq: el.scrollLeft > 4, dir: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
     medir();
     el.addEventListener("scroll", medir, { passive: true });
@@ -245,16 +293,31 @@ export function Trilho({ children, className = "", ...resto }: ComponentPropsWit
       el.removeEventListener("scroll", medir);
       ro.disconnect();
     };
-  }, []);
+  }, [aberta]);
+  // Lista rolável e focável: rótulo vem do título da Prateleira (a menos que o uso traga o seu).
+  const rotulo = resto["aria-label"] || resto["aria-labelledby"] ? {} : { "aria-labelledby": prateleira?.idTitulo };
+  const n = visiveis ? ({ "--trilho-n": visiveis } as CSSProperties) : undefined;
+  if (aberta) {
+    // Grade com uma coluna a mais que o trilho (cards menores); sem `visiveis`, os itens mantêm a largura e quebram linha.
+    const grade = visiveis ? { gridTemplateColumns: `repeat(${visiveis + 1}, minmax(0, 1fr))` } : undefined;
+    return (
+      <ul id={prateleira?.idLista} {...rotulo} {...resto} style={{ ...style, ...grade }} className={`${visiveis ? "grid" : "flex flex-wrap"} gap-3 pb-1 ${className}`}>
+        {children}
+      </ul>
+    );
+  }
   const mover = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: "smooth" });
   const seta = "foco-claro absolute top-1/3 z-10 hidden size-9 items-center justify-center rounded-full bg-[var(--ds-fundo)]/85 text-[var(--ds-texto)] shadow-md backdrop-blur-sm [@media(hover:hover)]:flex";
   return (
     <div className="group/trilho relative">
       <ul
         ref={ref}
+        id={prateleira?.idLista}
         tabIndex={0}
+        {...rotulo}
         {...resto}
-        className={`trilho -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 ${className}`}
+        style={{ ...style, ...n }}
+        className={`trilho ${visiveis ? "trilho-n" : ""} -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 ${className}`}
       >
         {children}
       </ul>
