@@ -253,7 +253,7 @@ test("capas geradas são distintas entre faixas", async ({ page }) => {
   const lista = page.getByRole("list", { name: "Todas as faixas" });
   await expect(lista.getByRole("button").first()).toBeVisible({ timeout: 20_000 });
   const sig = await lista.locator('[data-testid="capa-gerada"]').evaluateAll((els) =>
-    els.map((e) => `${e.getAttribute("data-glifo")}|${e.getAttribute("data-textura")}|${e.innerHTML.match(/stop-color="([^"]+)"/)?.[1]}`),
+    els.map((e) => `${e.getAttribute("data-glifo")}|${e.getAttribute("data-textura")}|${e.getAttribute("src")}`),
   );
   expect(new Set(sig).size).toBeGreaterThanOrEqual(5);
 });

@@ -67,7 +67,7 @@ export function ListaFaixas({
                   )}
                 </span>
               )}
-              <Capa id={f.id} title={f.title} hasCover={f.hasCover} className="size-12" />
+              <Capa id={f.id} title={f.title} hasCover={f.hasCover} artista={f.artistName} genero={f.genre} clima={f.mood} className="size-12" />
               <span className="min-w-0 flex-1">
                 <span className={`flex items-center gap-2 truncate font-semibold ${naFila ? "text-brand" : ""}`}>
                   <span className="truncate">{f.title}</span>
