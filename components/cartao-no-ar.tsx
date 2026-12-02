@@ -75,7 +75,7 @@ export function CartaoNoAr({
         )}
       </div>
       <div key={faixa.id} className="ds-subir flex items-end gap-4">
-        <Capa id={faixa.id} title={faixa.title} hasCover={faixa.hasCover} artista={faixa.artistName} genero={faixa.genre} clima={faixa.mood} className="size-36 !rounded-2xl shadow-[0_12px_24px_-10px_rgba(0,0,0,0.7)]" />
+        <Capa id={faixa.id} title={faixa.title} hasCover={faixa.hasCover} className="size-36 !rounded-2xl shadow-[0_12px_24px_-10px_rgba(0,0,0,0.7)]" />
         <div className="min-w-0 flex-1 pb-1">
           <p className="flex items-start gap-2 text-2xl font-bold leading-tight text-balance">
             <span data-testid="titulo-no-ar" className="line-clamp-3 min-w-0 break-words">{faixa.title}</span>
@@ -133,7 +133,7 @@ export function CartaoNoAr({
                   aria-label={`Pular para ${f.title}, ${f.artistName}, ${formatDuracao(f.durationSec)}`}
                   className="flex min-h-14 w-full items-center gap-3 rounded-xl px-1 py-1.5 text-left hover:bg-white/10"
                 >
-                  <Capa id={f.id} title={f.title} hasCover={f.hasCover} artista={f.artistName} genero={f.genre} clima={f.mood} className="size-11" />
+                  <Capa id={f.id} title={f.title} hasCover={f.hasCover} className="size-11" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{f.title}</span>{" "}
                     <span className="block truncate text-xs text-white/75">{f.artistName}</span>

@@ -135,7 +135,7 @@ export function PlayerCheio() {
             animationPlayState: tocando ? "running" : "paused",
           }}
         >
-          <Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} artista={atual.artistName} genero={atual.genre} clima={atual.mood} redonda className="absolute inset-[11%] size-[78%] ring-2 ring-black/40" />
+          <Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} redonda className="absolute inset-[11%] size-[78%] ring-2 ring-black/40" />
           <span className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-night-900 ring-2 ring-black/50" />
         </div>
 
