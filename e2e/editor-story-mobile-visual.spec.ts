@@ -127,6 +127,7 @@ test("Editor de story: foto da galeria com filtros, arrastar e publicar", async 
   await page.getByRole("radio", { name: "Quente" }).click();
   await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByText("Story publicado")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("region", { name: "Compartilhar" }).getByRole("button", { name: "Fechar painel" }).click();
   await page.getByRole("button", { name: "Criar outro" }).click();
   await expect(img).toHaveCount(0);
 });
@@ -181,7 +182,50 @@ test("Editor de story: figurinha de música com trecho, estilos e cor da capa", 
   // Publicar (modo de teste) com a figurinha desenhada na imagem.
   await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByText("Story publicado")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("region", { name: "Compartilhar" }).getByRole("button", { name: "Fechar painel" }).click();
   await page.getByRole("button", { name: "Criar outro" }).click();
   await expect(figurinha).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Adicionar música" })).toBeVisible();
+});
+
+// #249 fatia 4: figurinhas da marca (as dos comentários) e o painel de compartilhar ao publicar.
+test("Editor de story: figurinhas da marca e compartilhar ao publicar", async ({ page, context, baseURL }, testInfo) => {
+  test.setTimeout(90_000);
+  await context.addCookies([{ name: "radioon_demo_perfil", value: "1", url: baseURL! }]);
+  await page.goto("/stories/novo");
+  const editor = page.locator('[data-testid=editor-story][data-pronto="1"]');
+  await expect(editor).toBeVisible({ timeout: 20_000 });
+
+  await page.getByRole("button", { name: "Adicionar figurinha" }).click();
+  const folha = page.getByRole("region", { name: "Figurinhas" });
+  await expect(folha.getByRole("button")).toContainText(["No repeat", "Que solo", "Hino", "Arrepiou"]);
+  await folha.getByRole("button", { name: "Hino" }).click();
+  const selo = page.getByRole("button", { name: /^Figurinha: Hino/ });
+  await expect(selo).toBeVisible();
+  await expect(folha).toHaveCount(0);
+
+  // Tocar alterna contorno/cheio; arrastar move.
+  const c = (await selo.boundingBox())!;
+  await page.mouse.click(c.x + c.width / 2, c.y + c.height / 2);
+  await expect(selo).toHaveAttribute("aria-label", /cheia/);
+  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2 + i * 15);
+  await page.mouse.up();
+  expect((await selo.boundingBox())!.y - c.y).toBeGreaterThan(60);
+  await foto(page, "editor-09-figurinha", testInfo);
+
+  // Publicar abre o compartilhar (Instagram com o cartão 9:16).
+  await page.getByRole("button", { name: "Publicar" }).click();
+  const painel = page.getByRole("region", { name: "Compartilhar" });
+  await expect(painel).toBeVisible({ timeout: 20_000 });
+  await expect(painel.getByRole("button", { name: "Instagram" })).toBeVisible();
+  await foto(page, "editor-10-compartilhar", testInfo);
+  await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).include("[data-testid=editor-story]").analyze().then((r) => {
+    expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+  });
+  await painel.getByRole("button", { name: "Fechar painel" }).click();
+  await expect(page.getByText("Story publicado")).toBeVisible();
+  await page.getByRole("button", { name: "Criar outro" }).click();
+  await expect(selo).toHaveCount(0);
 });

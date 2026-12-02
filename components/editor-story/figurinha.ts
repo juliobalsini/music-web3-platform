@@ -1,4 +1,15 @@
-import { corMedia, escurecer, tamanhoFigurinha, truncar, type EstiloFigurinha, type FaixaDoEditor } from "@/lib/stories/editor";
+import {
+  BORDA_SELO,
+  corMedia,
+  escurecer,
+  TAMANHO_SELO,
+  tamanhoFigurinha,
+  tamanhoSelo,
+  truncar,
+  type EstiloFigurinha,
+  type FaixaDoEditor,
+  type SeloStory,
+} from "@/lib/stories/editor";
 import { capaGerada } from "@/lib/radio/rules";
 
 /**
@@ -175,5 +186,29 @@ export function desenharFigurinha(
       ctx.fillText(artista, 0, topo + alt * 0.7);
     }
   }
+  ctx.restore();
+}
+
+/** Fonte dos selos da marca (mesmo peso na tela e no canvas). */
+export const fonteSelo = (sans: string) => `900 ${TAMANHO_SELO}px ${sans}`;
+
+/** Selo da marca (como nos comentários): pílula âmbar, contorno ou cheia, centrada em (0, 0). */
+export function desenharSelo(ctx: CanvasRenderingContext2D, selo: Pick<SeloStory, "texto" | "variante">, sans: string) {
+  ctx.save();
+  ctx.font = fonteSelo(sans);
+  const { largura: W, altura: H } = tamanhoSelo(ctx.measureText(selo.texto).width);
+  ctx.beginPath();
+  ctx.roundRect(-W / 2, -H / 2, W, H, H / 2);
+  ctx.fillStyle = selo.variante === "cheio" ? AMBAR : "rgba(0,17,42,0.85)";
+  ctx.fill();
+  if (selo.variante === "contorno") {
+    ctx.lineWidth = BORDA_SELO;
+    ctx.strokeStyle = AMBAR;
+    ctx.stroke();
+  }
+  ctx.fillStyle = selo.variante === "cheio" ? MARINHO : AMBAR;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(selo.texto, 0, 4);
   ctx.restore();
 }

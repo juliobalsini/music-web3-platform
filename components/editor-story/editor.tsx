@@ -1,10 +1,11 @@
 "use client";
 
-import { AlignCenter, AlignLeft, AlignRight, Check, Highlighter, ImagePlus, Music, Palette, Send, Trash2, Type, X } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Check, Highlighter, ImagePlus, Music, Palette, Send, Sticker, Trash2, Type, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Folha, PainelCompartilharAlvo } from "@/components/story-paineis";
 import { Mensagem } from "@/components/ui";
 import { erroDoBucket } from "@/lib/storage/messages";
 import {
@@ -29,27 +30,33 @@ import {
   montarBloco,
   NOME_ESTILO_FIGURINHA,
   naLixeira,
+  outraVariante,
   PADDING_DESTAQUE,
   proximoEstiloFigurinha,
   resumoDosTextos,
+  seloNovo,
+  tamanhoSelo,
   tamanhoFigurinha,
   textoExibido,
   type FaixaDoEditor,
   type FigurinhaMusica,
   type FiltroId,
   type FotoStory,
+  type SeloStory,
   type TextoStory,
 } from "@/lib/stories/editor";
+import { FIGURINHAS } from "@/lib/stories/moderacao";
 import { MAX_TEXTO } from "@/lib/stories/rules";
 
 import { carregarFontes, exportarWebp, familias, medirCom } from "./exportar";
-import { carregarCapa, desenharFigurinha, type CapaCarregada, type ParteFigurinha } from "./figurinha";
+import { carregarCapa, desenharFigurinha, desenharSelo, fonteSelo, type CapaCarregada, type ParteFigurinha } from "./figurinha";
 import { SeletorMusica } from "./seletor-musica";
 
 type Ponto = { x: number; y: number };
 /** Alvo do gesto: id de um texto ou a foto. */
 const FOTO = "foto";
 const MUSICA = "musica";
+const SELO = "selo:";
 type FotoNoEditor = FotoStory & { imagem: HTMLImageElement };
 type Gesto = {
   alvo: string | null;
@@ -111,6 +118,37 @@ function FotoCanvas({ imagem, lado, ...props }: { imagem: HTMLImageElement; lado
     ctx.drawImage(imagem, 0, 0, c.width, c.height);
   }, [imagem, lado]);
   return <canvas ref={ref} {...props} />;
+}
+
+/** Selo da marca na tela: o mesmo desenho do canvas de exportação. Tocar alterna contorno/cheio. */
+function SeloNaTela({ selo, sans, onKeyDown }: { selo: SeloStory; sans: string; onKeyDown: (e: React.KeyboardEvent) => void }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const { largura, altura } = tamanhoSelo(medirCom(fonteSelo(sans))(selo.texto));
+  const { texto, variante } = selo;
+  useEffect(() => {
+    const c = ref.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx) return;
+    c.width = largura + 16;
+    c.height = altura + 16;
+    ctx.translate(c.width / 2, c.height / 2);
+    desenharSelo(ctx, { texto, variante }, sans);
+  }, [texto, variante, sans, largura, altura]);
+  return (
+    <div className="absolute" style={{ left: selo.x, top: selo.y, transform: `rotate(${selo.rotacao}rad) scale(${selo.escala})` }}>
+      <div
+        data-selo-id={selo.id}
+        role="button"
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        aria-label={`Figurinha: ${selo.texto}${selo.variante === "cheio" ? ", cheia" : ""}; tocar troca o estilo`}
+        className="absolute cursor-grab rounded-full outline-offset-8 focus-visible:outline-[6px] focus-visible:outline-white"
+        style={{ left: -largura / 2, top: -altura / 2, width: largura, height: altura }}
+      >
+        <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute" style={{ left: -8, top: -8, width: largura + 16, height: altura + 16 }} />
+      </div>
+    </div>
+  );
 }
 
 /** Figurinha de música na tela: o mesmo desenho do canvas de exportação (o vinil gira na tela, exceto com menos animação). */
@@ -185,6 +223,9 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
   const [figurinha, setFigurinha] = useState<FigurinhaMusica | null>(null);
   const [capa, setCapa] = useState<CapaCarregada | null>(null);
   const [seletorAberto, setSeletorAberto] = useState(false);
+  const [selos, setSelos] = useState<SeloStory[]>([]);
+  const [selosAbertos, setSelosAbertos] = useState(false);
+  const [compartilhar, setCompartilhar] = useState(false);
   // Com música, o fundo "Cor da capa" entra no fim da lista.
   const fundos = useMemo(() => (capa ? [...FUNDOS, fundoDaCapa(capa.cores)] : FUNDOS), [capa]);
   const fundo = fundos[fundoIdx % fundos.length];
@@ -266,7 +307,22 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
   }
 
   /** Alternativa aos gestos para teclado: setas movem, + e − escalam, Delete tira (foto ou música). */
-  function teclaNoItem(alvo: typeof FOTO | typeof MUSICA) {
+  function adicionarSelo(texto: string) {
+    setSelosAbertos(false);
+    setSelos((ss) => [...ss, seloNovo(crypto.randomUUID(), texto, ss.length)]);
+  }
+
+  function trocarSelo(alvo: string) {
+    const id = alvo.slice(SELO.length);
+    setSelos((ss) => ss.map((x) => (x.id === id ? { ...x, variante: outraVariante(x.variante) } : x)));
+  }
+
+  function tirarSelo(alvo: string) {
+    const id = alvo.slice(SELO.length);
+    setSelos((ss) => ss.filter((x) => x.id !== id));
+  }
+
+  function teclaNoItem(alvo: string) {
     return (e: React.KeyboardEvent) => {
       const item = itemDo(alvo);
       if (!item) return;
@@ -276,7 +332,9 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
       else if (e.key === "+" || e.key === "=") mover(alvo, { escala: limitarEscala(item.escala * 1.1) });
       else if (e.key === "-") mover(alvo, { escala: limitarEscala(item.escala / 1.1) });
       else if ((e.key === "Delete" || e.key === "Backspace") && alvo === FOTO) setFoto(null);
+      else if ((e.key === "Delete" || e.key === "Backspace") && alvo.startsWith(SELO)) tirarSelo(alvo);
       else if (e.key === "Delete" || e.key === "Backspace") tirarMusica();
+      else if (alvo.startsWith(SELO) && (e.key === "Enter" || e.key === " ")) trocarSelo(alvo);
       else if (alvo === MUSICA && (e.key === "Enter" || e.key === " ")) setFigurinha((f) => (f ? { ...f, estilo: proximoEstiloFigurinha(f.estilo) } : f));
       else return;
       e.preventDefault();
@@ -287,12 +345,14 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
     if (!alvo) return null;
     if (alvo === FOTO) return foto;
     if (alvo === MUSICA) return figurinha;
+    if (alvo.startsWith(SELO)) return selos.find((x) => x.id === alvo.slice(SELO.length)) ?? null;
     return textos.find((x) => x.id === alvo) ?? null;
   }
 
   function mover(alvo: string, parcial: { x?: number; y?: number; escala?: number; rotacao?: number }) {
     if (alvo === FOTO) setFoto((f) => (f ? { ...f, ...parcial } : f));
     else if (alvo === MUSICA) setFigurinha((f) => (f ? { ...f, ...parcial } : f));
+    else if (alvo.startsWith(SELO)) setSelos((ss) => ss.map((x) => (x.id === alvo.slice(SELO.length) ? { ...x, ...parcial } : x)));
     else mudar(alvo, parcial);
   }
 
@@ -303,7 +363,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
   }
 
   function aoPressionar(e: React.PointerEvent<HTMLDivElement>) {
-    if (editando || publicado || seletorAberto) return;
+    if (editando || publicado || seletorAberto || selosAbertos) return;
     const p = noPalco(e);
     const g = gesto.current;
     if (g) {
@@ -316,7 +376,8 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
       return;
     }
     const el = e.target as HTMLElement;
-    const alvo = el.closest<HTMLElement>("[data-texto-id]")?.dataset.textoId ?? (el.closest("[data-musica]") ? MUSICA : el.closest("[data-foto]") ? FOTO : null);
+    const selo = el.closest<HTMLElement>("[data-selo-id]")?.dataset.seloId;
+    const alvo = el.closest<HTMLElement>("[data-texto-id]")?.dataset.textoId ?? (selo ? SELO + selo : null) ?? (el.closest("[data-musica]") ? MUSICA : el.closest("[data-foto]") ? FOTO : null);
     const t = itemDo(alvo);
     e.currentTarget.setPointerCapture(e.pointerId);
     gesto.current = {
@@ -370,6 +431,11 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
     setLixeira("oculta");
     const dx = p.x - p0.x;
     const dy = p.y - p0.y;
+    if (g.alvo?.startsWith(SELO)) {
+      if (!g.movido) trocarSelo(g.alvo);
+      else if (naLixeira(p.y)) tirarSelo(g.alvo);
+      return;
+    }
     if (g.alvo === MUSICA) {
       // Tocar na figurinha troca o estilo (cartão, barra, vinil); soltar na lixeira tira a música.
       if (!g.movido) setFigurinha((f) => (f ? { ...f, estilo: proximoEstiloFigurinha(f.estilo) } : f));
@@ -410,11 +476,15 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
     try {
       let arquivo: File;
       try {
-        arquivo = await exportarWebp(fundo, textos, foto, figurinha && capa ? { figurinha, capa } : null);
+        arquivo = await exportarWebp(fundo, textos, foto, figurinha && capa ? { figurinha, capa } : null, selos);
       } catch {
         return setErro("Não consegui montar a imagem do story. Tente de novo.");
       }
-      if (teste) return setPublicado({ id: "teste", aviso: "" });
+      if (teste) {
+        setPublicado({ id: "teste", aviso: "" });
+        setCompartilhar(true);
+        return;
+      }
       const r = await fetch("/api/stories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -436,6 +506,8 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
         else aviso = `A imagem não subiu: ${st ? erroDoBucket(st) : "falha de rede ou limite diário."}`;
       }
       setPublicado({ id: j.storyId, aviso });
+      // Ao publicar, já oferece o compartilhar (Instagram recebe o cartão 9:16 do story).
+      setCompartilhar(true);
     } catch {
       setErro("Envio interrompido. Tente de novo.");
     } finally {
@@ -443,7 +515,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
     }
   }
 
-  const vazio = textos.length === 0 && !foto && !figurinha;
+  const vazio = textos.length === 0 && !foto && !figurinha && selos.length === 0;
 
   return (
     <div className="tema-escuro fixed inset-0 z-[60] flex items-center justify-center bg-night-900 text-white" data-testid="editor-story" data-pronto={fam && k > 0 ? "1" : undefined}>
@@ -486,6 +558,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
               <FigurinhaNaTela figurinha={figurinha} capa={capa} sans={fam.sans} />
             </div>
           )}
+          {fam && selos.map((x) => <SeloNaTela key={x.id} selo={x} sans={fam.sans} onKeyDown={teclaNoItem(SELO + x.id)} />)}
           {textos.map((t) => {
             const b = blocos.get(t.id);
             if (!b || t.id === editando) return null;
@@ -549,12 +622,12 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
         </div>
 
         {/* Topo: fechar e ferramentas. */}
-        {!editando && !publicado && !seletorAberto && (
+        {!editando && !publicado && !seletorAberto && !selosAbertos && (
           <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]" onPointerDown={(e) => e.stopPropagation()}>
             <button type="button" onClick={fechar} aria-label="Fechar" className={botaoTopo}>
               <X className="size-6" aria-hidden="true" />
             </button>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {faixas.length > 0 && (
                 <button type="button" onClick={() => setSeletorAberto(true)} aria-label={figurinha ? "Trocar música" : "Adicionar música"} className={botaoTopo}>
                   <Music className="size-5" aria-hidden="true" />
@@ -565,6 +638,9 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
               </button>
               <button type="button" onClick={() => trocarFundo(1)} aria-label={`Trocar fundo (agora: ${fundo.nome})`} className={botaoTopo}>
                 <Palette className="size-5" aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => setSelosAbertos(true)} aria-label="Adicionar figurinha" aria-haspopup="dialog" className={botaoTopo}>
+                <Sticker className="size-5" aria-hidden="true" />
               </button>
               <button type="button" onClick={() => novoTexto()} aria-label="Adicionar texto" className={botaoTopo}>
                 <Type className="size-5" aria-hidden="true" />
@@ -587,7 +663,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
         )}
 
         {/* Base: publicar. */}
-        {!editando && !publicado && !seletorAberto && lixeira === "oculta" && (
+        {!editando && !publicado && !seletorAberto && !selosAbertos && lixeira === "oculta" && (
           <div
             className={`absolute inset-x-0 bottom-0 flex flex-col items-end gap-3 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] ${
               foto ? "bg-gradient-to-t from-night-900/95 via-night-900/75 to-transparent pt-20" : ""
@@ -620,18 +696,51 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
           />
         )}
 
+        {publicado && compartilhar && (
+          <PainelCompartilharAlvo
+            caminho={`/story/${publicado.id}`}
+            texto="Story na radioOn"
+            resumo={resumoDosTextos(textos, MAX_TEXTO)}
+            cartaoUrl={`/api/stories/${publicado.id}/cartao`}
+            arquivo={`story-radioon-${publicado.id}.png`}
+            onFechar={() => setCompartilhar(false)}
+          />
+        )}
+
+        {selosAbertos && (
+          <Folha titulo="Figurinhas" onFechar={() => setSelosAbertos(false)}>
+            <ul className="flex flex-wrap gap-3" aria-label="Figurinhas da radioOn">
+              {FIGURINHAS.map((f) => (
+                <li key={f}>
+                  <button
+                    type="button"
+                    onClick={() => adicionarSelo(f)}
+                    className="foco-claro min-h-12 rounded-full border-2 border-brand px-5 text-lg font-black text-brand hover:bg-brand/10"
+                  >
+                    {f}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Folha>
+        )}
+
         {atual && <PainelTexto texto={atual} mudar={(p) => mudar(atual.id, p)} concluir={concluirEdicao} fam={fam} />}
 
         {publicado && (
           <div role="dialog" aria-modal="true" aria-labelledby="story-publicado" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-night-900/75 p-8 text-center backdrop-blur-sm">
             <p id="story-publicado" className="text-2xl font-bold">Story publicado</p>
             {publicado.aviso && <Mensagem>{publicado.aviso}</Mensagem>}
+            <button
+              type="button"
+              onClick={() => setCompartilhar(true)}
+              className="foco-claro inline-flex min-h-12 items-center rounded-full bg-brand px-6 font-bold text-sobre-destaque"
+            >
+              Compartilhar
+            </button>
             {publicado.id !== "teste" && (
-              <Link
-                href={`/story/${publicado.id}`}
-                className="foco-claro inline-flex min-h-12 items-center rounded-full bg-brand px-6 font-bold text-sobre-destaque"
-              >
-                Ver e compartilhar
+              <Link href={`/story/${publicado.id}`} className="foco-claro min-h-11 px-2 py-2.5 font-semibold text-white underline-offset-4 hover:underline">
+                Ver story
               </Link>
             )}
             <button
@@ -640,6 +749,8 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
                 setPublicado(null);
                 setTextos([]);
                 setFoto(null);
+                setSelos([]);
+                setCompartilhar(false);
                 tirarMusica();
               }}
               className="foco-claro min-h-11 px-2 text-white/85 underline underline-offset-4"

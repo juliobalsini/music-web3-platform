@@ -308,3 +308,24 @@ export function escurecer(hex: string, fator: number): string {
 export function fundoDaCapa(cores: readonly [string, string]): Fundo {
   return { id: "capa", nome: "Cor da capa", cores };
 }
+
+/* ---------- Fatia 4: figurinhas da marca (as mesmas dos comentários) ---------- */
+
+export type VarianteSelo = "contorno" | "cheio";
+export type SeloStory = { id: string; texto: string; variante: VarianteSelo; x: number; y: number; escala: number; rotacao: number };
+
+export const TAMANHO_SELO = 64;
+export const PADDING_SELO = { x: 40, y: 22 };
+export const BORDA_SELO = 6;
+
+/** Caixa do selo (pílula) para o texto já medido na fonte do selo. */
+export function tamanhoSelo(larguraTexto: number): { largura: number; altura: number } {
+  return { largura: Math.ceil(larguraTexto) + PADDING_SELO.x * 2, altura: TAMANHO_SELO + PADDING_SELO.y * 2 };
+}
+
+export function seloNovo(id: string, texto: string, n: number): SeloStory {
+  // Cada selo novo entra um pouco abaixo do anterior, para não empilhar.
+  return { id, texto, variante: "contorno", x: LARGURA / 2, y: Math.round(ALTURA * 0.36 + (n % 5) * 150), escala: 1, rotacao: -0.06 };
+}
+
+export const outraVariante = (v: VarianteSelo): VarianteSelo => (v === "contorno" ? "cheio" : "contorno");

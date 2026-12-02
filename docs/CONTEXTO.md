@@ -37,19 +37,16 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 - [x] **#239 Caixa de entrada sem perda** — PR #255 (1 commit, trava aprovada) em produção; pacote 7351117557 → #258.
 - [x] **#254 Código sem digitar** — PR #257 em produção. Falta o Julio colar o HTML no Supabase (item 7 da Sessão manual #135).
 - [x] **#248 Story de bio com interações** — fatias 1 (#252) e 2 (#253) em produção.
-- [~] **#249 Editor visual de story** (complexa) — fatias 1 (#259), 2 (#260, foto + filtros) em produção; fatia 3
-  (figurinha de música; DECISIONS 140) no PR `item-249-musica`. Falta: 4) figurinhas da marca (as dos comentários) +
-  painel de compartilhar ao publicar (Instagram com o cartão 9:16). Depois tirar a rota `?simples=1`.
+- [x] **#249 Editor visual de story** — fatias 1 (#259), 2 (#260 foto + filtros), 3 (#262 música) em produção; fatia 4
+  (selos da marca + compartilhar; formulário simples removido; DECISIONS 141) no PR `item-249-selos`. Vídeo pós-beta.
 - [x] **#258 Voltar faixa** — #261 em produção, issue fechada (DECISIONS 139; junto: foto do editor em canvas p/ os 2 alertas do CodeQL do #260).
 - [x] **#188 Eficiência** — fechada em 2026-11-23 (medição na #71: PRs/item 6,9 → 3,0; minutos/item 67 → 36).
 - Pausados até depois do beta (label `pausado`): #140, #189, #145, #146 (ver `docs/PLANO.md`).
 
 ## Próximo passo (arranque rápido)
 
-0. 2026-12-02 (61ª): #260, #261 em produção; #249 fatia 3 no PR `item-249-musica`. Próximo: #249 fatia 4 — figurinhas da
-   marca (reaproveitar as dos comentários) como item do palco em `components/editor-story/editor.tsx` (mesmo padrão de
-   `FigurinhaNaTela`), e ao publicar abrir o compartilhar (cartão 9:16 já existe em `/story/[id]`); depois apagar
-   `?simples=1` e `components/story-form.tsx` se nada mais usar. Fila `fila` vazia depois disso.
+0. 2026-12-02 (61ª): #260, #261, #262 em produção; #249 fatia 4 no PR `item-249-selos` (ao mergear, comentar e fechar a
+   #249). Fila `fila` vazia depois disso: seguir o item 2 abaixo (qualidade) ou o Sprint da semana.
 
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
 2. Sem item livre: qualidade direta. LCP simulado 3,2–3,8 s vem do caminho crítico de JS
@@ -79,7 +76,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Últimas execuções (as anteriores estão no histórico)
 
-- 2026-12-02 (61ª) — #249 fatia 2 (#260), #258 (#261) em produção; #249 fatia 3 no PR.
+- 2026-12-02 (61ª) — #249 fatias 2–3 (#260, #262), #258 (#261) em produção; #249 fatia 4 no PR.
 
 - 2026-12-02 (60ª) — #239 (#255), #254 (#257) em produção; #258 criada da #128; #249 fatia 1 no PR.
 - 2026-12-02 (59ª) — #247 (#250), #236 (#251), #238 (#245) em produção; #248 fatia 1 (#252, migration aplicada), fatia 2 no PR.

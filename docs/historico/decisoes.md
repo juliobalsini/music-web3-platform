@@ -934,3 +934,13 @@ gira na tela (parado com menos animação) e sai estático na imagem. A capa vem
 canvas e quebrar a publicação. A cor média da capa vira o fundo "Cor da capa" (entra no fim da lista de fundos e é aplicado
 sozinho quando não há foto). Publicar envia `trackId` e `clipStart` na API de sempre: o visualizador já toca o trecho.
 O botão do formulário simples saiu do editor; a rota `?simples=1` fica como reserva até a fatia 4.
+
+## 141. Editor de story, fatia 4: figurinhas da marca e compartilhar (#249) — 2026-12-02
+
+"Figurinhas musicais da marca (as dos comentários)" são os 4 selos de `FIGURINHAS` em `lib/stories/moderacao.ts` ("No repeat",
+"Que solo", "Hino", "Arrepiou"): uma fonte só, sem lista nova. No palco viram pílulas âmbar desenhadas em canvas pela mesma
+função da exportação; tocar alterna contorno/cheia; arrastar, pinça, giro, lixeira e teclado como os outros itens; vários
+selos podem coexistir. Ao publicar, o editor abre o painel de compartilhar que já existia no visualizador
+(`PainelCompartilharAlvo`: Instagram pela folha nativa com o cartão 9:16 de `/api/stories/[id]/cartao`, WhatsApp, Facebook,
+LinkedIn, copiar link). Com as 4 fatias entregues, o formulário simples (`/stories/novo?simples=1` e `components/story-form.tsx`)
+foi removido. Vídeo segue pós-beta.

@@ -151,3 +151,16 @@ describe("editor de story: figurinha de música (#249, fatia 3)", () => {
     assert.equal(escurecer("#ff8000", 0.5), "#804000");
   });
 });
+
+describe("editor de story: figurinhas da marca (#249, fatia 4)", () => {
+  it("selo: pílula do tamanho do texto, variante alterna, novos não empilham", async () => {
+    const { tamanhoSelo, seloNovo, outraVariante, TAMANHO_SELO, PADDING_SELO } = await import("../lib/stories/editor.ts");
+    assert.deepEqual(tamanhoSelo(200), { largura: 200 + PADDING_SELO.x * 2, altura: TAMANHO_SELO + PADDING_SELO.y * 2 });
+    assert.equal(outraVariante("contorno"), "cheio");
+    assert.equal(outraVariante("cheio"), "contorno");
+    const a = seloNovo("1", "Hino", 0);
+    const b = seloNovo("2", "Hino", 1);
+    assert.equal(a.variante, "contorno");
+    assert.ok(b.y > a.y);
+  });
+});
