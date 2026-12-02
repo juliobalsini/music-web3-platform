@@ -11,12 +11,13 @@ import {
   textoExibido,
   type FigurinhaMusica,
   type FotoStory,
+  type SeloStory,
   type Fundo,
   type TextoStory,
 } from "@/lib/stories/editor";
 import { MAX_IMAGEM_BYTES } from "@/lib/stories/rules";
 
-import { desenharFigurinha, type CapaCarregada } from "./figurinha";
+import { desenharFigurinha, desenharSelo, type CapaCarregada } from "./figurinha";
 
 /** Famílias reais das fontes do app (next/font), para o canvas desenhar igual à tela. */
 export function familias(): { sans: string; mono: string } {
@@ -85,6 +86,7 @@ export function desenhar(
   textos: readonly TextoStory[],
   foto: FotoParaDesenhar | null = null,
   musica: MusicaParaDesenhar | null = null,
+  selos: readonly SeloStory[] = [],
 ) {
   canvas.width = LARGURA;
   canvas.height = ALTURA;
@@ -99,6 +101,14 @@ export function desenhar(
     ctx.rotate(f.rotacao);
     ctx.scale(f.escala, f.escala);
     desenharFigurinha(ctx, f.estilo, f.faixa, musica.capa, fam.sans);
+    ctx.restore();
+  }
+  for (const s of selos) {
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.rotacao);
+    ctx.scale(s.escala, s.escala);
+    desenharSelo(ctx, s, fam.sans);
     ctx.restore();
   }
   for (const t of textos) {
@@ -132,10 +142,11 @@ export async function exportarWebp(
   textos: readonly TextoStory[],
   foto: FotoParaDesenhar | null = null,
   musica: MusicaParaDesenhar | null = null,
+  selos: readonly SeloStory[] = [],
 ): Promise<File> {
   await carregarFontes();
   const canvas = document.createElement("canvas");
-  desenhar(canvas, fundo, textos, foto, musica);
+  desenhar(canvas, fundo, textos, foto, musica, selos);
   for (const q of [0.9, 0.8, 0.65, 0.5, 0.35]) {
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/webp", q));
     if (blob && blob.type === "image/webp" && blob.size <= MAX_IMAGEM_BYTES) return new File([blob], "story.webp", { type: "image/webp" });
