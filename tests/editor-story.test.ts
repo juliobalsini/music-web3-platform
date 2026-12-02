@@ -118,3 +118,36 @@ describe("editor de story: foto e filtros (#249, fatia 2)", () => {
     assert.equal(alta.filtro, "original");
   });
 });
+
+describe("editor de story: figurinha de música (#249, fatia 3)", () => {
+  it("3 estilos alternados por toque, cada um com caixa própria", async () => {
+    const { ESTILOS_FIGURINHA, proximoEstiloFigurinha, tamanhoFigurinha } = await import("../lib/stories/editor.ts");
+    assert.deepEqual([...ESTILOS_FIGURINHA], ["card", "compacto", "vinil"]);
+    assert.equal(proximoEstiloFigurinha("card"), "compacto");
+    assert.equal(proximoEstiloFigurinha("vinil"), "card");
+    for (const e of ESTILOS_FIGURINHA) assert.ok(tamanhoFigurinha(e).largura <= LARGURA);
+  });
+
+  it("figurinha nova: estilo cartão, centrada, trecho guardado", async () => {
+    const { figurinhaNova } = await import("../lib/stories/editor.ts");
+    const f = figurinhaNova({ id: "a", title: "T", artistName: "A", durationSec: 200, hasCover: false }, 42);
+    assert.equal(f.estilo, "card");
+    assert.equal(f.inicio, 42);
+    assert.equal(f.x, LARGURA / 2);
+  });
+
+  it("truncar com reticências só quando passa do limite", async () => {
+    const { truncar } = await import("../lib/stories/editor.ts");
+    assert.equal(truncar("curto", 100, medir), "curto");
+    const t = truncar("um título bem comprido demais", 100, medir);
+    assert.ok(t.endsWith("…"));
+    assert.ok(medir(t) <= 100);
+  });
+
+  it("cor média ignora transparentes; escurecer reduz cada canal", async () => {
+    const { corMedia, escurecer } = await import("../lib/stories/editor.ts");
+    assert.equal(corMedia(new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 255, 9, 9, 9, 0])), "#800080");
+    assert.equal(corMedia(new Uint8ClampedArray([])), "#00112a");
+    assert.equal(escurecer("#ff8000", 0.5), "#804000");
+  });
+});
