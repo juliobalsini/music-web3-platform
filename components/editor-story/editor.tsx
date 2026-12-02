@@ -1,6 +1,6 @@
 "use client";
 
-import { AlignCenter, AlignLeft, AlignRight, Check, Highlighter, ImagePlus, Palette, Send, Trash2, Type, X } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Check, Highlighter, ImagePlus, Music, Palette, Send, Trash2, Type, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -15,16 +15,22 @@ import {
   cssDoFundo,
   ESTILOS,
   estiloDe,
+  FILTROS,
   FUNDOS,
   fonteCanvas,
+  fotoInicial,
   gestoDoisDedos,
   girarIndice,
   LARGURA,
+  limitarEscala,
+  MAX_FOTO_ORIGINAL_BYTES,
   montarBloco,
   naLixeira,
   PADDING_DESTAQUE,
   resumoDosTextos,
   textoExibido,
+  type FiltroId,
+  type FotoStory,
   type TextoStory,
 } from "@/lib/stories/editor";
 import { MAX_TEXTO } from "@/lib/stories/rules";
@@ -32,6 +38,9 @@ import { MAX_TEXTO } from "@/lib/stories/rules";
 import { carregarFontes, exportarWebp, familias, medirCom } from "./exportar";
 
 type Ponto = { x: number; y: number };
+/** Alvo do gesto: id de um texto ou a foto. */
+const FOTO = "foto";
+type FotoNoEditor = FotoStory & { url: string; imagem: HTMLImageElement };
 type Gesto = {
   alvo: string | null;
   ponteiros: Map<number, Ponto>;
@@ -45,9 +54,39 @@ const NOME_ALINHAR = { center: "centro", left: "esquerda", right: "direita" } as
 const botaoTopo =
   "foco-claro flex size-11 items-center justify-center rounded-full bg-night-900/45 text-white backdrop-blur-sm transition-colors duration-150 hover:bg-night-900/65";
 
+/** Filtros da prévia: as mesmas matrizes que o canvas aplica ao publicar (sRGB, como os pixels). */
+function DefsFiltros() {
+  return (
+    <svg aria-hidden="true" width="0" height="0" className="absolute">
+      {FILTROS.map((f) => (
+        <filter key={f.id} id={`story-filtro-${f.id}`} colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values={f.matriz.join(" ")} />
+        </filter>
+      ))}
+    </svg>
+  );
+}
+
+const filtroCss = (id: FiltroId) => (id === "original" ? undefined : `url(#story-filtro-${id})`);
+
+/** Lê a foto da galeria só no aparelho (nada sobe até publicar). */
+function carregarImagem(arquivo: File): Promise<{ url: string; imagem: HTMLImageElement }> {
+  const url = URL.createObjectURL(arquivo);
+  const imagem = new Image();
+  imagem.decoding = "async";
+  imagem.src = url;
+  return imagem.decode().then(
+    () => ({ url, imagem }),
+    (e) => {
+      URL.revokeObjectURL(url);
+      throw e;
+    },
+  );
+}
+
 /**
- * Editor de story em tela cheia (#249, fatia 1): deslizar troca o fundo; tocar cria texto; arrastar move;
- * dois dedos escalam e giram; soltar na lixeira apaga. "Publicar" desenha o palco num WebP 1080 × 1920 e usa
+ * Editor de story em tela cheia (#249, fatias 1 e 2): deslizar troca o fundo; tocar cria texto; arrastar move;
+ * dois dedos escalam e giram; soltar na lixeira apaga. A foto da galeria tem os mesmos gestos e 5 filtros. "Publicar" desenha o palco num WebP 1080 × 1920 e usa
  * a mesma API de antes (`POST /api/stories` + upload assinado).
  */
 export function EditorStory({ teste = false }: { teste?: boolean }) {
@@ -58,6 +97,8 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
   const [fam, setFam] = useState<{ sans: string; mono: string } | null>(null);
   const [fundoIdx, setFundoIdx] = useState(0);
   const [textos, setTextos] = useState<TextoStory[]>([]);
+  const [foto, setFoto] = useState<FotoNoEditor | null>(null);
+  const seletor = useRef<HTMLInputElement>(null);
   const [editando, setEditando] = useState<string | null>(null);
   const [lixeira, setLixeira] = useState<"oculta" | "visivel" | "ativa">("oculta");
   const [enviando, setEnviando] = useState(false);
@@ -76,6 +117,25 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     carregarFontes(f).then(() => setFam(f));
     return () => ro.disconnect();
   }, []);
+
+  // Libera a foto anterior da memória ao trocar ou sair.
+  useEffect(() => () => {
+    if (foto) URL.revokeObjectURL(foto.url);
+  }, [foto?.url]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function escolherFoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const arquivo = e.target.files?.[0];
+    e.target.value = "";
+    if (!arquivo) return;
+    setErro(null);
+    if (!arquivo.type.startsWith("image/") || arquivo.size > MAX_FOTO_ORIGINAL_BYTES) return setErro("Escolha uma foto (até 30 MB).");
+    try {
+      const { url, imagem } = await carregarImagem(arquivo);
+      setFoto({ ...fotoInicial(imagem.naturalWidth, imagem.naturalHeight), url, imagem });
+    } catch {
+      setErro("Não consegui abrir essa foto. Tente outra.");
+    }
+  }
 
   const blocos = useMemo(() => {
     if (!fam) return new Map<string, ReturnType<typeof montarBloco> & { fonte: string }>();
@@ -112,9 +172,33 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     return { x: (e.clientX - r.left) / escala, y: (e.clientY - r.top) / escala };
   }
 
+  /** Alternativa aos gestos para teclado: setas movem, + e − escalam, Delete tira a foto. */
+  function teclaNaFoto(e: React.KeyboardEvent) {
+    if (!foto) return;
+    const passo = e.shiftKey ? 120 : 40;
+    const setas: Record<string, [number, number]> = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, -passo], ArrowDown: [0, passo] };
+    if (setas[e.key]) mover(FOTO, { x: foto.x + setas[e.key][0], y: foto.y + setas[e.key][1] });
+    else if (e.key === "+" || e.key === "=") mover(FOTO, { escala: limitarEscala(foto.escala * 1.1) });
+    else if (e.key === "-") mover(FOTO, { escala: limitarEscala(foto.escala / 1.1) });
+    else if (e.key === "Delete" || e.key === "Backspace") setFoto(null);
+    else return;
+    e.preventDefault();
+  }
+
+  function itemDo(alvo: string | null): { x: number; y: number; escala: number; rotacao: number } | null {
+    if (!alvo) return null;
+    if (alvo === FOTO) return foto;
+    return textos.find((x) => x.id === alvo) ?? null;
+  }
+
+  function mover(alvo: string, parcial: { x?: number; y?: number; escala?: number; rotacao?: number }) {
+    if (alvo === FOTO) setFoto((f) => (f ? { ...f, ...parcial } : f));
+    else mudar(alvo, parcial);
+  }
+
   function rebasear(g: Gesto) {
     g.inicio = new Map(g.ponteiros);
-    const t = g.alvo ? textos.find((x) => x.id === g.alvo) : null;
+    const t = itemDo(g.alvo);
     if (t) g.base = { x: t.x, y: t.y, escala: t.escala, rotacao: t.rotacao };
   }
 
@@ -131,8 +215,9 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
       rebasear(g);
       return;
     }
-    const alvo = (e.target as HTMLElement).closest<HTMLElement>("[data-texto-id]")?.dataset.textoId ?? null;
-    const t = alvo ? textos.find((x) => x.id === alvo) : null;
+    const el = e.target as HTMLElement;
+    const alvo = el.closest<HTMLElement>("[data-texto-id]")?.dataset.textoId ?? (el.closest("[data-foto]") ? FOTO : null);
+    const t = itemDo(alvo);
     e.currentTarget.setPointerCapture(e.pointerId);
     gesto.current = {
       alvo,
@@ -157,7 +242,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
       const meio = (a: [Ponto, Ponto]) => ({ x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 });
       const m0 = meio(ini);
       const m1 = meio(agora);
-      mudar(g.alvo, { escala, rotacao, x: g.base.x + m1.x - m0.x, y: g.base.y + m1.y - m0.y });
+      mover(g.alvo, { escala, rotacao, x: g.base.x + m1.x - m0.x, y: g.base.y + m1.y - m0.y });
       return;
     }
     const p0 = g.inicio.get(e.pointerId);
@@ -166,7 +251,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     const dy = p.y - p0.y;
     if (!g.movido && Math.hypot(dx, dy) < 12) return;
     g.movido = true;
-    mudar(g.alvo, { x: g.base.x + dx, y: g.base.y + dy });
+    mover(g.alvo, { x: g.base.x + dx, y: g.base.y + dy });
     setLixeira(naLixeira(p.y) ? "ativa" : "visivel");
   }
 
@@ -185,6 +270,12 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     setLixeira("oculta");
     const dx = p.x - p0.x;
     const dy = p.y - p0.y;
+    if (g.alvo === FOTO) {
+      // Tocar na foto escreve por cima (como no palco vazio); soltar na lixeira tira a foto.
+      if (!g.movido) novoTexto(p.x, Math.min(p.y, ALTURA * 0.8));
+      else if (naLixeira(p.y)) setFoto(null);
+      return;
+    }
     if (g.alvo) {
       if (!g.movido) setEditando(g.alvo);
       else if (naLixeira(p.y)) setTextos((ts) => ts.filter((t) => t.id !== g.alvo));
@@ -213,7 +304,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     try {
       let arquivo: File;
       try {
-        arquivo = await exportarWebp(fundo, textos);
+        arquivo = await exportarWebp(fundo, textos, foto);
       } catch {
         return setErro("Não consegui montar a imagem do story. Tente de novo.");
       }
@@ -246,14 +337,17 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     }
   }
 
-  const vazio = textos.length === 0;
+  const vazio = textos.length === 0 && !foto;
 
   return (
     <div className="tema-escuro fixed inset-0 z-[60] flex items-center justify-center bg-night-900 text-white" data-testid="editor-story" data-pronto={fam && k > 0 ? "1" : undefined}>
       <h1 className="sr-only">Novo story</h1>
       <p aria-live="polite" className="sr-only">
         Fundo: {fundo.nome}
+        {foto ? `. Foto com filtro ${FILTROS.find((f) => f.id === foto.filtro)?.nome}` : ""}
       </p>
+      <DefsFiltros />
+      <input ref={seletor} type="file" accept="image/*" className="hidden" tabIndex={-1} aria-hidden="true" onChange={escolherFoto} data-testid="editor-foto-arquivo" />
       <div
         ref={palco}
         data-testid="editor-palco"
@@ -266,6 +360,21 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
       >
         {/* Camada em unidades de exportação (1080 × 1920), reduzida para a tela: o que se vê é o que publica. */}
         <div className="absolute top-0 left-0 origin-top-left" style={{ width: LARGURA, height: ALTURA, transform: `scale(${k})` }}>
+          {foto && (
+            <div className="absolute" style={{ left: foto.x, top: foto.y, transform: `rotate(${foto.rotacao}rad) scale(${foto.escala})` }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- foto local (blob:), ainda não enviada */}
+              <img
+                src={foto.url}
+                alt="Sua foto (setas movem, + e − mudam o tamanho, Delete tira)"
+                tabIndex={0}
+                onKeyDown={teclaNaFoto}
+                data-foto=""
+                draggable={false}
+                className="absolute max-w-none cursor-grab outline-offset-8 focus-visible:outline-[6px] focus-visible:outline-white"
+                style={{ left: -foto.largura / 2, top: -foto.altura / 2, width: foto.largura, height: foto.altura, filter: filtroCss(foto.filtro) }}
+              />
+            </div>
+          )}
           {textos.map((t) => {
             const b = blocos.get(t.id);
             if (!b || t.id === editando) return null;
@@ -335,9 +444,12 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
               <X className="size-6" aria-hidden="true" />
             </button>
             <div className="flex items-center gap-2">
-              <Link href="/stories/novo?simples=1" aria-label="Foto ou música (formulário simples)" className={botaoTopo}>
-                <ImagePlus className="size-5" aria-hidden="true" />
+              <Link href="/stories/novo?simples=1" aria-label="Música (formulário simples)" className={botaoTopo}>
+                <Music className="size-5" aria-hidden="true" />
               </Link>
+              <button type="button" onClick={() => seletor.current?.click()} aria-label={foto ? "Trocar foto" : "Adicionar foto"} className={botaoTopo}>
+                <ImagePlus className="size-5" aria-hidden="true" />
+              </button>
               <button type="button" onClick={() => trocarFundo(1)} aria-label={`Trocar fundo (agora: ${fundo.nome})`} className={botaoTopo}>
                 <Palette className="size-5" aria-hidden="true" />
               </button>
@@ -363,12 +475,18 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
 
         {/* Base: publicar. */}
         {!editando && !publicado && lixeira === "oculta" && (
-          <div className="absolute inset-x-0 bottom-0 flex flex-col items-end gap-2 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]" onPointerDown={(e) => e.stopPropagation()}>
+          <div
+            className={`absolute inset-x-0 bottom-0 flex flex-col items-end gap-3 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] ${
+              foto ? "bg-gradient-to-t from-night-900/95 via-night-900/75 to-transparent pt-20" : ""
+            }`}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
             {erro && (
               <div className="w-full rounded-xl bg-night-900/75 p-2">
                 <Mensagem tipo="erro">{erro}</Mensagem>
               </div>
             )}
+            {foto && <LinhaFiltros foto={foto} escolher={(filtro) => setFoto((f) => (f ? { ...f, filtro } : f))} />}
             <button
               type="button"
               onClick={publicar}
@@ -399,6 +517,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
               onClick={() => {
                 setPublicado(null);
                 setTextos([]);
+                setFoto(null);
               }}
               className="foco-claro min-h-11 px-2 text-white/85 underline underline-offset-4"
             >
@@ -407,6 +526,39 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** 5 filtros em linha, cada um com a própria foto como amostra (toque escolhe). */
+function LinhaFiltros({ foto, escolher }: { foto: FotoNoEditor; escolher: (f: FiltroId) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Filtro da foto" className="flex w-full justify-center gap-1">
+      {FILTROS.map((f) => {
+        const ativo = foto.filtro === f.id;
+        return (
+          <button
+            key={f.id}
+            type="button"
+            role="radio"
+            aria-checked={ativo}
+            onClick={() => escolher(f.id)}
+            className="foco-claro flex min-w-14 flex-col items-center gap-1 rounded-xl px-1 py-1"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- amostra da foto local (blob:) */}
+            <img
+              src={foto.url}
+              alt=""
+              draggable={false}
+              className={`size-11 rounded-full object-cover transition-transform duration-150 motion-reduce:transition-none ${
+                ativo ? "scale-110 ring-2 ring-white ring-offset-2 ring-offset-night-900" : "opacity-90"
+              }`}
+              style={{ filter: filtroCss(f.id) }}
+            />
+            <span className={`text-xs font-semibold [text-shadow:0_1px_2px_rgb(0_17_42)] ${ativo ? "text-white" : "text-white/80"}`}>{f.nome}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

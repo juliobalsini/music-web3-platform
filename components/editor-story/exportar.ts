@@ -1,12 +1,15 @@
 import {
+  aplicarMatriz,
   ALTURA,
   corSobre,
+  filtroDe,
   fonteCanvas,
   LARGURA,
   montarBloco,
   PADDING_DESTAQUE,
   TAMANHO_BASE,
   textoExibido,
+  type FotoStory,
   type Fundo,
   type TextoStory,
 } from "@/lib/stories/editor";
@@ -50,12 +53,34 @@ function pintarFundo(ctx: CanvasRenderingContext2D, fundo: Fundo) {
   ctx.fillRect(0, 0, LARGURA, ALTURA);
 }
 
+export type FotoParaDesenhar = FotoStory & { imagem: CanvasImageSource };
+
+/** Foto numa camada própria: posição, escala e giro como na tela; o filtro mexe só nos pixels dela. */
+function pintarFoto(ctx: CanvasRenderingContext2D, f: FotoParaDesenhar) {
+  const camada = document.createElement("canvas");
+  camada.width = LARGURA;
+  camada.height = ALTURA;
+  const c = camada.getContext("2d", { willReadFrequently: true })!;
+  c.imageSmoothingQuality = "high";
+  c.translate(f.x, f.y);
+  c.rotate(f.rotacao);
+  c.scale(f.escala, f.escala);
+  c.drawImage(f.imagem, -f.largura / 2, -f.altura / 2, f.largura, f.altura);
+  if (f.filtro !== "original") {
+    const dados = c.getImageData(0, 0, LARGURA, ALTURA);
+    aplicarMatriz(dados.data, filtroDe(f.filtro).matriz);
+    c.putImageData(dados, 0, 0);
+  }
+  ctx.drawImage(camada, 0, 0);
+}
+
 /** Desenha o palco em 1080 × 1920 (o mesmo layout da tela). */
-export function desenhar(canvas: HTMLCanvasElement, fundo: Fundo, textos: readonly TextoStory[]) {
+export function desenhar(canvas: HTMLCanvasElement, fundo: Fundo, textos: readonly TextoStory[], foto: FotoParaDesenhar | null = null) {
   canvas.width = LARGURA;
   canvas.height = ALTURA;
   const ctx = canvas.getContext("2d")!;
   pintarFundo(ctx, fundo);
+  if (foto) pintarFoto(ctx, foto);
   const fam = familias();
   for (const t of textos) {
     if (!t.texto.trim()) continue;
@@ -82,12 +107,12 @@ export function desenhar(canvas: HTMLCanvasElement, fundo: Fundo, textos: readon
   }
 }
 
-/** WebP abaixo do limite de stories (o fundo liso comprime bem; a qualidade cai só se precisar). */
-export async function exportarWebp(fundo: Fundo, textos: readonly TextoStory[]): Promise<File> {
+/** WebP abaixo do limite de stories (compressão no navegador: a qualidade cai só se precisar, p. ex. com foto). */
+export async function exportarWebp(fundo: Fundo, textos: readonly TextoStory[], foto: FotoParaDesenhar | null = null): Promise<File> {
   await carregarFontes();
   const canvas = document.createElement("canvas");
-  desenhar(canvas, fundo, textos);
-  for (const q of [0.9, 0.8, 0.65, 0.5]) {
+  desenhar(canvas, fundo, textos, foto);
+  for (const q of [0.9, 0.8, 0.65, 0.5, 0.35]) {
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/webp", q));
     if (blob && blob.type === "image/webp" && blob.size <= MAX_IMAGEM_BYTES) return new File([blob], "story.webp", { type: "image/webp" });
   }

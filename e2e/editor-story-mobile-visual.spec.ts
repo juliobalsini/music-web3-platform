@@ -78,3 +78,55 @@ test("Editor de story: tocar escreve, deslizar troca o fundo, arrastar à lixeir
   await expect(page.getByText("Story publicado")).toBeVisible({ timeout: 20_000 });
   await foto(page, "editor-04-publicado", testInfo);
 });
+
+// #249 fatia 2: foto da galeria no palco, arrastar, 5 filtros (prévia por SVG, mesma matriz no canvas) e lixeira.
+test("Editor de story: foto da galeria com filtros, arrastar e publicar", async ({ page, context, baseURL }, testInfo) => {
+  test.setTimeout(90_000);
+  await context.addCookies([{ name: "radioon_demo_perfil", value: "1", url: baseURL! }]);
+  await page.goto("/stories/novo");
+  const editor = page.locator('[data-testid=editor-story][data-pronto="1"]');
+  await expect(editor).toBeVisible({ timeout: 20_000 });
+  const palco = editor.getByTestId("editor-palco");
+  const caixa = (await palco.boundingBox())!;
+
+  await expect(page.getByRole("button", { name: "Adicionar foto" })).toBeVisible();
+  await editor.getByTestId("editor-foto-arquivo").setInputFiles("public/brand/cartao-marca.png");
+  const img = page.getByRole("img", { name: /^Sua foto/ });
+  await expect(img).toBeVisible();
+  await expect(page.getByRole("button", { name: "Trocar foto" })).toBeVisible();
+
+  // Filtros: 5 em linha, Original marcado; escolher P&B aplica o filtro na foto.
+  const filtros = page.getByRole("radiogroup", { name: "Filtro da foto" }).getByRole("radio");
+  await expect(filtros).toHaveText(["Original", "P&B", "Quente", "Frio", "Vintage"]);
+  await expect(page.getByRole("radio", { name: "Original" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("radio", { name: "P&B" }).click();
+  await expect(page.getByRole("radio", { name: "P&B" })).toHaveAttribute("aria-checked", "true");
+  expect(await img.evaluate((el) => getComputedStyle(el).filter)).toContain("story-filtro-pb");
+  await page.getByRole("radio", { name: "Vintage" }).click();
+  await foto(page, "editor-05-foto-filtro", testInfo);
+  await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).include("[data-testid=editor-story]").analyze().then((r) => {
+    expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+  });
+
+  // Arrastar move a foto.
+  const f0 = (await img.boundingBox())!;
+  const meio = { x: caixa.x + caixa.width / 2, y: caixa.y + caixa.height / 2 };
+  await deslizar(page, meio, { x: meio.x, y: meio.y + 100 });
+  const f1 = (await img.boundingBox())!;
+  expect(f1.y - f0.y).toBeGreaterThan(60);
+
+  // Soltar a foto na lixeira tira a foto.
+  const f2 = (await img.boundingBox())!;
+  await deslizar(page, { x: f2.x + f2.width / 2, y: f2.y + f2.height / 2 }, { x: caixa.x + caixa.width / 2, y: caixa.y + caixa.height * 0.95 });
+  await expect(img).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Adicionar foto" })).toBeVisible();
+
+  // Publicar com a foto (modo de teste: o WebP é montado no aparelho, com o filtro nos pixels); "Criar outro" limpa.
+  await editor.getByTestId("editor-foto-arquivo").setInputFiles("public/brand/cartao-marca.png");
+  await expect(img).toBeVisible();
+  await page.getByRole("radio", { name: "Quente" }).click();
+  await page.getByRole("button", { name: "Publicar" }).click();
+  await expect(page.getByText("Story publicado")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Criar outro" }).click();
+  await expect(img).toHaveCount(0);
+});
