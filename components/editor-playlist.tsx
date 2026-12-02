@@ -239,7 +239,7 @@ export function EditorPlaylist({
           aria-pressed={tocando}
           className="relative shrink-0 rounded-md focus-visible:ring-2 focus-visible:ring-brand"
         >
-          <Capa id={f.id} title={f.title} hasCover={f.hasCover} className="size-11" />
+          <Capa id={f.id} title={f.title} hasCover={f.hasCover} artista={f.artistName} genero={f.genre} clima={f.mood} className="size-11" />
           <span className="absolute inset-0 grid place-items-center rounded-md bg-black/45">
             {tocando ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
           </span>
@@ -484,7 +484,7 @@ function ListaEditavel({
             data-testid="faixa-editor"
           >
             <span className="w-5 shrink-0 text-center text-sm tabular-nums text-[var(--ds-texto-2)]">{i + 1}</span>
-            <Capa id={f.id} title={f.title} hasCover={f.hasCover} className={`size-12 ${c.hidden ? "opacity-40" : ""}`} />
+            <Capa id={f.id} title={f.title} hasCover={f.hasCover} artista={f.artistName} genero={f.genre} clima={f.mood} className={`size-12 ${c.hidden ? "opacity-40" : ""}`} />
             <span className={`min-w-0 flex-1 ${c.hidden ? "opacity-60" : ""}`}>
               <span className="flex items-center gap-1.5">
                 {c.featured && <Star className="size-3.5 shrink-0 fill-brand text-brand" aria-label="Em destaque" />}

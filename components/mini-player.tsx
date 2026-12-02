@@ -25,7 +25,7 @@ export function MiniPlayer() {
           aria-label={`Abrir player: ${atual.title}, ${apoio}`}
           className="flex min-h-14 min-w-0 flex-1 items-center gap-3 p-2 text-left"
         >
-          <Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-10" />
+          <Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} artista={atual.artistName} genero={atual.genre} clima={atual.mood} className="size-10" />
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">{atual.title}</span>{" "}
             <span className="block truncate text-xs text-tinta/70">{apoio}</span>

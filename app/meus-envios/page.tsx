@@ -43,6 +43,7 @@ type Item = {
   numeros?: string;
   duplicata?: boolean;
   compartilhavel: boolean;
+  capaAuto?: boolean;
 };
 
 const linhaItem = "flex min-h-12 items-center gap-1 rounded-[var(--ds-raio)] bg-[var(--ds-surface)] pl-4 pr-1";
@@ -71,6 +72,11 @@ function LinhaEnvio({ tipo, item }: { tipo: TipoEnvio; item: Item }) {
             )}
             {s?.motivo && <span className="block text-pretty text-[var(--ds-erro)]">{s.motivo}</span>}
             {item.numeros && <span className="block tabular-nums">{item.numeros}</span>}
+            {item.capaAuto && (
+              <Link href="/enviar" className="relative z-10 block min-h-6 text-[var(--ds-destaque)] underline-offset-2 hover:underline">
+                Capa automática — envie a sua
+              </Link>
+            )}
           </span>
         }
         acao={
@@ -165,7 +171,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
     const publicada = t.status === "published";
     const emPlaylists = publicada ? presenca.porFaixa.get(t.id) ?? 0 : 0;
     const numeros = publicada ? [textoNumeros("faixa", { reproducoes: n.reproducoes.get(t.id), salvamentos: n.salvamentosFaixa.get(t.id) }), emPlaylists ? rotuloEmPlaylists(emPlaylists) : ""].filter(Boolean).join(" · ") : undefined;
-    return { id: t.id, titulo: t.title, href: `/faixa/${t.id}`, capa: <Capa id={t.id} title={t.title} hasCover={!!t.cover_key} className={capa} />, status, numeros, duplicata: duplicadas.has(t.id), compartilhavel: publicada };
+    return { id: t.id, titulo: t.title, href: `/faixa/${t.id}`, capa: <Capa id={t.id} title={t.title} hasCover={!!t.cover_key} className={capa} />, status, numeros, duplicata: duplicadas.has(t.id), compartilhavel: publicada, capaAuto: !t.cover_key };
   });
   const itensAlbuns: Item[] = albuns.map((a) => {
     const fs = porAlbum.get(a.id) ?? [];

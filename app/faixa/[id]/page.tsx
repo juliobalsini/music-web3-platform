@@ -37,7 +37,7 @@ async function Conteudo({ params }: Pick<PageProps<"/faixa/[id]">, "params">) {
       <div className="self-end">
         <MenuDono tipo="faixa" id={faixa.id} titulo={faixa.title} donoId={faixa.artistId} />
       </div>
-      <Capa id={faixa.id} title={faixa.title} hasCover={faixa.hasCover} className="size-60" />
+      <Capa id={faixa.id} title={faixa.title} hasCover={faixa.hasCover} artista={faixa.artistName} genero={faixa.genre} clima={faixa.mood} className="size-60" />
       <div>
         <h1 className="text-2xl font-bold text-balance">{faixa.title}</h1>
         <p className="text-tinta/70">{faixa.artistName}</p>

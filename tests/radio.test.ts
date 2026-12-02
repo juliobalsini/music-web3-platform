@@ -222,3 +222,29 @@ describe("fallbacks e fluxo da Rádio radioOn", () => {
     assert.deepEqual(fluxoRadio([]), []);
   });
 });
+
+import { capaSvgInterno, layoutCapa, paletaCapa, quebrar } from "../lib/radio/capa-svg.ts";
+
+describe("capa v2", () => {
+  it("escapa texto do usuário e é determinística", () => {
+    const svg = capaSvgInterno('<script>alert("x")</script> & cia', "t", { artista: "<b>Eu</b>" });
+    assert.ok(!svg.includes("<script>") && !svg.includes("<b>"));
+    assert.ok(svg.includes("&lt;script&gt;"));
+    assert.equal(svg, capaSvgInterno('<script>alert("x")</script> & cia', "t", { artista: "<b>Eu</b>" }));
+  });
+  it("miniatura só tem a inicial", () => {
+    const svg = capaSvgInterno("Aurora Boreal", "m", { artista: "Lia", mini: true });
+    assert.ok(svg.includes(">A</text>") && !svg.includes("Boreal") && !svg.includes("LIA"));
+  });
+  it("paleta por gênero, clima e neutra; layouts variam", () => {
+    assert.notDeepEqual(paletaCapa("rock"), paletaCapa("jazz"));
+    assert.deepEqual(paletaCapa("outro", "chuva"), paletaCapa(null, "chuva"));
+    assert.deepEqual(paletaCapa(null, null), paletaCapa("outro", null));
+    const ls = new Set(["Aurora", "Faróis", "Ondas curtas", "Vitrola azul", "Porto sem pressa", "Sinal âmbar", "Maré", "Cais"].map(layoutCapa));
+    assert.ok(ls.size >= 3);
+  });
+  it("quebra títulos longos em poucas linhas", () => {
+    const l = quebrar("Uma canção extremamente comprida para caber numa capa pequena", 14, 3);
+    assert.ok(l.length <= 3 && l.every((x) => x.length <= 14));
+  });
+});
