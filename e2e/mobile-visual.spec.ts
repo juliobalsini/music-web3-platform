@@ -14,7 +14,7 @@ async function foto(page: Page, nome: string, testInfo: import("@playwright/test
 
 async function home(page: Page) {
   await page.goto("/");
-  await expect(page.getByTestId("visao-tudo")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("visao-tudo").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
 }
 
 test("telas principais em celular", async ({ page }, testInfo) => {
@@ -104,7 +104,7 @@ test("configurações: três temas trocam na hora, com a barra do navegador, e v
   // O Next pode repetir a meta no streaming: todas acompanham o tema.
   const barra = { cores: () => page.evaluate(() => [...new Set([...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.getAttribute("content")))]) };
   await expect(raiz).not.toHaveAttribute("data-tema", /.+/);
-  await expect(page.getByTestId("pref-tema-original")).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Original", exact: true })).toBeChecked();
   // Sem tema claro nem cor de destaque.
   await expect(page.getByTestId("pref-tema-claro")).toHaveCount(0);
   await expect(page.getByText("Cor de destaque")).toHaveCount(0);
@@ -143,7 +143,7 @@ test("configurações: três temas trocam na hora, com a barra do navegador, e v
 test("tema antigo (claro) volta ao Original", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("radioon:prefs", JSON.stringify({ tema: "claro", destaque: "verde" })));
   await page.goto("/ajustes");
-  await expect(page.getByTestId("pref-tema-original")).toBeChecked({ timeout: 20_000 });
+  await expect(page.getByRole("radio", { name: "Original", exact: true })).toBeChecked({ timeout: 20_000 });
   await expect(page.locator("html")).not.toHaveAttribute("data-tema", /.+/);
   await expect(page.locator("html")).not.toHaveAttribute("data-destaque", /.+/);
 });

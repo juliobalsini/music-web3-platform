@@ -1,5 +1,5 @@
 import { Bookmark, ListPlus, Plus } from "lucide-react";
-import { Trilho } from "@/components/ds/interativos";
+import { Prateleira, Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 
 import { Capa, CapaArte } from "@/components/capa";
@@ -23,11 +23,10 @@ function Cabeca({ id, titulo, apoio }: { id: string; titulo: string; apoio: stri
 /** Em alta: carrossel das playlists mais salvas na semana. */
 function EmAlta({ lista }: { lista: Hub["emAlta"] }) {
   return (
-    <section aria-labelledby="hub-em-alta" className="flex flex-col gap-2">
-      <Cabeca id="hub-em-alta" titulo="Playlists em alta" apoio="As mais salvas nos últimos 7 dias" />
-      <Trilho>
+    <Prateleira titulo="Playlists em alta" apoio="As mais salvas nos últimos 7 dias" total={lista.length}>
+      <Trilho visiveis={2}>
         {lista.map((p) => (
-          <li key={p.id} className="w-36 shrink-0 snap-start">
+          <li key={p.id} className="snap-start">
             <Link href={`/playlist/${p.id}`} className="flex flex-col gap-1.5 rounded-xl">
               {p.capa ? (
                 <Capa id={p.capa.id} title={p.title} hasCover={p.capa.hasCover} className="aspect-square w-full !rounded-xl" />
@@ -43,18 +42,17 @@ function EmAlta({ lista }: { lista: Hub["emAlta"] }) {
           </li>
         ))}
       </Trilho>
-    </section>
+    </Prateleira>
   );
 }
 
 /** Playlisters em destaque: salvamentos das playlists + seguidores. */
 function Playlisters({ lista }: { lista: Hub["playlisters"] }) {
   return (
-    <section aria-labelledby="hub-playlisters" className="flex flex-col gap-2">
-      <Cabeca id="hub-playlisters" titulo="Playlisters em destaque" apoio="Quem mais tem playlists salvas e seguidores" />
-      <Trilho>
+    <Prateleira titulo="Playlisters em destaque" apoio="Quem mais tem playlists salvas e seguidores" total={lista.length}>
+      <Trilho visiveis={3}>
         {lista.map((p) => (
-          <li key={p.id} className="w-24 shrink-0">
+          <li key={p.id}>
             <Link href={`/perfil/${p.id}`} className="flex flex-col items-center gap-1 rounded-lg py-1 text-center">
               <span aria-hidden="true" style={{ background: capaGerada(p.name).fundo }} className="flex size-16 items-center justify-center rounded-full text-2xl font-bold text-tinta">
                 {p.name.charAt(0).toUpperCase()}
@@ -65,7 +63,7 @@ function Playlisters({ lista }: { lista: Hub["playlisters"] }) {
           </li>
         ))}
       </Trilho>
-    </section>
+    </Prateleira>
   );
 }
 
