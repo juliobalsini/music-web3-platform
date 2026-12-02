@@ -19,22 +19,23 @@ test("Editor de story: tocar escreve, deslizar troca o fundo, arrastar à lixeir
   test.setTimeout(90_000);
   await context.addCookies([{ name: "radioon_demo_perfil", value: "1", url: baseURL! }]);
   await page.goto("/stories/novo");
-  const palco = page.getByTestId("editor-palco");
-  await expect(palco).toBeVisible({ timeout: 20_000 });
-  // Gestos só depois da hidratação (fontes carregadas e escala do palco medida).
-  await expect(page.getByTestId("editor-story")).toHaveAttribute("data-pronto", "1", { timeout: 20_000 });
+  // Gestos só depois da hidratação (fontes carregadas e escala do palco medida). Durante o streaming da prévia pode
+  // existir por instantes uma cópia oculta do editor: vale só a hidratada.
+  const editor = page.locator('[data-testid=editor-story][data-pronto="1"]');
+  await expect(editor).toBeVisible({ timeout: 20_000 });
+  const palco = editor.getByTestId("editor-palco");
   await expect(page.getByText("Toque para escrever")).toBeVisible();
   const caixa = (await palco.boundingBox())!;
   // 9:16 e sem a barra de navegação por cima.
   expect(Math.abs(caixa.width / caixa.height - 9 / 16)).toBeLessThan(0.02);
   await foto(page, "editor-01-vazio", testInfo);
 
-  // Deslizar troca o fundo (anunciado para leitores de tela).
+  // Deslizar troca o fundo (anunciado para leitores de tela). Longe da borda esquerda: na prévia, a barra da Vercel fica lá.
   const fundo0 = await palco.evaluate((el) => getComputedStyle(el).backgroundImage + getComputedStyle(el).backgroundColor);
-  await deslizar(page, { x: caixa.x + caixa.width * 0.85, y: caixa.y + caixa.height * 0.5 }, { x: caixa.x + caixa.width * 0.1, y: caixa.y + caixa.height * 0.5 });
+  await deslizar(page, { x: caixa.x + caixa.width * 0.85, y: caixa.y + caixa.height * 0.3 }, { x: caixa.x + caixa.width * 0.25, y: caixa.y + caixa.height * 0.3 });
   await expect(page.getByText("Fundo: Grafite")).toBeAttached();
-  await deslizar(page, { x: caixa.x + caixa.width * 0.85, y: caixa.y + caixa.height * 0.5 }, { x: caixa.x + caixa.width * 0.1, y: caixa.y + caixa.height * 0.5 });
-  await deslizar(page, { x: caixa.x + caixa.width * 0.85, y: caixa.y + caixa.height * 0.5 }, { x: caixa.x + caixa.width * 0.1, y: caixa.y + caixa.height * 0.5 });
+  await deslizar(page, { x: caixa.x + caixa.width * 0.85, y: caixa.y + caixa.height * 0.3 }, { x: caixa.x + caixa.width * 0.25, y: caixa.y + caixa.height * 0.3 });
+  await deslizar(page, { x: caixa.x + caixa.width * 0.85, y: caixa.y + caixa.height * 0.3 }, { x: caixa.x + caixa.width * 0.25, y: caixa.y + caixa.height * 0.3 });
   await expect(page.getByText("Fundo: Noite âmbar")).toBeAttached();
   expect(await palco.evaluate((el) => getComputedStyle(el).backgroundImage + getComputedStyle(el).backgroundColor)).not.toBe(fundo0);
 
