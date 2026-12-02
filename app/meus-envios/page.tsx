@@ -143,7 +143,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
     supabase.from("tracks").select("id,title,status,failure_reason,duration_sec,cover_key,album_id").eq("artist_id", userId).neq("status", "removed").order("created_at", { ascending: false }).limit(100),
     supabase.from("albums").select("id,title,kind").eq("artist_id", userId).order("created_at", { ascending: false }).limit(50),
     supabase.from("playlists").select("id,title,is_public,cover_path,playlist_tracks(count)").eq("curator_id", userId).order("created_at", { ascending: false }).limit(50),
-    supabase.from("stories").select("id,body,image_key").eq("author_id", userId).order("created_at", { ascending: false }).limit(50),
+    supabase.from("stories").select("id,body,image_key").eq("author_id", userId).is("bio", null).order("created_at", { ascending: false }).limit(50),
     listarApagados(userId),
     presencaEmPlaylists(userId),
   ]);

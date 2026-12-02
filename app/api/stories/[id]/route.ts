@@ -16,6 +16,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
       .update({ deleted_at: new Date().toISOString() })
       .eq("id", id)
       .eq("author_id", sessao.userId)
+      .is("bio", null) // story de bio não se apaga (o dono oculta pelo menu)
       .is("deleted_at", null)
       .select("id")
       .maybeSingle();

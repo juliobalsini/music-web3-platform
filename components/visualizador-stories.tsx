@@ -16,7 +16,6 @@ import { CLIP_SEGUNDOS, inicioDoTrecho, type GrupoStories } from "@/lib/stories/
 import { anterior, classificarGesto, duracaoDoStory, proxima, tempoRelativo, trocarPerfil, zonaDoToque, type FaixaDoStory, type Posicao } from "@/lib/stories/viewer";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 import { SeguirNoStory } from "@/components/seguir-no-story";
-import { ehStoryDeBio } from "@/lib/stories/bio";
 import { STORY_BOAS_VINDAS_ID } from "@/lib/radio/home";
 
 type Painel = null | "compartilhar" | "comentarios" | "menu";
@@ -103,6 +102,8 @@ export function VisualizadorStories({
 
   // Ao mudar de story: registra visto (local e servidor), carrega estado da curtida e zera estados locais.
   const idStory = story?.id;
+  // Id das interações no servidor: no story de bio, o uuid da linha (sem linha, nenhum).
+  const idApi = story ? (story.bio ? (story.bio.ref ?? null) : story.id) : null;
   useEffect(() => {
     if (!idStory) return;
     /* eslint-disable react-hooks/set-state-in-effect -- reinicia o estado ao trocar de story */
@@ -111,12 +112,12 @@ export function VisualizadorStories({
     setDono(false);
     /* eslint-enable react-hooks/set-state-in-effect */
     marcarVistoLocal(idStory);
-    // Boas-vindas e bio são virtuais (sem linha no banco): sem visualização nem curtida no servidor.
-    if (idStory !== STORY_BOAS_VINDAS_ID && !ehStoryDeBio({ id: idStory })) {
-      void fetch(`/api/stories/${idStory}/visualizar`, { method: "POST" }).catch(() => {});
-      void fetch(`/api/stories/${idStory}/curtir`).then((r) => r.json()).then((j: { curtiu?: boolean }) => setCurtiu(!!j.curtiu)).catch(() => {});
+    // Boas-vindas e bio sem linha no banco: sem visualização nem curtida no servidor.
+    if (idApi && idApi !== STORY_BOAS_VINDAS_ID) {
+      void fetch(`/api/stories/${idApi}/visualizar`, { method: "POST" }).catch(() => {});
+      void fetch(`/api/stories/${idApi}/curtir`).then((r) => r.json()).then((j: { curtiu?: boolean }) => setCurtiu(!!j.curtiu)).catch(() => {});
     }
-  }, [idStory]);
+  }, [idStory, idApi]);
 
   // Temporizador: pausa e retoma com o tempo restante.
   const restante = useRef(duracao);
@@ -254,7 +255,7 @@ export function VisualizadorStories({
     const novo = !curtiu;
     setCurtiu(novo);
     try {
-      const r = await fetch(`/api/stories/${story.id}/curtir`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ curtir: novo }) });
+      const r = await fetch(`/api/stories/${idApi}/curtir`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ curtir: novo }) });
       if (!r.ok) setCurtiu(!novo);
     } catch {
       setCurtiu(!novo);
@@ -264,10 +265,10 @@ export function VisualizadorStories({
     e.preventDefault();
     if (!story || !texto.trim()) return;
     try {
-      const r = await fetch(`/api/stories/${story.id}/comentarios`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "texto", body: texto }) });
+      const r = await fetch(`/api/stories/${idApi}/comentarios`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "texto", body: texto }) });
       if (r.status === 401) {
         setLoginPara(true);
-        pedirLogin("Entre para comentar e reagir aos stories.", `/story/${story.id}`);
+        pedirLogin("Entre para comentar e reagir aos stories.", `/story/${idApi}`);
       }
       else if (!r.ok) setAviso(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "Não foi possível comentar agora.");
       else {
@@ -284,6 +285,9 @@ export function VisualizadorStories({
   if (!grupo || !story) return null;
   const apagado = apagados.has(story.id);
   const bio = story.bio ?? null;
+  // Interações (barra, menu, painéis) valem para todo story com linha no banco, inclusive o de bio (#248).
+  const interage = !bio || !!bio.ref;
+  const storyApi = bio?.ref ? { ...story, id: bio.ref } : story;
   const nomeGrupo = `Stories de ${grupo.authorName}`;
   const botaoTopo = "flex size-11 items-center justify-center rounded-full bg-night-900/40 hover:bg-night-900/60";
 
@@ -413,7 +417,7 @@ export function VisualizadorStories({
                 {mudo ? <VolumeX className="size-5" aria-hidden="true" /> : <Volume2 className="size-5" aria-hidden="true" />}
               </button>
             )}
-            {!bio && (
+            {interage && (
               <button type="button" onClick={() => setPainel("menu")} aria-label="Mais opções" aria-haspopup="dialog" className={botaoTopo}>
                 <MoreHorizontal className="size-5" aria-hidden="true" />
               </button>
@@ -429,11 +433,11 @@ export function VisualizadorStories({
         <button type="button" onClick={avancar} className="sr-only">Próximo story</button>
         <p aria-live="polite" className="sr-only">{`Story ${pos.i + 1} de ${grupo.stories.length}`}</p>
 
-        {/* Barra inferior fina: comentar, curtir, compartilhar (o story de bio não tem: é o próprio perfil). */}
-        {!bio && <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {/* Barra inferior fina: comentar, curtir, compartilhar (o story de bio também, mantendo Ouvir e Seguir). */}
+        {interage && <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {loginPara && (
             <p role="status" className="rounded-lg bg-night-900/80 px-3 py-2 text-sm text-brand-2">
-              Entre com uma conta para comentar. <BotaoEntrar motivo="Entre para comentar e reagir aos stories." destino={`/story/${story.id}`} />
+              Entre com uma conta para comentar. <BotaoEntrar motivo="Entre para comentar e reagir aos stories." destino={`/story/${storyApi.id}`} />
             </p>
           )}
           {aviso && !loginPara && <p role="status" className="rounded-lg bg-night-900/80 px-3 py-2 text-sm">{aviso}</p>}
@@ -465,11 +469,11 @@ export function VisualizadorStories({
           </div>
         </div>}
 
-        {painel === "compartilhar" && <PainelCompartilhar story={story} onFechar={() => setPainel(null)} />}
-        {painel === "comentarios" && <PainelComentarios story={story} dono={dono} onFechar={() => setPainel(null)} onMudou={() => {}} />}
+        {painel === "compartilhar" && <PainelCompartilhar story={storyApi} onFechar={() => setPainel(null)} />}
+        {painel === "comentarios" && <PainelComentarios story={storyApi} dono={dono} onFechar={() => setPainel(null)} onMudou={() => {}} />}
         {painel === "menu" && (
           <PainelMenu
-            story={story}
+            story={storyApi}
             onFechar={() => setPainel(null)}
             onDono={setDono}
             onApagado={() => {

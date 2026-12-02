@@ -5,6 +5,7 @@ import { isUuid } from "@/lib/playlists/rules";
 import { capaGerada } from "@/lib/radio/rules";
 import { carregarRadio } from "@/lib/radio/queries";
 import { isStorageConfigured, signCover } from "@/lib/storage/client";
+import { storyDeBioPorRef } from "@/lib/stories/bio-queries";
 import { carregarStories } from "@/lib/stories/queries";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,7 +15,7 @@ const recorte = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1)}â
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   if (!isUuid(id)) return new Response(null, { status: 404 });
-  const story = (await carregarStories()).find((s) => s.id === id);
+  const story = (await carregarStories()).find((s) => s.id === id) ?? (await storyDeBioPorRef(id, (await carregarRadio()).faixas));
   if (!story) return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
   const origem = new URL(req.url).origin;
   const faixa = story.trackId ? (await carregarRadio()).faixas.find((f) => f.id === story.trackId) : undefined;
