@@ -89,7 +89,7 @@ describe("modelos de e-mail (#120)", () => {
       for (const s of [html, txt]) {
         assert.ok(s.includes("{{ .Token }}"));
         assert.ok(!s.includes("ConfirmationURL"));
-        assert.ok(s.includes("Ele expira em 10 minutos."));
+        assert.ok(s.includes("Vale por 10 minutos."));
         assert.ok(s.includes("Se não foi você, ignore este e-mail."));
         assert.ok(s.includes("radioOn · Música para os melhores ouvintes."));
       }
@@ -98,7 +98,7 @@ describe("modelos de e-mail (#120)", () => {
       assert.ok(!/<script/i.test(html));
       // Código sozinho no quadro (monoespaçado 40px) e botão para /entrar; o html/template do Supabase codifica a URL.
       assert.match(html, /letter-spacing:12px;[^"]*">\{\{ \.Token \}\}<\/td>/);
-      assert.ok(html.includes("font-size:40px") && html.includes("Seu código de verificação é:"));
+      assert.ok(html.includes("font-size:40px") && !html.includes("Seu código de verificação é:"));
       const tipo = nome === "change-email" ? "&amp;tipo=email_change" : "";
       assert.ok(html.includes(`href="{{ .SiteURL }}/entrar?codigo={{ .Token }}&amp;email={{ .Email }}${tipo}"`));
       assert.ok(html.includes(">Entrar agora</a>"));
