@@ -172,3 +172,67 @@ export function resumoDosTextos(textos: readonly Pick<TextoStory, "texto" | "y">
   if (!s) return null;
   return s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`;
 }
+
+/* ---------- Fatia 2: foto da galeria com filtros ---------- */
+
+export type FiltroId = "original" | "pb" | "quente" | "frio" | "vintage";
+
+/**
+ * Filtros como matriz de cor 4 × 5 (formato do `feColorMatrix` do SVG, deslocamentos em 0–1): a mesma matriz pinta a
+ * prévia (CSS `filter: url(#…)`) e os pixels do canvas ao publicar, então a imagem final é igual à tela em todo navegador.
+ */
+export const FILTROS: readonly { id: FiltroId; nome: string; matriz: readonly number[] }[] = [
+  { id: "original", nome: "Original", matriz: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0] },
+  {
+    id: "pb",
+    nome: "P&B",
+    matriz: [0.2126, 0.7152, 0.0722, 0, 0, 0.2126, 0.7152, 0.0722, 0, 0, 0.2126, 0.7152, 0.0722, 0, 0, 0, 0, 0, 1, 0],
+  },
+  { id: "quente", nome: "Quente", matriz: [1.08, 0, 0, 0, 0.03, 0, 1.02, 0, 0, 0.01, 0, 0, 0.86, 0, 0, 0, 0, 0, 1, 0] },
+  { id: "frio", nome: "Frio", matriz: [0.9, 0, 0, 0, 0, 0, 1, 0, 0, 0.01, 0, 0, 1.1, 0, 0.04, 0, 0, 0, 1, 0] },
+  {
+    id: "vintage",
+    nome: "Vintage",
+    // 60% sépia + 40% original, contraste 0,88 e pretos levantados (+0,06).
+    matriz: [0.5595, 0.406, 0.0998, 0, 0.06, 0.1843, 0.7142, 0.0887, 0, 0.06, 0.1436, 0.282, 0.4212, 0, 0.06, 0, 0, 0, 1, 0],
+  },
+];
+
+export function filtroDe(id: FiltroId) {
+  return FILTROS.find((f) => f.id === id) ?? FILTROS[0];
+}
+
+/** Aplica a matriz nos pixels RGBA (no lugar). Pixels transparentes ficam como estão. */
+export function aplicarMatriz(px: Uint8ClampedArray, m: readonly number[]): void {
+  for (let i = 0; i < px.length; i += 4) {
+    const a = px[i + 3];
+    if (a === 0) continue;
+    const r = px[i];
+    const g = px[i + 1];
+    const b = px[i + 2];
+    px[i] = m[0] * r + m[1] * g + m[2] * b + m[3] * a + m[4] * 255;
+    px[i + 1] = m[5] * r + m[6] * g + m[7] * b + m[8] * a + m[9] * 255;
+    px[i + 2] = m[10] * r + m[11] * g + m[12] * b + m[13] * a + m[14] * 255;
+  }
+}
+
+export type FotoStory = {
+  /** Centro, em unidades do palco. */
+  x: number;
+  y: number;
+  /** Tamanho com escala 1 (a foto inteira cabe no palco). */
+  largura: number;
+  altura: number;
+  escala: number;
+  rotacao: number;
+  filtro: FiltroId;
+};
+
+/** Foto nova: inteira no palco (o fundo aparece nas sobras), centrada; pinça amplia até cobrir. */
+export function fotoInicial(w: number, h: number): FotoStory {
+  const s = w > 0 && h > 0 ? Math.min(LARGURA / w, ALTURA / h) : 1;
+  return { x: LARGURA / 2, y: ALTURA / 2, largura: w * s, altura: h * s, escala: 1, rotacao: 0, filtro: "original" };
+}
+
+/** Fotos da galeria aceitas no editor (lidas só no aparelho; o que sobe é o WebP do palco). */
+export const MAX_FOTO_ORIGINAL_BYTES = 30_000_000;

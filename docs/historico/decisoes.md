@@ -899,3 +899,13 @@ a 1080 px, então nenhuma imagem antiga tem 1080 × 1920: o visualizador usa ess
 cheia (`object-contain` sobre a própria imagem desfocada) sem repetir o texto. Foto e trecho de música seguem no formulário
 simples (`/stories/novo?simples=1`, botão no topo do editor) até as fatias 2 e 3. E2E: cookie `radioon_demo_perfil` abre o
 editor sem conta fora de produção e o "Publicar" só monta a imagem no aparelho.
+
+## 138. Editor de story, fatia 2: foto com filtros (#249) — 2026-12-02
+
+O botão de imagem do topo abre a galeria; a foto entra inteira no palco (o fundo aparece nas sobras) e usa os mesmos gestos
+do texto: arrastar, pinça, giro e lixeira; tocar nela cria texto. Alternativa por teclado: setas movem, + e − escalam,
+Delete tira. Filtros Original, P&B, Quente, Frio e Vintage são matrizes de cor 4 × 5 em `lib/stories/editor.ts`: a prévia
+usa `filter: url(#…)` com `feColorMatrix` (sRGB) e a exportação aplica a mesma matriz nos pixels da camada da foto, então o
+resultado é igual em todo navegador (sem depender de `ctx.filter`, ausente em Safari antigo). Nada da foto original sobe:
+"Publicar" gera o WebP 1080 × 1920 de sempre (compressão no navegador, qualidade cai até 0,35 para ficar ≤ 1,5 MB), pela
+mesma API e upload assinado (servido pelo proxy). Música segue no formulário simples (`?simples=1`, ícone de nota) até a fatia 3.
