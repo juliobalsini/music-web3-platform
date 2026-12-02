@@ -1,10 +1,13 @@
-Seu código de verificação é {{ .Token }}
-Ele expira em 10 minutos.
-
-radioOn · Música para os melhores ouvintes.
-
 Entrar na radioOn
 Use este código para entrar. Sem senha.
+
+Seu código de verificação é:
+
+{{ .Token }}
+
+Ele expira em 10 minutos.
+
+Entrar agora: {{ .SiteURL }}/entrar?codigo={{ .Token }}&email={{ .Email }}
 
 Se não foi você, ignore este e-mail.
 

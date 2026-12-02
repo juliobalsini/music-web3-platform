@@ -1,7 +1,15 @@
 # Modelos de e-mail com código (issue #120)
 
 Login por **código de 6 dígitos** em vez de link. Cada modelo tem a versão HTML (para colar no Supabase) e a versão
-texto puro (`.txt`, referência e cópia para clientes sem HTML). Variável usada: `{{ .Token }}` (o código).
+texto puro (`.txt`, referência e cópia para clientes sem HTML). Variáveis: `{{ .Token }}` (o código), `{{ .SiteURL }}` e
+`{{ .Email }}` (botão "Entrar agora", #254).
+
+**Botão "Entrar agora" (#254):** abaixo do código, leva a `{{ .SiteURL }}/entrar?codigo={{ .Token }}&email={{ .Email }}`
+(no "Change Email Address", mais `&tipo=email_change`). O app confere o código sozinho, tira código e e-mail da URL e
+volta para onde a pessoa estava (ou a Home); código vencido abre a tela do código com o e-mail e "Reenviar".
+O Supabase monta os e-mails com o `html/template` do Go, que já codifica os valores dentro do `href` (por isso não há
+`urlquery`, que esse motor proíbe). O **Site URL** do Supabase (Authentication → URL Configuration) precisa ser
+`https://radioon-ten.vercel.app`.
 Identidade: fundo marinho `#00112A`, código em âmbar `#E89A3C`, logo por URL pública
 (`https://radioon-ten.vercel.app/brand/logo.png`, com `alt="radioOn"` se a imagem for bloqueada).
 Renderização conferida no E2E (`e2e/login-codigo-mobile-visual.spec.ts`): 360 px de largura, esquema claro e escuro,

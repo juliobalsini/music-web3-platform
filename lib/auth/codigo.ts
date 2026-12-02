@@ -4,6 +4,8 @@
  * Ligado desde 2026-11-25 (SMTP e modelos com `{{ .Token }}` configurados pelo Julio, item 6 da Sessão manual).
  * Voltar ao link mágico sem deploy de código: `NEXT_PUBLIC_LOGIN_CODIGO=0` na Vercel (sobrescrita).
  */
+import { parseEmail } from "./roles.ts";
+
 export const LOGIN_CODIGO_POR_PADRAO = true;
 
 /** Cookie de teste (E2E): liga o código na tela; fora de produção, o servidor também simula o envio. */
@@ -52,4 +54,31 @@ export function mensagemErroCodigo(erro: { code?: string; message?: string; stat
   }
   if (code === "otp_expired" || msg.includes("expired")) return "Código errado ou expirado. Confira o último e-mail ou peça outro.";
   return "Código errado. Confira os 6 dígitos do último e-mail.";
+}
+
+/** Destino pós-login guardado ao pedir o código; vale quando a pessoa entra pelo botão do e-mail (#254). */
+export const DESTINO_CODIGO_COOKIE = "radioon_destino_codigo";
+
+/**
+ * Extrai o código de um texto colado (#254): primeiro grupo de exatamente 6 dígitos ("Seu código é 482915"),
+ * ou os dígitos do texto inteiro quando são 6 ("482 915"). Nada confiável → "".
+ */
+export function extrairCodigo(texto: unknown): string {
+  if (typeof texto !== "string") return "";
+  const grupo = texto.match(/(?<!\d)\d{6}(?!\d)/);
+  if (grupo) return grupo[0];
+  const digitos = texto.replace(/\D/g, "");
+  return digitos.length === 6 ? digitos : "";
+}
+
+/** Parâmetros do botão "Entrar agora" do e-mail (`/entrar?codigo=…&email=…[&tipo=email_change]`). */
+export type LinkCodigo = { email: string; codigo: string; tipo: TipoCodigo };
+
+export function parseLinkCodigo(params: Record<string, string | string[] | undefined>): LinkCodigo | null {
+  const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const codigo = um(params.codigo);
+  // "+" sem codificar vira espaço na URL; e-mail nunca tem espaço.
+  const email = parseEmail(um(params.email)?.trim().replace(/ /g, "+"));
+  if (!email || typeof codigo !== "string" || !/^\d{6}$/.test(codigo.trim())) return null;
+  return { email, codigo: codigo.trim(), tipo: parseTipoCodigo(um(params.tipo)) };
 }

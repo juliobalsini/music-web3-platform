@@ -4,13 +4,35 @@ import { describe, it } from "node:test";
 
 import {
   codigoCompleto,
+  extrairCodigo,
   LOGIN_CODIGO_POR_PADRAO,
   loginPorCodigoLigado,
   mensagemErroCodigo,
   normalizarCodigo,
+  parseLinkCodigo,
   parseTipoCodigo,
   segundosParaReenviar,
 } from "../lib/auth/codigo.ts";
+
+describe("código sem digitar (#254)", () => {
+  it("colar: extrai os 6 dígitos de qualquer texto", () => {
+    assert.equal(extrairCodigo("Seu código de verificação é 482915"), "482915");
+    assert.equal(extrairCodigo("482 915"), "482915");
+    assert.equal(extrairCodigo("  123456\n"), "123456");
+    assert.equal(extrairCodigo("pedido 1234567 e 2 de 12"), "");
+    assert.equal(extrairCodigo("nada aqui"), "");
+    assert.equal(extrairCodigo(undefined), "");
+  });
+
+  it("link do e-mail: valida código e e-mail, repara '+' e lê o tipo", () => {
+    assert.deepEqual(parseLinkCodigo({ codigo: "123456", email: "Ana@Exemplo.com" }), { email: "ana@exemplo.com", codigo: "123456", tipo: "email" });
+    assert.equal(parseLinkCodigo({ codigo: "123456", email: "ana exemplo@x.com" })?.email, "ana+exemplo@x.com");
+    assert.equal(parseLinkCodigo({ codigo: "123456", email: "a@b.co", tipo: "email_change" })?.tipo, "email_change");
+    assert.equal(parseLinkCodigo({ codigo: "12345", email: "a@b.co" }), null);
+    assert.equal(parseLinkCodigo({ codigo: "123456", email: "invalido" }), null);
+    assert.equal(parseLinkCodigo({}), null);
+  });
+});
 
 describe("login por código (#120)", () => {
   it("flag: padrão no código, variável sobrescreve", () => {
@@ -61,7 +83,7 @@ describe("login por código (#120)", () => {
 
 describe("modelos de e-mail (#120)", () => {
   for (const nome of ["magic-link", "confirm-signup", "change-email"]) {
-    it(`${nome}: código em destaque, sem link, identidade e textos pedidos`, () => {
+    it(`${nome}: código em destaque, botão Entrar agora, identidade e textos pedidos`, () => {
       const html = readFileSync(`docs/email-templates/${nome}.html`, "utf8");
       const txt = readFileSync(`docs/email-templates/${nome}.txt`, "utf8");
       for (const s of [html, txt]) {
@@ -74,6 +96,13 @@ describe("modelos de e-mail (#120)", () => {
       assert.ok(html.includes("#00112A") && html.includes("#E89A3C"));
       assert.ok(html.includes('src="https://radioon-ten.vercel.app/brand/logo.png"'));
       assert.ok(!/<script/i.test(html));
+      // Código sozinho no quadro (monoespaçado 40px) e botão para /entrar; o html/template do Supabase codifica a URL.
+      assert.match(html, /letter-spacing:12px;[^"]*">\{\{ \.Token \}\}<\/td>/);
+      assert.ok(html.includes("font-size:40px") && html.includes("Seu código de verificação é:"));
+      const tipo = nome === "change-email" ? "&amp;tipo=email_change" : "";
+      assert.ok(html.includes(`href="{{ .SiteURL }}/entrar?codigo={{ .Token }}&amp;email={{ .Email }}${tipo}"`));
+      assert.ok(html.includes(">Entrar agora</a>"));
+      assert.ok(!html.includes("urlquery"), "urlquery é proibido no html/template do Supabase");
     });
   }
 });
