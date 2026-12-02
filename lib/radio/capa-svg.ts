@@ -1,155 +1,43 @@
-import { capaGerada } from "./rules.ts";
+import { capaGerada, type Glifo } from "./rules.ts";
 
-/** Composições de capa (escolhidas pelo hash do título). */
-export const LAYOUTS = ["topo", "base", "vertical", "centro", "recorte"] as const;
-export type LayoutCapa = (typeof LAYOUTS)[number];
-
-type Paleta = { a: string; b: string; destaque: string };
-
-const NEUTRA: Paleta = { a: "#18233F", b: "#0B1426", destaque: "#E89A3C" };
-const FAMILIAS: { ids: string[]; p: Paleta }[] = [
-  { ids: ["rock", "punk", "metal"], p: { a: "#4A1612", b: "#1C0A0A", destaque: "#F0A43C" } },
-  { ids: ["samba", "pagode", "forro", "sertanejo", "mpb"], p: { a: "#7A3E10", b: "#2E1706", destaque: "#F6C46E" } },
-  { ids: ["eletronica", "trap", "funk"], p: { a: "#3A1E78", b: "#120A2E", destaque: "#E89A3C" } },
-  { ids: ["lo-fi", "bossa-nova", "folk", "instrumental"], p: { a: "#24493F", b: "#0D211C", destaque: "#EFB45A" } },
-  { ids: ["jazz", "blues", "soul-rnb"], p: { a: "#12335F", b: "#07162B", destaque: "#E89A3C" } },
-  { ids: ["hip-hop", "pop", "reggae", "gospel", "indie", "experimental"], p: { a: "#5B2447", b: "#220D1B", destaque: "#F2B760" } },
-];
-const CLIMAS: Record<string, Paleta> = {
-  madrugada: { a: "#1B2A5C", b: "#080E24", destaque: "#E89A3C" },
-  estrada: { a: "#6A4A14", b: "#241904", destaque: "#F6C46E" },
-  foco: { a: "#2B3F3A", b: "#0F1A18", destaque: "#EFB45A" },
-  chuva: { a: "#1C4A58", b: "#09212A", destaque: "#EFB45A" },
-  pista: { a: "#5C1E5E", b: "#1E0A20", destaque: "#F2B760" },
-  domingo: { a: "#6B3A2A", b: "#26130C", destaque: "#F6C46E" },
+const L = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const FORMAS: Record<Glifo, string> = {
+  nota: `<ellipse cx="-7" cy="17" rx="10" ry="7" transform="rotate(-20 -7 17)" stroke="none"/><path d="M2.5 15 V-26 C4 -12 22 -12 17 6" ${L} stroke-width="4.5"/>`,
+  colcheias: `<ellipse cx="-17" cy="19" rx="9" ry="6.5" transform="rotate(-20 -17 19)" stroke="none"/><ellipse cx="9" cy="13" rx="9" ry="6.5" transform="rotate(-20 9 13)" stroke="none"/><path d="M-9 17 V-18 M17 11 V-25" ${L} stroke-width="4"/><path d="M-11 -17 L19 -27 V-17 L-11 -7 Z" stroke="none"/>`,
+  equalizador: [-28, -14, 0, 14, 28].map((cx, i) => { const h = [22, 42, 54, 34, 46][i]; return `<rect x="${cx - 4}" y="${-h / 2}" width="8" height="${h}" rx="4" stroke="none"/>`; }).join(""),
+  vinil: '<circle r="27" stroke="none"/><circle r="21" fill="none" stroke="black" stroke-opacity="0.3" stroke-width="1.2"/><circle r="16" fill="none" stroke="black" stroke-opacity="0.3" stroke-width="1.2"/><circle r="9" fill="black" fill-opacity="0.45" stroke="none"/><circle r="2" fill="white" stroke="none"/><path d="M-17 -12 A21 21 0 0 1 -6 -20" fill="none" stroke="black" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>',
+  fone: `<path d="M-22 6 V-2 A22 22 0 0 1 22 -2 V6" ${L} stroke-width="5"/><rect x="-29" y="2" width="13" height="24" rx="5.5" stroke="none"/><rect x="16" y="2" width="13" height="24" rx="5.5" stroke="none"/>`,
+  microfone: `<rect x="-9" y="-30" width="18" height="34" rx="9" stroke="none"/><path d="M-17 -4 V1 A17 17 0 0 0 17 1 V-4 M0 18 V28 M-12 28 H12" ${L} stroke-width="4.5"/>`,
+  onda: [-32, -24, -16, -8, 0, 8, 16, 24, 32].map((x, i) => { const h = [8, 20, 34, 46, 56, 40, 28, 16, 8][i]; return `<path d="M${x} ${-h / 2} V${h / 2}" ${L} stroke-width="4.5"/>`; }).join(""),
+  clave: `<g transform="scale(1.3)"><path d="M3 -31 C-8 -22 -10 -9 -2 2 C6 12 12 5 8 -2 C3 -10 -10 -4 -10 8 C-10 20 3 24 8 17 M3 -31 C8 -26 8 -18 2 -8 L-1 24 C-2 31 -12 32 -11 25" ${L} stroke-width="3.6"/></g>`,
 };
 
-/** Paleta por gênero principal, depois por clima, depois neutra. Texto sempre claro sobre fundo escuro (AA). */
-export function paletaCapa(genero?: string | null, clima?: string | null): Paleta {
-  return FAMILIAS.find((f) => genero && f.ids.includes(genero))?.p ?? (clima ? CLIMAS[clima] : undefined) ?? NEUTRA;
-}
+/** Ícones de leitura horizontal ficam sem rotação; os demais giram no máximo ±20°. */
+const GIRA: ReadonlySet<Glifo> = new Set<Glifo>(["nota", "colcheias", "vinil"]);
 
-const TEXTO = "#F6EBD9";
+const TEXTURAS = {
+  linhas: (id: string) => `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="1.4" fill="white"/></pattern>`,
+  pontos: (id: string) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="white"/></pattern>`,
+  diagonais: (id: string) => `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="7" fill="white"/></pattern>`,
+  ondas: (id: string) => `<pattern id="${id}" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4 q4 -4 8 0 t8 0" fill="none" stroke="white" stroke-width="1"/></pattern>`,
+} as const;
 
-function h(texto: string): number {
-  let x = 2166136261;
-  for (let i = 0; i < texto.length; i++) {
-    x ^= texto.charCodeAt(i);
-    x = Math.imul(x, 16777619);
-  }
-  return x >>> 0;
-}
-
-export function layoutCapa(titulo: string): LayoutCapa {
-  return LAYOUTS[(h(`${titulo.trim().toLowerCase()}·l`) >>> 3) % LAYOUTS.length];
-}
-
-export function escapar(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
-/** Quebra em linhas de até `max` caracteres (palavras longas são cortadas); no máx. `linhas`, com reticências. */
-export function quebrar(texto: string, max: number, linhas: number): string[] {
-  const palavras = texto.trim().split(/\s+/).filter(Boolean);
-  const out: string[] = [];
-  let atual = "";
-  for (let p of palavras) {
-    while (p.length > max) {
-      if (atual) { out.push(atual); atual = ""; }
-      out.push(p.slice(0, max));
-      p = p.slice(max);
-    }
-    if (!atual) atual = p;
-    else if (atual.length + 1 + p.length <= max) atual += ` ${p}`;
-    else { out.push(atual); atual = p; }
-  }
-  if (atual) out.push(atual);
-  if (out.length > linhas) {
-    const cortado = out.slice(0, linhas);
-    cortado[linhas - 1] = `${cortado[linhas - 1].slice(0, Math.max(1, max - 1))}…`;
-    return cortado;
-  }
-  return out;
-}
-
-type Opcoes = { artista?: string | null; genero?: string | null; clima?: string | null; mini?: boolean };
-
-/** Tamanho de fonte (viewBox 100) que cabe `max` caracteres em `largura` e `linhas` linhas. */
-function fonte(titulo: string, largura: number, linhas: number, teto: number, piso: number): { size: number; lns: string[] } {
-  for (let s = teto; s >= piso; s -= 1) {
-    const max = Math.floor(largura / (s * 0.58));
-    const lns = quebrar(titulo, max, linhas + 1);
-    if (lns.length <= linhas && lns.every((l) => !l.endsWith("…"))) return { size: s, lns };
-  }
-  const max = Math.floor(largura / (piso * 0.58));
-  return { size: piso, lns: quebrar(titulo, max, linhas) };
-}
-
-function fundo(titulo: string, p: Paleta, uid: string, layout: LayoutCapa, a: number, ang: number, mini: boolean): string {
-  const x = 20 + (a % 60);
-  // Formas amplas e faixas derivadas do hash; granulação sutil por feTurbulence (determinística).
-  const formas =
-    layout === "vertical"
-      ? `<rect x="${x}" width="${30 + (a % 20)}" height="100" fill="${p.destaque}" fill-opacity="0.16"/>`
-      : `<circle cx="${a % 2 ? 105 : -5}" cy="${20 + (a % 60)}" r="${48 + (a % 18)}" fill="${p.destaque}" fill-opacity="0.18"/><rect y="${(a >>> 4) % 2 ? 0 : 78}" width="100" height="22" fill="${p.destaque}" fill-opacity="0.1"/>`;
+/**
+ * Conteúdo SVG (viewBox 100x100) da capa gerada: gradiente do par de cores, textura, anéis e glifo.
+ * Só usa números e cores derivados do título (nenhum texto do usuário entra no markup).
+ */
+export function capaSvgInterno(titulo: string, uid = "c"): string {
+  const c = capaGerada(titulo);
+  const aneis = Array.from({ length: c.aneis }, (_, i) => `<circle cx="50" cy="50" r="${40 + c.aneis - i * 9}" fill="none" stroke="white" stroke-opacity="0.16" stroke-width="1.2"/>`).join("");
   return (
-    `<defs><linearGradient id="g${uid}" gradientTransform="rotate(${ang} .5 .5)"><stop offset="0" stop-color="${p.a}"/><stop offset="1" stop-color="${p.b}"/></linearGradient>` +
-    `${mini ? "" : `<filter id="n${uid}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="${a % 50}"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter>`}</defs>` +
-    `<rect width="100" height="100" fill="url(#g${uid})"/>${formas}${mini ? "" : `<rect width="100" height="100" filter="url(#n${uid})" opacity="0.08"/>`}`
+    `<defs><linearGradient id="g${uid}" gradientTransform="rotate(${c.angulo} .5 .5)"><stop offset="0" stop-color="${c.cor}"/><stop offset="1" stop-color="${c.cor2}"/></linearGradient>${TEXTURAS[c.textura](`t${uid}`)}</defs>` +
+    `<rect width="100" height="100" fill="url(#g${uid})"/><rect width="100" height="100" fill="url(#t${uid})" opacity="0.13"/>${aneis}` +
+    `<g transform="translate(50 50) rotate(${GIRA.has(c.glifo) ? (c.rotacao % 41) - 20 : 0})" fill="white" stroke="white" fill-opacity="0.9" stroke-opacity="0.9">${FORMAS[c.glifo]}</g>`
   );
 }
 
-/**
- * Conteúdo SVG (viewBox 100x100) da capa gerada v2: fundo geométrico por gênero e tipografia do título/artista.
- * Todo texto do usuário é escapado como nó de texto SVG; o resto são números e cores fixos.
- */
-export function capaSvgInterno(titulo: string, uid = "c", o: Opcoes = {}): string {
-  const c = capaGerada(titulo);
-  const p = paletaCapa(o.genero, o.clima);
-  const a = h(titulo.trim().toLowerCase());
-  const layout = layoutCapa(titulo);
-  const base = fundo(titulo, p, uid, layout, a, c.angulo, !!o.mini);
-  const fam = `font-family="system-ui,sans-serif" fill="${TEXTO}"`;
-  if (o.mini) {
-    return `${base}<text x="50" y="68" text-anchor="middle" font-size="58" font-weight="800" ${fam}>${escapar(c.letra)}</text><rect x="38" y="78" width="24" height="5" rx="2.5" fill="${p.destaque}"/>`;
-  }
-  const artista = (o.artista ?? "").trim();
-  const art = artista ? quebrar(artista, 22, 1)[0] : "";
-  const barra = (x: number, y: number, w = 14) => `<rect x="${x}" y="${y}" width="${w}" height="3" fill="${p.destaque}"/>`;
-  const artEl = (x: number, y: number, anchor = "start") =>
-    art ? `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="6.5" font-weight="600" letter-spacing=".4" ${fam} fill-opacity=".85">${escapar(art.toUpperCase())}</text>` : "";
-  const linhasEl = (lns: string[], x: number, y0: number, size: number, anchor = "start") =>
-    lns.map((l, i) => `<text x="${x}" y="${y0 + i * size * 1.08}" text-anchor="${anchor}" font-size="${size}" font-weight="800" ${fam}>${escapar(l)}</text>`).join("");
-  let corpo = "";
-  if (layout === "topo") {
-    const f = fonte(titulo, 80, 3, 17, 8);
-    corpo = barra(10, 10) + linhasEl(f.lns, 10, 28, f.size) + artEl(10, 91);
-  } else if (layout === "base") {
-    const f = fonte(titulo, 80, 3, 17, 8);
-    const y0 = 90 - (art ? 12 : 4) - (f.lns.length - 1) * f.size * 1.08;
-    corpo = barra(10, y0 - f.size - 5) + linhasEl(f.lns, 10, y0, f.size) + artEl(10, 91);
-  } else if (layout === "vertical") {
-    const f = fonte(titulo, 80, 2, 15, 8);
-    corpo = `<g transform="translate(24 90) rotate(-90)">${linhasEl(f.lns, 0, 0, f.size)}${art ? artEl(0, f.size * 1.08 * f.lns.length + 4) : ""}</g>${barra(78, 10, 12)}`;
-  } else if (layout === "centro") {
-    const f = fonte(titulo, 74, 3, 16, 8);
-    const alto = (f.lns.length - 1) * f.size * 1.08;
-    corpo = linhasEl(f.lns, 50, 50 - alto / 2 + f.size * 0.3, f.size, "middle") + barra(43, 50 + alto / 2 + 10, 14) + artEl(50, 92, "middle");
-  } else {
-    const f = fonte(titulo, 80, 2, 12, 7);
-    corpo = `<text x="-6" y="82" font-size="120" font-weight="900" ${fam} fill-opacity=".12">${escapar(c.letra)}</text>` + linhasEl(f.lns, 10, 70, f.size) + artEl(10, 91) + barra(10, 12);
-  }
-  return base + corpo;
-}
-
 /** Capa gerada como data URI (para imagens geradas no servidor, como o Open Graph). */
-export function capaSvgDataUri(titulo: string, o: Opcoes = {}): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="600" height="600">${capaSvgInterno(titulo, "c", o)}</svg>`;
+export function capaSvgDataUri(titulo: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="600" height="600">${capaSvgInterno(titulo)}</svg>`;
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
-}
-
-/** Capa gerada como URI de imagem (usável no navegador): o texto fica isolado da árvore de acessibilidade. */
-export function capaSvgUri(titulo: string, o: Opcoes = {}): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${capaSvgInterno(titulo, "c", o)}</svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

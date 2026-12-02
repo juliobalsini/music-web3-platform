@@ -68,7 +68,7 @@ export function PainelFila({ aberto, aoFechar }: { aberto: boolean; aoFechar: ()
                 aria-label={`${tocando ? "Tocando agora: " : "Tocar "}${f.title}, ${f.artistName}, ${formatDuracao(f.durationSec)}`}
                 className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-xl px-1 text-left"
               >
-                <Capa id={f.id} title={f.title} hasCover={f.hasCover} artista={f.artistName} genero={f.genre} clima={f.mood} className="size-11" />
+                <Capa id={f.id} title={f.title} hasCover={f.hasCover} className="size-11" />
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate text-sm font-semibold ${tocando ? "text-brand" : ""}`}>{f.title}</span>
                   <span className="block truncate text-xs opacity-75">{f.artistName}</span>
