@@ -21,3 +21,11 @@
    (`bio.ref` = uuid da linha; id virtual segue como chave de "visto"; `.is("bio", null)` nas listagens de posts).
    Próximo: #249 fatia 1 — `app/story/novo` vira editor em tela cheia (novo `components/editor-story/*`), sem mudar a API
    `POST /api/stories` (body, image, trackId, clipStart). #241 segue esperando a trava.
+
+## Movido do Próximo passo (63ª)
+0. 2026-12-02 (61ª): #260, #261, #262 em produção; #249 fatia 4 no PR `item-249-selos` (ao mergear, comentar e fechar a
+   #249). Fila `fila` vazia depois disso: seguir o item 2 abaixo (qualidade) ou o Sprint da semana.
+
+
+3. 2026-11-30 (51ª): auditoria feita (4 baixos, GRANT a anon já coberto por teste); Sprint 2026-48 (#213) fechado; Sprint 2026-49 (#223) aprovado pelo Julio em 30/11 (52ª: item 3 Dependabot sem PR aberto; item 2 sem flakes nem falhas no CI das últimas 30 execuções; item 1 JS não usado do LCP segue livre). #221 fechada.
+

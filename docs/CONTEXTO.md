@@ -47,17 +47,12 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 00. 2026-12-02 (63ª): Caixa 7360578925 → #266 (WhatsApp/OG) e 7360834419 → #267 (urgente, stories). #267 item 2 feito no PR `item-267-conhecer-artista` ("Conhecer artista" no story de bio: música passa ao mini player na posição atual e abre o perfil). **Faltam na #267:** item 1 (card vertical do Explorar em Home/Rádio/perfil/Explorar; ver `components/faixa-stories.tsx`), item 3 (editor estilo Instagram em `components/editor-story/editor.tsx`, 914 linhas: ícones brancos à direita, X, pílula "Seu story", lixeira ao arrastar, texto com fundo escuro) e item 4 (E2E/prints); não fechar a #267. Depois, #266. Investigar também o bug do "Ouvir" antigo (era link /faixa/id pausando o áudio do story).
 0a. 2026-12-02 (62ª): #264 (urgente; Caixa 7360513132) no PR #265: sem "Colar código", e-mails alinhados, botão Google sem FedCM (DECISIONS 142). Ao mergear: comentar na #264, remover `fila`, fechar. #249 fatia 4 já em produção (#263): fechar a #249 se aberta.
-0. 2026-12-02 (61ª): #260, #261, #262 em produção; #249 fatia 4 no PR `item-249-selos` (ao mergear, comentar e fechar a
-   #249). Fila `fila` vazia depois disso: seguir o item 2 abaixo (qualidade) ou o Sprint da semana.
-
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
 2. Sem item livre: qualidade direta. LCP simulado 3,2–3,8 s vem do caminho crítico de JS
    (chunks `32zdoe…`/`37qiu…`, ~135 KB gzip, React + Next); o render do elemento já é rápido. Próximo alvo possível: JS não
    usado nesses chunks (Lighthouse "unused-javascript") ou fontes (2 WOFF, 53 KB). Medir sempre lado a lado com a
    `main` (`git worktree` em :3001), servidor recém-iniciado (`ss -ltnp`; `lsof` não acha o `next-server`), `npx lighthouse@12`
    (`CHROME_PATH=/usr/bin/google-chrome`). Números do Lighthouse no CI variam muito (Supabase fictício; DECISIONS 131).
-3. 2026-11-30 (51ª): auditoria feita (4 baixos, GRANT a anon já coberto por teste); Sprint 2026-48 (#213) fechado; Sprint 2026-49 (#223) aprovado pelo Julio em 30/11 (52ª: item 3 Dependabot sem PR aberto; item 2 sem flakes nem falhas no CI das últimas 30 execuções; item 1 JS não usado do LCP segue livre). #221 fechada.
-
 ## Pendências do Julio (detalhes na issue "Sessão manual", #135)
 
 - Testar no celular o login por código (e-mail real com a marca e o código de 6 dígitos; #120).
