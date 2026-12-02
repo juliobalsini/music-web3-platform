@@ -236,3 +236,75 @@ export function fotoInicial(w: number, h: number): FotoStory {
 
 /** Fotos da galeria aceitas no editor (lidas só no aparelho; o que sobe é o WebP do palco). */
 export const MAX_FOTO_ORIGINAL_BYTES = 30_000_000;
+
+/* ---------- Fatia 3: figurinha de música ---------- */
+
+export type EstiloFigurinha = "card" | "compacto" | "vinil";
+export const ESTILOS_FIGURINHA: readonly EstiloFigurinha[] = ["card", "compacto", "vinil"];
+export const NOME_ESTILO_FIGURINHA: Record<EstiloFigurinha, string> = { card: "cartão", compacto: "barra", vinil: "vinil" };
+
+export type FaixaDoEditor = { id: string; title: string; artistName: string; durationSec: number | null; hasCover: boolean };
+
+export type FigurinhaMusica = {
+  faixa: FaixaDoEditor;
+  /** Início do trecho de 15 s, em segundos inteiros. */
+  inicio: number;
+  estilo: EstiloFigurinha;
+  x: number;
+  y: number;
+  escala: number;
+  rotacao: number;
+};
+
+/** Caixa da figurinha (unidades do palco), centrada em (x, y). */
+export function tamanhoFigurinha(estilo: EstiloFigurinha): { largura: number; altura: number } {
+  if (estilo === "card") return { largura: 720, altura: 232 };
+  if (estilo === "compacto") return { largura: 680, altura: 112 };
+  return { largura: 640, altura: 600 };
+}
+
+export function figurinhaNova(faixa: FaixaDoEditor, inicio: number): FigurinhaMusica {
+  return { faixa, inicio, estilo: "card", x: LARGURA / 2, y: Math.round(ALTURA * 0.64), escala: 1, rotacao: 0 };
+}
+
+export function proximoEstiloFigurinha(e: EstiloFigurinha): EstiloFigurinha {
+  return ESTILOS_FIGURINHA[(ESTILOS_FIGURINHA.indexOf(e) + 1) % ESTILOS_FIGURINHA.length];
+}
+
+/** Corta com reticências para caber em `max` (medida da fonte real). */
+export function truncar(texto: string, max: number, medir: (s: string) => number): string {
+  if (medir(texto) <= max) return texto;
+  let s = texto;
+  while (s.length > 1 && medir(`${s.trimEnd()}…`) > max) s = s.slice(0, -1);
+  return `${s.trimEnd()}…`;
+}
+
+/** Cor média dos pixels visíveis, em #rrggbb (fundo "cor da capa"). */
+export function corMedia(px: Uint8ClampedArray): string {
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let n = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    if (px[i + 3] < 128) continue;
+    r += px[i];
+    g += px[i + 1];
+    b += px[i + 2];
+    n++;
+  }
+  if (!n) return "#00112a";
+  const hex = (v: number) => Math.round(v / n).toString(16).padStart(2, "0");
+  return `#${hex(r)}${hex(g)}${hex(b)}`;
+}
+
+/** Escurece uma cor #rrggbb (fator 0–1 do quanto manter). */
+export function escurecer(hex: string, fator: number): string {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const c = (v: number) => Math.round(v * fator).toString(16).padStart(2, "0");
+  return `#${c((n >> 16) & 255)}${c((n >> 8) & 255)}${c(n & 255)}`;
+}
+
+/** Fundo "Cor da capa": a cor da capa no alto, escurecendo para baixo (o texto branco segue legível). */
+export function fundoDaCapa(cores: readonly [string, string]): Fundo {
+  return { id: "capa", nome: "Cor da capa", cores };
+}

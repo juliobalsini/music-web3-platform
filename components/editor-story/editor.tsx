@@ -16,7 +16,9 @@ import {
   ESTILOS,
   estiloDe,
   FILTROS,
+  figurinhaNova,
   FUNDOS,
+  fundoDaCapa,
   fonteCanvas,
   fotoInicial,
   gestoDoisDedos,
@@ -25,10 +27,15 @@ import {
   limitarEscala,
   MAX_FOTO_ORIGINAL_BYTES,
   montarBloco,
+  NOME_ESTILO_FIGURINHA,
   naLixeira,
   PADDING_DESTAQUE,
+  proximoEstiloFigurinha,
   resumoDosTextos,
+  tamanhoFigurinha,
   textoExibido,
+  type FaixaDoEditor,
+  type FigurinhaMusica,
   type FiltroId,
   type FotoStory,
   type TextoStory,
@@ -36,10 +43,13 @@ import {
 import { MAX_TEXTO } from "@/lib/stories/rules";
 
 import { carregarFontes, exportarWebp, familias, medirCom } from "./exportar";
+import { carregarCapa, desenharFigurinha, type CapaCarregada, type ParteFigurinha } from "./figurinha";
+import { SeletorMusica } from "./seletor-musica";
 
 type Ponto = { x: number; y: number };
 /** Alvo do gesto: id de um texto ou a foto. */
 const FOTO = "foto";
+const MUSICA = "musica";
 type FotoNoEditor = FotoStory & { imagem: HTMLImageElement };
 type Gesto = {
   alvo: string | null;
@@ -103,12 +113,61 @@ function FotoCanvas({ imagem, lado, ...props }: { imagem: HTMLImageElement; lado
   return <canvas ref={ref} {...props} />;
 }
 
+/** Figurinha de música na tela: o mesmo desenho do canvas de exportação (o vinil gira na tela, exceto com menos animação). */
+function FigurinhaNaTela({ figurinha, capa, sans }: { figurinha: FigurinhaMusica; capa: CapaCarregada; sans: string }) {
+  const { largura, altura } = tamanhoFigurinha(figurinha.estilo);
+  const vinil = figurinha.estilo === "vinil";
+  const camadas: ParteFigurinha[] = vinil ? ["disco", "rotulo"] : ["tudo"];
+  return (
+    <div className="absolute" style={{ left: figurinha.x, top: figurinha.y, transform: `rotate(${figurinha.rotacao}rad) scale(${figurinha.escala})` }}>
+      <div
+        data-musica=""
+        role="button"
+        tabIndex={0}
+        aria-label={`Música: ${figurinha.faixa.title}, ${figurinha.faixa.artistName}. Estilo ${NOME_ESTILO_FIGURINHA[figurinha.estilo]}; tocar troca o estilo`}
+        className="absolute cursor-grab rounded-[40px] outline-offset-8 focus-visible:outline-[6px] focus-visible:outline-white"
+        style={{ left: -largura / 2, top: -altura / 2, width: largura, height: altura }}
+      >
+        {camadas.map((parte) => (
+          <CamadaFigurinha key={`${figurinha.estilo}-${parte}`} figurinha={figurinha} capa={capa} sans={sans} parte={parte} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CamadaFigurinha({ figurinha, capa, sans, parte }: { figurinha: FigurinhaMusica; capa: CapaCarregada; sans: string; parte: ParteFigurinha }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const { largura, altura } = tamanhoFigurinha(figurinha.estilo);
+  const { estilo, faixa } = figurinha;
+  useEffect(() => {
+    const c = ref.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx) return;
+    // Margem para a sombra; o canvas fica centrado na caixa.
+    c.width = largura + 160;
+    c.height = altura + 160;
+    ctx.translate(c.width / 2, c.height / 2);
+    desenharFigurinha(ctx, estilo, faixa, capa, sans, parte);
+  }, [estilo, faixa, capa, sans, parte, largura, altura]);
+  // O disco gira em torno do próprio centro (220 px abaixo do topo da caixa).
+  const origem = parte === "disco" ? { transformOrigin: `${largura / 2 + 80}px ${220 + 80}px` } : undefined;
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden="true"
+      className={`pointer-events-none absolute ${parte === "disco" ? "animate-[spin_6s_linear_infinite] motion-reduce:animate-none" : ""}`}
+      style={{ left: -80, top: -80, width: largura + 160, height: altura + 160, ...origem }}
+    />
+  );
+}
+
 /**
  * Editor de story em tela cheia (#249, fatias 1 e 2): deslizar troca o fundo; tocar cria texto; arrastar move;
  * dois dedos escalam e giram; soltar na lixeira apaga. A foto da galeria tem os mesmos gestos e 5 filtros. "Publicar" desenha o palco num WebP 1080 × 1920 e usa
  * a mesma API de antes (`POST /api/stories` + upload assinado).
  */
-export function EditorStory({ teste = false }: { teste?: boolean }) {
+export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; faixas?: readonly FaixaDoEditor[] }) {
   const router = useRouter();
   const palco = useRef<HTMLDivElement>(null);
   const gesto = useRef<Gesto | null>(null);
@@ -123,7 +182,12 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [publicado, setPublicado] = useState<{ id: string; aviso: string } | null>(null);
-  const fundo = FUNDOS[fundoIdx];
+  const [figurinha, setFigurinha] = useState<FigurinhaMusica | null>(null);
+  const [capa, setCapa] = useState<CapaCarregada | null>(null);
+  const [seletorAberto, setSeletorAberto] = useState(false);
+  // Com música, o fundo "Cor da capa" entra no fim da lista.
+  const fundos = useMemo(() => (capa ? [...FUNDOS, fundoDaCapa(capa.cores)] : FUNDOS), [capa]);
+  const fundo = fundos[fundoIdx % fundos.length];
   const atual = textos.find((t) => t.id === editando) ?? null;
 
   // Escala do palco (unidades 1080 × 1920 → pixels da tela) e fontes reais antes de medir.
@@ -177,7 +241,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
   }
 
   function trocarFundo(delta: number) {
-    setFundoIdx((i) => girarIndice(i, delta, FUNDOS.length));
+    setFundoIdx((i) => girarIndice(i % fundos.length, delta, fundos.length));
   }
 
   function noPalco(e: React.PointerEvent): Ponto {
@@ -186,27 +250,49 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     return { x: (e.clientX - r.left) / escala, y: (e.clientY - r.top) / escala };
   }
 
-  /** Alternativa aos gestos para teclado: setas movem, + e − escalam, Delete tira a foto. */
-  function teclaNaFoto(e: React.KeyboardEvent) {
-    if (!foto) return;
-    const passo = e.shiftKey ? 120 : 40;
-    const setas: Record<string, [number, number]> = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, -passo], ArrowDown: [0, passo] };
-    if (setas[e.key]) mover(FOTO, { x: foto.x + setas[e.key][0], y: foto.y + setas[e.key][1] });
-    else if (e.key === "+" || e.key === "=") mover(FOTO, { escala: limitarEscala(foto.escala * 1.1) });
-    else if (e.key === "-") mover(FOTO, { escala: limitarEscala(foto.escala / 1.1) });
-    else if (e.key === "Delete" || e.key === "Backspace") setFoto(null);
-    else return;
-    e.preventDefault();
+  function tirarMusica() {
+    setFigurinha(null);
+    setCapa(null);
+    setFundoIdx((i) => (i >= FUNDOS.length ? 0 : i));
+  }
+
+  async function escolherMusica(faixa: FaixaDoEditor, inicio: number) {
+    setSeletorAberto(false);
+    const c = await carregarCapa(faixa);
+    setCapa(c);
+    setFigurinha((f) => (f ? { ...f, faixa, inicio } : figurinhaNova(faixa, inicio)));
+    // Sem foto, o fundo passa a ser a cor da capa (deslizar volta aos outros).
+    if (!foto) setFundoIdx(FUNDOS.length);
+  }
+
+  /** Alternativa aos gestos para teclado: setas movem, + e − escalam, Delete tira (foto ou música). */
+  function teclaNoItem(alvo: typeof FOTO | typeof MUSICA) {
+    return (e: React.KeyboardEvent) => {
+      const item = itemDo(alvo);
+      if (!item) return;
+      const passo = e.shiftKey ? 120 : 40;
+      const setas: Record<string, [number, number]> = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, -passo], ArrowDown: [0, passo] };
+      if (setas[e.key]) mover(alvo, { x: item.x + setas[e.key][0], y: item.y + setas[e.key][1] });
+      else if (e.key === "+" || e.key === "=") mover(alvo, { escala: limitarEscala(item.escala * 1.1) });
+      else if (e.key === "-") mover(alvo, { escala: limitarEscala(item.escala / 1.1) });
+      else if ((e.key === "Delete" || e.key === "Backspace") && alvo === FOTO) setFoto(null);
+      else if (e.key === "Delete" || e.key === "Backspace") tirarMusica();
+      else if (alvo === MUSICA && (e.key === "Enter" || e.key === " ")) setFigurinha((f) => (f ? { ...f, estilo: proximoEstiloFigurinha(f.estilo) } : f));
+      else return;
+      e.preventDefault();
+    };
   }
 
   function itemDo(alvo: string | null): { x: number; y: number; escala: number; rotacao: number } | null {
     if (!alvo) return null;
     if (alvo === FOTO) return foto;
+    if (alvo === MUSICA) return figurinha;
     return textos.find((x) => x.id === alvo) ?? null;
   }
 
   function mover(alvo: string, parcial: { x?: number; y?: number; escala?: number; rotacao?: number }) {
     if (alvo === FOTO) setFoto((f) => (f ? { ...f, ...parcial } : f));
+    else if (alvo === MUSICA) setFigurinha((f) => (f ? { ...f, ...parcial } : f));
     else mudar(alvo, parcial);
   }
 
@@ -217,7 +303,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
   }
 
   function aoPressionar(e: React.PointerEvent<HTMLDivElement>) {
-    if (editando || publicado) return;
+    if (editando || publicado || seletorAberto) return;
     const p = noPalco(e);
     const g = gesto.current;
     if (g) {
@@ -230,7 +316,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
       return;
     }
     const el = e.target as HTMLElement;
-    const alvo = el.closest<HTMLElement>("[data-texto-id]")?.dataset.textoId ?? (el.closest("[data-foto]") ? FOTO : null);
+    const alvo = el.closest<HTMLElement>("[data-texto-id]")?.dataset.textoId ?? (el.closest("[data-musica]") ? MUSICA : el.closest("[data-foto]") ? FOTO : null);
     const t = itemDo(alvo);
     e.currentTarget.setPointerCapture(e.pointerId);
     gesto.current = {
@@ -284,6 +370,12 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     setLixeira("oculta");
     const dx = p.x - p0.x;
     const dy = p.y - p0.y;
+    if (g.alvo === MUSICA) {
+      // Tocar na figurinha troca o estilo (cartão, barra, vinil); soltar na lixeira tira a música.
+      if (!g.movido) setFigurinha((f) => (f ? { ...f, estilo: proximoEstiloFigurinha(f.estilo) } : f));
+      else if (naLixeira(p.y)) tirarMusica();
+      return;
+    }
     if (g.alvo === FOTO) {
       // Tocar na foto escreve por cima (como no palco vazio); soltar na lixeira tira a foto.
       if (!g.movido) novoTexto(p.x, Math.min(p.y, ALTURA * 0.8));
@@ -318,7 +410,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     try {
       let arquivo: File;
       try {
-        arquivo = await exportarWebp(fundo, textos, foto);
+        arquivo = await exportarWebp(fundo, textos, foto, figurinha && capa ? { figurinha, capa } : null);
       } catch {
         return setErro("Não consegui montar a imagem do story. Tente de novo.");
       }
@@ -328,8 +420,8 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           body: resumoDosTextos(textos, MAX_TEXTO),
-          trackId: null,
-          clipStart: null,
+          trackId: figurinha?.faixa.id ?? null,
+          clipStart: figurinha ? figurinha.inicio : null,
           image: { contentType: arquivo.type, size: arquivo.size },
         }),
       });
@@ -351,7 +443,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     }
   }
 
-  const vazio = textos.length === 0 && !foto;
+  const vazio = textos.length === 0 && !foto && !figurinha;
 
   return (
     <div className="tema-escuro fixed inset-0 z-[60] flex items-center justify-center bg-night-900 text-white" data-testid="editor-story" data-pronto={fam && k > 0 ? "1" : undefined}>
@@ -382,11 +474,16 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
                 role="img"
                 aria-label="Sua foto (setas movem, + e − mudam o tamanho, Delete tira)"
                 tabIndex={0}
-                onKeyDown={teclaNaFoto}
+                onKeyDown={teclaNoItem(FOTO)}
                 data-foto=""
                 className="absolute max-w-none cursor-grab outline-offset-8 focus-visible:outline-[6px] focus-visible:outline-white"
                 style={{ left: -foto.largura / 2, top: -foto.altura / 2, width: foto.largura, height: foto.altura, filter: filtroCss(foto.filtro) }}
               />
+            </div>
+          )}
+          {figurinha && capa && fam && (
+            <div onKeyDown={teclaNoItem(MUSICA)}>
+              <FigurinhaNaTela figurinha={figurinha} capa={capa} sans={fam.sans} />
             </div>
           )}
           {textos.map((t) => {
@@ -446,21 +543,23 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
 
         {/* Pontos dos fundos. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+4.25rem)] flex justify-center gap-1.5">
-          {FUNDOS.map((f, i) => (
-            <span key={f.id} className={`h-1.5 rounded-full bg-white transition-all duration-200 ${i === fundoIdx ? "w-4 opacity-100" : "w-1.5 opacity-45"}`} />
+          {fundos.map((f, i) => (
+            <span key={f.id} className={`h-1.5 rounded-full bg-white transition-all duration-200 ${i === fundoIdx % fundos.length ? "w-4 opacity-100" : "w-1.5 opacity-45"}`} />
           ))}
         </div>
 
         {/* Topo: fechar e ferramentas. */}
-        {!editando && !publicado && (
+        {!editando && !publicado && !seletorAberto && (
           <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]" onPointerDown={(e) => e.stopPropagation()}>
             <button type="button" onClick={fechar} aria-label="Fechar" className={botaoTopo}>
               <X className="size-6" aria-hidden="true" />
             </button>
             <div className="flex items-center gap-2">
-              <Link href="/stories/novo?simples=1" aria-label="Música (formulário simples)" className={botaoTopo}>
-                <Music className="size-5" aria-hidden="true" />
-              </Link>
+              {faixas.length > 0 && (
+                <button type="button" onClick={() => setSeletorAberto(true)} aria-label={figurinha ? "Trocar música" : "Adicionar música"} className={botaoTopo}>
+                  <Music className="size-5" aria-hidden="true" />
+                </button>
+              )}
               <button type="button" onClick={() => seletor.current?.click()} aria-label={foto ? "Trocar foto" : "Adicionar foto"} className={botaoTopo}>
                 <ImagePlus className="size-5" aria-hidden="true" />
               </button>
@@ -488,7 +587,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
         )}
 
         {/* Base: publicar. */}
-        {!editando && !publicado && lixeira === "oculta" && (
+        {!editando && !publicado && !seletorAberto && lixeira === "oculta" && (
           <div
             className={`absolute inset-x-0 bottom-0 flex flex-col items-end gap-3 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] ${
               foto ? "bg-gradient-to-t from-night-900/95 via-night-900/75 to-transparent pt-20" : ""
@@ -512,6 +611,15 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
           </div>
         )}
 
+        {seletorAberto && (
+          <SeletorMusica
+            faixas={faixas}
+            inicial={figurinha ? { faixa: figurinha.faixa, inicio: figurinha.inicio } : null}
+            escolher={escolherMusica}
+            fechar={() => setSeletorAberto(false)}
+          />
+        )}
+
         {atual && <PainelTexto texto={atual} mudar={(p) => mudar(atual.id, p)} concluir={concluirEdicao} fam={fam} />}
 
         {publicado && (
@@ -532,6 +640,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
                 setPublicado(null);
                 setTextos([]);
                 setFoto(null);
+                tirarMusica();
               }}
               className="foco-claro min-h-11 px-2 text-white/85 underline underline-offset-4"
             >

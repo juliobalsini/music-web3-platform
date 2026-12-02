@@ -921,3 +921,16 @@ com "reduzir animações" (do app ou do sistema), quando o gesto vale sem a anim
 Junto: o CodeQL marcou 2 alertas altos ("DOM text reinterpreted as HTML") no `<img src>` com o `blob:` da foto do editor
 (#260). Na prática era seguro (endereço do próprio `createObjectURL`), mas o PAT não dispensa alertas: a foto passou a ser
 desenhada em `<canvas>` (prévia ≤ 1440 px, amostras ≤ 96 px) e o endereço temporário é liberado logo após decodificar.
+
+## 140. Editor de story, fatia 3: figurinha de música (#249) — 2026-12-02
+
+O ícone de nota abre a lista das faixas da Rádio (com busca); escolhida a faixa, o trecho de 15 s é escolhido deslizando
+sobre a onda (guia visual determinístico, como no player cheio; `input range` acessível por cima) com prévia de áudio em
+laço (URL assinada de `/api/tracks/[id]/play`; pausa o player principal). A figurinha tem 3 estilos alternados por toque
+(cartão, barra, vinil) e os mesmos gestos/teclado da foto. Para a tela e a imagem publicada coincidirem, a figurinha é
+desenhada em canvas pela mesma função (`components/editor-story/figurinha.ts`); no vinil, o disco é uma camada própria que
+gira na tela (parado com menos animação) e sai estático na imagem. A capa vem de `/api/tracks/[id]/capa` → proxy com CORS
+(`crossOrigin="anonymous"`); se a leitura de pixels falhar, usa a arte gerada (cores de `capaGerada`), para nunca "sujar" o
+canvas e quebrar a publicação. A cor média da capa vira o fundo "Cor da capa" (entra no fim da lista de fundos e é aplicado
+sozinho quando não há foto). Publicar envia `trackId` e `clipStart` na API de sempre: o visualizador já toca o trecho.
+O botão do formulário simples saiu do editor; a rota `?simples=1` fica como reserva até a fatia 4.

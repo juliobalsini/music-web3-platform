@@ -130,3 +130,58 @@ test("Editor de story: foto da galeria com filtros, arrastar e publicar", async 
   await page.getByRole("button", { name: "Criar outro" }).click();
   await expect(img).toHaveCount(0);
 });
+
+// #249 fatia 3: figurinha de música (faixa, trecho de 15 s, 3 estilos por toque) e fundo "Cor da capa".
+test("Editor de story: figurinha de música com trecho, estilos e cor da capa", async ({ page, context, baseURL }, testInfo) => {
+  test.setTimeout(90_000);
+  await context.addCookies([{ name: "radioon_demo_perfil", value: "1", url: baseURL! }]);
+  await page.goto("/stories/novo");
+  const editor = page.locator('[data-testid=editor-story][data-pronto="1"]');
+  await expect(editor).toBeVisible({ timeout: 20_000 });
+
+  await page.getByRole("button", { name: "Adicionar música" }).click();
+  const seletor = page.getByRole("dialog", { name: "Escolher a música" });
+  await expect(seletor).toBeVisible();
+  const musicas = seletor.getByRole("list", { name: "Músicas" }).getByRole("button");
+  await expect(musicas.first()).toBeVisible();
+  // Busca sem resultado avisa; limpar volta a lista.
+  await seletor.getByRole("searchbox", { name: "Buscar faixa ou artista" }).fill("zzzz-nada");
+  await expect(seletor.getByText("Nenhuma faixa encontrada.")).toBeVisible();
+  await seletor.getByRole("searchbox", { name: "Buscar faixa ou artista" }).fill("");
+  const titulo = ((await musicas.first().locator("span.font-semibold").textContent()) ?? "").trim();
+  await musicas.first().click();
+
+  const trecho = page.getByRole("dialog", { name: "Escolher o trecho" });
+  await expect(trecho.getByRole("slider", { name: "Início do trecho" })).toBeAttached();
+  await expect(trecho.getByTestId("onda-trecho")).toBeVisible();
+  await expect(trecho.getByRole("button", { name: "Ouvir o trecho" })).toBeVisible();
+  await foto(page, "editor-06-trecho", testInfo);
+  await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).include("[data-testid=editor-story]").analyze().then((r) => {
+    expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+  });
+  await trecho.getByRole("button", { name: "Usar este trecho" }).click();
+
+  // Figurinha no palco; sem foto, o fundo vira a cor da capa.
+  const figurinha = page.getByRole("button", { name: new RegExp(`^Música: ${titulo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) });
+  await expect(figurinha).toBeVisible();
+  await expect(figurinha).toHaveAttribute("aria-label", /Estilo cartão/);
+  await expect(page.getByText("Fundo: Cor da capa")).toBeAttached();
+  await foto(page, "editor-07-musica-cartao", testInfo);
+
+  // Tocar troca o estilo: cartão → barra → vinil.
+  const caixa = (await figurinha.boundingBox())!;
+  await page.mouse.click(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+  await expect(figurinha).toHaveAttribute("aria-label", /Estilo barra/);
+  const c2 = (await figurinha.boundingBox())!;
+  await page.mouse.click(c2.x + c2.width / 2, c2.y + c2.height / 2);
+  await expect(figurinha).toHaveAttribute("aria-label", /Estilo vinil/);
+  await foto(page, "editor-08-musica-vinil", testInfo);
+  await expect(page.getByRole("button", { name: "Trocar música" })).toBeVisible();
+
+  // Publicar (modo de teste) com a figurinha desenhada na imagem.
+  await page.getByRole("button", { name: "Publicar" }).click();
+  await expect(page.getByText("Story publicado")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Criar outro" }).click();
+  await expect(figurinha).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Adicionar música" })).toBeVisible();
+});

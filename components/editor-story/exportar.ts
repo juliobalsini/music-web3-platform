@@ -9,11 +9,14 @@ import {
   PADDING_DESTAQUE,
   TAMANHO_BASE,
   textoExibido,
+  type FigurinhaMusica,
   type FotoStory,
   type Fundo,
   type TextoStory,
 } from "@/lib/stories/editor";
 import { MAX_IMAGEM_BYTES } from "@/lib/stories/rules";
+
+import { desenharFigurinha, type CapaCarregada } from "./figurinha";
 
 /** Famílias reais das fontes do app (next/font), para o canvas desenhar igual à tela. */
 export function familias(): { sans: string; mono: string } {
@@ -54,6 +57,7 @@ function pintarFundo(ctx: CanvasRenderingContext2D, fundo: Fundo) {
 }
 
 export type FotoParaDesenhar = FotoStory & { imagem: CanvasImageSource };
+export type MusicaParaDesenhar = { figurinha: FigurinhaMusica; capa: CapaCarregada };
 
 /** Foto numa camada própria: posição, escala e giro como na tela; o filtro mexe só nos pixels dela. */
 function pintarFoto(ctx: CanvasRenderingContext2D, f: FotoParaDesenhar) {
@@ -75,13 +79,28 @@ function pintarFoto(ctx: CanvasRenderingContext2D, f: FotoParaDesenhar) {
 }
 
 /** Desenha o palco em 1080 × 1920 (o mesmo layout da tela). */
-export function desenhar(canvas: HTMLCanvasElement, fundo: Fundo, textos: readonly TextoStory[], foto: FotoParaDesenhar | null = null) {
+export function desenhar(
+  canvas: HTMLCanvasElement,
+  fundo: Fundo,
+  textos: readonly TextoStory[],
+  foto: FotoParaDesenhar | null = null,
+  musica: MusicaParaDesenhar | null = null,
+) {
   canvas.width = LARGURA;
   canvas.height = ALTURA;
   const ctx = canvas.getContext("2d")!;
   pintarFundo(ctx, fundo);
   if (foto) pintarFoto(ctx, foto);
   const fam = familias();
+  if (musica) {
+    const f = musica.figurinha;
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.rotacao);
+    ctx.scale(f.escala, f.escala);
+    desenharFigurinha(ctx, f.estilo, f.faixa, musica.capa, fam.sans);
+    ctx.restore();
+  }
   for (const t of textos) {
     if (!t.texto.trim()) continue;
     const fonte = fonteCanvas(t.estilo, fam);
@@ -108,10 +127,15 @@ export function desenhar(canvas: HTMLCanvasElement, fundo: Fundo, textos: readon
 }
 
 /** WebP abaixo do limite de stories (compressão no navegador: a qualidade cai só se precisar, p. ex. com foto). */
-export async function exportarWebp(fundo: Fundo, textos: readonly TextoStory[], foto: FotoParaDesenhar | null = null): Promise<File> {
+export async function exportarWebp(
+  fundo: Fundo,
+  textos: readonly TextoStory[],
+  foto: FotoParaDesenhar | null = null,
+  musica: MusicaParaDesenhar | null = null,
+): Promise<File> {
   await carregarFontes();
   const canvas = document.createElement("canvas");
-  desenhar(canvas, fundo, textos, foto);
+  desenhar(canvas, fundo, textos, foto, musica);
   for (const q of [0.9, 0.8, 0.65, 0.5, 0.35]) {
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/webp", q));
     if (blob && blob.type === "image/webp" && blob.size <= MAX_IMAGEM_BYTES) return new File([blob], "story.webp", { type: "image/webp" });

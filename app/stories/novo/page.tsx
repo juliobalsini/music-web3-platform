@@ -14,18 +14,23 @@ export const metadata = { title: "Novo story · radioOn" };
 
 type Busca = PageProps<"/stories/novo">["searchParams"];
 
+/** Faixas que podem ir num story (as da Rádio), com o mínimo para a figurinha de música. */
+async function faixasDoStory() {
+  const radio = await carregarRadio();
+  return radio.faixas.map((f) => ({ id: f.id, title: f.title, artistName: f.artistName, durationSec: f.durationSec, hasCover: f.hasCover }));
+}
+
 async function Conteudo({ searchParams }: { searchParams: Busca }) {
   const simples = (await searchParams).simples === "1";
   // E2E: fora de produção, o perfil de demonstração abre o editor sem conta e "publica" só no aparelho.
   const demo = !simples && (await perfilDemoAtivo());
-  if (demo) return <EditorStory teste />;
+  if (demo) return <EditorStory teste faixas={await faixasDoStory()} />;
   const sessao = await getSessionRole();
   if (!sessao) redirect(loginPath("/stories/novo"));
   if (!podePublicarStory(sessao.role, sessao.userId, idsDaPlataforma(process.env.PLATFORM_STORY_IDS)).pode) redirect("/onboarding");
-  if (!simples) return <EditorStory />;
-  // Foto ou trecho de música: formulário simples até as fatias 2 e 3 do editor (#249).
-  const radio = await carregarRadio();
-  const faixas = radio.faixas.map((f) => ({ id: f.id, title: f.title, artistName: f.artistName, durationSec: f.durationSec, hasCover: f.hasCover }));
+  const faixas = await faixasDoStory();
+  if (!simples) return <EditorStory faixas={faixas} />;
+  // Formulário simples (reserva) até a fatia 4 do editor (#249).
   return (
     <Tela>
       <h1 className="text-2xl font-semibold text-balance">Novo story</h1>
