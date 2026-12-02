@@ -147,3 +147,9 @@ export function capaSvgDataUri(titulo: string, o: Opcoes = {}): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="600" height="600">${capaSvgInterno(titulo, "c", o)}</svg>`;
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
+
+/** Capa gerada como URI de imagem (usável no navegador): o texto fica isolado da árvore de acessibilidade. */
+export function capaSvgUri(titulo: string, o: Opcoes = {}): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${capaSvgInterno(titulo, "c", o)}</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
