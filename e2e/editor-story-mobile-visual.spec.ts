@@ -21,6 +21,8 @@ test("Editor de story: tocar escreve, deslizar troca o fundo, arrastar à lixeir
   await page.goto("/stories/novo");
   const palco = page.getByTestId("editor-palco");
   await expect(palco).toBeVisible({ timeout: 20_000 });
+  // Gestos só depois da hidratação (fontes carregadas e escala do palco medida).
+  await expect(page.getByTestId("editor-story")).toHaveAttribute("data-pronto", "1", { timeout: 20_000 });
   await expect(page.getByText("Toque para escrever")).toBeVisible();
   const caixa = (await palco.boundingBox())!;
   // 9:16 e sem a barra de navegação por cima.

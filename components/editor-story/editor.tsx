@@ -249,7 +249,7 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
   const vazio = textos.length === 0;
 
   return (
-    <div className="tema-escuro fixed inset-0 z-[60] flex items-center justify-center bg-night-900 text-white" data-testid="editor-story">
+    <div className="tema-escuro fixed inset-0 z-[60] flex items-center justify-center bg-night-900 text-white" data-testid="editor-story" data-pronto={fam && k > 0 ? "1" : undefined}>
       <h1 className="sr-only">Novo story</h1>
       <p aria-live="polite" className="sr-only">
         Fundo: {fundo.nome}
