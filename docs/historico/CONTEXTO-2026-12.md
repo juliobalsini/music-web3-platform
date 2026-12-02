@@ -17,3 +17,7 @@
    2026-12-01 (55ª): pacotes da #128 (7312891817, 7313724077, 7326251145) → #237, #238, #239. #237 no PR `item-237-player-on`; depois #239, #235, #236, #238.
    (54ª): #231 em produção (PR #233). #232 (temas + EQ ao vivo) no PR `item-232-temas-eq`. Próximo: conferir
    a fila; sem item livre, Sprint 2026-49 item 1 (JS não usado no LCP; a fonte mono já não é pré-carregada).
+0. 2026-12-02 (59ª): #247, #236, #238 em produção; #248 fatia 1 aplicada, fatia 2 no PR `item-248-bio-interacoes`
+   (`bio.ref` = uuid da linha; id virtual segue como chave de "visto"; `.is("bio", null)` nas listagens de posts).
+   Próximo: #249 fatia 1 — `app/story/novo` vira editor em tela cheia (novo `components/editor-story/*`), sem mudar a API
+   `POST /api/stories` (body, image, trackId, clipStart). #241 segue esperando a trava.

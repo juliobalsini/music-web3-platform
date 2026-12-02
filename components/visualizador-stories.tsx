@@ -13,6 +13,7 @@ import { usePlayer } from "@/components/player-provider";
 import { lerPreferencias, usePreferencias } from "@/lib/preferencias/cliente";
 import { capaGerada } from "@/lib/radio/rules";
 import { CLIP_SEGUNDOS, inicioDoTrecho, type GrupoStories } from "@/lib/stories/rules";
+import { ehImagemDoEditor } from "@/lib/stories/editor";
 import { anterior, classificarGesto, duracaoDoStory, proxima, tempoRelativo, trocarPerfil, zonaDoToque, type FaixaDoStory, type Posicao } from "@/lib/stories/viewer";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 import { SeguirNoStory } from "@/components/seguir-no-story";
@@ -61,6 +62,8 @@ export function VisualizadorStories({
   const [apagados, setApagados] = useState<ReadonlySet<string>>(new Set());
   const [aviso, setAviso] = useState<string | null>(null);
   const [imagemFalhou, setImagemFalhou] = useState(false);
+  // Story feito no editor (#249): imagem 1080 × 1920 com o texto já desenhado, mostrada em tela cheia.
+  const [telaCheia, setTelaCheia] = useState<string | null>(null);
   const [texto, setTexto] = useState("");
   const [loginPara, setLoginPara] = useState(false);
   const { pedirLogin } = useLoginContextual();
@@ -313,6 +316,13 @@ export function VisualizadorStories({
           <div className="absolute inset-0 bg-night-900/45" />
         </div>
 
+        {story && telaCheia === story.id && !apagado && (
+          <div className="pointer-events-none absolute inset-0" data-testid="story-tela-cheia">
+            <img src={`/api/stories/${story.id}/imagem`} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-125 object-cover blur-2xl" />
+            <img src={`/api/stories/${story.id}/imagem`} alt={story.body ?? "Story"} className="absolute inset-0 size-full object-contain" />
+          </div>
+        )}
+
         {/* Camada de gestos (abaixo dos controles). */}
         <div
           data-testid="story-gestos"
@@ -357,10 +367,17 @@ export function VisualizadorStories({
             </div>
           ) : (
             <>
-              {story.hasImage && !imagemFalhou && (
-                <img key={story.id} src={`/api/stories/${story.id}/imagem`} alt="" onError={() => setImagemFalhou(true)} className="max-h-[55%] w-full rounded-2xl object-cover shadow-xl" />
+              {story.hasImage && !imagemFalhou && telaCheia !== story.id && (
+                <img
+                  key={story.id}
+                  src={`/api/stories/${story.id}/imagem`}
+                  alt=""
+                  onError={() => setImagemFalhou(true)}
+                  onLoad={(e) => ehImagemDoEditor(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight) && setTelaCheia(story.id)}
+                  className="max-h-[55%] w-full rounded-2xl object-cover shadow-xl"
+                />
               )}
-              {story.body && <p data-testid="story-texto" className="max-h-[50%] overflow-hidden text-center text-2xl font-bold whitespace-pre-line text-pretty drop-shadow">{story.body}</p>}
+              {story.body && telaCheia !== story.id && <p data-testid="story-texto" className="max-h-[50%] overflow-hidden text-center text-2xl font-bold whitespace-pre-line text-pretty drop-shadow">{story.body}</p>}
               {faixa && (
                 <div className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl bg-night-900/70 p-3 backdrop-blur" data-testid="story-faixa">
                   <div className="size-14 shrink-0 overflow-hidden rounded-lg">
