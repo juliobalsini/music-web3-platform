@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Trilho } from "@/components/ds/interativos";
 import { Capa } from "@/components/capa";
 import type { AlbumResumo } from "@/lib/radio/rules";
 
@@ -9,7 +10,7 @@ export function Albuns({ lista, titulo = "Álbuns e EPs" }: { lista: AlbumResumo
   return (
     <section aria-label={titulo} className="flex flex-col gap-2">
       <h2 className="text-lg font-bold">{titulo}</h2>
-      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
+      <Trilho>
         {lista.map((a) => (
           <li key={a.id} className="w-36 shrink-0 snap-start">
             <Link href={`/album/${a.id}`} className="flex flex-col gap-1.5 rounded-xl">
@@ -21,7 +22,7 @@ export function Albuns({ lista, titulo = "Álbuns e EPs" }: { lista: AlbumResumo
             </Link>
           </li>
         ))}
-      </ul>
+      </Trilho>
     </section>
   );
 }
