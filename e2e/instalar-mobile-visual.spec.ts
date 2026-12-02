@@ -22,7 +22,7 @@ async function abrirMenu(page: Page) {
 
 async function abrirGaveta(page: Page) {
   await page.goto("/");
-  await expect(page.getByRole("main").getByTestId("visao-tudo")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("main").getByTestId("visao-tudo").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
   await abrirMenu(page);
   await expect(page.getByTestId("gaveta")).toBeVisible();
 }
@@ -106,7 +106,7 @@ test("app já instalado (standalone): nada de instalar", async ({ page }) => {
 test("Home: aviso só a partir da 2ª visita; fechado, não volta", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   await page.goto("/");
-  await expect(page.getByRole("main").getByTestId("visao-tudo")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("main").getByTestId("visao-tudo").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
   await abrirMenu(page); // garante a hidratação
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("instalar-aviso")).toHaveCount(0); // 1ª visita
@@ -126,7 +126,7 @@ test("Home: aviso só a partir da 2ª visita; fechado, não volta", async ({ pag
   await expect(aviso).toHaveCount(0);
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
-  await expect(page.getByRole("main").getByTestId("visao-tudo")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("main").getByTestId("visao-tudo").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
   await abrirMenu(page);
   await expect(page.getByTestId("instalar-aviso")).toHaveCount(0);
 });
