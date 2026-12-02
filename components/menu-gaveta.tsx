@@ -4,7 +4,8 @@
 import { Cog, FileText, FolderOpen, LogIn, LogOut, Menu, ShieldCheck, Star, Upload, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 import { entrarComGoogle, sair } from "@/app/login/actions";
 import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
@@ -16,9 +17,13 @@ import type { ResumoConta } from "@/lib/session";
 
 const item = "foco-claro flex min-h-12 items-center gap-3 rounded-lg px-3 text-base font-semibold hover:bg-tinta/10";
 
+const semInscricao = () => () => {};
+
 /** Menu ☰ e gaveta lateral (desliza da direita; fecha com toque fora, deslize para a direita, Esc ou ao navegar). */
 export function MenuGaveta({ conta }: { conta: ResumoConta }) {
   const [aberta, setAberta] = useState(false);
+  // A gaveta vai para o <body>: o topo sticky com desfoque criaria um bloco de contenção para o `fixed`.
+  const noCliente = useSyncExternalStore(semInscricao, () => true, () => false);
   const caminho = usePathname();
   const inicioX = useRef<number | null>(null);
   const [anterior, setAnterior] = useState(caminho);
@@ -54,6 +59,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
         <Menu className="size-6" aria-hidden="true" />
       </button>
 
+      {noCliente && createPortal(
       <div className={`fixed inset-0 z-50 ${aberta ? "" : "pointer-events-none"}`} aria-hidden={!aberta}>
         <button
           type="button"
@@ -140,7 +146,9 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
             )}
           </nav>
         </aside>
-      </div>
+      </div>,
+      document.body,
+      )}
     </>
   );
 }
