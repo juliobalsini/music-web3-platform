@@ -139,3 +139,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 133. Login por código ligado (#120): `LOGIN_CODIGO_POR_PADRAO = true` após o SMTP do Julio; reverter sem deploy com `NEXT_PUBLIC_LOGIN_CODIGO=0`
 134. Perfil com identidades (#231): abas Ouvinte/Artista/Playlister com convite em vez de aba vazia; gostos e perfil de artista saem de Configurações; escutas da playlist = soma das escutas das faixas; demo logado por cookie no E2E
 135. Temas Original/Grafite/Azul On (#232): só temas escuros, âmbar fixo; claro, automático e cor de destaque removidos (voltam ao Original); EQ ao vivo de 10 bandas no player com Comparar, Noite com compressão e 3 personalizados nas preferências
+136. Story de bio com interações (#248): uma linha em `stories` por artista (`bio = true`, índice único), criada pelo servidor; reaproveita curtidas, comentários, visualizações e denúncias com as RLS existentes; posts filtram `bio is null`

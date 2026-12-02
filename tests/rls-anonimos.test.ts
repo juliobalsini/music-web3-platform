@@ -649,3 +649,30 @@ describe("Tema da semana: marca em playlists (migration 20261116000000)", () => 
     }
   });
 });
+
+describe("RLS — story de bio com interações (migration 20261202000000)", () => {
+  const bio = "00000000-0000-4000-8000-00000000b10a";
+  it("só o servidor cria a linha de bio; uma por artista; é pública", async () => {
+    const cliente = await como("artista", `insert into public.stories (author_id, bio) values ('${ids.artista}', true)`);
+    assert.match(cliente.error ?? "", /permission denied|row-level security/);
+    assert.equal((await como("service", `insert into public.stories (id, author_id, bio) values ('${bio}', '${ids.artista}', true)`)).error, null);
+    const dupla = await como("service", `insert into public.stories (author_id, bio) values ('${ids.artista}', true)`);
+    assert.match(dupla.error ?? "", /duplicate key/);
+    assert.match((await como("service", `insert into public.stories (author_id, bio) values ('${ids.curador}', false)`)).error ?? "", /check/);
+    for (const quem of ["anon", "conta"] as Quem[]) {
+      assert.equal((await como(quem, `select id from public.stories where id = '${bio}'`)).rows.length, 1, quem);
+    }
+  });
+
+  it("sessão anônima curte e marca visto, mas não comenta; uma conta comenta", async () => {
+    assert.equal((await como("anon", `insert into public.story_likes (story_id, user_id) values ('${bio}', '${ids.anon}')`)).error, null);
+    assert.equal((await como("anon", `insert into public.story_views (story_id, viewer_id) values ('${bio}', '${ids.anon}')`)).error, null);
+    const anonComenta = await como("anon", `insert into public.story_comments (story_id, author_id, kind, body) values ('${bio}', '${ids.anon}', 'texto', 'oi')`);
+    assert.match(anonComenta.error ?? "", /row-level security/);
+    assert.equal((await como("curador", `insert into public.story_comments (story_id, author_id, kind, body) values ('${bio}', '${ids.curador}', 'texto', 'que som')`)).error, null); // "conta" já bateu o limite por minuto acima
+    // O dono vê curtidas e visualizações do próprio story de bio; outra conta não vê as do anônimo.
+    assert.equal((await como("artista", `select * from public.story_likes where story_id = '${bio}'`)).rows.length, 1);
+    assert.equal((await como("artista", `select * from public.story_views where story_id = '${bio}'`)).rows.length, 1);
+    assert.equal((await como("conta", `select * from public.story_likes where story_id = '${bio}'`)).rows.length, 0);
+  });
+});
