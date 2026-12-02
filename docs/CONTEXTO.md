@@ -7,7 +7,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
 ## Estado atual
 
 - **Produção:** https://radioon-ten.vercel.app (Vercel `radioon`, pdx1; deploy a cada push na `main` com código).
-- **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261116000000` (aplicada).
+- **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261202000000` (aplicada).
 - **Áudio:** B2 + proxy `radioon-audio.radioon.workers.dev` (cache em KV) ligado desde 2026-11-14 (DECISIONS 93).
 - **Entregue:** ciclos 0–5, Fase UX, redesenho mobile, Fases A–C, Stories v2, Navegação v2, Configurações fatia 1,
   Login v2 (fatias 1–2), Playlists v2 (fases 1–2), Skills de qualidade + axe + Lighthouse (aviso), Aparência (destaque,
@@ -33,19 +33,22 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 - [x] **#231 Perfil com identidades** — PR #233 mergeado (DECISIONS 134; E2E logado por cookie `radioon_demo_perfil`).
 - [x] **#232 Temas + equalizador ao vivo** — PR #234 mergeado (DECISIONS 135).
 - [x] **#237 Player On** (#240), **#235 Capas v2** (#243), **#247 capas com ícones** (#250) — em produção.
-- [~] **#236 Trilhos** — fatia 1 em produção (#244); fatia 2 (`Prateleira` com "Ver tudo" >8, `Trilho visiveis={n}`) no PR `item-236-ver-tudo`.
-- [~] **#238 Topo/fundo único** — PR #245 (`item-238-topo`); gaveta em portal no `body` (o topo sticky com desfoque prendia o `fixed`).
+- [x] **#236 Trilhos** (#244, #251) e **#238 Topo/fundo único** (#245) — em produção; issues fechadas.
 - [!] **#239 Caixa de entrada sem perda** (urgente) — PR #241 protegido, espera a trava do Julio.
-- [ ] **Fila `fila` (ordem)**: #248 Story de bio com interações (curtir/comentar/compartilhar, RLS), #249 Editor visual de story (complexa; fatiar).
+- [~] **#248 Story de bio com interações** — fatia 1 (migration `stories.bio`, #252) aplicada; fatia 2 (visualizador, menu
+  Ocultar, página/cartão) no PR `item-248-bio-interacoes`. Fechar a #248 ao mergear.
+- [ ] **#249 Editor visual de story** (complexa) — fatiar: 1) editor 9:16 com fundos + texto por gesto; 2) foto com filtros;
+  3) figurinha de música com trecho de 15 s; 4) publicar + compartilhar.
 - [x] **#188 Eficiência** — fechada em 2026-11-23 (medição na #71: PRs/item 6,9 → 3,0; minutos/item 67 → 36).
 - Pausados até depois do beta (label `pausado`): #140, #189, #145, #146 (ver `docs/PLANO.md`).
 
 ## Próximo passo (arranque rápido)
 
 0. 2026-12-02 (58ª): #246 feito (PR #241 atualizado sobre a main; espera a trava). #247 (capas: reverte #243 e 8 ícones musicais) no PR `item-247-capas-icones`. Fila: #248 (story de bio), #249 (editor de story, complexa), #236 (faltam "Ver tudo" e cards cortados), #238.
-0. 2026-12-02 (59ª): #247 em produção (#250). #245 (#238) corrigido: gaveta em portal + E2E ignora a cópia oculta do streaming
-   (`filter({ visible: true })`); conferir o gate e mergear. #236 fatia 2 no PR `item-236-ver-tudo` (fechar a #236 ao mergear).
-   Próximo: #248 (story de bio: reaproveitar painel de comentários/curtidas dos stories; migration nova p/ RLS se faltar) e #249.
+0. 2026-12-02 (59ª): #247, #236, #238 em produção; #248 fatia 1 aplicada, fatia 2 no PR `item-248-bio-interacoes`
+   (`bio.ref` = uuid da linha; id virtual segue como chave de "visto"; `.is("bio", null)` nas listagens de posts).
+   Próximo: #249 fatia 1 — `app/story/novo` vira editor em tela cheia (novo `components/editor-story/*`), sem mudar a API
+   `POST /api/stories` (body, image, trackId, clipStart). #241 segue esperando a trava.
 0. 2026-12-02 (56ª): #239 no PR #241 (protegido, espera a trava). #235 (capas v2, itens 1–6 + OG) no PR `item-235-capas-v2`; falta no #235 só o cartão 9:16/mosaico (item 7). Próximos: #236, #238.
    2026-12-01 (55ª): pacotes da #128 (7312891817, 7313724077, 7326251145) → #237, #238, #239. #237 no PR `item-237-player-on`; depois #239, #235, #236, #238.
    (54ª): #231 em produção (PR #233). #232 (temas + EQ ao vivo) no PR `item-232-temas-eq`. Próximo: conferir
@@ -78,4 +81,4 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Últimas execuções (as anteriores estão no histórico)
 
-- 2026-12-01 (54ª) — #231 em produção (#233; #227 incorporado e fechado). #232 no PR `item-232-temas-eq`.
+- 2026-12-02 (59ª) — #247 (#250), #236 (#251), #238 (#245) em produção; #248 fatia 1 (#252, migration aplicada), fatia 2 no PR.

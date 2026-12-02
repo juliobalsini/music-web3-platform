@@ -1,11 +1,14 @@
 "use client";
 
-import { Copy, Download, Flag, Eye, Heart, MessageCircle, MoreHorizontal, Share2, Trash2, X } from "lucide-react";
+import { Copy, Download, EyeOff, Flag, Eye, Heart, MessageCircle, MoreHorizontal, Share2, Trash2, X } from "lucide-react";
+
+import { salvarPreferencias } from "@/app/ajustes/actions";
 import { ICONES_REDES, type Rede } from "@/lib/stories/icones-redes";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { FIGURINHAS, MAX_COMENTARIO, REACOES } from "@/lib/stories/moderacao";
 import { linksRedes } from "@/lib/stories/viewer";
+import { gravarPreferencias } from "@/lib/preferencias/cliente";
 import type { Story } from "@/lib/stories/rules";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 
@@ -293,6 +296,16 @@ export function PainelMenu({ story, onFechar, onApagado, onDono }: { story: Stor
     }
   }
 
+  async function ocultarBio() {
+    try {
+      const r = await salvarPreferencias({ storyBio: false });
+      setEstado(r.ok ? "ok" : "erro");
+      if (r.ok) gravarPreferencias({ storyBio: false });
+    } catch {
+      setEstado("erro");
+    }
+  }
+
   const linha = "flex min-h-12 items-center gap-3 rounded-lg px-2 text-left text-sm font-semibold hover:bg-white/10 disabled:opacity-60";
   const ehDono = stats !== null && stats !== "carregando";
   return (
@@ -304,7 +317,12 @@ export function PainelMenu({ story, onFechar, onApagado, onDono }: { story: Stor
             <Heart className="size-4" aria-hidden="true" /> {stats.curtidas} {stats.curtidas === 1 ? "curtida" : "curtidas"}
             <MessageCircle className="size-4" aria-hidden="true" /> {stats.comentarios}
           </p>
-          {estado === "confirmar" ? (
+          {story.bio ? (
+            // Story de bio não se apaga: o dono oculta (mesma chave de Perfil › Story de bio; volta a ligar por lá).
+            <button type="button" onClick={() => void ocultarBio()} disabled={estado === "ok"} className={linha}>
+              <EyeOff className="size-4" aria-hidden="true" /> {estado === "ok" ? "Story de bio oculto" : "Ocultar story de bio"}
+            </button>
+          ) : estado === "confirmar" ? (
             <div className="flex flex-col gap-2">
               <p className="px-2 text-sm text-white/70">Some na hora para todos. Dá para desfazer em Meus envios por 30 dias.</p>
               <div className="flex gap-2">
@@ -323,7 +341,8 @@ export function PainelMenu({ story, onFechar, onApagado, onDono }: { story: Stor
         </button>
       )}
       {stats === "carregando" && <p className="px-2 text-sm text-white/70">Carregando…</p>}
-      {estado === "ok" && <p role="status" className="px-2 text-sm text-white/70">Obrigado. Stories muito denunciados saem do ar até serem revisados.</p>}
+      {estado === "ok" && !ehDono && <p role="status" className="px-2 text-sm text-white/70">Obrigado. Stories muito denunciados saem do ar até serem revisados.</p>}
+      {estado === "ok" && ehDono && <p role="status" className="px-2 text-sm text-white/70">Sai de Artistas para conhecer. Para voltar: Perfil › Story de bio.</p>}
       {estado === "login" && (
         <p role="status" className="px-2 text-sm text-brand-2">
           Entre com uma conta para denunciar. <BotaoEntrar motivo="Só contas denunciam: assim a moderação fica justa." destino={`/story/${story.id}`} />

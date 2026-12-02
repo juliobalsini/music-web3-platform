@@ -58,7 +58,7 @@ export const carregarStories = cache(async (): Promise<Story[]> => {
   await connection();
   let linhas: Linha[] = [];
   try {
-    const { data, error } = await (await createClient()).from("stories").select(COLUNAS).eq("hidden", false).order("created_at", { ascending: false }).limit(200);
+    const { data, error } = await (await createClient()).from("stories").select(COLUNAS).eq("hidden", false).is("bio", null).order("created_at", { ascending: false }).limit(200);
     if (error) console.error("[stories]", error.message);
     else linhas = (data ?? []) as Linha[];
   } catch {
