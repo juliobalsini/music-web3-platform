@@ -1,4 +1,5 @@
 import { Play, Upload } from "lucide-react";
+import { Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 
 import { LinkConta } from "@/components/login-contextual";
@@ -38,7 +39,7 @@ export function PlaylistersEmAlta({ lista }: { lista: PlaylisterResumo[] }) {
   return (
     <section aria-label="Playlisters em alta" className="flex flex-col gap-2">
       <h2 className="text-lg font-bold">Playlisters em alta</h2>
-      <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <Trilho>
         {lista.map((p) => (
           <li key={p.id} className="w-20 shrink-0">
             <Link href={`/perfil/${p.id}`} className="flex flex-col items-center gap-1 rounded-lg py-1 text-center">
@@ -53,7 +54,7 @@ export function PlaylistersEmAlta({ lista }: { lista: PlaylisterResumo[] }) {
             </Link>
           </li>
         ))}
-      </ul>
+      </Trilho>
     </section>
   );
 }

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const recorte = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 
-async function capaDaFaixa(id: string, title: string, temCapa: boolean): Promise<string> {
+async function capaDaFaixa(id: string, title: string, temCapa: boolean, artista: string, genero: string | null, clima: string | null): Promise<string> {
   if (temCapa && isStorageConfigured()) {
     try {
       const supabase = await createClient();
@@ -22,7 +22,7 @@ async function capaDaFaixa(id: string, title: string, temCapa: boolean): Promise
       /* usa a capa gerada */
     }
   }
-  return capaSvgDataUri(title);
+  return capaSvgDataUri(title, { artista, genero, clima });
 }
 
 /** Imagem Open Graph 1200x630 da faixa: capa, título, artista e logo. Guardada 1 h na CDN. */
@@ -34,7 +34,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   if (!faixa) return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
 
   const origem = new URL(req.url).origin;
-  const [capa, logo] = await Promise.all([capaDaFaixa(faixa.id, faixa.title, faixa.hasCover), baixarImagem(`${origem}/brand/logo.png`, 500_000)]);
+  const [capa, logo] = await Promise.all([capaDaFaixa(faixa.id, faixa.title, faixa.hasCover, faixa.artistName, faixa.genre, faixa.mood), baixarImagem(`${origem}/brand/logo.png`, 500_000)]);
 
   const imagem = new ImageResponse(
     (

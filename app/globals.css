@@ -249,3 +249,7 @@ input[type="file"]::file-selector-button {
   .story-barra-ativa { animation: none !important; transform: scaleX(1) !important; }
   .story-folha { animation: none; }
 }
+
+/* Trilho (components/ds): rolagem horizontal sem barra visível. */
+.trilho { scrollbar-width: none; }
+.trilho::-webkit-scrollbar { display: none; }

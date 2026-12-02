@@ -1,4 +1,5 @@
 import { Bookmark, ListPlus, Plus } from "lucide-react";
+import { Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 
 import { Capa, CapaArte } from "@/components/capa";
@@ -24,7 +25,7 @@ function EmAlta({ lista }: { lista: Hub["emAlta"] }) {
   return (
     <section aria-labelledby="hub-em-alta" className="flex flex-col gap-2">
       <Cabeca id="hub-em-alta" titulo="Playlists em alta" apoio="As mais salvas nos últimos 7 dias" />
-      <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+      <Trilho>
         {lista.map((p) => (
           <li key={p.id} className="w-36 shrink-0 snap-start">
             <Link href={`/playlist/${p.id}`} className="flex flex-col gap-1.5 rounded-xl">
@@ -41,7 +42,7 @@ function EmAlta({ lista }: { lista: Hub["emAlta"] }) {
             </Link>
           </li>
         ))}
-      </ul>
+      </Trilho>
     </section>
   );
 }
@@ -51,7 +52,7 @@ function Playlisters({ lista }: { lista: Hub["playlisters"] }) {
   return (
     <section aria-labelledby="hub-playlisters" className="flex flex-col gap-2">
       <Cabeca id="hub-playlisters" titulo="Playlisters em destaque" apoio="Quem mais tem playlists salvas e seguidores" />
-      <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <Trilho>
         {lista.map((p) => (
           <li key={p.id} className="w-24 shrink-0">
             <Link href={`/perfil/${p.id}`} className="flex flex-col items-center gap-1 rounded-lg py-1 text-center">
@@ -63,7 +64,7 @@ function Playlisters({ lista }: { lista: Hub["playlisters"] }) {
             </Link>
           </li>
         ))}
-      </ul>
+      </Trilho>
     </section>
   );
 }

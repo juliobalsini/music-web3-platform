@@ -1,5 +1,6 @@
 "use client";
 
+import { Trilho } from "@/components/ds/interativos";
 import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 
@@ -20,7 +21,7 @@ export function SelecaoRadioOn({ lista: base }: { lista: Selecao[] }) {
         <h2 className="text-lg font-bold">Seleção radioOn</h2>
         <p className="text-sm text-tinta/70">Playlists que se atualizam sozinhas</p>
       </div>
-      <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+      <Trilho>
         {lista.map((s) => (
           <li key={s.id} className="w-36 shrink-0 snap-start">
             <Link href={`/playlist/${s.id}`} className="relative flex flex-col gap-1.5 rounded-xl">
@@ -34,7 +35,7 @@ export function SelecaoRadioOn({ lista: base }: { lista: Selecao[] }) {
             </Link>
           </li>
         ))}
-      </ul>
+      </Trilho>
     </section>
   );
 }
@@ -49,7 +50,7 @@ export function CuradoresOficiais({ lista }: { lista: Selecao[] }) {
         <h2 id="curadores-oficiais" className="text-lg font-bold">Curadores oficiais</h2>
         <p className="text-sm text-tinta/70">A curadoria da radioOn por gênero</p>
       </div>
-      <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <Trilho>
         {curadores.map((c) => (
           <li key={c.id} className="w-24 shrink-0">
             <Link href={`/perfil/${c.id}`} className="flex flex-col items-center gap-1 rounded-lg py-1 text-center">
@@ -63,7 +64,7 @@ export function CuradoresOficiais({ lista }: { lista: Selecao[] }) {
             </Link>
           </li>
         ))}
-      </ul>
+      </Trilho>
     </section>
   );
 }
@@ -72,7 +73,7 @@ export function CuradoresOficiais({ lista }: { lista: Selecao[] }) {
 export function ListaArtistas({ lista }: { lista: ArtistaResumo[] }) {
   if (lista.length === 0) return null;
   return (
-      <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <Trilho>
         {lista.map((a) => (
           <li key={a.id} className="w-20 shrink-0">
             <Link href={`/perfil/${a.id}`} className="flex flex-col items-center gap-1 rounded-lg py-1 text-center">
@@ -84,6 +85,6 @@ export function ListaArtistas({ lista }: { lista: ArtistaResumo[] }) {
             </Link>
           </li>
         ))}
-      </ul>
+      </Trilho>
   );
 }
