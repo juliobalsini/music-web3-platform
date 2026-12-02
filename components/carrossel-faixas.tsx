@@ -29,7 +29,7 @@ export function CarrosselFaixas({ titulo, dica, faixas }: { titulo: string; dica
                 className="flex w-full flex-col gap-1.5 rounded-xl text-left"
               >
                 <span className="relative block">
-                  <Capa id={f.id} title={f.title} hasCover={f.hasCover} artista={f.artistName} genero={f.genre} clima={f.mood} className="aspect-square w-full !rounded-xl" />
+                  <Capa id={f.id} title={f.title} hasCover={f.hasCover} className="aspect-square w-full !rounded-xl" />
                   <span aria-hidden="true" className="absolute bottom-2 right-2 flex size-10 items-center justify-center rounded-full bg-brand text-sobre-destaque shadow-lg">
                     {tocando ? <Pause className="size-5 fill-sobre-destaque" /> : <Play className="ml-0.5 size-5 fill-sobre-destaque" />}
                   </span>
