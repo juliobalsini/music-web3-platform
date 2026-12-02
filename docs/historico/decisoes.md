@@ -944,3 +944,5 @@ selos podem coexistir. Ao publicar, o editor abre o painel de compartilhar que j
 (`PainelCompartilharAlvo`: Instagram pela folha nativa com o cartão 9:16 de `/api/stories/[id]/cartao`, WhatsApp, Facebook,
 LinkedIn, copiar link). Com as 4 fatias entregues, o formulário simples (`/stories/novo?simples=1` e `components/story-form.tsx`)
 foi removido. Vídeo segue pós-beta.
+
+142. **Login Google no Android (#264).** No Chrome Android sem conta Google conectada (contas só no aparelho), o botão com FedCM abria a tela nativa "adicionar conta", que recusa o e-mail. O botão passou a usar o modo popup do GIS (sem `use_fedcm_for_button`), que mostra "Escolher uma conta" na web. One Tap (automático, não clicado) mantém FedCM. Cenários: Chrome conectado → popup com a conta; Chrome sem conta → popup; várias contas → seletor; navegador interno → "Copiar link". "Colar código" saiu da etapa do código; e-mails mostram só o número e "Vale por 10 minutos."

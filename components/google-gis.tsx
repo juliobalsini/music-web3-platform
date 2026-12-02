@@ -163,7 +163,7 @@ export function BotaoGoogle({ next, reserva }: { next: string; reserva: ReactNod
             setErro(e);
             setEntrando(false);
           }
-        }, { auto_select: jaEntrou, use_fedcm_for_button: true, button_auto_select: jaEntrou });
+        }, { auto_select: jaEntrou, button_auto_select: jaEntrou });
         if (jaEntrou) g.accounts.id.prompt();
         const largura = Math.min(400, Math.max(200, Math.round(caixa.current.getBoundingClientRect().width) || 320));
         g.accounts.id.renderButton(caixa.current, {

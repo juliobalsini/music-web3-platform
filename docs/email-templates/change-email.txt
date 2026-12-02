@@ -1,11 +1,9 @@
 Confirme seu e-mail
 Use este código para salvar sua conta na radioOn (seus pontos e seu histórico continuam).
 
-Seu código de verificação é:
-
 {{ .Token }}
 
-Ele expira em 10 minutos.
+Vale por 10 minutos.
 
 Entrar agora: {{ .SiteURL }}/entrar?codigo={{ .Token }}&email={{ .Email }}&tipo=email_change
 

@@ -1,11 +1,9 @@
 Entrar na radioOn
 Use este código para entrar. Sem senha.
 
-Seu código de verificação é:
-
 {{ .Token }}
 
-Ele expira em 10 minutos.
+Vale por 10 minutos.
 
 Entrar agora: {{ .SiteURL }}/entrar?codigo={{ .Token }}&email={{ .Email }}
 
