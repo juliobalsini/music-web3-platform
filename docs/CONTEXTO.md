@@ -39,6 +39,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+0. 2026-12-02 (58ª): #238 no PR `item-238-topo` (topo sticky 56 px transparente, `MarcaRolagem` + CSS `.topo-fixo`/`.topo-filtros`, fundo único sem gradiente). Pendente no #236: "Ver tudo" (>8) e largura dos cards. #241 (#239) conflita com a main: atualizar e pedir a trava.
 0. 2026-12-02 (57ª): #236 no PR `item-236-trilho` (componente `Trilho` em `components/ds/interativos.tsx`, aplicado nos carrosséis de card). Faltam no #236: "Ver tudo" (>8 itens) e largura dos cards p/ próximo cortado. #241 (#239) espera a trava. Próximo: #238 (fundo único/topo).
 0. 2026-12-02 (56ª): #239 no PR #241 (protegido, espera a trava). #235 (capas v2, itens 1–6 + OG) no PR `item-235-capas-v2`; falta no #235 só o cartão 9:16/mosaico (item 7). Próximos: #236, #238.
    2026-12-01 (55ª): pacotes da #128 (7312891817, 7313724077, 7326251145) → #237, #238, #239. #237 no PR `item-237-player-on`; depois #239, #235, #236, #238.

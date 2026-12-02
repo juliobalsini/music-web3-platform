@@ -51,7 +51,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
         data-testid="menu-abrir"
         className="foco-claro flex size-11 items-center justify-center rounded-full hover:bg-tinta/10"
       >
-        <Menu className="size-7" aria-hidden="true" />
+        <Menu className="size-6" aria-hidden="true" />
       </button>
 
       <div className={`fixed inset-0 z-50 ${aberta ? "" : "pointer-events-none"}`} aria-hidden={!aberta}>

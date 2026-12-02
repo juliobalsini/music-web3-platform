@@ -39,7 +39,7 @@ body::before {
   pointer-events: none;
   background:
     radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--ambiente) 15%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--ds-bg) 0%, var(--ds-bg-2) 100%);
+    linear-gradient(var(--ds-bg), var(--ds-bg));
   transition: background 1.2s ease;
 }
 
@@ -253,3 +253,22 @@ input[type="file"]::file-selector-button {
 /* Trilho (components/ds): rolagem horizontal sem barra visível. */
 .trilho { scrollbar-width: none; }
 .trilho::-webkit-scrollbar { display: none; }
+
+/* Topo e filtros: transparentes sobre o fundo único; ao rolar, mesmo tom com leve desfoque (components/marca-rolagem.tsx). */
+.topo-fixo {
+  padding-top: env(safe-area-inset-top);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.topo-fixo,
+.topo-filtros {
+  background-color: transparent;
+}
+html[data-rolou] .topo-fixo,
+html[data-rolou] .topo-filtros {
+  background-color: color-mix(in srgb, var(--ds-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html[data-rolou] .topo-fixo {
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.18);
+}
