@@ -84,7 +84,7 @@ test("Modelos de e-mail com código cabem no celular, claro e escuro", async ({ 
       await page.setViewportSize({ width: 360, height: 640 });
       await page.setContent(html, { waitUntil: "domcontentloaded" });
       await expect(page.getByText("482915")).toBeVisible();
-      await expect(page.getByText("Ele expira em 10 minutos.")).toBeVisible();
+      await expect(page.getByText("Vale por 10 minutos.")).toBeVisible();
       await expect(page.getByRole("link", { name: "Entrar agora" })).toHaveAttribute("href", /\/entrar\?codigo=482915&email=teste%40example\.com/);
       const largura = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(largura, `${nome} (${esquema}) estoura a largura`).toBeLessThanOrEqual(360);
@@ -95,7 +95,7 @@ test("Modelos de e-mail com código cabem no celular, claro e escuro", async ({ 
   }
 });
 
-// #254: botão "Entrar agora" do e-mail entra direto; código vencido abre a etapa do código; "Colar código" preenche.
+// #254: botão "Entrar agora" do e-mail entra direto; código vencido abre a etapa do código; 
 test("Link do e-mail: código válido entra direto e some da URL", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "radioon_teste_codigo", value: "1", url: baseURL! }]);
   await page.goto("/entrar?codigo=123456&email=teste%40example.com");
@@ -116,15 +116,14 @@ test("Link do e-mail: código vencido mostra a etapa do código com o e-mail e R
   await foto(page, "04-link-vencido", testInfo);
 });
 
-test("Colar código: lê o código de um texto copiado e entra", async ({ page, context, baseURL }) => {
+test("Digitar o código de 6 dígitos entra (sem botão Colar código)", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "radioon_teste_codigo", value: "1", url: baseURL! }]);
-  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(baseURL!).origin });
   await page.goto("/login?next=%2Fexplorar");
   const receber = page.getByRole("button", { name: "Receber código" }).filter({ visible: true });
   await expect(receber).toBeVisible({ timeout: 20_000 });
   await page.getByLabel("E-mail").filter({ visible: true }).fill("teste@example.com");
   await receber.click();
-  await page.evaluate(() => navigator.clipboard.writeText("Seu código de verificação é 123456"));
-  await page.getByRole("button", { name: "Colar código" }).filter({ visible: true }).click();
+  await expect(page.getByRole("button", { name: "Colar código" })).toHaveCount(0);
+  await page.getByTestId("etapa-codigo").locator('input[name="codigo"]').fill("123456");
   await page.waitForURL((u) => u.pathname === "/explorar", { timeout: 20_000 });
 });

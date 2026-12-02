@@ -28,7 +28,7 @@ sessão anônima e confirma com o código, mantendo pontos e histórico.
 
 ## Ajustes no painel (Authentication → Providers → Email)
 
-- **Email OTP Expiration:** `600` segundos (o e-mail diz "Ele expira em 10 minutos").
+- **Email OTP Expiration:** `600` segundos (o e-mail diz "Vale por 10 minutos").
 - **Email OTP Length:** `6`.
 - Manter "Confirm email" ligado.
 
