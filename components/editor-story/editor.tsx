@@ -40,7 +40,7 @@ import { carregarFontes, exportarWebp, familias, medirCom } from "./exportar";
 type Ponto = { x: number; y: number };
 /** Alvo do gesto: id de um texto ou a foto. */
 const FOTO = "foto";
-type FotoNoEditor = FotoStory & { url: string; imagem: HTMLImageElement };
+type FotoNoEditor = FotoStory & { imagem: HTMLImageElement };
 type Gesto = {
   alvo: string | null;
   ponteiros: Map<number, Ponto>;
@@ -69,19 +69,38 @@ function DefsFiltros() {
 
 const filtroCss = (id: FiltroId) => (id === "original" ? undefined : `url(#story-filtro-${id})`);
 
-/** Lê a foto da galeria só no aparelho (nada sobe até publicar). */
-function carregarImagem(arquivo: File): Promise<{ url: string; imagem: HTMLImageElement }> {
+/** Lê a foto da galeria só no aparelho (nada sobe até publicar). O endereço temporário é liberado logo após decodificar. */
+async function carregarImagem(arquivo: File): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(arquivo);
-  const imagem = new Image();
-  imagem.decoding = "async";
-  imagem.src = url;
-  return imagem.decode().then(
-    () => ({ url, imagem }),
-    (e) => {
-      URL.revokeObjectURL(url);
-      throw e;
-    },
-  );
+  try {
+    const imagem = new Image();
+    imagem.decoding = "async";
+    imagem.src = url;
+    await imagem.decode();
+    return imagem;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/**
+ * Foto desenhada num canvas (lado maior ≤ `lado` px): a tela não guarda o arquivo original como endereço e a prévia pesa
+ * menos na memória. O filtro de CSS vale para o canvas igual a uma imagem.
+ */
+function FotoCanvas({ imagem, lado, ...props }: { imagem: HTMLImageElement; lado: number } & React.CanvasHTMLAttributes<HTMLCanvasElement>) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const s = Math.min(1, lado / Math.max(imagem.naturalWidth, imagem.naturalHeight, 1));
+    c.width = Math.max(1, Math.round(imagem.naturalWidth * s));
+    c.height = Math.max(1, Math.round(imagem.naturalHeight * s));
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(imagem, 0, 0, c.width, c.height);
+  }, [imagem, lado]);
+  return <canvas ref={ref} {...props} />;
 }
 
 /**
@@ -118,11 +137,6 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     return () => ro.disconnect();
   }, []);
 
-  // Libera a foto anterior da memória ao trocar ou sair.
-  useEffect(() => () => {
-    if (foto) URL.revokeObjectURL(foto.url);
-  }, [foto?.url]); // eslint-disable-line react-hooks/exhaustive-deps
-
   async function escolherFoto(e: React.ChangeEvent<HTMLInputElement>) {
     const arquivo = e.target.files?.[0];
     e.target.value = "";
@@ -130,8 +144,8 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
     setErro(null);
     if (!arquivo.type.startsWith("image/") || arquivo.size > MAX_FOTO_ORIGINAL_BYTES) return setErro("Escolha uma foto (até 30 MB).");
     try {
-      const { url, imagem } = await carregarImagem(arquivo);
-      setFoto({ ...fotoInicial(imagem.naturalWidth, imagem.naturalHeight), url, imagem });
+      const imagem = await carregarImagem(arquivo);
+      setFoto({ ...fotoInicial(imagem.naturalWidth, imagem.naturalHeight), imagem });
     } catch {
       setErro("Não consegui abrir essa foto. Tente outra.");
     }
@@ -362,14 +376,14 @@ export function EditorStory({ teste = false }: { teste?: boolean }) {
         <div className="absolute top-0 left-0 origin-top-left" style={{ width: LARGURA, height: ALTURA, transform: `scale(${k})` }}>
           {foto && (
             <div className="absolute" style={{ left: foto.x, top: foto.y, transform: `rotate(${foto.rotacao}rad) scale(${foto.escala})` }}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- foto local (blob:), ainda não enviada */}
-              <img
-                src={foto.url}
-                alt="Sua foto (setas movem, + e − mudam o tamanho, Delete tira)"
+              <FotoCanvas
+                imagem={foto.imagem}
+                lado={1440}
+                role="img"
+                aria-label="Sua foto (setas movem, + e − mudam o tamanho, Delete tira)"
                 tabIndex={0}
                 onKeyDown={teclaNaFoto}
                 data-foto=""
-                draggable={false}
                 className="absolute max-w-none cursor-grab outline-offset-8 focus-visible:outline-[6px] focus-visible:outline-white"
                 style={{ left: -foto.largura / 2, top: -foto.altura / 2, width: foto.largura, height: foto.altura, filter: filtroCss(foto.filtro) }}
               />
@@ -545,11 +559,10 @@ function LinhaFiltros({ foto, escolher }: { foto: FotoNoEditor; escolher: (f: Fi
             onClick={() => escolher(f.id)}
             className="foco-claro flex min-w-14 flex-col items-center gap-1 rounded-xl px-1 py-1"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- amostra da foto local (blob:) */}
-            <img
-              src={foto.url}
-              alt=""
-              draggable={false}
+            <FotoCanvas
+              imagem={foto.imagem}
+              lado={96}
+              aria-hidden="true"
               className={`size-11 rounded-full object-cover transition-transform duration-150 motion-reduce:transition-none ${
                 ativo ? "scale-110 ring-2 ring-white ring-offset-2 ring-offset-night-900" : "opacity-90"
               }`}

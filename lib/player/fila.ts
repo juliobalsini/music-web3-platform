@@ -22,3 +22,19 @@ export function proximasDaFila<T extends ComId>(fila: T[], atualId: string | nul
   const i = fila.findIndex((f) => f.id === atualId);
   return i < 0 ? [] : fila.slice(i + 1, i + 1 + n);
 }
+
+/** "Anterior" igual nos três players e na tela de bloqueio: passados 3 s reinicia; senão a anterior da fila; no início, reinicia. */
+export const LIMITE_REINICIAR_S = 3;
+export function acaoAnterior<T extends ComId>(fila: T[], atualId: string | null, posicaoS: number): { tipo: "reiniciar" } | { tipo: "tocar"; faixa: T } {
+  if (posicaoS > LIMITE_REINICIAR_S || !atualId) return { tipo: "reiniciar" };
+  const i = fila.findIndex((f) => f.id === atualId);
+  const anterior = i > 0 ? fila[i - 1] : undefined;
+  return anterior && anterior.id !== atualId ? { tipo: "tocar", faixa: anterior } : { tipo: "reiniciar" };
+}
+
+/** Deslizar no mini player: direita = anterior, esquerda = próxima (só se passar do limiar e for mais horizontal). */
+export const LIMIAR_DESLIZE_PX = 64;
+export function acaoDoDeslize(dx: number, dy: number): "anterior" | "proxima" | null {
+  if (Math.abs(dx) < LIMIAR_DESLIZE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return null;
+  return dx > 0 ? "anterior" : "proxima";
+}

@@ -37,18 +37,19 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 - [x] **#239 Caixa de entrada sem perda** — PR #255 (1 commit, trava aprovada) em produção; pacote 7351117557 → #258.
 - [x] **#254 Código sem digitar** — PR #257 em produção. Falta o Julio colar o HTML no Supabase (item 7 da Sessão manual #135).
 - [x] **#248 Story de bio com interações** — fatias 1 (#252) e 2 (#253) em produção.
-- [~] **#249 Editor visual de story** (complexa) — fatias 1 (#259) e 2 (foto + 5 filtros; DECISIONS 138; PR
-  `item-249-foto`) feitas. Faltam: 3) figurinha de música (trecho 15 s, cor da capa como fundo); 4) figurinhas da marca +
+- [~] **#249 Editor visual de story** (complexa) — fatias 1 (#259) e 2 (#260: foto + 5 filtros; DECISIONS 138)
+  em produção. Faltam: 3) figurinha de música (trecho 15 s, cor da capa como fundo); 4) figurinhas da marca +
   compartilhar (cartão 9:16). Depois tirar o formulário `?simples=1`.
-- [ ] **#258 Voltar faixa no Player On e no mini player** (fila) — anterior nos 3 players + Media Session; gesto no mini player.
+- [x] **#258 Voltar faixa** — PR `item-258-voltar` (DECISIONS 139; junto: foto do editor em canvas p/ os 2 alertas do CodeQL do #260).
 - [x] **#188 Eficiência** — fechada em 2026-11-23 (medição na #71: PRs/item 6,9 → 3,0; minutos/item 67 → 36).
 - Pausados até depois do beta (label `pausado`): #140, #189, #145, #146 (ver `docs/PLANO.md`).
 
 ## Próximo passo (arranque rápido)
 
-0. 2026-12-02 (61ª): #249 fatia 2 (foto + filtros) no PR `item-249-foto`. Próximo: #258 (`components/cartao-no-ar.tsx`,
-   `mini-player.tsx`, anterior no `player-provider` + Media Session; >3 s reinicia) ou #249 fatia 3 (figurinha de música:
-   item tipo música no `editor.tsx`, trecho de 15 s, fundo com a cor da capa em `FUNDOS`).
+0. 2026-12-02 (61ª): #249 fatia 2 (#260) em produção; #258 no PR `item-258-voltar`. Próximo: #249 fatia 3 — figurinha
+   de música no `components/editor-story/editor.tsx` (item tipo música com gestos; escolher faixa e trecho de 15 s sobre a
+   onda, prévia de áudio; 3 estilos por toque: card, compacto, vinil; fundo "cor da capa" em `FUNDOS`), publicar com
+   `trackId`/`clipStart` na API atual. Conferir se o CodeQL do PR ficou sem alerta novo.
 
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
 2. Sem item livre: qualidade direta. LCP simulado 3,2–3,8 s vem do caminho crítico de JS
@@ -78,7 +79,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Últimas execuções (as anteriores estão no histórico)
 
-- 2026-12-02 (61ª) — #249 fatia 2 (foto da galeria + 5 filtros) no PR `item-249-foto`.
+- 2026-12-02 (61ª) — #249 fatia 2 (#260) em produção; #258 (voltar faixa) no PR.
 
 - 2026-12-02 (60ª) — #239 (#255), #254 (#257) em produção; #258 criada da #128; #249 fatia 1 no PR.
 - 2026-12-02 (59ª) — #247 (#250), #236 (#251), #238 (#245) em produção; #248 fatia 1 (#252, migration aplicada), fatia 2 no PR.
