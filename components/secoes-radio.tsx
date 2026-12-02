@@ -1,5 +1,5 @@
 import { Play, Upload } from "lucide-react";
-import { Trilho } from "@/components/ds/interativos";
+import { Prateleira, Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 
 import { LinkConta } from "@/components/login-contextual";
@@ -37,11 +37,10 @@ export function EstadoVazio() {
 export function PlaylistersEmAlta({ lista }: { lista: PlaylisterResumo[] }) {
   if (lista.length === 0) return null;
   return (
-    <section aria-label="Playlisters em alta" className="flex flex-col gap-2">
-      <h2 className="text-lg font-bold">Playlisters em alta</h2>
-      <Trilho>
+    <Prateleira titulo="Playlisters em alta" total={lista.length}>
+      <Trilho visiveis={4}>
         {lista.map((p) => (
-          <li key={p.id} className="w-20 shrink-0">
+          <li key={p.id}>
             <Link href={`/perfil/${p.id}`} className="flex flex-col items-center gap-1 rounded-lg py-1 text-center">
               <span
                 aria-hidden="true"
@@ -55,7 +54,7 @@ export function PlaylistersEmAlta({ lista }: { lista: PlaylisterResumo[] }) {
           </li>
         ))}
       </Trilho>
-    </section>
+    </Prateleira>
   );
 }
 

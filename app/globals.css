@@ -253,6 +253,11 @@ input[type="file"]::file-selector-button {
 /* Trilho (components/ds): rolagem horizontal sem barra visível. */
 .trilho { scrollbar-width: none; }
 .trilho::-webkit-scrollbar { display: none; }
+/* Trilho com `visiveis`: n cards + n vãos (0,75rem) + 20% do próximo = área visível (conteúdo + margem direita de 1rem). */
+.trilho-n > li {
+  flex-shrink: 0;
+  width: calc((100% + 1rem - var(--trilho-n) * 0.75rem) / (var(--trilho-n) + 0.2));
+}
 
 /* Topo e filtros: transparentes sobre o fundo único; ao rolar, mesmo tom com leve desfoque (components/marca-rolagem.tsx). */
 .topo-fixo {

@@ -33,9 +33,9 @@ export function CatalogoFaixas({ faixas }: { faixas: FaixaListada[] }) {
     <div className="flex flex-col gap-4">
       <section aria-label="Últimas adicionadas" className="flex flex-col gap-2">
         <h2 className="text-lg font-bold">Últimas adicionadas</h2>
-        <Trilho>
+        <Trilho visiveis={3}>
           {ultimas.map((f) => (
-            <li key={f.id} className="w-28 shrink-0 snap-start">
+            <li key={f.id} className="snap-start">
               <button type="button" onClick={() => tocar(f, ultimas)} aria-label={`Tocar ${f.title}, ${f.artistName}`} className="flex w-full flex-col gap-1 rounded-xl text-left">
                 <Capa id={f.id} title={f.title} hasCover={f.hasCover} className="aspect-square w-full !rounded-xl" />
                 <span className="line-clamp-2 text-sm font-semibold leading-tight">{f.title}</span>{" "}

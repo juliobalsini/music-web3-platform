@@ -144,9 +144,9 @@ export function LinhaStories({
   return (
     <section aria-label={titulo} className="flex flex-col gap-2">
       <h2 className="text-lg font-bold">{titulo}</h2>
-      {cards.length > 0 && <Trilho data-testid={modo === "home" ? "linha-artistas" : "stories-linha"} onPointerDown={precarregar} onFocus={precarregar} className="pt-1">
+      {cards.length > 0 && <Trilho visiveis={2} data-testid={modo === "home" ? "linha-artistas" : "stories-linha"} onPointerDown={precarregar} onFocus={precarregar} className="pt-1">
         {cards.map((c, idx) => (
-          <li key={c.grupo.authorId} className="w-32 shrink-0 snap-start">
+          <li key={c.grupo.authorId} className="snap-start">
             <CartaoStory g={c.grupo} tipo={c.tipo} vistos={vistos} faixas={faixas} visivel={idx < 3} onAbrir={() => abrir(idx)} />
           </li>
         ))}

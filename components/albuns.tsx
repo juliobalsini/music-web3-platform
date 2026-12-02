@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Trilho } from "@/components/ds/interativos";
+import { Prateleira, Trilho } from "@/components/ds/interativos";
 import { Capa } from "@/components/capa";
 import type { AlbumResumo } from "@/lib/radio/rules";
 
@@ -8,11 +8,10 @@ import type { AlbumResumo } from "@/lib/radio/rules";
 export function Albuns({ lista, titulo = "Álbuns e EPs" }: { lista: AlbumResumo[]; titulo?: string }) {
   if (lista.length === 0) return null;
   return (
-    <section aria-label={titulo} className="flex flex-col gap-2">
-      <h2 className="text-lg font-bold">{titulo}</h2>
-      <Trilho>
+    <Prateleira titulo={titulo} total={lista.length}>
+      <Trilho visiveis={2}>
         {lista.map((a) => (
-          <li key={a.id} className="w-36 shrink-0 snap-start">
+          <li key={a.id} className="snap-start">
             <Link href={`/album/${a.id}`} className="flex flex-col gap-1.5 rounded-xl">
               <Capa id={a.faixas[0].id} title={a.title} hasCover={a.faixas[0].hasCover} className="aspect-square w-full !rounded-xl" />
               <span className="line-clamp-2 text-sm font-semibold leading-tight">{a.title}</span>
@@ -23,6 +22,6 @@ export function Albuns({ lista, titulo = "Álbuns e EPs" }: { lista: AlbumResumo
           </li>
         ))}
       </Trilho>
-    </section>
+    </Prateleira>
   );
 }
