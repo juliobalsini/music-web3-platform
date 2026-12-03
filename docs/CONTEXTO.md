@@ -30,16 +30,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 - [x] **#120 Login v2** — código de 6 dígitos ligado (50ª, PR `item-120-codigo-ligado`; DECISIONS 133) após o item 6 da
   Sessão manual. Reverter sem código: `NEXT_PUBLIC_LOGIN_CODIGO=0` na Vercel.
 - [~] **#221 Vercel: Function Storage no limite** — PR `vercel-storage`: `scripts/vercel-ignore.sh` (sem prévia p/ PR só de .md e Dependabot; produção pula só .md). Medição: `.next/server` 42 MB; rotas OG/cartão (`next/og`) ~25–28 MB cada, demais ≤5 MB; nada podável sem remover o recurso. Retention Policy é do Julio.
-- [x] **#231 Perfil com identidades** — PR #233 mergeado (DECISIONS 134; E2E logado por cookie `radioon_demo_perfil`).
-- [x] **#232 Temas + equalizador ao vivo** — PR #234 mergeado (DECISIONS 135).
-- [x] **#237 Player On** (#240), **#235 Capas v2** (#243), **#247 capas com ícones** (#250) — em produção.
-- [x] **#236 Trilhos** (#244, #251) e **#238 Topo/fundo único** (#245) — em produção; issues fechadas.
-- [x] **#239 Caixa de entrada sem perda** — PR #255 (1 commit, trava aprovada) em produção; pacote 7351117557 → #258.
-- [x] **#254 Código sem digitar** — PR #257 em produção. Falta o Julio colar o HTML no Supabase (item 7 da Sessão manual #135).
-- [x] **#248 Story de bio com interações** — fatias 1 (#252) e 2 (#253) em produção.
-- [x] **#249 Editor visual de story** — fatias 1 (#259), 2 (#260 foto + filtros), 3 (#262 música) em produção; fatia 4
-  (selos da marca + compartilhar; formulário simples removido; DECISIONS 141) no PR `item-249-selos`. Vídeo pós-beta.
-- [x] **#258 Voltar faixa** — #261 em produção, issue fechada (DECISIONS 139; junto: foto do editor em canvas p/ os 2 alertas do CodeQL do #260).
+- [x] **#231–#261** (perfil, temas, player, capas, trilhos, caixa, código, story de bio, editor de story, voltar faixa) — em produção; detalhes em `docs/historico/CONTEXTO-2026-12.md`.
 - [x] **#188 Eficiência** — fechada em 2026-11-23 (medição na #71: PRs/item 6,9 → 3,0; minutos/item 67 → 36).
 - Pausados até depois do beta (label `pausado`): #140, #189, #145, #146 (ver `docs/PLANO.md`).
 
