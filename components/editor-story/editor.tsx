@@ -1,6 +1,6 @@
 "use client";
 
-import { AlignCenter, AlignLeft, AlignRight, Check, Highlighter, ImagePlus, Music, Palette, Send, Sticker, Trash2, Type, X } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Check, Highlighter, ImagePlus, Music, Palette, Sticker, Trash2, User, Wand2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -66,10 +66,21 @@ type Gesto = {
   movido: boolean;
 };
 
-const ICONE_ALINHAR = { center: AlignCenter, left: AlignLeft, right: AlignRight } as const;
-const NOME_ALINHAR = { center: "centro", left: "esquerda", right: "direita" } as const;
+const ICONE_ALINHAR = {
+  center: AlignCenter,
+  left: AlignLeft,
+  right: AlignRight,
+} as const;
+const NOME_ALINHAR = {
+  center: "centro",
+  left: "esquerda",
+  right: "direita",
+} as const;
 const botaoTopo =
   "foco-claro flex size-11 items-center justify-center rounded-full bg-night-900/45 text-white backdrop-blur-sm transition-colors duration-150 hover:bg-night-900/65";
+/** Ícone solto sobre o canvas, branco com sombra suave (estilo Instagram). */
+const botaoFlutuante =
+  "foco-claro flex size-11 items-center justify-center rounded-full text-white [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.55))] transition-transform duration-150 hover:scale-110 motion-reduce:transition-none";
 
 /** Filtros da prévia: as mesmas matrizes que o canvas aplica ao publicar (sRGB, como os pixels). */
 function DefsFiltros() {
@@ -104,7 +115,14 @@ async function carregarImagem(arquivo: File): Promise<HTMLImageElement> {
  * Foto desenhada num canvas (lado maior ≤ `lado` px): a tela não guarda o arquivo original como endereço e a prévia pesa
  * menos na memória. O filtro de CSS vale para o canvas igual a uma imagem.
  */
-function FotoCanvas({ imagem, lado, ...props }: { imagem: HTMLImageElement; lado: number } & React.CanvasHTMLAttributes<HTMLCanvasElement>) {
+function FotoCanvas({
+  imagem,
+  lado,
+  ...props
+}: {
+  imagem: HTMLImageElement;
+  lado: number;
+} & React.CanvasHTMLAttributes<HTMLCanvasElement>) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
@@ -135,7 +153,14 @@ function SeloNaTela({ selo, sans, onKeyDown }: { selo: SeloStory; sans: string; 
     desenharSelo(ctx, { texto, variante }, sans);
   }, [texto, variante, sans, largura, altura]);
   return (
-    <div className="absolute" style={{ left: selo.x, top: selo.y, transform: `rotate(${selo.rotacao}rad) scale(${selo.escala})` }}>
+    <div
+      className="absolute"
+      style={{
+        left: selo.x,
+        top: selo.y,
+        transform: `rotate(${selo.rotacao}rad) scale(${selo.escala})`,
+      }}
+    >
       <div
         data-selo-id={selo.id}
         role="button"
@@ -143,9 +168,24 @@ function SeloNaTela({ selo, sans, onKeyDown }: { selo: SeloStory; sans: string; 
         onKeyDown={onKeyDown}
         aria-label={`Figurinha: ${selo.texto}${selo.variante === "cheio" ? ", cheia" : ""}; tocar troca o estilo`}
         className="absolute cursor-grab rounded-full outline-offset-8 focus-visible:outline-[6px] focus-visible:outline-white"
-        style={{ left: -largura / 2, top: -altura / 2, width: largura, height: altura }}
+        style={{
+          left: -largura / 2,
+          top: -altura / 2,
+          width: largura,
+          height: altura,
+        }}
       >
-        <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute" style={{ left: -8, top: -8, width: largura + 16, height: altura + 16 }} />
+        <canvas
+          ref={ref}
+          aria-hidden="true"
+          className="pointer-events-none absolute"
+          style={{
+            left: -8,
+            top: -8,
+            width: largura + 16,
+            height: altura + 16,
+          }}
+        />
       </div>
     </div>
   );
@@ -157,14 +197,26 @@ function FigurinhaNaTela({ figurinha, capa, sans }: { figurinha: FigurinhaMusica
   const vinil = figurinha.estilo === "vinil";
   const camadas: ParteFigurinha[] = vinil ? ["disco", "rotulo"] : ["tudo"];
   return (
-    <div className="absolute" style={{ left: figurinha.x, top: figurinha.y, transform: `rotate(${figurinha.rotacao}rad) scale(${figurinha.escala})` }}>
+    <div
+      className="absolute"
+      style={{
+        left: figurinha.x,
+        top: figurinha.y,
+        transform: `rotate(${figurinha.rotacao}rad) scale(${figurinha.escala})`,
+      }}
+    >
       <div
         data-musica=""
         role="button"
         tabIndex={0}
         aria-label={`Música: ${figurinha.faixa.title}, ${figurinha.faixa.artistName}. Estilo ${NOME_ESTILO_FIGURINHA[figurinha.estilo]}; tocar troca o estilo`}
         className="absolute cursor-grab rounded-[40px] outline-offset-8 focus-visible:outline-[6px] focus-visible:outline-white"
-        style={{ left: -largura / 2, top: -altura / 2, width: largura, height: altura }}
+        style={{
+          left: -largura / 2,
+          top: -altura / 2,
+          width: largura,
+          height: altura,
+        }}
       >
         {camadas.map((parte) => (
           <CamadaFigurinha key={`${figurinha.estilo}-${parte}`} figurinha={figurinha} capa={capa} sans={sans} parte={parte} />
@@ -195,7 +247,13 @@ function CamadaFigurinha({ figurinha, capa, sans, parte }: { figurinha: Figurinh
       ref={ref}
       aria-hidden="true"
       className={`pointer-events-none absolute ${parte === "disco" ? "animate-[spin_6s_linear_infinite] motion-reduce:animate-none" : ""}`}
-      style={{ left: -80, top: -80, width: largura + 160, height: altura + 160, ...origem }}
+      style={{
+        left: -80,
+        top: -80,
+        width: largura + 160,
+        height: altura + 160,
+        ...origem,
+      }}
     />
   );
 }
@@ -219,13 +277,17 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
   const [lixeira, setLixeira] = useState<"oculta" | "visivel" | "ativa">("oculta");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [publicado, setPublicado] = useState<{ id: string; aviso: string } | null>(null);
+  const [publicado, setPublicado] = useState<{
+    id: string;
+    aviso: string;
+  } | null>(null);
   const [figurinha, setFigurinha] = useState<FigurinhaMusica | null>(null);
   const [capa, setCapa] = useState<CapaCarregada | null>(null);
   const [seletorAberto, setSeletorAberto] = useState(false);
   const [selos, setSelos] = useState<SeloStory[]>([]);
   const [selosAbertos, setSelosAbertos] = useState(false);
   const [compartilhar, setCompartilhar] = useState(false);
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   // Com música, o fundo "Cor da capa" entra no fim da lista.
   const fundos = useMemo(() => (capa ? [...FUNDOS, fundoDaCapa(capa.cores)] : FUNDOS), [capa]);
   const fundo = fundos[fundoIdx % fundos.length];
@@ -250,7 +312,10 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
     if (!arquivo.type.startsWith("image/") || arquivo.size > MAX_FOTO_ORIGINAL_BYTES) return setErro("Escolha uma foto (até 30 MB).");
     try {
       const imagem = await carregarImagem(arquivo);
-      setFoto({ ...fotoInicial(imagem.naturalWidth, imagem.naturalHeight), imagem });
+      setFoto({
+        ...fotoInicial(imagem.naturalWidth, imagem.naturalHeight),
+        imagem,
+      });
     } catch {
       setErro("Não consegui abrir essa foto. Tente outra.");
     }
@@ -261,7 +326,13 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
     return new Map(
       textos.map((t) => {
         const fonte = fonteCanvas(t.estilo, fam);
-        return [t.id, { ...montarBloco(textoExibido(t), t.alinhamento, medirCom(fonte)), fonte }];
+        return [
+          t.id,
+          {
+            ...montarBloco(textoExibido(t), t.alinhamento, medirCom(fonte)),
+            fonte,
+          },
+        ];
       }),
     );
   }, [textos, fam]);
@@ -272,7 +343,21 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
 
   function novoTexto(x = LARGURA / 2, y = ALTURA / 2) {
     const id = crypto.randomUUID();
-    setTextos((ts) => [...ts, { id, texto: "", x, y, escala: 1, rotacao: 0, estilo: "classica", cor: "#ffffff", alinhamento: "center", destaque: false }]);
+    setTextos((ts) => [
+      ...ts,
+      {
+        id,
+        texto: "",
+        x,
+        y,
+        escala: 1,
+        rotacao: 0,
+        estilo: "classica",
+        cor: "#ffffff",
+        alinhamento: "center",
+        destaque: false,
+      },
+    ]);
     setEditando(id);
   }
 
@@ -288,7 +373,10 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
   function noPalco(e: React.PointerEvent): Ponto {
     const r = palco.current!.getBoundingClientRect();
     const escala = k || 1;
-    return { x: (e.clientX - r.left) / escala, y: (e.clientY - r.top) / escala };
+    return {
+      x: (e.clientX - r.left) / escala,
+      y: (e.clientY - r.top) / escala,
+    };
   }
 
   function tirarMusica() {
@@ -327,8 +415,17 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
       const item = itemDo(alvo);
       if (!item) return;
       const passo = e.shiftKey ? 120 : 40;
-      const setas: Record<string, [number, number]> = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, -passo], ArrowDown: [0, passo] };
-      if (setas[e.key]) mover(alvo, { x: item.x + setas[e.key][0], y: item.y + setas[e.key][1] });
+      const setas: Record<string, [number, number]> = {
+        ArrowLeft: [-passo, 0],
+        ArrowRight: [passo, 0],
+        ArrowUp: [0, -passo],
+        ArrowDown: [0, passo],
+      };
+      if (setas[e.key])
+        mover(alvo, {
+          x: item.x + setas[e.key][0],
+          y: item.y + setas[e.key][1],
+        });
       else if (e.key === "+" || e.key === "=") mover(alvo, { escala: limitarEscala(item.escala * 1.1) });
       else if (e.key === "-") mover(alvo, { escala: limitarEscala(item.escala / 1.1) });
       else if ((e.key === "Delete" || e.key === "Backspace") && alvo === FOTO) setFoto(null);
@@ -377,7 +474,10 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
     }
     const el = e.target as HTMLElement;
     const selo = el.closest<HTMLElement>("[data-selo-id]")?.dataset.seloId;
-    const alvo = el.closest<HTMLElement>("[data-texto-id]")?.dataset.textoId ?? (selo ? SELO + selo : null) ?? (el.closest("[data-musica]") ? MUSICA : el.closest("[data-foto]") ? FOTO : null);
+    const alvo =
+      el.closest<HTMLElement>("[data-texto-id]")?.dataset.textoId ??
+      (selo ? SELO + selo : null) ??
+      (el.closest("[data-musica]") ? MUSICA : el.closest("[data-foto]") ? FOTO : null);
     const t = itemDo(alvo);
     e.currentTarget.setPointerCapture(e.pointerId);
     gesto.current = {
@@ -400,10 +500,18 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
       const ini = ids.map((i) => g.inicio.get(i)!) as [Ponto, Ponto];
       const agora = ids.map((i) => g.ponteiros.get(i)!) as [Ponto, Ponto];
       const { escala, rotacao } = gestoDoisDedos(ini, agora, g.base);
-      const meio = (a: [Ponto, Ponto]) => ({ x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 });
+      const meio = (a: [Ponto, Ponto]) => ({
+        x: (a[0].x + a[1].x) / 2,
+        y: (a[0].y + a[1].y) / 2,
+      });
       const m0 = meio(ini);
       const m1 = meio(agora);
-      mover(g.alvo, { escala, rotacao, x: g.base.x + m1.x - m0.x, y: g.base.y + m1.y - m0.y });
+      mover(g.alvo, {
+        escala,
+        rotacao,
+        x: g.base.x + m1.x - m0.x,
+        y: g.base.y + m1.y - m0.y,
+      });
       return;
     }
     const p0 = g.inicio.get(e.pointerId);
@@ -499,7 +607,11 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
       if (!r.ok) return setErro(typeof j.error === "string" ? j.error : "Não foi possível publicar agora.");
       let aviso = "";
       if (j.imageUploadUrl) {
-        const st = await fetch(j.imageUploadUrl, { method: "PUT", headers: { "Content-Type": j.imageContentType }, body: arquivo })
+        const st = await fetch(j.imageUploadUrl, {
+          method: "PUT",
+          headers: { "Content-Type": j.imageContentType },
+          body: arquivo,
+        })
           .then((x) => x.status)
           .catch(() => 0);
         if (st >= 200 && st < 300) await fetch(`/api/stories/${j.storyId}/imagem`, { method: "POST" });
@@ -515,10 +627,12 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
     }
   }
 
-  const vazio = textos.length === 0 && !foto && !figurinha && selos.length === 0;
-
   return (
-    <div className="tema-escuro fixed inset-0 z-[60] flex items-center justify-center bg-night-900 text-white" data-testid="editor-story" data-pronto={fam && k > 0 ? "1" : undefined}>
+    <div
+      className="tema-escuro fixed inset-0 z-[60] flex items-center justify-center bg-night-900 text-white"
+      data-testid="editor-story"
+      data-pronto={fam && k > 0 ? "1" : undefined}
+    >
       <h1 className="sr-only">Novo story</h1>
       <p aria-live="polite" className="sr-only">
         Fundo: {fundo.nome}
@@ -539,7 +653,14 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
         {/* Camada em unidades de exportação (1080 × 1920), reduzida para a tela: o que se vê é o que publica. */}
         <div className="absolute top-0 left-0 origin-top-left" style={{ width: LARGURA, height: ALTURA, transform: `scale(${k})` }}>
           {foto && (
-            <div className="absolute" style={{ left: foto.x, top: foto.y, transform: `rotate(${foto.rotacao}rad) scale(${foto.escala})` }}>
+            <div
+              className="absolute"
+              style={{
+                left: foto.x,
+                top: foto.y,
+                transform: `rotate(${foto.rotacao}rad) scale(${foto.escala})`,
+              }}
+            >
               <FotoCanvas
                 imagem={foto.imagem}
                 lado={1440}
@@ -549,7 +670,13 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
                 onKeyDown={teclaNoItem(FOTO)}
                 data-foto=""
                 className="absolute max-w-none cursor-grab outline-offset-8 focus-visible:outline-[6px] focus-visible:outline-white"
-                style={{ left: -foto.largura / 2, top: -foto.altura / 2, width: foto.largura, height: foto.altura, filter: filtroCss(foto.filtro) }}
+                style={{
+                  left: -foto.largura / 2,
+                  top: -foto.altura / 2,
+                  width: foto.largura,
+                  height: foto.altura,
+                  filter: filtroCss(foto.filtro),
+                }}
               />
             </div>
           )}
@@ -567,7 +694,11 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
               <div
                 key={t.id}
                 className="absolute"
-                style={{ left: t.x, top: t.y, transform: `rotate(${t.rotacao}rad) scale(${t.escala})` }}
+                style={{
+                  left: t.x,
+                  top: t.y,
+                  transform: `rotate(${t.rotacao}rad) scale(${t.escala})`,
+                }}
               >
                 <div
                   data-texto-id={t.id}
@@ -581,7 +712,13 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
                     }
                   }}
                   className="absolute cursor-grab rounded-lg outline-offset-8 focus-visible:outline-[6px] focus-visible:outline-white"
-                  style={{ left: -b.largura / 2, top: -b.altura / 2, width: b.largura, height: b.altura, font: b.fonte }}
+                  style={{
+                    left: -b.largura / 2,
+                    top: -b.altura / 2,
+                    width: b.largura,
+                    height: b.altura,
+                    font: b.fonte,
+                  }}
                 >
                   {b.linhas.map((l, i) => (
                     <span
@@ -607,13 +744,6 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
           })}
         </div>
 
-        {vazio && !editando && !publicado && (
-          <p aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 px-8 text-center text-lg font-semibold text-white/75">
-            Toque para escrever
-            <span className="mt-1 block text-sm font-normal text-white/60">Deslize para trocar o fundo</span>
-          </p>
-        )}
-
         {/* Pontos dos fundos. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+4.25rem)] flex justify-center gap-1.5">
           {fundos.map((f, i) => (
@@ -621,32 +751,40 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
           ))}
         </div>
 
-        {/* Topo: fechar e ferramentas. */}
-        {!editando && !publicado && !seletorAberto && !selosAbertos && (
-          <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]" onPointerDown={(e) => e.stopPropagation()}>
-            <button type="button" onClick={fechar} aria-label="Fechar" className={botaoTopo}>
-              <X className="size-6" aria-hidden="true" />
-            </button>
-            <div className="flex items-center gap-1.5">
-              {faixas.length > 0 && (
-                <button type="button" onClick={() => setSeletorAberto(true)} aria-label={figurinha ? "Trocar música" : "Adicionar música"} className={botaoTopo}>
-                  <Music className="size-5" aria-hidden="true" />
-                </button>
-              )}
-              <button type="button" onClick={() => seletor.current?.click()} aria-label={foto ? "Trocar foto" : "Adicionar foto"} className={botaoTopo}>
-                <ImagePlus className="size-5" aria-hidden="true" />
-              </button>
-              <button type="button" onClick={() => trocarFundo(1)} aria-label={`Trocar fundo (agora: ${fundo.nome})`} className={botaoTopo}>
-                <Palette className="size-5" aria-hidden="true" />
-              </button>
-              <button type="button" onClick={() => setSelosAbertos(true)} aria-label="Adicionar figurinha" aria-haspopup="dialog" className={botaoTopo}>
-                <Sticker className="size-5" aria-hidden="true" />
-              </button>
-              <button type="button" onClick={() => novoTexto()} aria-label="Adicionar texto" className={botaoTopo}>
-                <Type className="size-5" aria-hidden="true" />
+        {/* Topo: fechar; ferramentas em coluna à direita (somem ao arrastar). */}
+        {!editando && !publicado && !seletorAberto && !selosAbertos && lixeira === "oculta" && (
+          <>
+            <div className="absolute top-0 left-0 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]" onPointerDown={(e) => e.stopPropagation()}>
+              <button type="button" onClick={fechar} aria-label="Fechar" className={botaoFlutuante}>
+                <X className="size-7" aria-hidden="true" />
               </button>
             </div>
-          </div>
+            <div className="absolute top-0 right-0 flex flex-col items-center gap-2 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]" onPointerDown={(e) => e.stopPropagation()}>
+              <button type="button" onClick={() => novoTexto()} aria-label="Adicionar texto" className={`${botaoFlutuante} text-xl font-black`}>
+                Aa
+              </button>
+              <button type="button" onClick={() => setSelosAbertos(true)} aria-label="Adicionar figurinha" aria-haspopup="dialog" className={botaoFlutuante}>
+                <Sticker className="size-6" aria-hidden="true" />
+              </button>
+              {faixas.length > 0 && (
+                <button type="button" onClick={() => setSeletorAberto(true)} aria-label={figurinha ? "Trocar música" : "Adicionar música"} className={botaoFlutuante}>
+                  <Music className="size-6" aria-hidden="true" />
+                </button>
+              )}
+              <button type="button" onClick={() => seletor.current?.click()} aria-label={foto ? "Trocar foto" : "Adicionar foto"} className={botaoFlutuante}>
+                <ImagePlus className="size-6" aria-hidden="true" />
+              </button>
+              {foto ? (
+                <button type="button" onClick={() => setFiltrosAbertos((v) => !v)} aria-pressed={filtrosAbertos} aria-label="Filtros da foto" className={botaoFlutuante}>
+                  <Wand2 className="size-6" aria-hidden="true" />
+                </button>
+              ) : (
+                <button type="button" onClick={() => trocarFundo(1)} aria-label={`Trocar fundo (agora: ${fundo.nome})`} className={botaoFlutuante}>
+                  <Palette className="size-6" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </>
         )}
 
         {/* Lixeira enquanto arrasta um texto. */}
@@ -662,11 +800,11 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
           </div>
         )}
 
-        {/* Base: publicar. */}
+        {/* Base: pílula "Seu story" para publicar. */}
         {!editando && !publicado && !seletorAberto && !selosAbertos && lixeira === "oculta" && (
           <div
-            className={`absolute inset-x-0 bottom-0 flex flex-col items-end gap-3 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] ${
-              foto ? "bg-gradient-to-t from-night-900/95 via-night-900/75 to-transparent pt-20" : ""
+            className={`absolute inset-x-0 bottom-0 flex flex-col items-start gap-3 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] ${
+              foto && filtrosAbertos ? "bg-gradient-to-t from-night-900/95 via-night-900/75 to-transparent pt-20" : ""
             }`}
             onPointerDown={(e) => e.stopPropagation()}
           >
@@ -675,14 +813,18 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
                 <Mensagem tipo="erro">{erro}</Mensagem>
               </div>
             )}
-            {foto && <LinhaFiltros foto={foto} escolher={(filtro) => setFoto((f) => (f ? { ...f, filtro } : f))} />}
+            {foto && filtrosAbertos && <LinhaFiltros foto={foto} escolher={(filtro) => setFoto((f) => (f ? { ...f, filtro } : f))} />}
             <button
               type="button"
               onClick={publicar}
               disabled={enviando}
-              className="foco-claro inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-6 font-bold text-sobre-destaque shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-[1.03] disabled:opacity-70 disabled:hover:scale-100"
+              aria-label={enviando ? "Publicando…" : "Publicar seu story"}
+              className="foco-claro inline-flex min-h-12 items-center gap-2 rounded-full bg-white py-1 pr-5 pl-1 font-bold text-night-900 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-[1.03] disabled:opacity-70 disabled:hover:scale-100 motion-reduce:transition-none"
             >
-              <Send className="size-5" aria-hidden="true" /> {enviando ? "Publicando…" : "Publicar"}
+              <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full bg-brand text-sobre-destaque">
+                <User className="size-5" />
+              </span>
+              <span aria-hidden="true">{enviando ? "Publicando…" : "Seu story"}</span>
             </button>
           </div>
         )}
@@ -728,8 +870,15 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
         {atual && <PainelTexto texto={atual} mudar={(p) => mudar(atual.id, p)} concluir={concluirEdicao} fam={fam} />}
 
         {publicado && (
-          <div role="dialog" aria-modal="true" aria-labelledby="story-publicado" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-night-900/75 p-8 text-center backdrop-blur-sm">
-            <p id="story-publicado" className="text-2xl font-bold">Story publicado</p>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="story-publicado"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-night-900/75 p-8 text-center backdrop-blur-sm"
+          >
+            <p id="story-publicado" className="text-2xl font-bold">
+              Story publicado
+            </p>
             {publicado.aviso && <Mensagem>{publicado.aviso}</Mensagem>}
             <button
               type="button"
@@ -823,7 +972,7 @@ function PainelTexto({
       role="dialog"
       aria-modal="true"
       aria-label="Editar texto"
-      className="absolute inset-0 flex flex-col bg-night-900/60"
+      className="absolute inset-0 flex flex-col bg-night-900/85"
       onPointerDown={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget) concluir();
@@ -833,39 +982,8 @@ function PainelTexto({
       }}
     >
       <div className="flex items-center justify-between gap-2 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => mudar({ estilo: proximoEstilo.id })}
-            aria-label={`Letra: ${estilo.nome}. Trocar para ${proximoEstilo.nome}`}
-            className={`${botaoTopo} w-auto px-4 text-sm`}
-            style={{ fontFamily: familia, fontWeight: estilo.peso }}
-          >
-            {estilo.nome}
-          </button>
-          <button
-            type="button"
-            onClick={() => mudar({ alinhamento: proximoAlinhamento })}
-            aria-label={`Alinhamento: ${NOME_ALINHAR[texto.alinhamento]}. Trocar para ${NOME_ALINHAR[proximoAlinhamento]}`}
-            className={botaoTopo}
-          >
-            <IconeAlinhar className="size-5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => mudar({ destaque: !texto.destaque })}
-            aria-pressed={texto.destaque}
-            aria-label="Fundo de destaque"
-            className={`${botaoTopo} ${texto.destaque ? "!bg-white !text-night-900" : ""}`}
-          >
-            <Highlighter className="size-5" aria-hidden="true" />
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={concluir}
-          className="foco-claro inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 font-bold text-night-900"
-        >
+        <span aria-hidden="true" />
+        <button type="button" onClick={concluir} className="foco-claro inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 font-bold text-night-900">
           <Check className="size-5" aria-hidden="true" /> Pronto
         </button>
       </div>
@@ -890,7 +1008,35 @@ function PainelTexto({
         />
       </div>
 
-      <div role="radiogroup" aria-label="Cor do texto" className="flex justify-center gap-3 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+      <div className="flex items-center justify-center gap-2 px-4">
+        <button
+          type="button"
+          onClick={() => mudar({ estilo: proximoEstilo.id })}
+          aria-label={`Letra: ${estilo.nome}. Trocar para ${proximoEstilo.nome}`}
+          className={`${botaoTopo} w-auto px-4 text-sm`}
+          style={{ fontFamily: familia, fontWeight: estilo.peso }}
+        >
+          {estilo.nome}
+        </button>
+        <button
+          type="button"
+          onClick={() => mudar({ alinhamento: proximoAlinhamento })}
+          aria-label={`Alinhamento: ${NOME_ALINHAR[texto.alinhamento]}. Trocar para ${NOME_ALINHAR[proximoAlinhamento]}`}
+          className={botaoTopo}
+        >
+          <IconeAlinhar className="size-5" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => mudar({ destaque: !texto.destaque })}
+          aria-pressed={texto.destaque}
+          aria-label="Fundo de destaque"
+          className={`${botaoTopo} ${texto.destaque ? "!bg-white !text-night-900" : ""}`}
+        >
+          <Highlighter className="size-5" aria-hidden="true" />
+        </button>
+      </div>
+      <div role="radiogroup" aria-label="Cor do texto" className="flex justify-center gap-3 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
         {CORES_TEXTO.map((c) => (
           <button
             key={c.cor}
