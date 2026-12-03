@@ -1,10 +1,10 @@
 name: gate
 
 # Portão de merge dos PRs do agente (arquivo PROTEGIDO).
-# travas → validar (lint, typecheck, testes, build) → e2e na prévia da Vercel
+# travas → validar (lint, typecheck, testes, build) → e2e no app compilado no runner
 # → gate-ok (check obrigatório na main) → merge automático.
 # Caminho rápido (#188): PR que só altera .md fora de .github/, .claude/, scripts/ci/ e supabase/
-# pula validar e e2e (sem build nem prévia); travas, workflows (R1–R4) e docs continuam.
+# pula validar e e2e (sem build); travas, workflows (R1–R4) e docs continuam.
 # PR que altera arquivos protegidos só passa após aprovação do Julio no
 # ambiente "travas" (Settings → Environments), e vira "⚠️ Ação necessária".
 
@@ -192,7 +192,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      statuses: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -209,82 +208,17 @@ jobs:
             echo "::error::Sem script \"e2e\" no package.json: nada é mergeado sem a suíte E2E."
             exit 1
           fi
-          if [ "${DEPENDABOT}" != true ] && [ -z "${BYPASS}" ]; then
-            echo "::error::Secret VERCEL_AUTOMATION_BYPASS_SECRET ausente."
-            exit 1
-          fi
-        env:
-          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-          DEPENDABOT: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
 
-      # PR do Dependabot (pelo AUTOR do PR, não por quem disparou: atualizar o branch pela conta do Julio
-      # não pode mudar o caminho) roda o E2E contra o app compilado aqui
-      # (next build + start, via webServer do playwright.config.ts), sem prévia da Vercel.
-      - name: Aguardar prévia da Vercel
-        id: previa
-        if: github.event.pull_request.user.login != 'dependabot[bot]'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-          BRANCH: ${{ github.event.pull_request.head.ref }}
-          PROJETO: ${{ vars.VERCEL_PROJECT || 'radioon' }}
-          ESCOPO: ${{ vars.VERCEL_SCOPE || 'juliobalsinis-projects' }}
-        run: |
-          set -uo pipefail
-          # O projeto "radioon" publica o commit status com contexto "Vercel"
-          # (o texto do contexto varia); identificá-lo pelo target_url, que
-          # contém "/<escopo>/<projeto>/". Status mais recente primeiro.
-          alvo="/${ESCOPO}/${PROJETO}/"
-          estado=""
-          for i in $(seq 1 60); do
-            estado="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/statuses?per_page=100" \
-              --jq "[.[] | select((.context | startswith(\"Vercel\")) and ((.target_url // \"\") | contains(\"${alvo}\")))][0].state // empty")"
-            case "$estado" in
-              success) break ;;
-              failure|error) echo "::error::Deploy de prévia do projeto ${PROJETO} falhou."; exit 1 ;;
-            esac
-            sleep 20
-          done
-          [ "$estado" = success ] || { echo "::error::Prévia não ficou pronta em 20 min."; exit 1; }
-
-          # URL estável da branch: <projeto>-git-<branch>-<escopo>.vercel.app (rótulo DNS ≤ 63).
-          slug="$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')"
-          host="${PROJETO}-git-${slug}-${ESCOPO}"
-          if [ "${#host}" -gt 63 ]; then
-            echo "::error::Nome de branch longo demais para a URL da prévia (máx. $((63 - ${#PROJETO} - ${#ESCOPO} - 6)) caracteres)."
-            exit 1
-          fi
-          url="https://${host}.vercel.app"
-
-          # Confirmar que a URL da branch já serve exatamente este commit.
-          for i in $(seq 1 30); do
-            commit="$(curl -fsS -H "x-vercel-protection-bypass: ${BYPASS}" "${url}/api/health" | jq -r '.commit // empty' 2>/dev/null || true)"
-            if [ "$commit" = "$HEAD_SHA" ]; then
-              echo "url=$url" >> "$GITHUB_OUTPUT"
-              echo "Prévia: $url" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::${url}/api/health não respondeu com commit=${HEAD_SHA} (rota de saúde ausente ou prévia desatualizada)."
-          exit 1
-
+      # Todo PR roda o E2E contra o app compilado aqui (next build + start, via webServer do
+      # playwright.config.ts), sem prévia da Vercel (issue #276).
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
 
-      - name: E2E no app compilado (Dependabot)
-        if: github.event.pull_request.user.login == 'dependabot[bot]'
+      - name: E2E no app compilado
         env:
           # Valores fictícios: as páginas públicas e os redirects não falam com o banco real.
           NEXT_PUBLIC_SUPABASE_URL: https://e2e.invalid
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: e2e-publishable-key
-        run: pnpm e2e
-
-      - name: E2E na prévia
-        if: github.event.pull_request.user.login != 'dependabot[bot]'
-        env:
-          E2E_BASE_URL: ${{ steps.previa.outputs.url }}
-          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: pnpm e2e
 
       - uses: actions/upload-artifact@v7
