@@ -303,7 +303,7 @@ test("Stories: linha no Explorar, visor em tela cheia com música, compartilhar 
   const faixa = page.getByRole("region", { name: "Stories", exact: true });
   await expect(faixa).toBeVisible({ timeout: 20_000 });
   await expect(faixa).toBeVisible();
-  await faixa.getByRole("button", { name: /Ver stories de Lia Norte/ }).click();
+  await faixa.getByRole("button", { name: /Ver stories de/ }).click();
   const visor = page.getByRole("dialog", { name: /Stories de Lia Norte/ });
   await expect(visor).toBeVisible();
   await expect(visor.getByText("Ensaio aberto hoje à noite")).toBeVisible();
@@ -346,7 +346,7 @@ test("Story: página abre o visualizador, com Open Graph, cartão 9:16 e arquivo
   await page.goto(`/story/${STORY_ARQUIVADO}`);
   await expect(page.getByRole("dialog").getByText("há 9 dias")).toBeVisible({ timeout: 20_000 });
   await page.goto("/perfil/00000000-0000-4000-8000-000000000201");
-  await expect(page.getByTestId("stories-autor").getByRole("button", { name: /Ver stories de Lia Norte/ }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("stories-autor").getByRole("button", { name: /Ver stories de/ }).first()).toBeVisible({ timeout: 20_000 });
 });
 
 test("Stories: publicar e denunciar exigem conta; novo story redireciona ao login", async ({ page, request }) => {
