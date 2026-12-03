@@ -22,13 +22,5 @@ if [ "${VERCEL_ENV:-}" = production ]; then
   exit 1
 fi
 
-# Dependabot: o E2E roda no build do próprio CI, sem prévia.
-case "${VERCEL_GIT_COMMIT_AUTHOR_LOGIN:-}:${VERCEL_GIT_COMMIT_REF:-}" in
-  dependabot*:*|*:dependabot/*) exit 0 ;;
-esac
-
-# Prévia: pula só se o PR inteiro (contra a main) altera apenas .md; o gate dispensa a prévia nesse caso.
-git fetch --quiet --depth=200 origin main 2>/dev/null || exit 1
-base=$(git merge-base HEAD FETCH_HEAD 2>/dev/null) || exit 1
-git diff --name-only "$base" HEAD 2>/dev/null | so_md && exit 0
-exit 1
+# Prévias desativadas (issue #276): o gate roda o E2E no app compilado no runner; a Vercel não gasta CPU com PRs.
+exit 0
