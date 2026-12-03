@@ -45,6 +45,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+000. 2026-12-03 (64ª): #267 item 1 feito no PR `item-267-cards-stories` (modo `autor` em `LinhaStories`: perfil e Meus stories da Rádio usam o card do Explorar; E2E radio.spec ajustado). Faltam #267 item 3 (editor Instagram) e 4 (prints); depois #266.
 00. 2026-12-02 (63ª): Caixa 7360578925 → #266 (WhatsApp/OG) e 7360834419 → #267 (urgente, stories). #267 item 2 feito no PR `item-267-conhecer-artista` ("Conhecer artista" no story de bio: música passa ao mini player na posição atual e abre o perfil). **Faltam na #267:** item 1 (card vertical do Explorar em Home/Rádio/perfil/Explorar; ver `components/faixa-stories.tsx`), item 3 (editor estilo Instagram em `components/editor-story/editor.tsx`, 914 linhas: ícones brancos à direita, X, pílula "Seu story", lixeira ao arrastar, texto com fundo escuro) e item 4 (E2E/prints); não fechar a #267. Depois, #266. Investigar também o bug do "Ouvir" antigo (era link /faixa/id pausando o áudio do story).
 0a. 2026-12-02 (62ª): #264 (urgente; Caixa 7360513132) no PR #265: sem "Colar código", e-mails alinhados, botão Google sem FedCM (DECISIONS 142). Ao mergear: comentar na #264, remover `fila`, fechar. #249 fatia 4 já em produção (#263): fechar a #249 se aberta.
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
