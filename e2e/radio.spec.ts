@@ -303,7 +303,7 @@ test("Stories: linha no Explorar, visor em tela cheia com música, compartilhar 
   const faixa = page.getByRole("region", { name: "Stories", exact: true });
   await expect(faixa).toBeVisible({ timeout: 20_000 });
   await expect(faixa).toBeVisible();
-  await faixa.getByRole("button", { name: /Ver stories de/ }).click();
+  await faixa.getByRole("button", { name: /Ver stories de Lia Norte/ }).click();
   const visor = page.getByRole("dialog", { name: /Stories de Lia Norte/ });
   await expect(visor).toBeVisible();
   await expect(visor.getByText("Ensaio aberto hoje à noite")).toBeVisible();
