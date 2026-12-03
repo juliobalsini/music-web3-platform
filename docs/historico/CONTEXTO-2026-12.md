@@ -29,3 +29,14 @@
 
 3. 2026-11-30 (51ª): auditoria feita (4 baixos, GRANT a anon já coberto por teste); Sprint 2026-48 (#213) fechado; Sprint 2026-49 (#223) aprovado pelo Julio em 30/11 (52ª: item 3 Dependabot sem PR aberto; item 2 sem flakes nem falhas no CI das últimas 30 execuções; item 1 JS não usado do LCP segue livre). #221 fechada.
 
+
+## Itens concluídos movidos do CONTEXTO (2026-12-03)
+- [x] **#231 Perfil com identidades** — PR #233 mergeado (DECISIONS 134; E2E logado por cookie `radioon_demo_perfil`).
+- [x] **#232 Temas + equalizador ao vivo** — PR #234 mergeado (DECISIONS 135).
+- [x] **#237 Player On** (#240), **#235 Capas v2** (#243), **#247 capas com ícones** (#250) — em produção.
+- [x] **#236 Trilhos** (#244, #251) e **#238 Topo/fundo único** (#245) — em produção; issues fechadas.
+- [x] **#239 Caixa de entrada sem perda** — PR #255 (1 commit, trava aprovada) em produção; pacote 7351117557 → #258.
+- [x] **#254 Código sem digitar** — PR #257 em produção. Falta o Julio colar o HTML no Supabase (item 7 da Sessão manual #135).
+- [x] **#248 Story de bio com interações** — fatias 1 (#252) e 2 (#253) em produção.
+- [x] **#249 Editor visual de story** — fatias 1 (#259), 2 (#260 foto + filtros), 3 (#262 música) em produção; fatia 4
+- [x] **#258 Voltar faixa** — #261 em produção, issue fechada (DECISIONS 139; junto: foto do editor em canvas p/ os 2 alertas do CodeQL do #260).

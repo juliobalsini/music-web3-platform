@@ -24,7 +24,7 @@ test("Editor de story: tocar escreve, deslizar troca o fundo, arrastar à lixeir
   const editor = page.locator('[data-testid=editor-story][data-pronto="1"]');
   await expect(editor).toBeVisible({ timeout: 20_000 });
   const palco = editor.getByTestId("editor-palco");
-  await expect(page.getByText("Toque para escrever")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Adicionar texto" })).toBeVisible();
   const caixa = (await palco.boundingBox())!;
   // 9:16 e sem a barra de navegação por cima.
   expect(Math.abs(caixa.width / caixa.height - 9 / 16)).toBeLessThan(0.02);
@@ -32,10 +32,10 @@ test("Editor de story: tocar escreve, deslizar troca o fundo, arrastar à lixeir
 
   // Deslizar troca o fundo (anunciado para leitores de tela). Longe da borda esquerda: na prévia, a barra da Vercel fica lá.
   const fundo0 = await palco.evaluate((el) => getComputedStyle(el).backgroundImage + getComputedStyle(el).backgroundColor);
-  await deslizar(page, { x: caixa.x + caixa.width * 0.85, y: caixa.y + caixa.height * 0.3 }, { x: caixa.x + caixa.width * 0.25, y: caixa.y + caixa.height * 0.3 });
+  await deslizar(page, { x: caixa.x + caixa.width * 0.7, y: caixa.y + caixa.height * 0.3 }, { x: caixa.x + caixa.width * 0.2, y: caixa.y + caixa.height * 0.3 });
   await expect(page.getByText("Fundo: Grafite")).toBeAttached();
-  await deslizar(page, { x: caixa.x + caixa.width * 0.85, y: caixa.y + caixa.height * 0.3 }, { x: caixa.x + caixa.width * 0.25, y: caixa.y + caixa.height * 0.3 });
-  await deslizar(page, { x: caixa.x + caixa.width * 0.85, y: caixa.y + caixa.height * 0.3 }, { x: caixa.x + caixa.width * 0.25, y: caixa.y + caixa.height * 0.3 });
+  await deslizar(page, { x: caixa.x + caixa.width * 0.7, y: caixa.y + caixa.height * 0.3 }, { x: caixa.x + caixa.width * 0.2, y: caixa.y + caixa.height * 0.3 });
+  await deslizar(page, { x: caixa.x + caixa.width * 0.7, y: caixa.y + caixa.height * 0.3 }, { x: caixa.x + caixa.width * 0.2, y: caixa.y + caixa.height * 0.3 });
   await expect(page.getByText("Fundo: Noite âmbar")).toBeAttached();
   expect(await palco.evaluate((el) => getComputedStyle(el).backgroundImage + getComputedStyle(el).backgroundColor)).not.toBe(fundo0);
 
@@ -96,6 +96,7 @@ test("Editor de story: foto da galeria com filtros, arrastar e publicar", async 
   await expect(page.getByRole("button", { name: "Trocar foto" })).toBeVisible();
 
   // Filtros: 5 em linha, Original marcado; escolher P&B aplica o filtro na foto.
+  await page.getByRole("button", { name: "Filtros da foto" }).click();
   const filtros = page.getByRole("radiogroup", { name: "Filtro da foto" }).getByRole("radio");
   await expect(filtros).toHaveText(["Original", "P&B", "Quente", "Frio", "Vintage"]);
   await expect(page.getByRole("radio", { name: "Original" })).toHaveAttribute("aria-checked", "true");
