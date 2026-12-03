@@ -82,7 +82,7 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
       {!secaoVisivel(radio.hub.playlisters) && <PlaylistersEmAlta lista={radio.playlisters} />}
       <PlaylistsDaSemana titulo="Playlists" lista={radio.playlists} />
       <HubPlaylists hub={radio.hub} />
-      <CartoesColoridos titulo="Gêneros" itens={generos} />
+      <CartoesColoridos titulo="Gêneros" itens={generos} criarPlaylist />
       <CartoesColoridos titulo="Climas" itens={climas} />
       <section aria-label="Todas as faixas" className="flex flex-col gap-1">
         <h2 className="text-lg font-bold">Todas as faixas</h2>

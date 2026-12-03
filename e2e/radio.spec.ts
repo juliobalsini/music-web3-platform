@@ -413,7 +413,6 @@ test("Filtros são visões próprias e lembram a rolagem", async ({ page }) => {
   // Rolagem própria de cada filtro.
   await page.evaluate(() => window.scrollTo(0, 400));
   await filtros.getByRole("button", { name: "Playlists" }).click();
-  await expect(page.getByTestId("criar-playlist")).toBeVisible();
   await expect(page.getByRole("region", { name: "Seleção radioOn" })).toBeVisible();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await filtros.getByRole("button", { name: "Faixas" }).click();
@@ -436,7 +435,6 @@ test("hub de playlists: Seleção, Curadores oficiais, Tema da semana, Playlists
   const ranking = hub.getByRole("list", { name: "Ranking de artistas" });
   await expect(ranking.getByText("1º").first()).toBeVisible();
   await expect(ranking.getByText(/entrou em \d+ playlists?/).first()).toBeVisible();
-  await expect(hub.getByTestId("criar-playlist")).toContainText("Monte sua playlist");
   await alta.getByRole("link").first().click();
   await expect(page).toHaveURL(/\/playlist\/[0-9a-f-]{36}/, { timeout: 20_000 });
   // Explorar também mostra o hub (sem repetir a Seleção).

@@ -6,7 +6,7 @@ import { capaGerada } from "@/lib/radio/rules";
 export type ItemCartao = { id: string; rotulo: string; href: string; detalhe?: string };
 
 /** Cartões coloridos e navegáveis (gêneros e climas): o gradiente sai do nome, como nas capas. */
-export function CartoesColoridos({ titulo, itens }: { titulo: string; itens: ItemCartao[] }) {
+export function CartoesColoridos({ titulo, itens, criarPlaylist = false }: { titulo: string; itens: ItemCartao[]; criarPlaylist?: boolean }) {
   if (itens.length === 0) return null;
   return (
     <section aria-label={titulo} className="flex flex-col gap-2">
@@ -24,6 +24,17 @@ export function CartoesColoridos({ titulo, itens }: { titulo: string; itens: Ite
             </Link>
           </li>
         ))}
+        {criarPlaylist && (
+          <li>
+            <Link
+              href="/playlist/nova"
+              data-testid="criar-playlist"
+              className="foco-claro flex min-h-20 flex-col justify-end rounded-xl border border-dashed border-[var(--ds-borda)] p-3 font-bold text-brand"
+            >
+              + Crie sua playlist
+            </Link>
+          </li>
+        )}
       </ul>
     </section>
   );

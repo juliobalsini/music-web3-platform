@@ -1,10 +1,9 @@
-import { Bookmark, ListPlus, Plus } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { Prateleira, Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 
 import { Capa, CapaArte } from "@/components/capa";
 import { CuradoresOficiais, SelecaoRadioOn } from "@/components/home-prateleiras";
-import { LinkConta } from "@/components/login-contextual";
 import { TemaDaSemana } from "@/components/tema-semana";
 import { secaoVisivel, vezes } from "@/lib/playlists/hub";
 import type { Selecao } from "@/lib/radio/home";
@@ -93,27 +92,6 @@ function Playlistados({ lista }: { lista: Hub["playlistados"] }) {
   );
 }
 
-/** Convite final do hub: criar a própria playlist (visitante vê o login contextual). */
-export function MonteSuaPlaylist() {
-  return (
-    <LinkConta
-      href="/playlist/nova"
-      motivo="Entre para criar e publicar suas playlists."
-      data-testid="criar-playlist"
-      className="foco-claro flex min-h-20 items-center gap-4 rounded-[var(--ds-raio)] bg-gradient-to-br from-brand to-brand-2 px-4 py-3 text-sobre-destaque"
-    >
-      <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-fundo/15">
-        <ListPlus className="size-6" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-bold">Monte sua playlist</span>
-        <span className="block text-sm">Junte faixas e publique na radioOn</span>
-      </span>
-      <Plus className="size-5 shrink-0" aria-hidden="true" />
-    </LinkConta>
-  );
-}
-
 /**
  * Hub de playlists (#122, fase 2): Seleção radioOn, Curadores oficiais, Tema da semana, Em alta, Playlisters em destaque, Mais playlistados
  * e "Monte sua playlist". Cada seção só aparece com o mínimo de itens (`secaoVisivel`).
@@ -128,7 +106,6 @@ export function HubPlaylists({ hub, selecao = [] }: { hub: Hub; selecao?: Seleca
       {secaoVisivel(hub.emAlta) && <EmAlta lista={hub.emAlta} />}
       {secaoVisivel(hub.playlisters) && <Playlisters lista={hub.playlisters} />}
       {secaoVisivel(hub.playlistados) && <Playlistados lista={hub.playlistados} />}
-      <MonteSuaPlaylist />
     </div>
   );
 }
