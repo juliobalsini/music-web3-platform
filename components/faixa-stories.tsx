@@ -103,6 +103,7 @@ function CartaoStory({ g, tipo, vistos, faixas, visivel, onAbrir }: { g: GrupoSt
  */
 export function LinhaStories({
   modo,
+  titulo: tituloProp,
   bios,
   postados,
   seguidos: seguidosIds,
@@ -111,7 +112,9 @@ export function LinhaStories({
   agora,
   semBios,
 }: {
-  modo: "home" | "explorar";
+  modo: "home" | "explorar" | "autor";
+  /** Título da seção (padrão por modo). */
+  titulo?: string;
   bios: Story[];
   /** Stories postados ativos (últimos 7 dias), inclusive o de boas-vindas da radioOn. */
   postados: Story[];
@@ -126,6 +129,8 @@ export function LinhaStories({
   const vistos = useVistos();
   const seguidos = useMemo(() => new Set(seguidosIds), [seguidosIds]);
   const cards = useMemo<{ grupo: GrupoStories; tipo: CardHome["tipo"] | "postado" }[]>(() => {
+    // Perfil e Rádio: cada story do autor é um card (um grupo de um story só), o mais recente primeiro.
+    if (modo === "autor") return postados.map((st) => ({ grupo: { authorId: st.id, authorName: st.authorName, isPlatform: st.isPlatform, stories: [st] }, tipo: "postado" as const }));
     if (modo === "home") return linhaDaHome({ bios, postados, seguidos, vistos, visitante, agora });
     return gruposDoExplorar({ bios, postados, seguidos, vistos, agora }).map((g) => ({ grupo: g, tipo: g.stories[0]?.bio ? "bio" : "postado" }));
   }, [modo, bios, postados, seguidos, vistos, visitante, agora]);
@@ -139,12 +144,12 @@ export function LinhaStories({
     setAberto({ grupos, inicio: { g: idx, i: primeiroNaoVisto(grupos[idx], vistos) } });
     void carregarVisualizador().then((v) => setVisualizador(() => v));
   };
-  const titulo = modo === "home" ? "Artistas para conhecer" : "Stories";
+  const titulo = tituloProp ?? (modo === "home" ? "Artistas para conhecer" : "Stories");
 
   return (
-    <section aria-label={titulo} className="flex flex-col gap-2">
-      <h2 className="text-lg font-bold">{titulo}</h2>
-      {cards.length > 0 && <Trilho visiveis={2} data-testid={modo === "home" ? "linha-artistas" : "stories-linha"} onPointerDown={precarregar} onFocus={precarregar} className="pt-1">
+    <section aria-label={titulo || "Stories"} className="flex flex-col gap-2">
+      {titulo && <h2 className="text-lg font-bold">{titulo}</h2>}
+      {cards.length > 0 && <Trilho visiveis={2} data-testid={modo === "home" ? "linha-artistas" : modo === "autor" ? "stories-autor" : "stories-linha"} onPointerDown={precarregar} onFocus={precarregar} className="pt-1">
         {cards.map((c, idx) => (
           <li key={c.grupo.authorId} className="snap-start">
             <CartaoStory g={c.grupo} tipo={c.tipo} vistos={vistos} faixas={faixas} visivel={idx < 3} onAbrir={() => abrir(idx)} />

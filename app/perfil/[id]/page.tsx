@@ -17,8 +17,9 @@ import { curadoresAtivos, curadorOficial, IDS_OFICIAIS, selecoesDoCurador } from
 import { PLATAFORMA_ID, selecaoRadioOn, type Selecao } from "@/lib/radio/home";
 import { carregarRadio } from "@/lib/radio/queries";
 import { bioDePerfil, fotosDePerfis } from "@/lib/stories/bio-queries";
+import { LinhaStories } from "@/components/faixa-stories";
+import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
 import { carregarStories } from "@/lib/stories/queries";
-import { ativo } from "@/lib/stories/rules";
 import { podeSeguir } from "@/lib/seguir/rules";
 import { ladoPublico } from "@/lib/preferencias/conta";
 import { AbasPerfil } from "@/components/abas-perfil";
@@ -211,21 +212,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
         </>
       )}
       {id === PLATAFORMA_ID && <OficialSelecao lista={selecaoRadioOn(radio.faixas, agora)} />}
-      {stories.length > 0 && (
-        <section aria-label="Stories do perfil" className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold">Stories</h2>
-          <ul className="flex flex-col gap-2">
-            {stories.map((st) => (
-              <li key={st.id}>
-                <Link href={`/story/${st.id}`} className="flex min-h-12 items-center justify-between gap-3 rounded-lg bg-tinta/10 px-4 py-3 hover:bg-tinta/15">
-                  <span className="min-w-0 truncate font-medium">{st.body || "Story sem texto"}</span>
-                  <span className="shrink-0 text-sm text-tinta/70">{ativo(st.createdAt, agora) ? "No ar" : "Arquivado"}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {stories.length > 0 && <LinhaStories modo="autor" titulo="Stories" bios={[]} postados={stories} seguidos={[]} faixas={mapaFaixas(radio.faixas, stories)} agora={agora} />}
     </>
   );
 }

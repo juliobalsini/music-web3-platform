@@ -346,7 +346,7 @@ test("Story: página abre o visualizador, com Open Graph, cartão 9:16 e arquivo
   await page.goto(`/story/${STORY_ARQUIVADO}`);
   await expect(page.getByRole("dialog").getByText("há 9 dias")).toBeVisible({ timeout: 20_000 });
   await page.goto("/perfil/00000000-0000-4000-8000-000000000201");
-  await expect(page.getByRole("region", { name: "Stories do perfil" }).getByText("Arquivado")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("stories-autor").getByRole("button", { name: /Ver stories de/ }).first()).toBeVisible({ timeout: 20_000 });
 });
 
 test("Stories: publicar e denunciar exigem conta; novo story redireciona ao login", async ({ page, request }) => {

@@ -21,8 +21,10 @@ import { descobertasDaSemana, diasSeguidos, escutasProprias, fatiasDeGeneros, mi
 import { carregarRadio } from "@/lib/radio/queries";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { resumoSemana } from "@/lib/radio/rules";
+import { LinhaStories } from "@/components/faixa-stories";
 import { fotosDePerfis } from "@/lib/stories/bio-queries";
-import { ativo, idsDaPlataforma, podePublicarStory } from "@/lib/stories/rules";
+import { faixasDosStories } from "@/lib/stories/faixas";
+import { type Story, idsDaPlataforma, podePublicarStory } from "@/lib/stories/rules";
 import { variacaoSemana } from "@/lib/tracks/rules";
 import type { PainelArtista } from "@/lib/tracks/queries";
 
@@ -240,6 +242,9 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   const inicioDoDia = new Date();
   inicioDoDia.setUTCHours(0, 0, 0, 0); // dia de pontos em UTC (igual ao banco)
 
+  const meusStories: Story[] = dados.stories.filter((st) => !st.hidden).map((st) => ({
+    id: st.id, authorId: userId, authorName: "Você", isPlatform: false, body: st.body, hasImage: false, trackId: st.track_id, clipStart: null, createdAt: st.created_at,
+  }));
   const extrato = dados.pontos;
   const escutas = dados.escutas;
   const total = extrato.reduce((s, l) => s + l.amount, 0);
@@ -381,22 +386,10 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
           {dados.stories.length === 0 ? (
             <p className="text-[var(--ds-texto-2)] text-pretty">{publicaStory ? "Nenhum story ainda. Toque em + para publicar o primeiro." : "Artistas e playlisters publicam stories. Escolha um perfil para começar."}</p>
           ) : (
-            <ul className="flex flex-col gap-2">
-              {dados.stories.map((st) => {
-                const estado = st.hidden ? "Oculto por denúncias" : ativo(st.created_at, agoraMs) ? "No ar" : "Arquivado";
-                const conteudo = (
-                  <>
-                    <span className="min-w-0 truncate font-medium">{st.body || "Story sem texto"}</span>
-                    <span className="shrink-0 text-sm text-[var(--ds-texto-2)]">{estado}</span>
-                  </>
-                );
-                return (
-                  <li key={st.id}>
-                    {st.hidden ? <div className={`${linha} min-h-12`}>{conteudo}</div> : <Link href={`/story/${st.id}`} className={`${linha} min-h-12`}>{conteudo}</Link>}
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              <LinhaStories modo="autor" titulo="" bios={[]} postados={meusStories} seguidos={[]} faixas={faixasDosStories(radio.faixas, meusStories)} agora={agoraMs} />
+              {dados.stories.some((st) => st.hidden) && <p className="text-sm text-[var(--ds-texto-2)]">Há stories ocultos por denúncias.</p>}
+            </>
           )}
         </section>
       )}
