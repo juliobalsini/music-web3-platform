@@ -36,6 +36,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+0000. 2026-12-04 (73ª): #293/#288 fechadas. #273 item 3: capa (15 MB original + compressão no navegador já existia; rota recebe o arquivo comprimido ≤2 MB) agora grande no editor e na página (PR `item-273-capa-grande`). Resta #273 item 2 (arrastar, sugestões, busca, remover deslizando) — fatia grande; depois #279, #274, #271, #266/#267, #276 restos.
 000. 2026-12-04 (72ª): Caixa 7415665492 → #295 (urgente). PR `item-295-ambiente-worker`: `ehProducao()` lê o literal `process.env.NODE_ENV` e ausência = produção; `APP_ENV=production` em `vars` do wrangler.jsonc. Não rodei `wrangler dev` local: validar pelo deploy-cloudflare (verificação demo/áudio) e comentar na #293/#295. Depois: #273 itens 2–3.
 00. 2026-12-04 (71ª): Caixa 7414607304 → #293 (urgente). PR `item-293-ambiente` (PROTEGIDO, trava pedida): `lib/ambiente.ts` `ehProducao()` (padrão seguro; `APP_ENV=production` no deploy-cloudflare, `test` no gate/ci/playwright), gate dispara worker-deploy por paths, verificação sem demo + play real. `worker-deploy` disparado à mão (CORS). Depois: #273 itens 2–3.
 0. 2026-12-04 (70ª): #273 item 1: `obterPlaylist` engolia sinais do Next (cookies dinâmicos, `cacheComponents`) no `catch` → null → 404; agora `unstable_rethrow` (PR `item-273-playlist-404`, causa provável, sem banco para reproduzir; Julio confirmar no celular). Restam itens 2–3 da #273.

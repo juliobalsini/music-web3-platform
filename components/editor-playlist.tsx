@@ -257,11 +257,11 @@ export function EditorPlaylist({
 
   return (
     <div className="flex flex-col gap-4" data-testid="editor-playlist">
-      <div className="flex items-start gap-4">
+      <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
         <CapaEditor id={id} capa={capa} titulo={titulo || tituloInicial} aoMudar={setCapa}>
-          <CapaPlaylist titulo={titulo || tituloInicial} faixas={faixas} capa={capa} />
+          <CapaPlaylist titulo={titulo || tituloInicial} faixas={faixas} capa={capa} className="size-[min(80vw,20rem)] sm:size-56" />
         </CapaEditor>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-2">
           <input
             value={titulo}
             onChange={(e) => { setEstado("salvando"); setTitulo(e.target.value); }}
