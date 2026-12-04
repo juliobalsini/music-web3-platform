@@ -59,7 +59,11 @@ export async function obterPlaylist(id: string): Promise<PlaylistPagina | null> 
       lido = await supabase.from("playlists").select("id,title,curator_id,is_public,profiles(display_name)").eq("id", id).maybeSingle();
     }
     const p = lido.data as { id: string; title: string; description?: string | null; cover_path?: string | null; tema_semana?: string | null; curator_id: string; is_public: boolean; profiles: { display_name: string | null } | { display_name: string | null }[] | null } | null;
-    if (!p) return null;
+    if (!p) {
+      // Distingue "não existe / RLS não deixou ver" de erro de leitura (diagnóstico no Worker; sem dados pessoais).
+      console.error("obterPlaylist: sem linha", lido.error ? "erro-de-leitura" : "inexistente-ou-privada", uid ? "logado" : "anonimo");
+      return null;
+    }
     // hidden/featured vêm de migration nova: sem elas cai para a leitura antiga.
     let lidos: { data: unknown; error: unknown } = await supabase
       .from("playlist_tracks")
@@ -100,6 +104,7 @@ export async function obterPlaylist(id: string): Promise<PlaylistPagina | null> 
   } catch (e) {
     // Sinais internos do Next (leitura dinâmica de cookies, redirect) não podem virar "não achei" (404).
     unstable_rethrow(e);
+    console.error("obterPlaylist: exceção", e instanceof Error ? e.name : "desconhecida");
     return null;
   }
 }
