@@ -1,10 +1,8 @@
-import { Bookmark, CalendarHeart, ListPlus, Trophy } from "lucide-react";
+import { Bookmark, CalendarHeart, Trophy } from "lucide-react";
 import { Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 
 import { Capa, CapaArte } from "@/components/capa";
-import { Ajuda } from "@/components/ds/interativos";
-import { LinkConta } from "@/components/login-contextual";
 import { secaoVisivel, vezes } from "@/lib/playlists/hub";
 import type { Tema } from "@/lib/playlists/tema";
 import type { Hub, PlaylistSemana } from "@/lib/radio/queries";
@@ -44,23 +42,16 @@ function CartaoPlaylist({ p, apoio }: { p: PlaylistSemana; apoio: React.ReactNod
 }
 
 /**
- * Tema da semana no hub (#122, fase 2, item 3): o tema sempre aparece (é editorial, não é dado de uso);
- * as playlists marcadas só com o mínimo do hub; os destaques da semana passada com pelo menos 1 salvamento.
+ * Tema da semana no hub: seção comum (sem convite para criar; criar fica no editor e em Criar).
+ * Aparece só se houver playlists publicadas com o tema, ou destaques do tema anterior.
  */
 export function TemaDaSemana({ tema }: { tema: Hub["tema"] }) {
+  const marcadas = secaoVisivel(tema.marcadas);
+  if (!marcadas && tema.destaques.length === 0) return null;
   return (
     <section aria-labelledby="hub-tema" data-testid="hub-tema" className="flex flex-col gap-3">
-      <h2 id="hub-tema" className="text-lg font-bold">Tema da semana</h2>
-      <BannerTema tema={tema.atual}>
-        <LinkConta
-          href="/playlist/nova"
-          motivo="Entre para criar uma playlist com o tema da semana."
-          className="foco-claro inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-sobre-destaque transition-colors hover:bg-brand-2"
-        >
-          <ListPlus className="size-4" aria-hidden="true" /> Monte a sua
-        </LinkConta>
-      </BannerTema>
-      {secaoVisivel(tema.marcadas) && (
+      <h2 id="hub-tema" className="text-lg font-bold">Tema da semana: {tema.atual.titulo}</h2>
+      {marcadas && (
         <Trilho visiveis={2} aria-label="Playlists com o tema">
           {tema.marcadas.map((p) => (
             <li key={p.id} className="snap-start">
@@ -91,10 +82,6 @@ export function TemaDaSemana({ tema }: { tema: Hub["tema"] }) {
           </Trilho>
         </div>
       )}
-      <Ajuda titulo="Como funciona">
-        Toda semana a radioOn escolhe um tema. Publique uma playlist e marque &quot;Tema da semana&quot; no editor. As mais salvas
-        durante a semana viram destaque na semana seguinte.
-      </Ajuda>
     </section>
   );
 }

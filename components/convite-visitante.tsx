@@ -1,4 +1,4 @@
-import { ListMusic, LogIn, Star, Upload } from "lucide-react";
+import { Bookmark, Headphones, LogIn, Share2, UserPlus } from "lucide-react";
 import Link from "next/link";
 
 import { entrarComGoogle } from "@/app/login/actions";
@@ -7,9 +7,10 @@ import { Logo } from "@/components/logo";
 import { botao } from "@/components/ui";
 
 const beneficios = [
-  { Icone: Star, titulo: "Salvar seus pontos", texto: "O que você ouve vira pontos na sua conta." },
-  { Icone: ListMusic, titulo: "Criar playlists", texto: "Monte a sua seleção e compartilhe." },
-  { Icone: Upload, titulo: "Enviar música", texto: "Artista independente? Publique sua faixa." },
+  { Icone: Headphones, titulo: "Ouvir e ganhar pontos", texto: "O que você ouve vira pontos na sua conta." },
+  { Icone: UserPlus, titulo: "Seguir artistas", texto: "Acompanhe quem você descobriu." },
+  { Icone: Bookmark, titulo: "Salvar playlists", texto: "Guarde as seleções que você gosta." },
+  { Icone: Share2, titulo: "Compartilhar", texto: "Mande uma faixa ou playlist para um amigo." },
 ] as const;
 
 /** Convite do Perfil para visitante: benefícios em cartões e botão Entrar com Google. */

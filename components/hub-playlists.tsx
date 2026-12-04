@@ -93,8 +93,7 @@ function Playlistados({ lista }: { lista: Hub["playlistados"] }) {
 }
 
 /**
- * Hub de playlists (#122, fase 2): Seleção radioOn, Curadores oficiais, Tema da semana, Em alta, Playlisters em destaque, Mais playlistados
- * e "Monte sua playlist". Cada seção só aparece com o mínimo de itens (`secaoVisivel`).
+ * Hub de playlists (#122, fase 2): Seleção radioOn, Curadores oficiais, Tema da semana, Em alta, Playlisters em destaque e Mais playlistados. Cada seção só aparece com o mínimo de itens (`secaoVisivel`).
  * `selecao` vazio esconde a Seleção (no Explorar ela já aparece na Rádio).
  */
 export function HubPlaylists({ hub, selecao = [] }: { hub: Hub; selecao?: Selecao[] }) {
