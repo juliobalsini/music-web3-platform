@@ -36,7 +36,8 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-0. 2026-12-04 (69ª): **App no ar no Cloudflare** (https://radioon.radioon.workers.dev): #287 (PR #289; causa =
+0. 2026-12-04 (70ª): #273 item 1: `obterPlaylist` engolia sinais do Next (cookies dinâmicos, `cacheComponents`) no `catch` → null → 404; agora `unstable_rethrow` (PR `item-273-playlist-404`, causa provável, sem banco para reproduzir; Julio confirmar no celular). Restam itens 2–3 da #273.
+0b. 2026-12-04 (69ª): **App no ar no Cloudflare** (https://radioon.radioon.workers.dev): #287 (PR #289; causa =
 `cacheComponents` no OpenNext; DECISIONS 143), deploy sozinho após merge (#285) e rotas 200; #284/#285/#287 fechadas.
 Caixa 7412789568 → #288: PR #290 (autonomo.yml, PROTEGIDO, **trava pedida** na #288). **Próximo:** (a) #273 item 1
 (404 ao criar playlist: `criarRascunho` → `/playlist/[id]`, `obterPlaylist` → `mine` falso → `notFound()`; reproduzir com
