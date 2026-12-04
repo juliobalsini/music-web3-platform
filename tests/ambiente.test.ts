@@ -13,6 +13,11 @@ describe("ehProducao (padrão seguro)", () => {
     assert.equal(ehProducao({ NODE_ENV: "development" }), false);
     assert.equal(ehProducao({ NODE_ENV: "production", VERCEL_ENV: "preview" }), false);
   });
+  it("NODE_ENV ausente (Worker do Cloudflare) é produção; APP_ENV=test não é (#295)", () => {
+    assert.equal(ehProducao({}), true);
+    assert.equal(ehProducao({ APP_ENV: "production" }), true);
+    assert.equal(ehProducao({ APP_ENV: "test" }), false);
+  });
   it("demo, play demo e modos de teste do login passam por ehProducao()", () => {
     const ler = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
     assert.match(ler("lib/radio/demo.ts"), /return !ehProducao\(\) &&/);
