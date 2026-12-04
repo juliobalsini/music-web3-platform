@@ -1,6 +1,7 @@
 // Catálogo de demonstração: só fora de produção (prévias da Vercel, testes locais).
 // Áudio = public/demo/tom.wav (arquivo estático, sem B2 e sem cota). Produção nunca vê estes dados.
 
+import { ehProducao } from "../ambiente.ts";
 import { PLATAFORMA_ID } from "./home";
 import { semanaIso } from "../playlists/tema.ts";
 
@@ -9,7 +10,7 @@ export const DEMO_DURACAO = 8;
 
 /** Ligado fora de produção. `RADIO_DEMO=0` desliga (ex.: conferir o estado vazio). */
 export function demoAtivo(): boolean {
-  return process.env.VERCEL_ENV !== "production" && process.env.RADIO_DEMO !== "0";
+  return !ehProducao() && process.env.RADIO_DEMO !== "0";
 }
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;

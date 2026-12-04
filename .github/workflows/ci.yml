@@ -58,6 +58,7 @@ jobs:
 
       - name: Build e start
         env:
+          APP_ENV: test
           NEXT_PUBLIC_SUPABASE_URL: https://e2e.invalid
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: e2e-publishable-key
         run: |

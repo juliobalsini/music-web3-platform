@@ -74,7 +74,7 @@ describe("login por código (#120)", () => {
 
   it("modo de teste do servidor nunca vale em produção", () => {
     const s = readFileSync("app/login/actions.ts", "utf8");
-    assert.match(s, /VERCEL_ENV === "production"\) return false/);
+    assert.match(s, /if \(ehProducao\(\)\) return false/);
     // O envio por código não manda link (sem emailRedirectTo nas chamadas novas).
     const envio = s.slice(s.indexOf("export async function enviarCodigo"), s.indexOf("export async function verificarCodigo"));
     assert.ok(!envio.includes("emailRedirectTo"));
