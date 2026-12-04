@@ -29,6 +29,9 @@ import { buscar, type FaixaListada } from "@/lib/radio/rules";
 
 export type FaixaEditor = FaixaListada;
 
+/** Tipo de dado do arraste das sugestões para a lista (desktop). */
+const TIPO_ARRASTE = "application/x-radioon-faixa";
+
 /** Ids das faixas ouvidas recentemente neste aparelho (histórico do "Continue ouvindo"). */
 function useRecentes(): string {
   return useSyncExternalStore(
@@ -87,6 +90,7 @@ export function EditorPlaylist({
   const [estado, setEstado] = useState<"salvo" | "salvando" | "erro">("salvo");
   const [aviso, setAviso] = useState<string | null>(null);
   const [painel, setPainel] = useState(false);
+  const [sobre, setSobre] = useState(false);
   const [consulta, setConsulta] = useState("");
   const [novas, setNovas] = useState<Set<string>>(() => new Set());
   const [previa, setPrevia] = useState<{ id: string; ate: number } | null>(null);
@@ -228,10 +232,15 @@ export function EditorPlaylist({
     });
   }
 
-  const linhaPainel = (f: FaixaEditor) => {
+  const linhaPainel = (f: FaixaEditor, arrastavel = false) => {
     const tocando = previa?.id === f.id;
     return (
-      <li key={f.id} className="flex min-h-14 items-center gap-3 py-1">
+      <li
+        key={f.id}
+        draggable={arrastavel}
+        onDragStart={arrastavel ? (e) => { e.dataTransfer.setData(TIPO_ARRASTE, f.id); e.dataTransfer.effectAllowed = "copy"; } : undefined}
+        className={`flex min-h-14 items-center gap-3 py-1 ${arrastavel ? "cursor-grab" : ""}`}
+      >
         <button
           type="button"
           onClick={() => alternarPrevia(f)}
@@ -255,13 +264,37 @@ export function EditorPlaylist({
     );
   };
 
+  const buscaCampo = (
+    <div className="relative">
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--ds-texto-2)]" aria-hidden="true" />
+      <input value={consulta} onChange={(e) => setConsulta(e.target.value)} placeholder="Buscar faixa ou artista" aria-label="Buscar faixa ou artista" className={`${campo} pl-9`} />
+    </div>
+  );
+  const conteudoSugestoes = (arrastavel: boolean) =>
+    busca ? (
+      resultado.length === 0 ? (
+        <p className="text-sm text-[var(--ds-texto-2)]">Nenhuma faixa encontrada.</p>
+      ) : (
+        <ul aria-label="Resultados da busca" className="flex flex-col">{resultado.map((f) => linhaPainel(f, arrastavel))}</ul>
+      )
+    ) : grupos.length === 0 ? (
+      <p className="text-sm text-[var(--ds-texto-2)]">Todas as faixas do catálogo já estão na playlist.</p>
+    ) : (
+      grupos.map((g) => (
+        <section key={g.titulo} aria-label={g.titulo} className="flex flex-col gap-1">
+          <h3 className="text-sm font-semibold text-[var(--ds-texto-2)]">{g.titulo}</h3>
+          <ul className="flex flex-col">{g.faixas.map((f) => linhaPainel(f, arrastavel))}</ul>
+        </section>
+      ))
+    );
+
   return (
     <div className="flex flex-col gap-4" data-testid="editor-playlist">
-      <div className="flex items-start gap-4">
+      <div className="flex flex-col items-center gap-3">
         <CapaEditor id={id} capa={capa} titulo={titulo || tituloInicial} aoMudar={setCapa}>
-          <CapaPlaylist titulo={titulo || tituloInicial} faixas={faixas} capa={capa} />
+          <CapaPlaylist titulo={titulo || tituloInicial} faixas={faixas} capa={capa} className="aspect-square w-[min(88vw,22rem)]" />
         </CapaEditor>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex w-full min-w-0 flex-col gap-1">
           <input
             value={titulo}
             onChange={(e) => { setEstado("salvando"); setTitulo(e.target.value); }}
@@ -287,15 +320,33 @@ export function EditorPlaylist({
 
       {aviso && <p role="alert" className="rounded-lg bg-tinta/10 px-3 py-2 text-sm">{aviso}</p>}
 
-      {faixas.length === 0 ? (
-        <p className="text-[var(--ds-texto-2)] text-pretty">Playlist vazia. Toque em &quot;Adicionar faixas&quot; para começar.</p>
-      ) : (
-        <ListaEditavel faixas={faixas} novas={novas} setFaixas={setFaixas} mover={mover} salvarOrdem={salvarOrdem} remover={remover} curaDe={curaDe} abrirCuradoria={abrirCuradoria} />
-      )}
-
-      <button type="button" onClick={() => setPainel(true)} className={botao} data-testid="adicionar-faixas">
-        <Plus className="size-5" aria-hidden="true" /> Adicionar faixas
-      </button>
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+        <div
+          className={`flex flex-col gap-4 rounded-xl ${sobre ? "ring-2 ring-brand" : ""}`}
+          onDragOver={(e) => { if (e.dataTransfer.types.includes(TIPO_ARRASTE)) { e.preventDefault(); setSobre(true); } }}
+          onDragLeave={() => setSobre(false)}
+          onDrop={(e) => {
+            setSobre(false);
+            const fid = e.dataTransfer.getData(TIPO_ARRASTE);
+            const f = catalogo.find((x) => x.id === fid);
+            if (f) { e.preventDefault(); void adicionar(f); }
+          }}
+          data-testid="zona-lista"
+        >
+          {faixas.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-tinta/25 px-4 py-8 text-center text-[var(--ds-texto-2)] text-pretty">Arraste músicas para cá</p>
+          ) : (
+            <ListaEditavel faixas={faixas} novas={novas} setFaixas={setFaixas} mover={mover} salvarOrdem={salvarOrdem} remover={remover} curaDe={curaDe} abrirCuradoria={abrirCuradoria} />
+          )}
+          <button type="button" onClick={() => setPainel(true)} className={`${botao} lg:hidden`} data-testid="adicionar-faixas">
+            <Plus className="size-5" aria-hidden="true" /> Adicionar faixas
+          </button>
+        </div>
+        <section aria-label="Sugestões" className="hidden flex-col gap-3 lg:flex" data-testid="sugestoes-desktop">
+          {buscaCampo}
+          <div className="flex max-h-[70dvh] flex-col gap-4 overflow-y-auto">{conteudoSugestoes(true)}</div>
+        </section>
+      </div>
 
       {tema && (
         <BannerTema tema={tema}>
@@ -365,27 +416,9 @@ export function EditorPlaylist({
       </PainelInferior>
 
       <PainelInferior aberto={painel} aoFechar={fecharPainel} titulo="Adicionar faixas">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--ds-texto-2)]" aria-hidden="true" />
-          <input value={consulta} onChange={(e) => setConsulta(e.target.value)} placeholder="Buscar faixa ou artista" aria-label="Buscar faixa ou artista" className={`${campo} pl-9`} />
-        </div>
+        {buscaCampo}
         <div className="flex max-h-[60dvh] flex-col gap-4 overflow-y-auto" data-testid="painel-adicionar">
-          {busca ? (
-            resultado.length === 0 ? (
-              <p className="text-sm text-[var(--ds-texto-2)]">Nenhuma faixa encontrada.</p>
-            ) : (
-              <ul aria-label="Resultados da busca" className="flex flex-col">{resultado.map(linhaPainel)}</ul>
-            )
-          ) : grupos.length === 0 ? (
-            <p className="text-sm text-[var(--ds-texto-2)]">Todas as faixas do catálogo já estão na playlist.</p>
-          ) : (
-            grupos.map((g) => (
-              <section key={g.titulo} aria-label={g.titulo} className="flex flex-col gap-1">
-                <h3 className="text-sm font-semibold text-[var(--ds-texto-2)]">{g.titulo}</h3>
-                <ul className="flex flex-col">{g.faixas.map(linhaPainel)}</ul>
-              </section>
-            ))
-          )}
+          {conteudoSugestoes(false)}
         </div>
       </PainelInferior>
     </div>
