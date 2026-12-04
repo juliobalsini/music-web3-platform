@@ -2,7 +2,7 @@
 
 import { dbParaLinear, ganhoDb } from "../audio/transcode.ts";
 import { gravarPreferencias, lerPreferencias } from "../preferencias/cliente.ts";
-import { ajusteAtivo, BANDAS, ehPlano, FREQS_EQ, PLANO } from "./eq.ts";
+import { ajusteAtivo, BANDAS, ehPlano, FREQS_EQ, montarGrafo, PLANO } from "./eq.ts";
 
 /** "Normalizar volume": ligado por padrão (preferência do aparelho; sincroniza com a conta). */
 export function definirNormalizar(v: boolean) {
@@ -39,7 +39,8 @@ export const motorEq = () => motor;
 /**
  * Ganho no player, nunca no arquivo. Web Audio só com origem que responde CORS (o Worker): com `crossOrigin` numa
  * origem sem CORS o navegador recusaria a faixa. Sem Web Audio, só atenuação (ganho < 1) via `volume`.
- * Grafo: fonte → 10 bandas (prateleira, 8 picos, prateleira) → pré → ganho → compressão leve (Noite) → limitador →
+ * O grafo só existe com EQ ativo, reforço (ganho > 1) ou painel do EQ aberto; EQ plano com atenuação usa só `volume`
+ * (sem processamento, sem estalos). Grafo: fonte → 10 bandas (prateleira, 8 picos, prateleira) → pré → ganho → compressão leve (Noite) → limitador →
  * analisador → saída. O limitador impede clipping nos reforços.
  */
 export function criarGanho(el: HTMLAudioElement) {
@@ -58,7 +59,7 @@ export function criarGanho(el: HTMLAudioElement) {
     if (g) return g;
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
-    const ctx = new AC();
+    const ctx = new AC({ latencyHint: "playback" });
     const fonte = ctx.createMediaElementSource(el);
     const bandas = FREQS_EQ.map((f, i) => {
       const b = ctx.createBiquadFilter();
@@ -74,11 +75,11 @@ export function criarGanho(el: HTMLAudioElement) {
     noite.ratio.value = 1;
     noite.knee.value = 10;
     const lim = ctx.createDynamicsCompressor();
-    lim.threshold.value = -1;
-    lim.knee.value = 0;
+    lim.threshold.value = -1.5;
+    lim.knee.value = 2;
     lim.ratio.value = 20;
-    lim.attack.value = 0.003;
-    lim.release.value = 0.1;
+    lim.attack.value = 0.01;
+    lim.release.value = 0.25;
     const analisador = ctx.createAnalyser();
     analisador.fftSize = 2048;
     analisador.smoothingTimeConstant = 0.8;
@@ -95,7 +96,7 @@ export function criarGanho(el: HTMLAudioElement) {
     const prefs = lerPreferencias();
     const lin = dbParaLinear(prefs.normalizar ? ganhoDb(lufs) : 0);
     const eq = desligado ? { ...PLANO, compressao: false } : ajusteAtivo(prefs.eq, prefs.eqManual);
-    if (ehProxy && (g || lin !== 1 || !ehPlano(eq))) {
+    if (ehProxy && montarGrafo({ existe: !!g, lin, plano: ehPlano(eq) })) {
       const grafo = montar();
       if (grafo) {
         void grafo.ctx.resume();
