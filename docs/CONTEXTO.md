@@ -36,6 +36,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+0000. 2026-12-04 (73ª): Caixa 7419315105 → #298 (urgente). PR `item-298-audio-estalos`: grafo Web Audio só com EQ ativo/reforço (`montarGrafo` em eq.ts), `latencyHint: "playback"`, limitador suave (-1,5 dB, 10 ms/250 ms, knee 2); reforço já era ≤ +6 dB. Item 4 (ffmpeg astats numa faixa real) NÃO feito: sem acesso ao proxy aqui; fazer num workflow. Julio confirmar no Android. Depois: #273 itens 2–3.
 000. 2026-12-04 (72ª): Caixa 7415665492 → #295 (urgente). PR `item-295-ambiente-worker`: `ehProducao()` lê o literal `process.env.NODE_ENV` e ausência = produção; `APP_ENV=production` em `vars` do wrangler.jsonc. Não rodei `wrangler dev` local: validar pelo deploy-cloudflare (verificação demo/áudio) e comentar na #293/#295. Depois: #273 itens 2–3.
 00. 2026-12-04 (71ª): Caixa 7414607304 → #293 (urgente). PR `item-293-ambiente` (PROTEGIDO, trava pedida): `lib/ambiente.ts` `ehProducao()` (padrão seguro; `APP_ENV=production` no deploy-cloudflare, `test` no gate/ci/playwright), gate dispara worker-deploy por paths, verificação sem demo + play real. `worker-deploy` disparado à mão (CORS). Depois: #273 itens 2–3.
 0. 2026-12-04 (70ª): #273 item 1: `obterPlaylist` engolia sinais do Next (cookies dinâmicos, `cacheComponents`) no `catch` → null → 404; agora `unstable_rethrow` (PR `item-273-playlist-404`, causa provável, sem banco para reproduzir; Julio confirmar no celular). Restam itens 2–3 da #273.

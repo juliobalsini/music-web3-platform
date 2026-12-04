@@ -137,3 +137,8 @@ export function textoDb(v: number): string {
   const s = Math.abs(v).toLocaleString("pt-BR");
   return v > 0 ? `+${s} dB` : v < 0 ? `−${s} dB` : "0 dB";
 }
+
+/** Monta o grafo Web Audio? Só com grafo já existente, reforço (> 1) ou EQ ativo; atenuação com EQ plano usa só `volume`. */
+export function montarGrafo(x: { existe: boolean; lin: number; plano: boolean }): boolean {
+  return x.existe || x.lin > 1 || !x.plano;
+}
