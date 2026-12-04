@@ -201,6 +201,9 @@ export async function apagarPlaylist(id: string) {
   revalidatePath("/");
   revalidatePath("/biblioteca");
   revalidatePath("/meus-envios");
+  revalidatePath("/explorar");
+  revalidatePath("/minha-radio");
+  revalidatePath(`/playlist/${id}`);
   redirect(r?.ok ? `/meus-envios?apagado=playlist.${id}` : "/meus-envios");
 }
 
