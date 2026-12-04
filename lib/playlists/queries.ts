@@ -1,5 +1,7 @@
 import "server-only";
 
+import { unstable_rethrow } from "next/navigation";
+
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -95,7 +97,9 @@ export async function obterPlaylist(id: string): Promise<PlaylistPagina | null> 
       saved = !!s;
     }
     return { id: p.id, title: p.title, description: p.description ?? null, capa: urlCapaPlaylist(p.id, p.cover_path), curator: prof?.display_name ?? null, curatorId: p.curator_id, isPublic: !!p.is_public, mine, saves, saved, faixas, temaSemana: p.tema_semana ?? null };
-  } catch {
+  } catch (e) {
+    // Sinais internos do Next (leitura dinâmica de cookies, redirect) não podem virar "não achei" (404).
+    unstable_rethrow(e);
     return null;
   }
 }
