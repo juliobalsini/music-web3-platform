@@ -89,6 +89,17 @@ jobs:
           done
           echo "GET /api/health → $code"
           [ "$code" = 200 ] || { echo "::error::/api/health devolveu $code"; exit 1; }
-          for r in / /login /explorar /radio; do
-            printf '%s → %s\n' "$r" "$(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$URL$r")" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Rotas reais (#287): páginas principais e uma faixa/playlist/perfil tirados da Home; exige 200 ou 3xx.
+          curl -s "$URL/" > "$RUNNER_TEMP/home.html" || true
+          rotas="/ /entrar /login /explorar"
+          for tipo in faixa playlist perfil; do
+            r=$(grep -oE "href=\"/$tipo/[0-9a-f-]{36}\"" "$RUNNER_TEMP/home.html" | head -1 | cut -d'"' -f2)
+            [ -n "$r" ] && rotas="$rotas $r" || echo "Sem link /$tipo/<id> na Home (pulado)" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+          falhou=""
+          for r in $rotas; do
+            res=$(curl -s -o /dev/null -w '%{http_code} %{time_total}' "$URL$r" || echo "000 0")
+            printf -- '- `%s` → %s s\n' "$r" "$res" | tee -a "$GITHUB_STEP_SUMMARY"
+            case "${res%% *}" in 2??|3??) ;; *) falhou="$falhou $r" ;; esac
+          done
+          [ -z "$falhou" ] || { echo "::error::Rotas com erro:$falhou"; exit 1; }
