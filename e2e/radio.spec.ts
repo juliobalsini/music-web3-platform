@@ -234,18 +234,16 @@ test("Playlisters (no Explorar) levam ao perfil público", async ({ page }) => {
 // Faixa de demonstração (fora de produção): pré-visualização para WhatsApp e redes.
 const FAIXA_DEMO = "00000000-0000-4000-8000-000000000001";
 
-test("compartilhar: página da faixa tem Open Graph e a imagem 1200x630 é gerada", async ({ page, request }) => {
+test("compartilhar: página da faixa tem Open Graph e a imagem é a estática da marca", async ({ page, request }) => {
   await page.goto(`/faixa/${FAIXA_DEMO}`);
   const og = page.locator('meta[property="og:image"]');
-  await expect(og).toHaveAttribute("content", new RegExp(`/api/tracks/${FAIXA_DEMO}/og$`));
+  await expect(og).toHaveAttribute("content", /\/og\.png$/);
   await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Madrugada no Convés · Lia Norte/);
   const img = await request.get(`/api/tracks/${FAIXA_DEMO}/og`);
   expect(img.status()).toBe(200);
   expect(img.headers()["content-type"]).toContain("image/png");
   expect((await img.body()).length).toBeGreaterThan(5_000);
-  expect((await request.get("/api/tracks/00000000-0000-4000-8000-0000000000ff/og")).status()).toBe(404);
-  expect((await request.get("/api/tracks/not-a-uuid/og")).status()).toBe(404);
 });
 
 test("capas geradas são distintas entre faixas", async ({ page }) => {
@@ -336,12 +334,11 @@ test("Stories: linha no Explorar, visor em tela cheia com música, compartilhar 
 test("Story: página abre o visualizador, com Open Graph, cartão 9:16 e arquivo no perfil", async ({ page, request }) => {
   await page.goto(`/story/${STORY_DEMO}`);
   await expect(page.getByRole("dialog", { name: /Stories de Lia Norte/ }).getByText("Ensaio aberto hoje à noite")).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", new RegExp(`/api/stories/${STORY_DEMO}/cartao$`));
-  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "1920");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\.png$/);
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
   const img = await request.get(`/api/stories/${STORY_DEMO}/cartao`);
   expect(img.status()).toBe(200);
   expect(img.headers()["content-type"]).toContain("image/png");
-  expect((await request.get("/api/stories/00000000-0000-4000-8000-0000000005ff/cartao")).status()).toBe(404);
   // Story com mais de 7 dias já saiu da home, mas segue no link e no perfil do autor.
   await page.goto(`/story/${STORY_ARQUIVADO}`);
   await expect(page.getByRole("dialog").getByText("há 9 dias")).toBeVisible({ timeout: 20_000 });

@@ -174,3 +174,8 @@ Telas novas (Stories v2, Navegação v2, Login v2, Playlists v2, Configurações
 - [x] Lighthouse CI como aviso no resumo do CI (app compilado; DECISIONS 114).
 - [ ] **Desempenho:** baixar LCP (≈ 3–4 s) e TBT da Home (≈ 0,9 s) para o orçamento; depois (a partir de 2026-11-23) o Lighthouse
   vira bloqueio. Medir na prévia exige o secret de bypass num workflow → entra no PR protegido semanal.
+
+## Geração de imagem fora do Worker (reavaliar)
+- 2026-12-04 (#276): as rotas `next/og` (cartões de faixa, story e playlist) foram removidas para o Worker caber em 3 MB;
+  `/api/tracks/:id/og`, `/api/stories/:id/cartao` e `/api/playlists/:id/cartao` redirecionam a `public/og.png` (imagem da marca).
+  Reavaliar gerar imagem fora do Worker (ex.: job no CI ou serviço gratuito) para voltar a ter cartão por conteúdo.

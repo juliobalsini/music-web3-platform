@@ -9,14 +9,14 @@ import { Tela } from "@/components/ui";
 import { isUuid } from "@/lib/playlists/rules";
 import { carregarRadio } from "@/lib/radio/queries";
 
-/** Pré-visualização (WhatsApp, redes): título, artista e imagem 1200x630 gerada em /api/tracks/[id]/og. */
+/** Pré-visualização (WhatsApp, redes): título, artista e imagem estática /og.png (1200x630). */
 export async function generateMetadata({ params }: Pick<PageProps<"/faixa/[id]">, "params">): Promise<Metadata> {
   const { id } = await params;
   if (!isUuid(id)) return {};
   const faixa = (await carregarRadio()).faixas.find((f) => f.id === id);
   if (!faixa) return {};
   const titulo = `${faixa.title} · ${faixa.artistName}`;
-  const imagem = { url: `/api/tracks/${id}/og`, width: 1200, height: 630, alt: titulo };
+  const imagem = { url: "/og.png", width: 1200, height: 630, alt: titulo };
   return {
     title: `${titulo} · radioOn`,
     description: "Ouça na radioOn: música independente, sem cadastro.",

@@ -36,15 +36,14 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+000000000. 2026-12-04 (68ª, cont.): #276 item 2: removidas 3 rotas next/og → redirects p/ `public/og.png` (PLANO.md); CONTEXTO enxugado. Próximo: item 3 (workflow de deploy wrangler, PROTEGIDO, pedir trava), validar workers.dev e CPU, comentar na #276 o que ajustar no Google/Supabase.
+00000000. 2026-12-04 (68ª): #276 item 2 iniciado no PR `item-276-opennext` (deps `@opennextjs/cloudflare` 1.20.19 + `wrangler`, `open-next.config.ts`, `wrangler.jsonc`, `allowBuilds` esbuild/workerd). `opennextjs-cloudflare build` PASSA (avisos: middleware Node `proxy.ts` e Cache Components "experimentais"). **Medição:** Worker = 3,77 MB gzip (limite grátis 3 MB); sem as 3 rotas `next/og` (`playlists/[id]/cartao`, `stories/[id]/cartao`, `tracks/[id]/og`) = 2,76 MB (passa). Opções: (a) remover/gerar offline os cartões OG; (b) plano B Netlify. Decisão do Julio pendente (informar no resumo). Faltam: workflow de deploy (PROTEGIDO), testar `wrangler dev` (proxy/auth), CPU por rota, Sessão manual (Google/Supabase origins), itens 4–7.
 0000000. 2026-12-03 (67ª): Caixa 7394076939 → #276 (URGENTE: Vercel pausada até 02/01/2027; migrar p/ Cloudflare Workers).
 Item 1 feito no PR `item-276-gate-sem-vercel` (PROTEGIDO, aguarda trava): gate roda E2E no app compilado em todo PR, sem prévia;
 `vercel-ignore.sh` pula todas as prévias. **Faltam #276:** itens 2–7 (`@opennextjs/cloudflare`, deploy por wrangler na `main`,
 medir CPU ≤10 ms por rota, secrets/Sessão manual, URL workers.dev, remover vercel.json). Autonomo.yml ainda cita Vercel
 (deploy de produção/rollback): ajustar junto da migração. Lighthouse/screenshots do gate: conferir se ainda apontam à prévia.
 
-00000. 2026-12-03 (66ª): Caixa 7379652326 → #273 (urgente: playlists 404/editor sobre o template/capa 15 MB/chip Explorar) e #274 (perfil do artista com topo de foto + Sobre, migration aditiva). #273 item 4 feito no PR #275 (cartão "+ Crie sua playlist" em Gêneros; bloco do hub removido). **Faltam #273:** item 1 (404 não reproduzido por leitura: `obterPlaylist` devolve null em qualquer exceção → `notFound()`; `mine` depende de `auth.getUser()` não anônimo; reproduzir com E2E logado e distinguir erro de "não existe"), item 2 (editor sobre o template em `components/editor-playlist.tsx`), item 3 (`app/api/playlists/[id]/capa/route.ts` limite 2 MB; MAX_CAPA_ORIGINAL 15 MB no cliente). Depois #274, #266, #271. #267: itens 1–3 em produção; item 4 (prints) pendente, não fechada.
-0000. 2026-12-03 (65ª): #267 item 3 feito no PR `item-267-editor-instagram` (ícones flutuantes à direita, X, pílula "Seu story", filtros sob ícone, texto com fundo escuro; E2E ajustado, não rodado local: sem navegador). Falta #267 item 4 (prints no resumo, após o gate); depois #266 e **#271** (ciclo de vida: stories 24 h, arquivo, destaques, apagar lógico, rodízios; precisa de migrations aditivas; fatiar).
-000. 2026-12-03 (64ª): #267 item 1 feito no PR `item-267-cards-stories` (modo `autor` em `LinhaStories`: perfil e Meus stories da Rádio usam o card do Explorar; E2E radio.spec ajustado). Faltam #267 item 3 (editor Instagram) e 4 (prints); depois #266.
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
 2. Sem item livre: qualidade direta. LCP simulado 3,2–3,8 s vem do caminho crítico de JS
    (chunks `32zdoe…`/`37qiu…`, ~135 KB gzip, React + Next); o render do elemento já é rápido. Próximo alvo possível: JS não
