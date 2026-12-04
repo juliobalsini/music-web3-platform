@@ -51,7 +51,7 @@ describe("Configurações — preferências", () => {
     for (const t of ["original", "grafite", "azul"]) assert.deepEqual(sanear({ tema: t }), { tema: t });
     for (const v of ["escuro", "claro", "auto", "dark", "", 1, true, null]) assert.deepEqual(sanear({ tema: v }), {});
     assert.equal(mesclar({ tema: "claro", destaque: "rosa" }).tema, "original");
-    assert.deepEqual(COR_BARRA, { original: "#00112a", grafite: "#141416", azul: "#071a3d" });
+    assert.deepEqual(COR_BARRA, { original: "#0b0b0d", grafite: "#1f2024", azul: "#00112a" });
   });
 
   it("mescla da esquerda para a direita (a conta vence o aparelho quando vem depois)", () => {

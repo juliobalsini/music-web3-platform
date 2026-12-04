@@ -71,12 +71,12 @@ body::after {
 }
 
 
-/* Tokens do design system (docs/design-system.md). Original (marinho) é o padrão; `data-tema` no <html> troca a paleta
+/* Tokens do design system (docs/design-system.md). Original (preto neutro) é o padrão; `data-tema` no <html> troca a paleta
    inteira (Grafite, Azul On; #232). O âmbar é fixo. Estados e cores nunca dependem só da cor. */
 :root,
 [data-tema-previa="original"] {
-  --ds-bg: #00112a;
-  --ds-bg-2: #062244;
+  --ds-bg: #0b0b0d;
+  --ds-bg-2: #16161a;
   --ds-surface: rgb(255 255 255 / 0.08);
   --ds-surface-2: rgb(255 255 255 / 0.14);
   --ds-texto: #ffffff;
@@ -84,7 +84,7 @@ body::after {
   --ds-borda: rgb(255 255 255 / 0.16);
   --ds-destaque: #e89a3c;
   --ds-destaque-2: #f4b562;
-  --ds-sobre-destaque: #00112a;
+  --ds-sobre-destaque: #0b0b0d;
   --ds-ok: #6ee7a8;
   --ds-erro: #ff8a80;
   --ds-aviso: #f4b562;
@@ -100,27 +100,27 @@ body::after {
 }
 :root[data-tema="grafite"],
 [data-tema-previa="grafite"] {
-  --ds-bg: #141416;
-  --ds-bg-2: #1d1c1f;
+  --ds-bg: #1f2024;
+  --ds-bg-2: #2a2b30;
   --ds-grao: 0.05;
-  --ds-surface: rgb(255 246 236 / 0.07);
-  --ds-surface-2: rgb(255 246 236 / 0.13);
-  --ds-texto: #f6f3ef;
-  --ds-texto-2: rgb(246 243 239 / 0.74);
-  --ds-borda: rgb(255 246 236 / 0.15);
-  --ds-sobre-destaque: #141416;
+  --ds-surface: rgb(255 255 255 / 0.08);
+  --ds-surface-2: rgb(255 255 255 / 0.14);
+  --ds-texto: #f4f4f6;
+  --ds-texto-2: rgb(244 244 246 / 0.76);
+  --ds-borda: rgb(255 255 255 / 0.17);
+  --ds-sobre-destaque: #1f2024;
 }
 :root[data-tema="azul"],
 [data-tema-previa="azul"] {
-  --ds-bg: #071a3d;
-  --ds-bg-2: #0d2c63;
+  --ds-bg: #00112a;
+  --ds-bg-2: #062244;
   --ds-grao: 0.06;
   --ds-surface: rgb(130 175 255 / 0.11);
   --ds-surface-2: rgb(130 175 255 / 0.19);
   --ds-texto: #ffffff;
   --ds-texto-2: rgb(226 236 255 / 0.78);
   --ds-borda: rgb(130 175 255 / 0.24);
-  --ds-sobre-destaque: #071a3d;
+  --ds-sobre-destaque: #00112a;
 }
 
 /* Telas imersivas sobre capa ou foto (player cheio, stories, "No ar"): seguem o tema (todos escuros). */

@@ -108,7 +108,7 @@ test("configurações: três temas trocam na hora, com a barra do navegador, e v
   // Sem tema claro nem cor de destaque.
   await expect(page.getByTestId("pref-tema-claro")).toHaveCount(0);
   await expect(page.getByText("Cor de destaque")).toHaveCount(0);
-  for (const [tema, nome, cor] of [["grafite", "Grafite", "#141416"], ["azul", "Azul On", "#071a3d"]] as const) {
+  for (const [tema, nome, cor] of [["grafite", "Grafite", "#1f2024"], ["azul", "Azul On", "#00112a"]] as const) {
     // Só responde depois de hidratar: repete o toque até o atributo aparecer.
     await expect(async () => {
       await page.getByText(nome, { exact: true }).click();
@@ -135,7 +135,7 @@ test("configurações: três temas trocam na hora, com a barra do navegador, e v
     await page.getByText("Original", { exact: true }).click();
     await expect(raiz).not.toHaveAttribute("data-tema", /.+/, { timeout: 500 });
   }).toPass({ timeout: 15_000 });
-  await expect.poll(barra.cores).toEqual(["#00112a"]);
+  await expect.poll(barra.cores).toEqual(["#0b0b0d"]);
   await page.evaluate(() => window.scrollTo(0, 0));
   await foto(page, "09-tema-original", testInfo);
 });

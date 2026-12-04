@@ -5,9 +5,9 @@ test("home carrega com a identidade visual do radioOn", async ({ page }) => {
   expect(resposta?.status()).toBe(200);
   await expect(page).toHaveTitle("radioOn");
 
-  // Fundo marinho #00112a e logo do gramofone.
+  // Fundo preto neutro #0b0b0d e logo do gramofone.
   const fundo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(fundo).toBe("rgb(0, 17, 42)");
+  expect(fundo).toBe("rgb(11, 11, 13)");
   await expect(page.getByRole("img", { name: "radioOn" }).first()).toBeVisible();
 
   // Play em destaque: botão (com faixas) ou marca inerte (sem faixas).
