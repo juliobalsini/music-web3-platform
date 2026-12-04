@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 20
     environment: producao-db   # secrets só neste ambiente (branch main)
     env:
+      APP_ENV: production   # sem demo nem modos de teste (lib/ambiente.ts)
       CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
       # Valores públicos (embutidos no cliente no build)
@@ -104,3 +105,21 @@ jobs:
             case "${res%% *}" in 2??|3??) ;; *) falhou="$falhou $r" ;; esac
           done
           [ -z "$falhou" ] || { echo "::error::Rotas com erro:$falhou"; exit 1; }
+      - name: Verificação (sem demo; faixa real toca)
+        run: |
+          # Produção sem dados de demonstração (#293).
+          home=$(curl -s "$URL/"; curl -s "$URL/explorar")
+          if printf '%s' "$home" | grep -qE 'Lia Norte|Maré Alta|Duo Vitrola'; then
+            echo "::error::Home/Explorar de produção contém nomes do demo"; exit 1
+          fi
+          # Play de faixa real: URL assinada -> GET com Origin do workers.dev -> 200/206 com CORS.
+          id=$(printf '%s' "$home" | grep -oE '/faixa/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -1 | cut -d/ -f3)
+          if [ -z "$id" ]; then echo "Sem faixa real na Home (play não testado)" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          aud=$(curl -s "$URL/api/tracks/$id/play" | jq -r '.url // empty')
+          [ -n "$aud" ] || { echo "::error::/api/tracks/<id>/play sem url"; exit 1; }
+          case "$aud" in /*) aud="$URL$aud" ;; esac
+          curl -s -D "$RUNNER_TEMP/h.txt" -o /dev/null -H "Origin: $URL" -H 'Range: bytes=0-1023' "$aud" || true
+          st=$(head -1 "$RUNNER_TEMP/h.txt" | awk '{print $2}')
+          echo "GET áudio → $st" | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$st" in 200|206) ;; *) echo "::error::Áudio devolveu $st"; exit 1 ;; esac
+          grep -qi '^access-control-allow-origin:' "$RUNNER_TEMP/h.txt" || { echo "::error::Áudio sem Access-Control-Allow-Origin"; exit 1; }

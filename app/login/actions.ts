@@ -1,5 +1,6 @@
 "use server";
 
+import { ehProducao } from "@/lib/ambiente";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -72,7 +73,7 @@ export async function entrarComGoogleToken(token: string, nonce: string, next: s
   if (!cred) return { erro: "Não foi possível entrar com Google. Tente de novo." };
   const destino = safeNext(next, "/");
   // Modo de teste do E2E (só fora de produção, com o cookie): não fala com o Supabase nem cria sessão.
-  if (process.env.VERCEL_ENV !== "production" && (await cookies()).get(COOKIE_TESTE_GIS)?.value === "1") {
+  if (!ehProducao() && (await cookies()).get(COOKIE_TESTE_GIS)?.value === "1") {
     return cred.token === TOKEN_TESTE_GOOGLE ? { entrou: destino } : { erro: "Não foi possível entrar com Google. Tente de novo ou use o e-mail." };
   }
   try {
@@ -120,7 +121,7 @@ export type CodigoState = { etapa?: "codigo"; email?: string; tipo?: TipoCodigo;
 
 /** Modo de teste do E2E: só fora de produção e com o cookie de teste; não fala com o Supabase nem cria sessão. */
 async function modoTesteCodigo(): Promise<boolean> {
-  if (process.env.VERCEL_ENV === "production") return false;
+  if (ehProducao()) return false;
   return (await cookies()).get(COOKIE_TESTE_CODIGO)?.value === "1";
 }
 

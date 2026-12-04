@@ -33,6 +33,7 @@ export default defineConfig({
     ? undefined
     : {
         command: "pnpm build && pnpm start",
+        env: { APP_ENV: "test" }, // fora de produção: demo e modos de teste do login (lib/ambiente.ts)
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,
