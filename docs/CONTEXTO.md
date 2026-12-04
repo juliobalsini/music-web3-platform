@@ -6,7 +6,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
 
 ## Estado atual
 
-- **Produção:** https://radioon-ten.vercel.app (Vercel `radioon`, pdx1; deploy a cada push na `main` com código).
+- **Produção:** https://radioon.radioon.workers.dev (Cloudflare Workers, `deploy-cloudflare.yml` após cada merge de código; #276). Vercel pausada até 02/01/2027.
 - **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261202000000` (aplicada).
 - **Áudio:** B2 + proxy `radioon-audio.radioon.workers.dev` (cache em KV) ligado desde 2026-11-14 (DECISIONS 93).
 - **Entregue:** ciclos 0–5, Fase UX, redesenho mobile, Fases A–C, Stories v2, Navegação v2, Configurações fatia 1,
@@ -36,12 +36,13 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-0. 2026-12-04 (69ª): Caixa 7412789568 → #288. **#287** (PR `item-287-cf-paginas`): causa = `cacheComponents` no OpenNext
-(toda página "Worker hung" → 500; `/api/*` ok). Desligado; catálogo da Home com `unstable_cache` (sem cache persistente:
-OpenNext sem incrementalCache; avaliar KV depois). Worker 2,62 MiB gzip. `deploy-cloudflare.yml` agora exige 200/3xx em
-`/`, `/entrar`, `/login`, `/explorar` e numa faixa/playlist/perfil da Home. Junto: catálogo sem retry no host `.invalid` (E2E) e retorno do GIS ao botão montado mais recente (gaveta só monta o seu aberta). Após o deploy: fechar #284/#285/#287, comentar
-rotas na #276. **Próximo:** #288 (autonomo.yml, PROTEGIDO: seguir para a fila após a Caixa e disparar encadeada se a
-guarda descartou gatilho; pedir trava), depois #276 itens 4–7 (CPU por rota, vercel.json, autonomo sem Vercel), fila #273, #267.
+0. 2026-12-04 (69ª): **App no ar no Cloudflare** (https://radioon.radioon.workers.dev): #287 (PR #289; causa =
+`cacheComponents` no OpenNext; DECISIONS 143), deploy sozinho após merge (#285) e rotas 200; #284/#285/#287 fechadas.
+Caixa 7412789568 → #288: PR #290 (autonomo.yml, PROTEGIDO, **trava pedida** na #288). **Próximo:** (a) #273 item 1
+(404 ao criar playlist: `criarRascunho` → `/playlist/[id]`, `obterPlaylist` → `mine` falso → `notFound()`; reproduzir com
+E2E/demo, sem banco real) e itens 2–3 (editor sobre o template, capa 15 MB); (b) #276 restos: CPU por rota (sem CF token
+no agente: medir pelo deploy-cloudflare ou Workers Analytics), remover `vercel.json`, Vercel no autonomo.yml (PR semanal);
+catálogo sem cache persistente no Worker (OpenNext sem incrementalCache; avaliar KV grátis). #267 só falta prints no resumo.
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
 2. Sem item livre: qualidade direta. LCP simulado 3,2–3,8 s vem do caminho crítico de JS
    (chunks `32zdoe…`/`37qiu…`, ~135 KB gzip, React + Next); o render do elemento já é rápido. Próximo alvo possível: JS não
@@ -68,7 +69,7 @@ guarda descartou gatilho; pedir trava), depois #276 itens 4–7 (CPU por rota, v
 
 ## Últimas execuções (as anteriores estão no histórico)
 
-- 2026-12-04 (69ª) — #288 criada da #128; #287 (páginas 500 no Cloudflare) no PR.
+- 2026-12-04 (69ª) — #288 criada da #128 (PR #290 aguarda trava); #287 (#289) em produção no Cloudflare; #284/#285 fechadas.
 - 2026-12-02 (61ª) — #249 fatias 2–3 (#260, #262), #258 (#261) em produção; #249 fatia 4 no PR.
 
 - 2026-12-02 (60ª) — #239 (#255), #254 (#257) em produção; #258 criada da #128; #249 fatia 1 no PR.
