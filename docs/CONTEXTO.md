@@ -36,6 +36,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+00000000. 2026-12-04 (68ª): #276 item 2 iniciado no PR `item-276-opennext` (deps `@opennextjs/cloudflare` 1.20.19 + `wrangler`, `open-next.config.ts`, `wrangler.jsonc`, `allowBuilds` esbuild/workerd). `opennextjs-cloudflare build` PASSA (avisos: middleware Node `proxy.ts` e Cache Components "experimentais"). **Medição:** Worker = 3,77 MB gzip (limite grátis 3 MB); sem as 3 rotas `next/og` (`playlists/[id]/cartao`, `stories/[id]/cartao`, `tracks/[id]/og`) = 2,76 MB (passa). Opções: (a) remover/gerar offline os cartões OG; (b) plano B Netlify. Decisão do Julio pendente (informar no resumo). Faltam: workflow de deploy (PROTEGIDO), testar `wrangler dev` (proxy/auth), CPU por rota, Sessão manual (Google/Supabase origins), itens 4–7.
 0000000. 2026-12-03 (67ª): Caixa 7394076939 → #276 (URGENTE: Vercel pausada até 02/01/2027; migrar p/ Cloudflare Workers).
 Item 1 feito no PR `item-276-gate-sem-vercel` (PROTEGIDO, aguarda trava): gate roda E2E no app compilado em todo PR, sem prévia;
 `vercel-ignore.sh` pula todas as prévias. **Faltam #276:** itens 2–7 (`@opennextjs/cloudflare`, deploy por wrangler na `main`,
