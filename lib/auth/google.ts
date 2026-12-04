@@ -26,7 +26,12 @@ export const ONE_TAP_ATRASO_MS = 2500;
  * (prévias da Vercel, CI, local) o Google recusa o botão, então nem carrega o script: fica o botão antigo.
  * Sobrescrita: `NEXT_PUBLIC_GOOGLE_ORIGENS` (lista separada por vírgula).
  */
-export const GOOGLE_ORIGENS_PADRAO = ["https://radioon-ten.vercel.app"];
+export const GOOGLE_ORIGENS_PADRAO = [
+  "https://radioon.radioon.workers.dev",
+  "https://radioon-ten.vercel.app",
+  "https://radioon.com.br",
+  "https://www.radioon.com.br",
+];
 
 /** Cookie de teste (E2E): libera o GIS em qualquer origem (o teste troca o script do Google por um falso). */
 export const COOKIE_TESTE_GIS = "radioon_teste_gis";
