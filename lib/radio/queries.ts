@@ -12,7 +12,7 @@ import { totalOuvindo } from "./home";
 import { emAltaPorSalvamentos, maisPlaylistados, playlistersEmDestaque, type PlaylistDoHub } from "@/lib/playlists/hub";
 import { destaquesDoTemaAnterior, marcadasNaSemana, temaAtual, type TemaAtual } from "@/lib/playlists/tema";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getSupabasePublicKey, getSupabaseUrl } from "@/lib/supabase/env";
+import { getSupabasePublicKey, getSupabaseUrl, retentarConsultas } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 import {
@@ -223,8 +223,10 @@ type CatalogoPublico = {
 
 /** Cliente sem cookies (papel anônimo do Postgres): o resultado não depende de quem pede, então pode ir ao cache. */
 function clientePublico(): Cliente {
-  return createSupabaseClient(getSupabaseUrl(), getSupabasePublicKey(), {
+  const url = getSupabaseUrl();
+  return createSupabaseClient(url, getSupabasePublicKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
+    db: { retry: retentarConsultas(url) },
   }) as unknown as Cliente;
 }
 

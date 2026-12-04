@@ -119,14 +119,19 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
               <p className="text-sm text-tinta/80 text-pretty">Salve seus pontos, crie playlists e envie música.</p>
               <form action={entrarComGoogle} className="flex flex-col gap-2">
                 <input type="hidden" name="next" value={caminho} />
-                <BotaoGoogle
-                  next={caminho}
-                  reserva={
-                    <button className={`${botao} !bg-none !bg-white !text-night-900 ring-1 ring-inset ring-[var(--ds-borda)]`}>
-                      <LogIn className="size-5" aria-hidden="true" /> Continuar com Google
-                    </button>
-                  }
-                />
+                {/* Só com a gaveta aberta: o GIS é global e um botão escondido roubaria o retorno do da tela. */}
+                {aberta ? (
+                  <BotaoGoogle
+                    next={caminho}
+                    reserva={
+                      <button className={`${botao} !bg-none !bg-white !text-night-900 ring-1 ring-inset ring-[var(--ds-borda)]`}>
+                        <LogIn className="size-5" aria-hidden="true" /> Continuar com Google
+                      </button>
+                    }
+                  />
+                ) : (
+                  <div className="min-h-11" aria-hidden="true" />
+                )}
               </form>
               <Link href={`/login?next=${encodeURIComponent(caminho)}`} className="foco-claro flex min-h-11 items-center justify-center text-sm font-semibold text-brand underline underline-offset-2">
                 {loginPorCodigoLigado() ? "Entrar com código por e-mail" : "Entrar com link por e-mail"}

@@ -136,6 +136,12 @@ async function concluir(token: string, nonce: string, next: string): Promise<str
  * Botão oficial "Fazer login com o Google". Enquanto o script carrega, reserva o espaço; se não carregar
  * (bloqueado, offline, flag desligada), mostra `reserva` (o login por redirecionamento de antes).
  */
+/**
+ * O GIS é global: o último `initialize` atende todos os botões renderizados. Por isso o retorno vai ao botão
+ * montado mais recente (ex.: a gaveta aberta por cima da tela /entrar), e volta ao anterior quando ele sai.
+ */
+const botoesAtivos: ((token: string, nonce: string) => void)[] = [];
+
 export function BotaoGoogle({ next, reserva }: { next: string; reserva: ReactNode }) {
   const caixa = useRef<HTMLDivElement>(null);
   const [estado, setEstado] = useState<"carregando" | "pronto" | "reserva">("carregando");
@@ -144,6 +150,16 @@ export function BotaoGoogle({ next, reserva }: { next: string; reserva: ReactNod
 
   useEffect(() => {
     let vivo = true;
+    const receber = async (token: string, nonce: string) => {
+      setEntrando(true);
+      setErro(undefined);
+      const e = await concluir(token, nonce, next);
+      if (e) {
+        setErro(e);
+        setEntrando(false);
+      }
+    };
+    botoesAtivos.push(receber);
     void carregarGis().then(async (g) => {
       if (!vivo) return;
       if (!g || !caixa.current) return setEstado("reserva");
@@ -155,15 +171,10 @@ export function BotaoGoogle({ next, reserva }: { next: string; reserva: ReactNod
             return false;
           }
         })();
-        await iniciar(g, async (token, nonce) => {
-          setEntrando(true);
-          setErro(undefined);
-          const e = await concluir(token, nonce, next);
-          if (e) {
-            setErro(e);
-            setEntrando(false);
-          }
-        }, { auto_select: jaEntrou, button_auto_select: jaEntrou });
+        await iniciar(g, (token, nonce) => void (botoesAtivos.at(-1) ?? receber)(token, nonce), {
+          auto_select: jaEntrou,
+          button_auto_select: jaEntrou,
+        });
         if (jaEntrou) g.accounts.id.prompt();
         const largura = Math.min(400, Math.max(200, Math.round(caixa.current.getBoundingClientRect().width) || 320));
         g.accounts.id.renderButton(caixa.current, {
@@ -183,6 +194,8 @@ export function BotaoGoogle({ next, reserva }: { next: string; reserva: ReactNod
     });
     return () => {
       vivo = false;
+      const i = botoesAtivos.indexOf(receber);
+      if (i >= 0) botoesAtivos.splice(i, 1);
     };
   }, [next]);
 

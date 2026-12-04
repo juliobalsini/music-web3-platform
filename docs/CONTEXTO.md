@@ -39,7 +39,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 0. 2026-12-04 (69ª): Caixa 7412789568 → #288. **#287** (PR `item-287-cf-paginas`): causa = `cacheComponents` no OpenNext
 (toda página "Worker hung" → 500; `/api/*` ok). Desligado; catálogo da Home com `unstable_cache` (sem cache persistente:
 OpenNext sem incrementalCache; avaliar KV depois). Worker 2,62 MiB gzip. `deploy-cloudflare.yml` agora exige 200/3xx em
-`/`, `/entrar`, `/login`, `/explorar` e numa faixa/playlist/perfil da Home. Após o deploy: fechar #284/#285/#287, comentar
+`/`, `/entrar`, `/login`, `/explorar` e numa faixa/playlist/perfil da Home. Junto: catálogo sem retry no host `.invalid` (E2E) e retorno do GIS ao botão montado mais recente (gaveta só monta o seu aberta). Após o deploy: fechar #284/#285/#287, comentar
 rotas na #276. **Próximo:** #288 (autonomo.yml, PROTEGIDO: seguir para a fila após a Caixa e disparar encadeada se a
 guarda descartou gatilho; pedir trava), depois #276 itens 4–7 (CPU por rota, vercel.json, autonomo sem Vercel), fila #273, #267.
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
