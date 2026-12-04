@@ -5,6 +5,8 @@ export type TipoEnvio = (typeof TIPOS_ENVIO)[number];
 
 /** Prazo para desfazer um "Apagar" (dias). Depois disso o item só sai do banco/bucket na limpeza pós-beta. */
 export const DIAS_DESFAZER = 30;
+/** "Desfazer" visível na tela depois de apagar (segundos). */
+export const SEGUNDOS_DESFAZER = 8;
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 export function isTipoEnvio(v: unknown): v is TipoEnvio {

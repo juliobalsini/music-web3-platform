@@ -10,12 +10,10 @@ import { AvisoApagado, BotaoDesfazer, MenuEnvio } from "@/components/envios";
 import { AbasEnvios, AtualizarEnquantoPrepara } from "@/components/meus-envios";
 import { Tela } from "@/components/ui";
 import { loginPath } from "@/lib/auth/roles";
-import { listarApagados } from "@/lib/envios/apagar";
 import { numerosDosEnvios } from "@/lib/envios/numeros";
 import {
   ABAS_ENVIOS,
   acharDuplicatas,
-  DIAS_DESFAZER,
   isAbaEnvios,
   isTipoEnvio,
   ROTULO_TIPO,
@@ -138,13 +136,12 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   const aviso = lerApagado((await searchParams).apagado);
   // Toda faixa em processamento termina: publicada (arquivo no bucket) ou falhou (com motivo).
   await reconciliarEnvios(userId).catch(() => {});
-  // Leituras comuns já não veem itens apagados (policy restritiva); os apagados vêm do servidor.
-  const [faixasR, albunsR, playlistsR, storiesR, apagados, presenca] = await Promise.all([
+  // Leituras comuns já não veem itens apagados (policy restritiva); o que foi apagado não aparece em lista nenhuma (só o aviso com Desfazer por 8 s).
+  const [faixasR, albunsR, playlistsR, storiesR, presenca] = await Promise.all([
     supabase.from("tracks").select("id,title,status,failure_reason,duration_sec,cover_key,album_id").eq("artist_id", userId).neq("status", "removed").order("created_at", { ascending: false }).limit(100),
     supabase.from("albums").select("id,title,kind").eq("artist_id", userId).order("created_at", { ascending: false }).limit(50),
     supabase.from("playlists").select("id,title,is_public,cover_path,playlist_tracks(count)").eq("curator_id", userId).order("created_at", { ascending: false }).limit(50),
     supabase.from("stories").select("id,body,image_key").eq("author_id", userId).is("bio", null).order("created_at", { ascending: false }).limit(50),
-    listarApagados(userId),
     presencaEmPlaylists(userId),
   ]);
   const faixas = (faixasR.data ?? []) as { id: string; title: string; status: string; failure_reason: string | null; duration_sec: number | null; cover_key: string | null; album_id: string | null }[];
@@ -207,7 +204,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
     };
   });
 
-  const nada = [faixas, albuns, playlists, stories].every((l) => l.length === 0) && apagados.length === 0;
+  const nada = [faixas, albuns, playlists, stories].every((l) => l.length === 0);
   const sp = await searchParams;
   const pedida = typeof sp.aba === "string" ? sp.aba : undefined;
   // Sem aba pedida: a primeira que tem conteúdo (quem só faz playlists cai direto nelas).
@@ -241,27 +238,6 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
             stories: { rotulo: rotulo("Stories", stories.length), conteudo: <Lista tipo="story" itens={itensStories} vazio={<Vazio titulo="Nenhum story" href="/stories/novo" acao="Criar story" />} /> },
           }}
         />
-      )}
-      {!nada && apagados.length > 0 && (
-        <section aria-label="Apagados" className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold">Apagados</h2>
-          <Ajuda titulo="Como funciona">
-            Itens apagados somem na hora para todos, inclusive das playlists de outras pessoas. Você pode desfazer por {DIAS_DESFAZER} dias.
-          </Ajuda>
-          <ul className="flex flex-col gap-2">
-            {apagados.map((a) => (
-              <li key={`${a.tipo}.${a.id}`} className={linhaItem}>
-                <span className="flex min-h-12 min-w-0 flex-1 flex-col justify-center">
-                  <span className="truncate font-medium text-[var(--ds-texto-2)]">{a.titulo}</span>
-                  <span className="text-xs text-[var(--ds-texto-2)]">
-                    {ROTULO_TIPO[a.tipo]} · {a.dias} {a.dias === 1 ? "dia" : "dias"} para desfazer
-                  </span>
-                </span>
-                <BotaoDesfazer tipo={a.tipo} id={a.id} />
-              </li>
-            ))}
-          </ul>
-        </section>
       )}
       {aviso && <AvisoApagado tipo={aviso.tipo} id={aviso.id} />}
     </>
