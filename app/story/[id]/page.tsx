@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Pick<PageProps<"/story/[id]">
   const story = (await carregarStories()).find((s) => s.id === id) ?? (await storyDeBioPorRef(id, (await carregarRadio()).faixas));
   if (!story) return {};
   const titulo = `${story.authorName} na radioOn`;
-  const imagem = { url: `/api/stories/${id}/cartao`, width: 1080, height: 1920, alt: titulo };
+  const imagem = { url: "/og.png", width: 1200, height: 630, alt: titulo };
   return {
     title: `${titulo} · story`,
     description: story.body ?? "Ouça na radioOn.",
