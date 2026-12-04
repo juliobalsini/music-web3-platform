@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components desligado: no Cloudflare Workers (OpenNext) toda página travava ("Worker hung", 500; #287).
+  // O catálogo da Home usa unstable_cache (lib/radio/queries.ts) no lugar de "use cache".
   experimental: {
     // Voltar à Home (toque na logo, aba Rádio) em até 30 s reaproveita a página já carregada no
     // cliente, sem nova ida ao servidor. Ações (curtir, publicar) limpam esse cache na hora.

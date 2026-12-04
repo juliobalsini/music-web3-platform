@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { cacheLife, cacheTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
@@ -233,10 +233,7 @@ function clientePublico(): Cliente {
  * Antes cada visita à Home (e cada toque na logo) refazia ~8 consultas, incluindo até 20 mil escutas.
  * Nada aqui depende de cookies: dados por usuário (quem sou eu, demo, histórico) ficam fora do cache.
  */
-async function catalogoPublico(): Promise<CatalogoPublico> {
-  "use cache";
-  cacheLife({ stale: 30, revalidate: 60, expire: 600 });
-  cacheTag(TAG_CATALOGO);
+async function lerCatalogoPublico(): Promise<CatalogoPublico> {
   const supabase = clientePublico();
   const agora = Date.now();
   const [tracks, pls, progs, albuns] = await Promise.all([
@@ -288,9 +285,11 @@ async function catalogoPublico(): Promise<CatalogoPublico> {
   return { tracks, pls, progs, albuns, nomes: [...nomes], escutas, likes: [...likes], batidas, salvamentos, seguidores: [...seguidores] };
 }
 
+const catalogoPublico = unstable_cache(lerCatalogoPublico, ["catalogo-publico"], { revalidate: 60, tags: [TAG_CATALOGO] });
+
 /** Tudo da Rádio numa leitura por requisição. Cada parte falha sozinha: nunca derruba as faixas. */
 export const carregarRadio = cache(async (): Promise<Radio> => {
-  await connection(); // dados por requisição: o relógio só pode ser lido depois disto (cacheComponents)
+  await connection(); // dados por requisição (nunca pré-renderizar no build)
   try {
     const supabase = await createClient();
     const agora = Date.now();
