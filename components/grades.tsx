@@ -20,7 +20,7 @@ function CartaoPlaylist({ href, titulo, sub, capa }: { href: string; titulo: str
 
 const faixasTxt = (n: number) => `${n} ${n === 1 ? "faixa" : "faixas"}`;
 
-/** Filtro Playlists: o hub (Seleção radioOn, Em alta, destaques, ranking, "Monte sua playlist") e todas as playlists. */
+/** Filtro Playlists: o hub (Seleção radioOn, Em alta, destaques, ranking) e todas as playlists. */
 export function GradePlaylists({ selecao, playlists, hub }: { selecao: Selecao[]; playlists: PlaylistSemana[]; hub: Hub }) {
   return (
     <div className="flex flex-col gap-6">

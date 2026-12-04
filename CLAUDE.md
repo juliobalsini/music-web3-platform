@@ -16,6 +16,9 @@ o launcher dela (bloqueado; usar o caminho "Launcher unavailable"). Ver UPSTREAM
 em qualquer lentidão; `web-design-guidelines` (regras locais, sem rede) é revisão obrigatória ao fim de toda tarefa de UI:
 corrigir os achados de acessibilidade e UX antes do PR e listar o restante no resumo. E2E das telas principais rodam o axe
 (`e2e/acessibilidade-mobile-visual.spec.ts`): violação "serious"/"critical" reprova.
+**Telas de consumo (regra do Julio):** o usuário, de qualquer perfil, está nelas para ouvir, descobrir e compartilhar; sem convites para
+criar/editar (Rádio/Home, Explorar, player, stories, páginas públicas de faixa/álbum/playlist/perfil). Criar fica em Criar (+), Meus
+envios, Perfil do dono, ícone + da Biblioteca e "Enviar música" da gaveta.
 **Design system:** toda tela nova ou alterada usa os componentes de `components/ds/` (docs/design-system.md); textos
 explicativos longos viram ajuda que abre ao tocar (`Ajuda`).
 ## Regras invioláveis

@@ -1,9 +1,7 @@
-import { Play, Upload } from "lucide-react";
+import { Play } from "lucide-react";
 import { Prateleira, Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 
-import { LinkConta } from "@/components/login-contextual";
-import { botao } from "@/components/ui";
 import type { PlaylisterResumo, PlaylistSemana } from "@/lib/radio/queries";
 
 export function PlayVazio() {
@@ -25,11 +23,8 @@ export function EstadoVazio() {
       <PlayVazio />
       <div className="flex flex-col gap-2">
         <h2 id="vazio" className="text-xl font-semibold text-balance">Nenhuma faixa ainda</h2>
-        <p className="text-tinta/70 text-pretty">Artista? Envie a primeira música e abra a rádio.</p>
+        <p className="text-tinta/70 text-pretty">Volte daqui a pouco: novas músicas chegam todo dia.</p>
       </div>
-      <LinkConta href="/enviar" motivo="Entre para enviar sua música." className={botao}>
-        <Upload className="size-5" aria-hidden="true" /> Enviar primeira faixa
-      </LinkConta>
     </section>
   );
 }

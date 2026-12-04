@@ -50,3 +50,10 @@ Acessibilidade: contraste AA, foco visível global, nenhum estado só por cor, s
   logo centrado a 64% de 12 rem (a mesma proporção do ícone `any`), para a transição splash → app ser contínua.
 - Teste: emulação Android (DevTools → Android, Application → Manifest mostra os dois ícones) e `pnpm e2e` cobre a abertura.
   Não há dispositivo real no agente; **conferir no celular** após o deploy (reinstalar o PWA para o Android reler o manifest).
+
+## Telas de consumo sem convites para criar
+
+Rádio/Home, Explorar, player, visualizador de stories e páginas públicas de faixa, álbum, playlist e perfil servem para ouvir,
+descobrir e compartilhar: nenhuma chamada para criar ou editar. Criação fica em Criar (+) da barra inferior, Meus envios, Perfil do
+dono (abas Artista e Playlister), ícone + da Biblioteca e "Enviar música" da gaveta. O Tema da semana é seção comum (playlists
+marcadas), sem banner de convite.

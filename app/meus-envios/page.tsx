@@ -5,8 +5,7 @@ import Link from "next/link";
 
 import { Capa, CapaArte } from "@/components/capa";
 import { CartaoCapa, ChipStatus, EstadoVazio, Esqueleto } from "@/components/ds";
-import { Ajuda } from "@/components/ds/interativos";
-import { AvisoApagado, BotaoDesfazer, MenuEnvio } from "@/components/envios";
+import { AvisoApagado, MenuEnvio } from "@/components/envios";
 import { AbasEnvios, AtualizarEnquantoPrepara } from "@/components/meus-envios";
 import { Tela } from "@/components/ui";
 import { loginPath } from "@/lib/auth/roles";
@@ -16,7 +15,6 @@ import {
   acharDuplicatas,
   isAbaEnvios,
   isTipoEnvio,
-  ROTULO_TIPO,
   statusFaixa,
   statusPlaylist,
   textoNumeros,
@@ -43,7 +41,6 @@ type Item = {
   compartilhavel: boolean;
 };
 
-const linhaItem = "flex min-h-12 items-center gap-1 rounded-[var(--ds-raio)] bg-[var(--ds-surface)] pl-4 pr-1";
 const capa = "size-14";
 
 /** Item: capa, título, chip de status e números; o cartão inteiro abre o item e o ⋯ fica por cima. */

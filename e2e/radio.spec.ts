@@ -161,9 +161,11 @@ test("Perfil de visitante mostra o convite; Métricas/Pontos levam a ele", async
   await page.goto("/minha-radio");
   await expect(page.getByRole("heading", { name: "Perfil" })).toBeVisible({ timeout: 20_000 });
   const convite = page.getByRole("region", { name: "Entre na radioOn" });
-  await expect(convite.getByText("Salvar seus pontos")).toBeVisible();
-  await expect(convite.getByText("Criar playlists")).toBeVisible();
-  await expect(convite.getByText("Enviar música")).toBeVisible();
+  await expect(convite.getByText("Ouvir e ganhar pontos")).toBeVisible();
+  await expect(convite.getByText("Seguir artistas")).toBeVisible();
+  await expect(convite.getByText("Salvar playlists")).toBeVisible();
+  await expect(convite.getByText("Compartilhar", { exact: true })).toBeVisible();
+  await expect(convite.getByText("Enviar música")).toHaveCount(0);
   await expect(convite.getByRole("button", { name: "Entrar com Google" })).toBeVisible();
   await page.goto("/pontos");
   await expect(page).toHaveURL(/\/minha-radio/);
@@ -419,14 +421,16 @@ test("Filtros são visões próprias e lembram a rolagem", async ({ page }) => {
 });
 
 // Hub de playlists (#122, fase 2): com a demonstração, cada seção tem o mínimo de 3 itens.
-test("hub de playlists: Seleção, Curadores oficiais, Tema da semana, Playlists em alta, Playlisters em destaque, Mais playlistados e Monte sua playlist", async ({ page }) => {
+test("hub de playlists: Seleção, Curadores oficiais, Tema da semana, Playlists em alta, Playlisters em destaque e Mais playlistados", async ({ page }) => {
   await page.goto("/?f=playlists");
   const hub = page.getByTestId("hub-playlists").first();
   await expect(hub).toBeVisible({ timeout: 20_000 });
-  const secoes = ["Seleção radioOn", "Curadores oficiais", "Tema da semana", "Playlists em alta", "Playlisters em destaque", "Mais playlistados"];
+  const secoes = ["Seleção radioOn", "Curadores oficiais", "Playlists em alta", "Playlisters em destaque", "Mais playlistados"];
   for (const nome of secoes) await expect(hub.getByRole("region", { name: nome })).toBeVisible();
+  await expect(hub.getByRole("region", { name: /^Tema da semana: / })).toBeVisible();
   const titulos = await hub.getByRole("heading", { level: 2 }).allTextContents();
-  expect(titulos).toEqual(secoes);
+  expect(titulos.map((t) => t.replace(/^Tema da semana: .*/, "Tema da semana"))).toEqual(["Seleção radioOn", "Curadores oficiais", "Tema da semana", ...secoes.slice(2)]);
+  await expect(hub.getByText(/Monte a sua|Monte sua playlist/)).toHaveCount(0);
   const alta = hub.getByRole("region", { name: "Playlists em alta" });
   await expect(alta.getByText(/\d+ salvamentos?/).first()).toBeVisible();
   const ranking = hub.getByRole("list", { name: "Ranking de artistas" });
@@ -442,12 +446,11 @@ test("hub de playlists: Seleção, Curadores oficiais, Tema da semana, Playlists
 });
 
 // Tema da semana (#122, fase 2, item 3): banner do tema e playlists marcadas (a demonstração marca as 3).
-test("Tema da semana: banner, playlists marcadas e link para a playlist", async ({ page }) => {
+test("Tema da semana: seção comum com playlists marcadas e sem convite para criar", async ({ page }) => {
   await page.goto("/?f=playlists");
   const tema = page.getByTestId("hub-tema").first();
   await expect(tema).toBeVisible({ timeout: 20_000 });
-  await expect(tema.getByTestId("banner-tema")).toBeVisible();
-  await expect(tema.getByRole("link", { name: /Monte a sua/ })).toBeVisible();
+  await expect(tema.getByRole("link", { name: /Monte a sua/ })).toHaveCount(0);
   const marcadas = tema.getByRole("list", { name: "Playlists com o tema" });
   await expect(marcadas.getByRole("listitem")).toHaveCount(3);
   await marcadas.getByRole("link").first().click();
