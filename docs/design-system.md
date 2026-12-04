@@ -7,7 +7,7 @@ Fonte: `app/globals.css` (tokens `--ds-*`), `components/ds/index.tsx` (sem estad
 **Regra:** toda tela nova ou alterada usa estes componentes; texto explicativo longo vira `Ajuda` (abre ao tocar).
 
 ## Tokens
-- **Cor** (Original/marinho é o padrão; `data-tema="grafite|azul"` no `<html>` troca a paleta inteira, #232):
+- **Cor** (Original/preto neutro é o padrão (Grafite #1f2024 e Azul On #00112a, marinho da marca, são os outros dois); `data-tema="grafite|azul"` no `<html>` troca a paleta inteira, #232):
   `--ds-bg`, `--ds-bg-2`, `--ds-surface`, `--ds-surface-2`, `--ds-texto`, `--ds-texto-2`, `--ds-borda`, `--ds-destaque`,
   `--ds-destaque-2`, `--ds-sobre-destaque`, `--ds-ok`, `--ds-erro`, `--ds-aviso`. O âmbar (`--ds-destaque`) é fixo em todos os
   temas. `[data-tema-previa="…"]` aplica a paleta de um tema só num trecho (cartões de prévia em Configurações).

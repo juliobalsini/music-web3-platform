@@ -208,7 +208,7 @@ test("ícone, manifesto e logo da marca são servidos", async ({ request }) => {
   expect((await request.get("/icon.png")).status()).toBe(200);
   const m = await request.get("/manifest.webmanifest");
   expect(m.status()).toBe(200);
-  expect((await m.json()).background_color).toBe("#00112a");
+  expect((await m.json()).background_color).toBe("#0b0b0d");
 });
 
 test("busca no Explorar filtra por título e avisa quando não acha", async ({ page }) => {

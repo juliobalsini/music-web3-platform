@@ -5,8 +5,8 @@ import { lerModoEq, PLANO, sanearAjuste, sanearSalvos, type AjusteEq, type ModoE
 import { CLIMAS, GENEROS, type ClimaId, type GeneroId } from "../radio/generos.ts";
 
 /**
- * Temas (#232): Original (marinho da marca, padrão), Grafite (carvão neutro levemente quente) e Azul On (cobalto
- * profundo). Paletas completas em app/globals.css (`data-tema`); o âmbar #E89A3C é fixo em todos.
+ * Temas (#232): Original (preto neutro, padrão), Grafite (cinza grafite mais claro) e Azul On (marinho da
+ * marca). Paletas completas em app/globals.css (`data-tema`); o âmbar #E89A3C é fixo em todos.
  * Temas antigos (escuro, claro, auto) e a "cor de destaque" saíram: quem usava volta ao Original.
  */
 export const TEMAS = ["original", "grafite", "azul"] as const;
@@ -145,7 +145,7 @@ export function sanear(entrada: unknown): Partial<Preferencias> {
 }
 
 /** Cor da barra do navegador (meta theme-color) e do PWA para cada tema: o fundo da página. */
-export const COR_BARRA: Record<Tema, string> = { original: "#00112a", grafite: "#141416", azul: "#071a3d" };
+export const COR_BARRA: Record<Tema, string> = { original: "#0b0b0d", grafite: "#1f2024", azul: "#00112a" };
 
 /** Atributos aplicados em <html> pela aparência (lidos pelo CSS de app/globals.css). Original = sem atributo. */
 export function atributosAparencia(p: Pick<Preferencias, "tema" | "textoMaior" | "reduzirAnimacoes">) {

@@ -15,9 +15,9 @@ export type Fundo = { id: string; nome: string; cores: readonly string[] };
 
 /** 3 tons dos temas (Original, Grafite, Azul On) e 5 gradientes da marca. A cor da capa da faixa chega na fatia 3. */
 export const FUNDOS: readonly Fundo[] = [
-  { id: "original", nome: "Marinho", cores: ["#00112a"] },
-  { id: "grafite", nome: "Grafite", cores: ["#141416"] },
-  { id: "azul", nome: "Azul On", cores: ["#071a3d"] },
+  { id: "original", nome: "Preto", cores: ["#0b0b0d"] },
+  { id: "grafite", nome: "Grafite", cores: ["#1f2024"] },
+  { id: "azul", nome: "Azul On", cores: ["#00112a"] },
   { id: "noite-ambar", nome: "Noite âmbar", cores: ["#00112a", "#062244", "#e89a3c"] },
   { id: "por-do-sol", nome: "Pôr do sol", cores: ["#f4b562", "#e89a3c", "#7a2e5c"] },
   { id: "azul-on", nome: "Azul elétrico", cores: ["#071a3d", "#0d2c63", "#5aa9ff"] },
