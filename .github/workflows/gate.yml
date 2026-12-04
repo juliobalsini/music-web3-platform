@@ -354,3 +354,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: gh workflow run migracao.yml --ref main
+
+      # Merge feito com GITHUB_TOKEN não dispara "push": publicar o app no Cloudflare quando o PR altera código.
+      - name: Disparar deploy-cloudflare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh pr diff "$PR" --name-only | grep -vE '\.md$|^docs/|^\.github/ISSUE_TEMPLATE/' | grep -q .; then
+            gh workflow run deploy-cloudflare.yml --ref main
+          fi
