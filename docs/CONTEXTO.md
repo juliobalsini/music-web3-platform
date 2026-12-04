@@ -40,13 +40,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 000. 2026-12-04 (72ª): Caixa 7415665492 → #295 (urgente). PR `item-295-ambiente-worker`: `ehProducao()` lê o literal `process.env.NODE_ENV` e ausência = produção; `APP_ENV=production` em `vars` do wrangler.jsonc. Não rodei `wrangler dev` local: validar pelo deploy-cloudflare (verificação demo/áudio) e comentar na #293/#295. Depois: #273 itens 2–3.
 00. 2026-12-04 (71ª): Caixa 7414607304 → #293 (urgente). PR `item-293-ambiente` (PROTEGIDO, trava pedida): `lib/ambiente.ts` `ehProducao()` (padrão seguro; `APP_ENV=production` no deploy-cloudflare, `test` no gate/ci/playwright), gate dispara worker-deploy por paths, verificação sem demo + play real. `worker-deploy` disparado à mão (CORS). Depois: #273 itens 2–3.
 0. 2026-12-04 (70ª): #273 item 1: `obterPlaylist` engolia sinais do Next (cookies dinâmicos, `cacheComponents`) no `catch` → null → 404; agora `unstable_rethrow` (PR `item-273-playlist-404`, causa provável, sem banco para reproduzir; Julio confirmar no celular). Restam itens 2–3 da #273.
-0b. 2026-12-04 (69ª): **App no ar no Cloudflare** (https://radioon.radioon.workers.dev): #287 (PR #289; causa =
-`cacheComponents` no OpenNext; DECISIONS 143), deploy sozinho após merge (#285) e rotas 200; #284/#285/#287 fechadas.
-Caixa 7412789568 → #288: PR #290 (autonomo.yml, PROTEGIDO, **trava pedida** na #288). **Próximo:** (a) #273 item 1
-(404 ao criar playlist: `criarRascunho` → `/playlist/[id]`, `obterPlaylist` → `mine` falso → `notFound()`; reproduzir com
-E2E/demo, sem banco real) e itens 2–3 (editor sobre o template, capa 15 MB); (b) #276 restos: CPU por rota (sem CF token
-no agente: medir pelo deploy-cloudflare ou Workers Analytics), remover `vercel.json`, Vercel no autonomo.yml (PR semanal);
-catálogo sem cache persistente no Worker (OpenNext sem incrementalCache; avaliar KV grátis). #267 só falta prints no resumo.
+0b. (69ª e anteriores: ver `docs/historico/CONTEXTO-2026-12.md`.)
 1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
 2. Sem item livre: qualidade direta. LCP simulado 3,2–3,8 s vem do caminho crítico de JS
    (chunks `32zdoe…`/`37qiu…`, ~135 KB gzip, React + Next); o render do elemento já é rápido. Próximo alvo possível: JS não

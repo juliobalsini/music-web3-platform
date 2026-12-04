@@ -51,3 +51,14 @@
 00000. 2026-12-03 (66ª): Caixa 7379652326 → #273 (urgente: playlists 404/editor sobre o template/capa 15 MB/chip Explorar) e #274 (perfil do artista com topo de foto + Sobre, migration aditiva). #273 item 4 feito no PR #275 (cartão "+ Crie sua playlist" em Gêneros; bloco do hub removido). **Faltam #273:** item 1 (404 não reproduzido por leitura: `obterPlaylist` devolve null em qualquer exceção → `notFound()`; `mine` depende de `auth.getUser()` não anônimo; reproduzir com E2E logado e distinguir erro de "não existe"), item 2 (editor sobre o template em `components/editor-playlist.tsx`), item 3 (`app/api/playlists/[id]/capa/route.ts` limite 2 MB; MAX_CAPA_ORIGINAL 15 MB no cliente). Depois #274, #266, #271. #267: itens 1–3 em produção; item 4 (prints) pendente, não fechada.
 0000. 2026-12-03 (65ª): #267 item 3 feito no PR `item-267-editor-instagram` (ícones flutuantes à direita, X, pílula "Seu story", filtros sob ícone, texto com fundo escuro; E2E ajustado, não rodado local: sem navegador). Falta #267 item 4 (prints no resumo, após o gate); depois #266 e **#271** (ciclo de vida: stories 24 h, arquivo, destaques, apagar lógico, rodízios; precisa de migrations aditivas; fatiar).
 000. 2026-12-03 (64ª): #267 item 1 feito no PR `item-267-cards-stories` (modo `autor` em `LinhaStories`: perfil e Meus stories da Rádio usam o card do Explorar; E2E radio.spec ajustado). Faltam #267 item 3 (editor Instagram) e 4 (prints); depois #266.
+
+## Movido do Próximo passo (73ª)
+
+0b. 2026-12-04 (69ª): **App no ar no Cloudflare** (https://radioon.radioon.workers.dev): #287 (PR #289; causa =
+`cacheComponents` no OpenNext; DECISIONS 143), deploy sozinho após merge (#285) e rotas 200; #284/#285/#287 fechadas.
+Caixa 7412789568 → #288: PR #290 (autonomo.yml, PROTEGIDO, **trava pedida** na #288). **Próximo:** (a) #273 item 1
+(404 ao criar playlist: `criarRascunho` → `/playlist/[id]`, `obterPlaylist` → `mine` falso → `notFound()`; reproduzir com
+E2E/demo, sem banco real) e itens 2–3 (editor sobre o template, capa 15 MB); (b) #276 restos: CPU por rota (sem CF token
+no agente: medir pelo deploy-cloudflare ou Workers Analytics), remover `vercel.json`, Vercel no autonomo.yml (PR semanal);
+catálogo sem cache persistente no Worker (OpenNext sem incrementalCache; avaliar KV grátis). #267 só falta prints no resumo.
+
