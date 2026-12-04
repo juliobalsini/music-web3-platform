@@ -41,7 +41,7 @@ if (sh("git", ["ls-files", ".env*"]).split("\n").some((x) => x && !/\.example$/.
 const publicas = new Set();
 for (const f of andar(".", (p) => /\.(tsx?|mjs)$/.test(p) && !p.startsWith("tests") && !p.startsWith("e2e")))
   for (const m of ler(f).matchAll(/NEXT_PUBLIC_[A-Z0-9_]+/g)) publicas.add(m[0]);
-const OK_PUBLICAS = /^NEXT_PUBLIC_(SUPABASE_URL|SUPABASE_PUBLISHABLE_KEY|SUPABASE_ANON_KEY|AUDIO_BASE_URL|GOOGLE_LOGIN|GOOGLE_CLIENT_ID|GOOGLE_ORIGENS|LOGIN_GIS|LOGIN_CODIGO)$/;
+const OK_PUBLICAS = /^NEXT_PUBLIC_(SUPABASE_URL|SUPABASE_PUBLISHABLE_KEY|SUPABASE_ANON_KEY|AUDIO_BASE_URL|GOOGLE_CLIENT_ID|GOOGLE_ORIGENS|LOGIN_GIS|LOGIN_CODIGO)$/;
 // GOOGLE_CLIENT_ID é público por natureza (vai no botão do Google); os demais são flags/listas de origem, não segredos.
 for (const v of publicas) if (!OK_PUBLICAS.test(v) || /SECRET|SERVICE|PRIVATE|PASSWORD|S3_/.test(v)) add("alto", "env-publicas", `${v} é exposta ao navegador; confirmar que não é sensível.`);
 

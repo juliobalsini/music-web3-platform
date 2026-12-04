@@ -48,7 +48,7 @@ export async function salvarNome(_: Resultado | null, form: FormData): Promise<R
 
 /** O banco exige https na foto pública; a rota é gravada com o host atual e lida sempre como caminho relativo. */
 async function absoluta(caminho: string): Promise<string> {
-  const host = (await headers()).get("host") ?? "radioon-ten.vercel.app";
+  const host = (await headers()).get("host") ?? "radioon.radioon.workers.dev";
   return `https://${host}${caminho}`;
 }
 

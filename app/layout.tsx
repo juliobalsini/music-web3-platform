@@ -24,9 +24,9 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
-// Base dos links absolutos (Open Graph). Na Vercel usa o domínio de produção; local, localhost.
-const PRODUCAO = "https://radioon-ten.vercel.app";
-const base = process.env.VERCEL ? PRODUCAO : "http://localhost:3000";
+// Base dos links absolutos (Open Graph). Em produção (Cloudflare Workers; sobrescrita `NEXT_PUBLIC_SITE_URL`); local, localhost.
+const PRODUCAO = "https://radioon.radioon.workers.dev";
+const base = process.env.NEXT_PUBLIC_SITE_URL?.trim() || (process.env.NODE_ENV === "production" ? PRODUCAO : "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(base),

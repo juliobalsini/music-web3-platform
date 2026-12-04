@@ -32,6 +32,8 @@ describe("login com Google Identity Services (#120, fatia 2)", () => {
 
   it("só carrega o Google na origem cadastrada (prévias e CI ficam com o botão antigo)", () => {
     assert.equal(origemGoogleAutorizada("https://radioon-ten.vercel.app", undefined), true);
+    assert.equal(origemGoogleAutorizada("https://radioon.radioon.workers.dev", undefined), true);
+    assert.equal(origemGoogleAutorizada("https://www.radioon.com.br", undefined), true);
     assert.equal(origemGoogleAutorizada("https://radioon-git-x-juliobalsinis-projects.vercel.app", undefined), false);
     assert.equal(origemGoogleAutorizada("http://localhost:3000", undefined), false);
     assert.equal(origemGoogleAutorizada("http://localhost:3000", "https://a.app, http://localhost:3000/"), true);

@@ -6,7 +6,7 @@
 // (e não deve ter) — rode com uma chave administrativa só para este passo.
 // Nunca imprime valores de chaves.
 
-const ORIGENS = ["https://radioon-ten.vercel.app", "http://localhost:3000"];
+const ORIGENS = ["https://radioon.radioon.workers.dev", "https://radioon-ten.vercel.app", "https://radioon.com.br", "https://www.radioon.com.br", "http://localhost:3000"];
 
 const CORS_RULES = [
   {

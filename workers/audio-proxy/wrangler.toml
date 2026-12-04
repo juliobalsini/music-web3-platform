@@ -9,7 +9,7 @@ workers_dev = true
 # (wrangler deploy --var não cobre bindings; o workflow grava o id em wrangler.generated.toml).
 [vars]
 ALLOWED_PREFIXES = "audio/stream/,covers/,stories/"
-ALLOWED_ORIGINS = "https://radioon-ten.vercel.app"
+ALLOWED_ORIGINS = "https://radioon.radioon.workers.dev,https://radioon-ten.vercel.app,https://radioon.com.br,https://www.radioon.com.br"
 ALLOWED_ORIGIN_REGEX = "^https://radioon-[a-z0-9-]+-juliobalsinis-projects\\.vercel\\.app$"
 KV_MAX_ITEM_BYTES = "26214400"
 KV_MAX_TOTAL_BYTES = "943718400"
