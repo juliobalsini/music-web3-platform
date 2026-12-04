@@ -26,12 +26,12 @@ export type Resultado = { ok: true } | { ok: false; erro: string };
  * Cria (ou reaproveita) o rascunho privado. Idempotente: a mesma `chave` nunca gera duas playlists
  * (índice único por conta); toque repetido cai no rascunho já criado.
  */
-export async function criarRascunho(chave: string) {
+export async function criarRascunho(chave: string): Promise<{ ok: true; id: string } | { ok: false; erro: string }> {
   const { supabase, userId } = await conta();
   const key = parseCreateKey(chave);
-  if (!key) redirect("/biblioteca");
+  if (!key) return { ok: false, erro: "Chave inválida." };
   const { data: existente } = await supabase.from("playlists").select("id").eq("curator_id", userId).eq("create_key", key).maybeSingle();
-  if (existente) redirect(`/playlist/${existente.id}`);
+  if (existente) return { ok: true, id: existente.id };
   const { count } = await supabase.from("playlists").select("id", { count: "exact", head: true }).eq("curator_id", userId);
   const { data, error } = await supabase
     .from("playlists")
@@ -41,10 +41,11 @@ export async function criarRascunho(chave: string) {
   if (error || !data) {
     // Corrida entre dois toques: o índice único barrou o segundo; reaproveita o primeiro.
     const { data: de } = await supabase.from("playlists").select("id").eq("curator_id", userId).eq("create_key", key).maybeSingle();
-    if (de) redirect(`/playlist/${de.id}`);
-    redirect("/biblioteca?erro=1");
+    if (de) return { ok: true, id: de.id };
+    console.error("criarRascunho: insert falhou", error?.code ?? "sem-codigo");
+    return { ok: false, erro: "Não foi possível criar agora. Tente de novo." };
   }
-  redirect(`/playlist/${data.id}`);
+  return { ok: true, id: data.id };
 }
 
 /** Salvamento automático de título e descrição (RLS: só o dono altera). */
