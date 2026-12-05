@@ -4,7 +4,7 @@ import { LogIn, Mail, MailCheck } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 
 import { entrarComGoogle, enviarLink, type LoginState } from "@/app/login/actions";
-import { BotaoGoogle } from "@/components/google-gis";
+import { BotaoGoogle, CampoDicaGoogle } from "@/components/google-gis";
 import { LoginCodigo } from "@/components/login-codigo";
 import { botao, campo, Mensagem } from "@/components/ui";
 import { COOKIE_TESTE_CODIGO, loginPorCodigoLigado } from "@/lib/auth/codigo";
@@ -20,6 +20,7 @@ export function LoginForm({ next = "" }: { next?: string }) {
   const google = (
     <>
       <input type="hidden" name="next" value={next} />
+      <CampoDicaGoogle />
       <BotaoGoogle
         next={next || "/"}
         reserva={
