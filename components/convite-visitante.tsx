@@ -2,7 +2,7 @@ import { Bookmark, Headphones, LogIn, Share2, UserPlus } from "lucide-react";
 import Link from "next/link";
 
 import { entrarComGoogle } from "@/app/login/actions";
-import { BotaoGoogle } from "@/components/google-gis";
+import { BotaoGoogle, CampoDicaGoogle } from "@/components/google-gis";
 import { Logo } from "@/components/logo";
 import { botao } from "@/components/ui";
 
@@ -37,6 +37,7 @@ export function ConviteVisitante({ compacto = false }: { compacto?: boolean }) {
       </ul>
       <form action={entrarComGoogle} className="flex w-full flex-col gap-2">
         <input type="hidden" name="next" value="/minha-radio" />
+        <CampoDicaGoogle />
         <BotaoGoogle
           next="/minha-radio"
           reserva={

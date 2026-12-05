@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import { entrarComGoogle, sair } from "@/app/login/actions";
-import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
+import { BotaoGoogle, CampoDicaGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
 import { ItemInstalar } from "@/components/instalar-app";
 import { botao } from "@/components/ui";
 import { loginPorCodigoLigado } from "@/lib/auth/codigo";
@@ -129,6 +129,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
               <p className="text-sm text-tinta/80 text-pretty">Salve seus pontos, crie playlists e envie música.</p>
               <form action={entrarComGoogle} className="flex flex-col gap-2">
                 <input type="hidden" name="next" value={caminho} />
+                <CampoDicaGoogle />
                 {/* Só com a gaveta aberta: o GIS é global e um botão escondido roubaria o retorno do da tela. */}
                 {aberta ? (
                   <BotaoGoogle

@@ -74,6 +74,31 @@ async function iniciar(g: Gis, aoEntrar: (token: string, nonce: string) => void,
 }
 
 const CHAVE_JA_ENTROU = "radioon:gis-entrou";
+const CHAVE_ULTIMO_EMAIL = "radioon:ultimo-email";
+
+/** E-mail do token de ID do Google (só para lembrar a conta no aparelho; a verificação é do servidor). */
+function emailDoToken(token: string): string | null {
+  try {
+    const b64 = token.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
+    const email = (JSON.parse(atob(b64 ?? "")) as { email?: unknown }).email;
+    return typeof email === "string" && email.length <= 254 ? email : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Campo oculto `hint` (último e-mail Google usado neste aparelho) para o login por redirecionamento. */
+export function CampoDicaGoogle() {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    try {
+      if (ref.current) ref.current.value = localStorage.getItem(CHAVE_ULTIMO_EMAIL) ?? "";
+    } catch {
+      /* sem armazenamento */
+    }
+  }, []);
+  return <input ref={ref} type="hidden" name="hint" defaultValue="" />;
+}
 
 /** Ao sair: o Google não deve reentrar sozinho neste aparelho. */
 export function esquecerEntradaAutomatica() {
@@ -119,6 +144,8 @@ async function concluir(token: string, nonce: string, next: string): Promise<str
   if (r.entrou) {
     try {
       localStorage.setItem(CHAVE_JA_ENTROU, "1");
+      const email = emailDoToken(token);
+      if (email) localStorage.setItem(CHAVE_ULTIMO_EMAIL, email);
     } catch {
       /* sem armazenamento */
     }
