@@ -88,21 +88,10 @@ test("Google oficial no painel inferior: Seguir guarda a ação e volta ao perfi
   expect(await page.evaluate(() => localStorage.getItem("radioon_acao_pendente"))).toBeNull();
 });
 
-test("One Tap: aparece uma vez por sessão para visitante e some quando uma tela abre por cima", async ({ page, context, baseURL }, testInfo) => {
+test("Visitante abre o app sem nenhum convite automático do Google", async ({ page, context, baseURL }) => {
   test.setTimeout(60_000);
   await preparar(page, context, baseURL!);
   await page.goto("/explorar");
-  await expect(page.getByTestId("sessao-lida")).toHaveAttribute("data-conta", "0", { timeout: 20_000 });
-  await expect.poll(async () => (await gis(page))?.prompts ?? 0, { timeout: 15_000 }).toBe(1);
-  expect((await gis(page))?.config?.nonce).toMatch(/^[0-9a-f]{64}$/);
-  await foto(page, "03-one-tap", testInfo);
-
-  // Menu (camada modal) por cima: o One Tap é cancelado.
-  await page.getByRole("button", { name: "Abrir menu" }).click();
-  await expect.poll(async () => (await gis(page))?.cancelamentos ?? 0).toBeGreaterThan(0);
-
-  // Mesma sessão: não aparece de novo.
-  await page.reload();
   await expect(page.getByTestId("sessao-lida")).toHaveAttribute("data-conta", "0", { timeout: 20_000 });
   await page.waitForTimeout(4_000);
   expect((await gis(page))?.prompts ?? 0).toBe(0);

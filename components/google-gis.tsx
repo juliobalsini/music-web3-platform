@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { entrarComGoogleToken } from "@/app/login/actions";
@@ -14,10 +13,7 @@ import {
   googleClientId,
   hashNonce,
   loginGisLigado,
-  ONE_TAP_ATRASO_MS,
-  ONE_TAP_CHAVE,
   origemGoogleAutorizada,
-  podeMostrarOneTap,
 } from "@/lib/auth/google";
 
 type Credencial = { credential?: string };
@@ -221,54 +217,4 @@ export function BotaoGoogle({ next, reserva }: { next: string; reserva: ReactNod
       {erro && reserva}
     </div>
   );
-}
-
-/**
- * One Tap: só visitante sem conta, no máx. uma vez por sessão, nunca com player em tela cheia, stories, painel
- * ou menu abertos; se um deles abrir com o One Tap na tela, ele é cancelado.
- */
-export function OneTapGoogle({ conta }: { conta: boolean | null }) {
-  const caminho = usePathname();
-  useEffect(() => {
-    if (conta !== false) return;
-    let vivo = true;
-    let observador: MutationObserver | null = null;
-    // <dialog> aberto (player em tela cheia, stories, painéis) ou camada modal ativa (gaveta, menu Criar).
-    const dialogAberto = () => !!document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]:not([inert])');
-    const jaMostrado = () => {
-      try {
-        return sessionStorage.getItem(ONE_TAP_CHAVE) === "1";
-      } catch {
-        return true;
-      }
-    };
-    const pode = () => podeMostrarOneTap({ conta, jaMostrado: jaMostrado(), dialogAberto: dialogAberto(), caminho: window.location.pathname });
-    if (!pode()) return;
-    const t = setTimeout(async () => {
-      if (!vivo || !pode()) return;
-      const g = await carregarGis();
-      if (!g || !vivo || !pode()) return;
-      try {
-        await iniciar(g, (token, nonce) => void concluir(token, nonce, `${location.pathname}${location.search}`), {
-          auto_select: false,
-          cancel_on_tap_outside: true,
-          itp_support: true,
-          context: "signin",
-        });
-        if (!vivo || !pode()) return;
-        sessionStorage.setItem(ONE_TAP_CHAVE, "1");
-        g.accounts.id.prompt();
-        observador = new MutationObserver(() => dialogAberto() && g.accounts.id.cancel());
-        observador.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open", "inert"], childList: true });
-      } catch {
-        /* sem One Tap; o botão segue no painel */
-      }
-    }, ONE_TAP_ATRASO_MS);
-    return () => {
-      vivo = false;
-      clearTimeout(t);
-      observador?.disconnect();
-    };
-  }, [conta, caminho]);
-  return null;
 }

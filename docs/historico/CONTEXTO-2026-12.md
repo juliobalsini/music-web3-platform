@@ -71,3 +71,37 @@ catálogo sem cache persistente no Worker (OpenNext sem incrementalCache; avalia
 0000. 2026-12-04 (73ª): Caixa 7419315105 → #298 (urgente). PR `item-298-audio-estalos`: grafo Web Audio só com EQ ativo/reforço (`montarGrafo` em eq.ts), `latencyHint: "playback"`, limitador suave (-1,5 dB, 10 ms/250 ms, knee 2); reforço já era ≤ +6 dB. Item 4 (ffmpeg astats numa faixa real) NÃO feito: sem acesso ao proxy aqui; fazer num workflow. Julio confirmar no Android. Depois: #273 itens 2–3.
 
 000000. 2026-12-04 (74ª) #279: consumo sem convites (Explorar sem chip, hub sem banner/Monte sua playlist, convite do visitante com benefícios de ouvinte, Rádio vazia sem Enviar). Regra no CLAUDE.md (fora de TRAVAS) e design-system.md. #273: remover do plano o chip no Explorar (já removido; "+ Crie sua playlist" NÃO volta). Sem screenshots. Depois: #273 itens 2–3.
+
+000000. 2026-12-04 (75ª): Caixa 7420019709 → #303 (temas). PR `item-303-temas`: Original = preto #0b0b0d/#16161a, Grafite #1f2024/#2a2b30, Azul On = marinho #00112a/#062244 (globals.css, COR_BARRA, FUNDOS do story, manifest, testes). Sem screenshots/axe nos 3 temas aqui (CI roda o axe; prints no E2E `09-tema-*`). #273: item 1 (#292) e capa 15 MB já existiam; falta só o item 2 (editor sobre o template, grande: fatiar) — próximo. Depois #267 item 4 (prints), #276 (CPU por rota, remover Vercel no PR semanal), #274, #266, #271.
+0b. (69ª e anteriores: ver `docs/historico/CONTEXTO-2026-12.md`.)
+1. Sprint 2026-48 concluído (todos os 5 itens). Conferir `fila`/`feedback` novas e a Caixa de entrada (#128).
+2. Sem item livre: qualidade direta. LCP simulado 3,2–3,8 s vem do caminho crítico de JS
+   (chunks `32zdoe…`/`37qiu…`, ~135 KB gzip, React + Next); o render do elemento já é rápido. Próximo alvo possível: JS não
+   usado nesses chunks (Lighthouse "unused-javascript") ou fontes (2 WOFF, 53 KB). Medir sempre lado a lado com a
+   `main` (`git worktree` em :3001), servidor recém-iniciado (`ss -ltnp`; `lsof` não acha o `next-server`), `npx lighthouse@12`
+   (`CHROME_PATH=/usr/bin/google-chrome`). Números do Lighthouse no CI variam muito (Supabase fictício; DECISIONS 131).
+## Pendências do Julio (detalhes na issue "Sessão manual", #135)
+
+- Testar no celular o login por código (e-mail real com a marca e o código de 6 dígitos; #120).
+- Conferir logado no celular: playlists (editor, capa, Tema da semana), envio de álbum/story, Configurações, seguir.
+- Marco pré-lançamento: skill `security-audit` da Cloudflare; rotacionar chaves do Supabase e do B2 expostas em conversa
+  (ordem segura: nova chave na Vercel → validar upload → revogar a antiga); apagar `B2_TEMP_*` do Codespaces.
+
+## Como o modo autônomo funciona (resumo)
+
+- **Branches:** `[a-z0-9-]`, máx. 28 caracteres (URL da prévia `radioon-git-<branch>-juliobalsinis-projects.vercel.app`).
+  Dois projetos Vercel no repo: `radioon` (oficial) e o antigo `music-web3-platform` (o gate ignora).
+- **Agendamento:** `autonomo.yml` a cada 4 h (03, 07, 11, 15, 19, 23 UTC) + manual; o cron do GitHub pode atrasar ou pular.
+- **Agente:** `CLAUDE_CODE_OAUTH_TOKEN` + `AGENT_GH_TOKEN` (PAT do Julio). Sem credencial do banco.
+- **Gate:** travas → workflows (R1–R4) → validar → E2E na prévia → `gate-ok` → merge squash. Protegido espera `travas`.
+- **Migrations** (`migracao.yml`): só SQL da allowlist (`scripts/ci/validar-sql.mjs`); GRANT/REVOKE e o resto → Ação necessária.
+- **Testes sem cota:** nunca produção; mocks ou prefixo `test/`. E2E só lê páginas públicas e `/api/health`.
+- **Alertas:** `scripts/notify.sh`; Painel (#6) por `scripts/painel.sh` ao fim de cada execução.
+
+## Últimas execuções (as anteriores estão no histórico)
+
+- 2026-12-04 (69ª) — #288 criada da #128 (PR #290 aguarda trava); #287 (#289) em produção no Cloudflare; #284/#285 fechadas.
+- 2026-12-02 (61ª) — #249 fatias 2–3 (#260, #262), #258 (#261) em produção; #249 fatia 4 no PR.
+
+- 2026-12-02 (60ª) — #239 (#255), #254 (#257) em produção; #258 criada da #128; #249 fatia 1 no PR.
+- 2026-12-02 (59ª) — #247 (#250), #236 (#251), #238 (#245) em produção; #248 fatia 1 (#252, migration aplicada), fatia 2 no PR.

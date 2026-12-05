@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 
 import { PainelInferior } from "@/components/ds/interativos";
-import { OneTapGoogle } from "@/components/google-gis";
 import { ACAO_PENDENTE_CHAVE, acaoDaTela, lerAcao, serializarAcao } from "@/lib/auth/acao-pendente";
 import { destinoAtual, motivoPadrao } from "@/lib/auth/contextual";
 
@@ -77,9 +76,6 @@ export function LoginContextualProvider({ children }: { children: ReactNode }) {
       </Suspense>
       {/* Marca para os testes E2E: a sessão já foi lida (antes disso os links navegam normalmente). */}
       {conta !== null && <span hidden data-testid="sessao-lida" data-conta={conta ? "1" : "0"} />}
-      <Suspense>
-        <OneTapGoogle conta={conta} />
-      </Suspense>
       <PainelInferior aberto={!!pedido} aoFechar={fechar} titulo="Entre na radioOn">
         {pedido && (
           <div data-testid="login-contextual">
