@@ -50,13 +50,23 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
       <button
         type="button"
         onClick={() => setAberta(true)}
-        aria-label="Abrir menu"
+        aria-label={conta.logado ? "Menu da conta" : "Abrir menu"}
         aria-haspopup="dialog"
         aria-expanded={aberta}
         data-testid="menu-abrir"
         className="foco-claro flex size-11 items-center justify-center rounded-full hover:bg-tinta/10"
       >
-        <Menu className="size-6" aria-hidden="true" />
+        {conta.logado ? (
+          conta.foto ? (
+            <img src={conta.foto} alt="" width={40} height={40} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-10 rounded-full object-cover ring-2 ring-brand" />
+          ) : (
+            <span aria-hidden="true" data-testid="menu-avatar" className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-base font-bold text-sobre-destaque ring-2 ring-brand">
+              {(conta.nome ?? "?").slice(0, 1).toUpperCase()}
+            </span>
+          )
+        ) : (
+          <Menu className="size-6" aria-hidden="true" />
+        )}
       </button>
 
       {noCliente && createPortal(

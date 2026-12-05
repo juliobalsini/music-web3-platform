@@ -15,12 +15,6 @@ export const GIS_SCRIPT = "https://accounts.google.com/gsi/client";
 /** Espera máxima pelo script do Google antes de mostrar o botão antigo. */
 export const GIS_TEMPO_LIMITE_MS = 4000;
 
-/** Chave do `sessionStorage`: One Tap no máximo uma vez por sessão do navegador. */
-export const ONE_TAP_CHAVE = "radioon_one_tap";
-
-/** Atraso antes do One Tap (a pessoa vê a tela e o play primeiro). */
-export const ONE_TAP_ATRASO_MS = 2500;
-
 /**
  * Origens cadastradas no cliente "radioOn web" do Google (Authorized JavaScript origins). Em outra origem
  * (prévias da Vercel, CI, local) o Google recusa o botão, então nem carrega o script: fica o botão antigo.
@@ -74,12 +68,3 @@ export function parseCredencialGoogle(token: unknown, nonce: unknown): { token: 
   return { token, nonce };
 }
 
-/**
- * One Tap só para visitante sem conta, uma vez por sessão, e nunca com uma tela por cima
- * (player em tela cheia, stories ou o próprio painel de login são `<dialog>` abertos).
- */
-export function podeMostrarOneTap(s: { conta: boolean | null; jaMostrado: boolean; dialogAberto: boolean; caminho: string }): boolean {
-  if (s.conta !== false || s.jaMostrado || s.dialogAberto) return false;
-  // Telas de login e páginas legais já têm o botão ou não combinam com um convite.
-  return !/^\/(login|entrar|auth|termos|privacidade|onboarding)(\/|$)/.test(s.caminho);
-}

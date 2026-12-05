@@ -13,7 +13,6 @@ import {
   loginGisLigado,
   origemGoogleAutorizada,
   parseCredencialGoogle,
-  podeMostrarOneTap,
 } from "../lib/auth/google.ts";
 
 describe("login com Google Identity Services (#120, fatia 2)", () => {
@@ -53,17 +52,6 @@ describe("login com Google Identity Services (#120, fatia 2)", () => {
     assert.equal(parseCredencialGoogle("aa.bb.cc", "curto"), null);
     assert.equal(parseCredencialGoogle(`a.${"b".repeat(5000)}.c`, nonce), null);
     assert.equal(parseCredencialGoogle(null, nonce), null);
-  });
-
-  it("One Tap: só visitante, uma vez por sessão, sem tela cheia/stories/painel e fora do login", () => {
-    const base = { conta: false, jaMostrado: false, dialogAberto: false, caminho: "/" };
-    assert.equal(podeMostrarOneTap(base), true);
-    assert.equal(podeMostrarOneTap({ ...base, conta: true }), false);
-    assert.equal(podeMostrarOneTap({ ...base, conta: null }), false);
-    assert.equal(podeMostrarOneTap({ ...base, jaMostrado: true }), false);
-    assert.equal(podeMostrarOneTap({ ...base, dialogAberto: true }), false);
-    for (const c of ["/entrar", "/login", "/termos", "/auth/callback"]) assert.equal(podeMostrarOneTap({ ...base, caminho: c }), false, c);
-    assert.equal(podeMostrarOneTap({ ...base, caminho: "/entrarx" }), true);
   });
 
   it("o servidor chama signInWithIdToken com nonce e tenta vincular a sessão anônima antes", () => {

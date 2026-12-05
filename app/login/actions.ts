@@ -44,7 +44,7 @@ export async function entrarComGoogle(form: FormData) {
   let url: string | null = null;
   try {
     const supabase = await createClient();
-    const options = { redirectTo: `${proto}://${host}/auth/callback`, skipBrowserRedirect: true };
+    const options = { redirectTo: `${proto}://${host}/auth/callback`, skipBrowserRedirect: true, queryParams: { prompt: "select_account" } };
     const { data: atual } = await supabase.auth.getUser();
     if (atual.user?.is_anonymous) {
       // Vincula o Google à sessão anônima (mantém pontos e histórico). Precisa de "manual linking" no painel.
