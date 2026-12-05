@@ -1,7 +1,9 @@
 "use client";
 
 import { Pause, Play, SkipForward } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { useLoginContextual } from "@/components/login-contextual";
 
 import { Capa } from "@/components/capa";
 import { usePlayer, useTempo } from "@/components/player-provider";
@@ -22,6 +24,28 @@ export function MiniPlayer() {
   const inicio = useRef<{ id: number; x: number; y: number } | null>(null);
   const deslizou = useRef(false);
   const [dx, setDx] = useState(0);
+  const { conta, pedirLogin } = useLoginContextual();
+  const [aviso, setAviso] = useState(false);
+  // Visitante que ganha pontos: um aviso discreto, no máximo uma vez por sessão, que some sozinho.
+  useEffect(() => {
+    if (conta !== false) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const aoGanhar = () => {
+      try {
+        if (sessionStorage.getItem("radioon:aviso-pontos")) return;
+        sessionStorage.setItem("radioon:aviso-pontos", "1");
+      } catch {
+        /* sem armazenamento: pode repetir */
+      }
+      setAviso(true);
+      timer = setTimeout(() => setAviso(false), 6000);
+    };
+    window.addEventListener("radioon:pontos", aoGanhar);
+    return () => {
+      window.removeEventListener("radioon:pontos", aoGanhar);
+      clearTimeout(timer);
+    };
+  }, [conta]);
   if (!atual) return null;
 
   function aoPressionar(e: React.PointerEvent<HTMLButtonElement>) {
@@ -57,6 +81,17 @@ export function MiniPlayer() {
       data-testid="mini-player"
       className="fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] z-30 mx-auto max-w-md overflow-hidden rounded-xl bg-fundo-2 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.6)] ring-1 ring-tinta/10"
     >
+      {aviso && (
+        <button
+          type="button"
+          role="status"
+          data-testid="aviso-pontos"
+          onClick={() => pedirLogin("Entre para guardar seus pontos")}
+          className="block w-full bg-brand/15 px-3 py-1.5 text-left text-xs font-semibold text-tinta"
+        >
+          Entre para guardar seus pontos
+        </button>
+      )}
       <div className="flex items-center gap-1 pr-1">
         <button
           type="button"
