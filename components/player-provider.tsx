@@ -148,6 +148,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         const r = await post("/api/listen/beat", { eventId: evento.current });
         if (r.status === 401) logado.current = false;
         if (r.status === 404) evento.current = null;
+        if (r.ok) {
+          const j = (await r.json()) as { points?: number };
+          if ((j.points ?? 0) > 0) window.dispatchEvent(new CustomEvent("radioon:pontos"));
+        }
       } catch {
         /* escuta não pontua, o áudio segue */
       }
