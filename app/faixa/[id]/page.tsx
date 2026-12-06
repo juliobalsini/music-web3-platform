@@ -20,14 +20,16 @@ export async function generateMetadata({ params }: Pick<PageProps<"/faixa/[id]">
   return {
     title: `${titulo} · radioOn`,
     description: "Ouça na radioOn: música independente, sem cadastro.",
-    openGraph: { title: titulo, description: "Ouça na radioOn", type: "music.song", images: [imagem] },
+    openGraph: { title: titulo, description: "Ouça na radioOn", type: "music.song", url: `/faixa/${id}`, siteName: "radioOn", images: [imagem] },
     twitter: { card: "summary_large_image", title: titulo, images: [imagem.url] },
   };
 }
 
 // Página de compartilhamento: capa, título, artista e play.
-async function Conteudo({ params }: Pick<PageProps<"/faixa/[id]">, "params">) {
+async function Conteudo({ params, searchParams }: Pick<PageProps<"/faixa/[id]">, "params" | "searchParams">) {
   const { id } = await params;
+  // Link vindo do Player On (?de=radio): play em destaque, sem autoplay forçado.
+  const destaque = (await searchParams).de === "radio";
   if (!isUuid(id)) notFound();
   const radio = await carregarRadio();
   const faixa = radio.faixas.find((f) => f.id === id);
@@ -42,17 +44,19 @@ async function Conteudo({ params }: Pick<PageProps<"/faixa/[id]">, "params">) {
         <h1 className="text-2xl font-bold text-balance">{faixa.title}</h1>
         <p className="text-tinta/70">{faixa.artistName}</p>
       </div>
-      <BotaoFaixa faixa={faixa} />
-      <p className="text-sm text-tinta/70">Ouça 30s e ganhe pontos.</p>
+      <div data-testid={destaque ? "play-destaque" : undefined} className={destaque ? "rounded-full p-2 ring-2 ring-brand/60" : undefined}>
+        <BotaoFaixa faixa={faixa} />
+      </div>
+      <p className="text-sm text-tinta/70">{destaque ? "Tocando agora na radioOn. Toque para ouvir." : "Ouça 30s e ganhe pontos."}</p>
     </div>
   );
 }
 
-export default function FaixaPage({ params }: PageProps<"/faixa/[id]">) {
+export default function FaixaPage({ params, searchParams }: PageProps<"/faixa/[id]">) {
   return (
     <Tela>
       <Suspense>
-        <Conteudo params={params} />
+        <Conteudo params={params} searchParams={searchParams} />
       </Suspense>
     </Tela>
   );
