@@ -82,6 +82,7 @@ export function PainelCompartilharAlvo({ caminho, texto, resumo, cartaoUrl, arqu
     const arquivo = await cartao();
     if (arquivo && navigator.canShare?.({ files: [arquivo] })) {
       setAviso(null);
+      void navigator.clipboard?.writeText(url).catch(() => undefined); // link para o adesivo do Instagram
       try {
         await navigator.share({ files: [arquivo], title: texto });
       } catch {
