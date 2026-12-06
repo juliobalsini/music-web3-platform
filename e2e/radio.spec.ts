@@ -236,6 +236,15 @@ test("Playlisters (no Explorar) levam ao perfil público", async ({ page }) => {
 // Faixa de demonstração (fora de produção): pré-visualização para WhatsApp e redes.
 const FAIXA_DEMO = "00000000-0000-4000-8000-000000000001";
 
+test("compartilhar: ?de=radio destaca o play e o og:url aponta para a faixa", async ({ page }) => {
+  await page.goto(`/faixa/${FAIXA_DEMO}?de=radio`);
+  await expect(page.getByTestId("play-destaque")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", new RegExp(`/faixa/${FAIXA_DEMO}$`));
+  await page.goto(`/faixa/${FAIXA_DEMO}`);
+  await expect(page.getByTestId("play")).toBeVisible();
+  await expect(page.getByTestId("play-destaque")).toHaveCount(0);
+});
+
 test("compartilhar: página da faixa tem Open Graph e a imagem é a estática da marca", async ({ page, request }) => {
   await page.goto(`/faixa/${FAIXA_DEMO}`);
   const og = page.locator('meta[property="og:image"]');
