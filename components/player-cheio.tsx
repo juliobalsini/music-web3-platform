@@ -3,6 +3,7 @@
 import { Bookmark, ChevronDown, Heart, HeartHandshake, Pause, Play, Share2, SkipBack, SkipForward, ListMusic, SlidersVertical } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { PainelCompartilharAlvo } from "@/components/story-paineis";
 import { PainelFila } from "@/components/painel-fila";
 import { Capa } from "@/components/capa";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
@@ -24,6 +25,7 @@ export function PlayerCheio() {
   const { atual: t, duracao } = useTempo();
   const ref = useRef<HTMLDialogElement>(null);
   const [filaAberta, setFilaAberta] = useState(false);
+  const [compartilhando, setCompartilhando] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; login?: boolean } | null>(null);
   const { pedirLogin } = useLoginContextual();
 
@@ -52,31 +54,6 @@ export function PlayerCheio() {
     else if (r === "erro") setAviso({ texto: "Não deu certo. Tente de novo." });
     else if (tipo === "support" && !reacoes.support.has(atual!.id)) setAviso({ texto: `Você apoia ${atual!.artistName}. Obrigado!` });
     else setAviso(null);
-  }
-
-  async function compartilhar() {
-    const url = `${location.origin}/faixa/${atual!.id}`;
-    const dados: ShareData = { title: atual!.title, text: `${atual!.title} · ${atual!.artistName}`, url };
-    try {
-      if (navigator.share) {
-        // Quando o aparelho aceita arquivos, envia também a imagem da faixa (cartão 1200x630).
-        try {
-          const r = await fetch(`/api/tracks/${atual!.id}/og`);
-          if (r.ok) {
-            const arquivo = new File([await r.blob()], `${atual!.title}.png`, { type: "image/png" });
-            if (navigator.canShare?.({ files: [arquivo] })) dados.files = [arquivo];
-          }
-        } catch {
-          /* segue só com o link */
-        }
-        await navigator.share(dados);
-      } else {
-        await navigator.clipboard.writeText(url);
-        setAviso({ texto: "Link copiado." });
-      }
-    } catch {
-      /* cancelado pelo usuário */
-    }
   }
 
   const botaoRodape = (tipo: TipoReacao, rotulo: string, Icone: typeof Heart) => {
@@ -180,7 +157,7 @@ export function PlayerCheio() {
             <ListMusic className="size-6" aria-hidden="true" />
             Fila
           </button>
-          <button type="button" onClick={() => void compartilhar()} className="flex min-h-14 min-w-14 flex-col items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-white/80 hover:bg-white/10">
+          <button type="button" onClick={() => setCompartilhando(true)} className="flex min-h-14 min-w-14 flex-col items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-white/80 hover:bg-white/10">
             <Share2 className="size-6" aria-hidden="true" />
             Compartilhar
           </button>
@@ -218,6 +195,15 @@ export function PlayerCheio() {
           </details>
         )}
       </div>
+      {compartilhando && (
+        <PainelCompartilharAlvo
+          caminho={`/faixa/${atual.id}?de=radio`}
+          texto={`Tocando agora na radioOn: ${atual.title} — ${atual.artistName}`}
+          cartaoUrl={`/api/tracks/${atual.id}/og`}
+          arquivo={`radioon-${atual.id}.png`}
+          onFechar={() => setCompartilhando(false)}
+        />
+      )}
       <PainelFila aberto={filaAberta} aoFechar={() => setFilaAberta(false)} />
     </dialog>
   );
