@@ -9,6 +9,7 @@ import type { FaixaListada } from "@/lib/radio/rules";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
+import { SOBRE_VAZIO, sobreDaLinha, type Sobre } from "@/lib/perfil/sobre";
 import { fotoSegura, storiesDeBio, type PerfilBio } from "./bio";
 import type { Story } from "./rules";
 
@@ -130,4 +131,22 @@ export async function bioDePerfil(id: string): Promise<string | null> {
   if (id in PERFIS_DEMO) return PERFIS_DEMO[id].bio;
   const [l] = await lerPerfis([id]).catch(() => []);
   return l && !l.deleted_at ? (l.bio?.trim() || null) : null;
+}
+
+/** Sobre do artista (#274). Consulta própria: se a migration ainda não foi aplicada, devolve vazio sem quebrar o perfil. */
+export async function sobreDePerfil(id: string): Promise<Sobre> {
+  const colunas = "sobre,cidade,pais,link_instagram,link_youtube,link_spotify,link_site";
+  try {
+    const { data, error } = await createAdminClient().from("profiles").select(colunas).eq("id", id).maybeSingle();
+    if (!error) return sobreDaLinha(data as Record<string, unknown> | null);
+  } catch {
+    /* sem service_role */
+  }
+  try {
+    const { data, error } = await (await createClient()).from("profiles").select(colunas).eq("id", id).maybeSingle();
+    if (!error) return sobreDaLinha(data as Record<string, unknown> | null);
+  } catch {
+    /* sem banco */
+  }
+  return SOBRE_VAZIO;
 }

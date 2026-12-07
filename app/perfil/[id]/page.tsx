@@ -18,7 +18,8 @@ import { curadoresAtivos, curadorOficial, IDS_OFICIAIS, selecoesDoCurador } from
 import { PLATAFORMA_ID, selecaoRadioOn, type Selecao } from "@/lib/radio/home";
 import { metaCompartilhavel } from "@/lib/compartilhar/meta";
 import { carregarRadio } from "@/lib/radio/queries";
-import { bioDePerfil, fotosDePerfis } from "@/lib/stories/bio-queries";
+import { SobreArtista } from "@/components/sobre-artista";
+import { bioDePerfil, fotosDePerfis, sobreDePerfil } from "@/lib/stories/bio-queries";
 import { LinhaStories } from "@/components/faixa-stories";
 import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
 import { carregarStories } from "@/lib/stories/queries";
@@ -154,7 +155,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
       </div>
     );
   }
-  const [fotos, bio, pedida] = await Promise.all([fotosDePerfis([id]).catch(() => new Map<string, string>()), faixas.length > 0 ? bioDePerfil(id).catch(() => null) : null, searchParams.then((q) => q.aba)]);
+  const [fotos, bio, sobre, pedida] = await Promise.all([fotosDePerfis([id]).catch(() => new Map<string, string>()), faixas.length > 0 ? bioDePerfil(id).catch(() => null) : null, faixas.length > 0 ? sobreDePerfil(id) : null, searchParams.then((q) => q.aba)]);
   const foto = fotos.get(id) ?? null;
   // Mesmo seletor do próprio perfil, só com o lado público (estatísticas seguem privadas). Perfil oficial: lista direta.
   const abas = id === PLATAFORMA_ID ? [] : abasPublicas({ gostos: lado.gostos.length, faixas: faixas.length, playlists: playlists.length });
@@ -174,16 +175,25 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
           <h2 className="text-lg font-bold">Faixas</h2>
           <ListaFaixas rotulo="Faixas do artista" faixas={faixas} />
         </section>
+        {sobre && <SobreArtista sobre={sobre} />}
       </>
     ),
     playlister: <PlaylistsDaSemana titulo="Playlists" lista={playlists} />,
   };
   const inicial = abaInicialPublica(abas, pedida);
+  const comHero = !!foto && faixas.length > 0 && id !== PLATAFORMA_ID;
   return (
     <>
       <RegistrarVisita tipo="perfil" id={id} titulo={nome} sub={id === PLATAFORMA_ID ? "Perfil oficial" : "Perfil"} />
+      {comHero && (
+        <div data-testid="topo-foto" className="relative -mx-6 -mt-10 aspect-[4/3] max-h-[60vh] w-[calc(100%+3rem)] overflow-hidden bg-[var(--ds-surface-2)] sm:mx-0 sm:mt-0 sm:w-full sm:rounded-2xl">
+          <img src={foto} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          <h1 translate="no" className="absolute inset-x-4 bottom-4 text-balance text-3xl font-bold text-white drop-shadow">{nome}</h1>
+        </div>
+      )}
       <div className="flex items-center gap-4">
-        {foto ? (
+        {comHero ? null : foto ? (
           <img src={foto} alt="" width={64} height={64} referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-full bg-[var(--ds-surface-2)] object-cover" />
         ) : (
           <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-2xl font-bold text-sobre-destaque">
@@ -191,7 +201,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
           </span>
         )}
         <div className="min-w-0">
-          <h1 translate="no" className="truncate text-2xl font-semibold">{nome}</h1>
+          {!comHero && <h1 translate="no" className="truncate text-2xl font-semibold">{nome}</h1>}
           {id === PLATAFORMA_ID && <p className="text-sm font-semibold text-brand">Perfil oficial</p>}
           {id !== PLATAFORMA_ID && (faixas.length > 0 || playlists.length > 0) && (
             <ul aria-label="Selos" className="my-1 flex flex-wrap gap-1.5">

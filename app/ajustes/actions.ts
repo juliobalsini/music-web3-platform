@@ -9,6 +9,7 @@ import { chaveFotoValida, fotoDaConta, urlFotoPerfil } from "@/lib/perfil/foto";
 import { confirmouExclusao, parseEmail, parseNome, sanear, type Preferencias } from "@/lib/preferencias/rules";
 import { catalogoMudou } from "@/lib/radio/cache-catalogo";
 import { getSessionRole } from "@/lib/session";
+import { parseSobreForm } from "@/lib/perfil/sobre";
 import { fotoSegura, parseBio } from "@/lib/stories/bio";
 import { isStorageConfigured, objetoExiste } from "@/lib/storage/client";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -62,6 +63,9 @@ export async function salvarPerfilArtista(_: Resultado | null, form: FormData): 
   if (s.role !== "artist") return { ok: false, erro: "Só perfis de artista têm story de bio." };
   const bio = parseBio(form.get("bio"));
   if (bio === undefined) return { ok: false, erro: "Use até 140 caracteres na frase." };
+  const sobre = parseSobreForm(form);
+  if (!sobre.ok) return { ok: false, erro: sobre.erro };
+  const v = sobre.valor;
   let foto: string | null = null;
   if (form.get("foto") === "1") {
     const { data } = await s.supabase.auth.getUser();
@@ -73,7 +77,17 @@ export async function salvarPerfilArtista(_: Resultado | null, form: FormData): 
     if (!foto) return { ok: false, erro: "Escolha uma foto em Conta para usar no perfil." };
   }
   try {
-    const { error } = await createAdminClient().from("profiles").update({ bio, avatar_url: foto }).eq("id", s.userId);
+    const { error } = await createAdminClient().from("profiles").update({
+      bio,
+      avatar_url: foto,
+      sobre: v.sobre,
+      cidade: v.cidade,
+      pais: v.pais,
+      link_instagram: v.links.instagram ?? null,
+      link_youtube: v.links.youtube ?? null,
+      link_spotify: v.links.spotify ?? null,
+      link_site: v.links.site ?? null,
+    }).eq("id", s.userId);
     if (error) return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
   } catch {
     return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
