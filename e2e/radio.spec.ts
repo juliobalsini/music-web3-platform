@@ -641,3 +641,14 @@ test("compartilhar: botão na faixa abre o painel com redes e link (#308)", asyn
   await painel.getByRole("button", { name: "Fechar painel" }).click();
   await expect(painel).toHaveCount(0);
 });
+
+test("compartilhar: botão no perfil abre o painel com o link do perfil (#308)", async ({ page }) => {
+  const perfil = "00000000-0000-4000-8000-000000000201";
+  await page.goto(`/perfil/${perfil}`);
+  await page.getByRole("button", { name: "Compartilhar perfil" }).click();
+  const painel = page.getByRole("region", { name: "Compartilhar" });
+  await expect(painel).toBeVisible();
+  await expect(painel.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", new RegExp(`perfil%2F${perfil}`));
+  await page.keyboard.press("Escape");
+  await expect(painel).toHaveCount(0);
+});

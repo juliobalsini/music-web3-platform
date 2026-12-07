@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { BotaoCompartilhar } from "@/components/botao-compartilhar";
 import { BotaoSeguir } from "@/components/botao-seguir";
 import { ChipStatus } from "@/components/ds";
 import { ListaFaixas } from "@/components/lista-faixas";
@@ -222,7 +223,10 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
           )}
         </div>
       </div>
-      {seguir.mostrar && <BotaoSeguir id={id} seguindo={seguir.seguindo} />}
+      <div className="flex items-center gap-2">
+        {seguir.mostrar && <BotaoSeguir id={id} seguindo={seguir.seguindo} />}
+        <BotaoCompartilhar caminho={`/perfil/${id}`} texto={`${nome} na radioOn`} rotulo="Compartilhar perfil" />
+      </div>
       {inicial ? (
         <AbasPerfil abas={abas} inicial={inicial} pedida paineis={paineis} />
       ) : (
