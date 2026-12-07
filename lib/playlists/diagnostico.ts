@@ -26,9 +26,9 @@ export async function diagnosticarPlaylist(id: string): Promise<PassoDiagnostico
       passos.push([rotulo, `exceção ${e instanceof Error ? e.name : "?"}`]);
     }
   };
-  await passo("select com tema_semana", () => supabase.from("playlists").select("id,title,description,cover_path,tema_semana,curator_id,is_public,profiles(display_name)").eq("id", id).maybeSingle());
-  await passo("select sem tema_semana", () => supabase.from("playlists").select("id,title,description,cover_path,curator_id,is_public,profiles(display_name)").eq("id", id).maybeSingle());
-  await passo("select mínimo", () => supabase.from("playlists").select("id,title,curator_id,is_public,profiles(display_name)").eq("id", id).maybeSingle());
+  await passo("select com tema_semana", () => supabase.from("playlists").select("id,title,description,cover_path,tema_semana,curator_id,is_public,profiles!curator_id(display_name)").eq("id", id).maybeSingle());
+  await passo("select sem tema_semana", () => supabase.from("playlists").select("id,title,description,cover_path,curator_id,is_public,profiles!curator_id(display_name)").eq("id", id).maybeSingle());
+  await passo("select mínimo", () => supabase.from("playlists").select("id,title,curator_id,is_public,profiles!curator_id(display_name)").eq("id", id).maybeSingle());
   await passo("select sem o autor (profiles)", () => supabase.from("playlists").select("id,curator_id,is_public").eq("id", id).maybeSingle());
   await passo("playlist_tracks (com hidden/featured)", () => supabase.from("playlist_tracks").select("position,note,hidden,featured,tracks(id,title,status)").eq("playlist_id", id).order("position"));
   await passo("playlist_tracks (leitura antiga)", () => supabase.from("playlist_tracks").select("position,note,tracks(id,title,status)").eq("playlist_id", id).order("position"));
