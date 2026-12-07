@@ -16,6 +16,8 @@ import { carregarRadio, reacoesDoUsuario } from "@/lib/radio/queries";
 import { lerClima, lerGenero, rotuloClima, rotuloGenero } from "@/lib/radio/generos";
 import { seguidosDe, seguidosDemo } from "@/lib/seguir/queries";
 import { getSessaoAny } from "@/lib/session";
+import { storiesDePlaylist } from "@/lib/stories/playlist";
+import { MIN_FAIXAS_PUBLICAR } from "@/lib/playlists/rules";
 import { carregarBios } from "@/lib/stories/bio-queries";
 import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
 import { carregarStories } from "@/lib/stories/queries";
@@ -61,7 +63,7 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
   const agora = new Date().getTime();
   // Tudo em paralelo: cada consulta ao Supabase é uma ida e volta (e, com a rede falhando, ~7 s de retentativas).
   const pessoas = quemFaz(radio.faixas, radio.todasPlaylists);
-  const [todos, bios, seguidos, reacoes, fotos] = await Promise.all([
+  const [todos, biosArtistas, seguidos, reacoes, fotos] = await Promise.all([
     carregarStories().catch(() => []),
     carregarBios(radio.faixas),
     meusSeguidos(),
@@ -69,6 +71,7 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
     fotosDePerfis(pessoas.map((p) => p.id)).catch(() => new Map<string, string>()),
   ]);
   const stories = storiesAtivos(todos, agora);
+  const bios = [...biosArtistas, ...storiesDePlaylist(radio.todasPlaylists, agora, MIN_FAIXAS_PUBLICAR)];
   const faixasDosStories = mapaFaixas(radio.faixas, [...stories, ...bios]);
   const curtidas = reacoes.like;
   const paraVoce = recomendar(radio.faixas, curtidas);

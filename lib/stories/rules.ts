@@ -27,6 +27,8 @@ export type Story = {
    * menu. Sem `ref` (demo, prévia sem banco), o story de bio fica sem essas interações.
    */
   bio?: { foto: string; genero: string | null; ref?: string };
+  /** Story automático "Nova playlist" (#338): usa o visual do bio (capa no lugar da foto), sem interações no servidor. */
+  playlist?: { id: string; titulo: string; faixas: number };
 };
 
 export const ativo = (createdAt: string, agora: number) => agora - Date.parse(createdAt) < ATIVO_MS;

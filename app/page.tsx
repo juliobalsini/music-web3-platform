@@ -7,6 +7,8 @@ import { PLATAFORMA_ID, selecaoRadioOn } from "@/lib/radio/home";
 import { carregarRadio, continuarOuvindo } from "@/lib/radio/queries";
 import { getSessaoAny } from "@/lib/session";
 import { seguidosDe, seguidosDemo } from "@/lib/seguir/queries";
+import { storiesDePlaylist } from "@/lib/stories/playlist";
+import { MIN_FAIXAS_PUBLICAR } from "@/lib/playlists/rules";
 import { carregarBios } from "@/lib/stories/bio-queries";
 import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
 import { carregarStories } from "@/lib/stories/queries";
@@ -17,7 +19,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
   const [radio, todosStories] = await Promise.all([carregarRadio(), carregarStories().catch(() => [])]);
   const agora = new Date().getTime();
   const stories = storiesAtivos(todosStories, agora);
-  const bios = await carregarBios(radio.faixas);
+  const bios = [...(await carregarBios(radio.faixas)), ...storiesDePlaylist(radio.todasPlaylists, agora, MIN_FAIXAS_PUBLICAR)];
   const faixasDosStories = mapaFaixas(radio.faixas, [...stories, ...bios]);
 
   // "Continue ouvindo" só existe para quem tem histórico (conta ou visitante com sessão).
