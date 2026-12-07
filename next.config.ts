@@ -15,9 +15,10 @@ const nextConfig: NextConfig = {
       { source: "/metricas", destination: "/minha-radio", permanent: true },
       { source: "/pontos", destination: "/minha-radio", permanent: true },
       // Cartões de compartilhamento: sem geração de imagem no Worker (limite de tamanho); imagem estática da marca.
-      { source: "/api/tracks/:id/og", destination: "/og.png", permanent: false },
-      { source: "/api/playlists/:id/cartao", destination: "/og.png", permanent: false },
-      { source: "/api/stories/:id/cartao", destination: "/og.png", permanent: false },
+      { source: "/api/tracks/:id/og", destination: "/og.jpg", permanent: false },
+      { source: "/og.png", destination: "/og.jpg", permanent: false },
+      { source: "/api/playlists/:id/cartao", destination: "/og.jpg", permanent: false },
+      { source: "/api/stories/:id/cartao", destination: "/og.jpg", permanent: false },
     ];
   },
   // Headers de segurança (auditoria semanal: scripts/auditoria-seguranca.mjs). CSP completa fica como proposta

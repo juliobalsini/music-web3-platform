@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-/** Imagem estática da marca (1200x630) usada nas prévias até existir a og:image pré-gerada (#308 item 3). */
-export const IMAGEM_OG = { url: "/og.png", width: 1200, height: 630 } as const;
+/** Imagem estática da marca (1200x630) usada nas prévias até existir a og:image por conteúdo (#341, cartão player em lib/compartilhar/cartao.ts). */
+export const IMAGEM_OG = { url: "/og.jpg", width: 1200, height: 630 } as const;
 
 /** Meta tags de compartilhamento (og + twitter summary_large_image) para playlist, álbum e perfil. */
 export function metaCompartilhavel(opts: { titulo: string; caminho: string; descricao?: string; tipo?: "website" | "music.song" | "music.album" | "profile" }): Metadata {
