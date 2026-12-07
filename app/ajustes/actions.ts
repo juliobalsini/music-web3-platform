@@ -9,6 +9,7 @@ import { chaveFotoValida, fotoDaConta, urlFotoPerfil } from "@/lib/perfil/foto";
 import { confirmouExclusao, parseEmail, parseNome, sanear, type Preferencias } from "@/lib/preferencias/rules";
 import { catalogoMudou } from "@/lib/radio/cache-catalogo";
 import { getSessionRole } from "@/lib/session";
+import { parseIdentidadeForm } from "@/lib/perfil/identidade";
 import { parseSobreForm } from "@/lib/perfil/sobre";
 import { fotoSegura, parseBio } from "@/lib/stories/bio";
 import { isStorageConfigured, objetoExiste } from "@/lib/storage/client";
@@ -66,6 +67,8 @@ export async function salvarPerfilArtista(_: Resultado | null, form: FormData): 
   const sobre = parseSobreForm(form);
   if (!sobre.ok) return { ok: false, erro: sobre.erro };
   const v = sobre.valor;
+  const ident = parseIdentidadeForm(form);
+  if (!ident.ok) return { ok: false, erro: ident.erro };
   let foto: string | null = null;
   if (form.get("foto") === "1") {
     const { data } = await s.supabase.auth.getUser();
@@ -92,8 +95,23 @@ export async function salvarPerfilArtista(_: Resultado | null, form: FormData): 
   } catch {
     return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
   }
+  // Identidade (#323) em update próprio: sem a migration aplicada, o resto do perfil segue salvo.
+  let identidadeSalva = true;
+  try {
+    const admin = createAdminClient();
+    let faixa = ident.valor.oucaPrimeiro;
+    if (faixa) {
+      const { data } = await admin.from("tracks").select("id").eq("id", faixa).eq("artist_id", s.userId).eq("status", "published").maybeSingle();
+      if (!data) faixa = null;
+    }
+    const { error } = await admin.from("profiles").update({ moods: ident.valor.moods, soa_como: ident.valor.soaComo, ouca_primeiro: faixa }).eq("id", s.userId);
+    identidadeSalva = !error;
+  } catch {
+    identidadeSalva = false;
+  }
   catalogoMudou();
   revalidatePath("/", "layout");
+  if (!identidadeSalva) return { ok: true, aviso: "Perfil salvo. Moods, Soa como e Ouça primeiro ainda não puderam ser salvos; tente mais tarde." };
   return { ok: true, aviso: foto ? "Perfil salvo. Seu story de bio já está no ar." : "Perfil salvo. Com uma foto, seu story de bio entra no ar." };
 }
 

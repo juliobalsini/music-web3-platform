@@ -438,6 +438,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
         fotoNoPerfil={!!dados.perfilArtista?.avatar_url}
         comConta={dados.comConta}
         sobre={dados.sobre}
+        identidade={dados.identidade}
+        faixas={painel.faixas.map((f) => ({ id: f.faixa.id, title: f.faixa.title }))}
       />
     </>
   ) : role === "artist" && painel === null ? (
