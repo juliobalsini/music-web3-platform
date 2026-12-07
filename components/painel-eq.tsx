@@ -192,7 +192,7 @@ export function PainelEq() {
 
         <fieldset className="min-w-0">
           <legend className="sr-only">Predefinições</legend>
-          <div className="relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+          <div className="trilho relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
             {PREDEFINICOES.map((p) => (
               <label key={p} className="relative shrink-0 cursor-pointer">
                 <input type="radio" name="eq-predef" className="peer sr-only" checked={prefs.eq === p} onChange={() => escolher(p)} data-testid={`eq-${p}`} />

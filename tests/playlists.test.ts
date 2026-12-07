@@ -37,7 +37,7 @@ describe("trocarPosicao", () => {
   });
 });
 
-import { MIN_FAIXAS_PUBLICAR, parseCreateKey, parseDescricao, podePublicar, reordenar, tituloPadrao } from "../lib/playlists/rules.ts";
+import { MIN_FAIXAS_PUBLICAR, parseCreateKey, parseDescricao, podePublicar, rascunhoLimpavel, rascunhoVazio, reordenar, tituloPadrao } from "../lib/playlists/rules.ts";
 
 describe("playlists v2 (regras)", () => {
   it("publica só com 5 faixas ou mais", () => {
@@ -103,5 +103,23 @@ describe("presença do artista em playlists", () => {
     assert.equal(rotuloEmPlaylists(0), undefined);
     assert.equal(rotuloEmPlaylists(1), "Em 1 playlist");
     assert.equal(rotuloEmPlaylists(5), "Em 5 playlists");
+  });
+});
+
+describe("rascunhos vazios (#320)", () => {
+  const base = { is_public: false, title: "Minha playlist 3", description: null, cover_path: null, faixas: 0 };
+  const dia = 24 * 3600_000;
+  const agora = Date.parse("2026-12-07T12:00:00Z");
+  it("reconhece rascunho vazio e rejeita os que têm conteúdo", () => {
+    assert.equal(rascunhoVazio(base), true);
+    assert.equal(rascunhoVazio({ ...base, faixas: 1 }), false);
+    assert.equal(rascunhoVazio({ ...base, is_public: true }), false);
+    assert.equal(rascunhoVazio({ ...base, title: "Treino" }), false);
+    assert.equal(rascunhoVazio({ ...base, description: "algo" }), false);
+    assert.equal(rascunhoVazio({ ...base, cover_path: "c.jpg" }), false);
+  });
+  it("só limpa depois de 24 h", () => {
+    assert.equal(rascunhoLimpavel(base, new Date(agora - dia + 1000).toISOString(), agora), false);
+    assert.equal(rascunhoLimpavel(base, new Date(agora - dia - 1000).toISOString(), agora), true);
   });
 });

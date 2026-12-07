@@ -115,7 +115,7 @@ export function PainelCompartilharAlvo({ caminho, texto, resumo, cartaoUrl, arqu
   const item = "flex w-16 shrink-0 flex-col items-center gap-1 text-xs";
   return (
     <Folha titulo="Compartilhar" onFechar={onFechar}>
-      <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <ul className="trilho -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         <li className={item}><a href={redes.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className={iconeRede}><IconeRede rede="whatsapp" /></a>WhatsApp</li>
         {cartaoUrl && <li className={item}><button type="button" onClick={() => void instagram()} aria-label="Instagram" className={iconeRede}><IconeRede rede="instagram" /></button>Instagram</li>}
         <li className={item}><a href={redes.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={iconeRede}><IconeRede rede="facebook" /></a>Facebook</li>
