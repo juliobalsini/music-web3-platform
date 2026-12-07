@@ -1,4 +1,5 @@
 import { BadgeCheck, CalendarHeart } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -12,12 +13,26 @@ import { ListaFaixas } from "@/components/lista-faixas";
 import { Tela } from "@/components/ui";
 import { obterPlaylist } from "@/lib/playlists/queries";
 import { isUuid } from "@/lib/playlists/rules";
+import { metaCompartilhavel } from "@/lib/compartilhar/meta";
 import { curadorDaSelecao } from "@/lib/radio/curadores";
 import { temaAtual, temaDa } from "@/lib/playlists/tema";
 import { ehSelecao, selecaoRadioOn } from "@/lib/radio/home";
 import { getSessionRole } from "@/lib/session";
 import { carregarRadio } from "@/lib/radio/queries";
 import type { FaixaListada } from "@/lib/radio/rules";
+
+export async function generateMetadata({ params }: Pick<PageProps<"/playlist/[id]">, "params">): Promise<Metadata> {
+  const { id } = await params;
+  const base: Metadata = { title: "Playlist · radioOn" };
+  if (ehSelecao(id)) {
+    const sel = selecaoRadioOn((await carregarRadio()).faixas, new Date().getTime()).find((s) => s.id === id);
+    return sel ? metaCompartilhavel({ titulo: sel.title, caminho: `/playlist/${id}` }) : base;
+  }
+  if (!isUuid(id)) return base;
+  const p = await obterPlaylist(id);
+  if (!p || !p.isPublic) return base;
+  return metaCompartilhavel({ titulo: `${p.title} · ${p.curator}`, caminho: `/playlist/${id}`, descricao: p.description ?? undefined });
+}
 
 /** Playlist automática da Seleção radioOn (virtual; assina o curador oficial do gênero ou o perfil radioOn; recalculada a cada leitura). */
 async function SelecaoPagina({ id }: { id: string }) {

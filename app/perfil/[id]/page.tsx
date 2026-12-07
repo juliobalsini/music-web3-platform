@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- foto de perfil (Google ou rota própria), sem otimizador (cota). */
 import { BadgeCheck, ListMusic, Lock } from "lucide-react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -15,6 +16,7 @@ import Link from "next/link";
 
 import { curadoresAtivos, curadorOficial, IDS_OFICIAIS, selecoesDoCurador } from "@/lib/radio/curadores";
 import { PLATAFORMA_ID, selecaoRadioOn, type Selecao } from "@/lib/radio/home";
+import { metaCompartilhavel } from "@/lib/compartilhar/meta";
 import { carregarRadio } from "@/lib/radio/queries";
 import { bioDePerfil, fotosDePerfis } from "@/lib/stories/bio-queries";
 import { LinhaStories } from "@/components/faixa-stories";
@@ -37,7 +39,15 @@ async function seguindoPerfil(id: string): Promise<{ mostrar: boolean; seguindo:
   return { mostrar: true, seguindo: !!data, eu };
 }
 
-export const metadata = { title: "Perfil · radioOn" };
+export async function generateMetadata({ params }: Pick<PageProps<"/perfil/[id]">, "params">): Promise<Metadata> {
+  const { id } = await params;
+  const base: Metadata = { title: "Perfil · radioOn" };
+  if (!isUuid(id)) return base;
+  const oficial = curadorOficial(id);
+  const radio = oficial ? null : await carregarRadio();
+  const nome = oficial?.nome ?? radio?.faixas.find((f) => f.artistId === id)?.artistName ?? radio?.todasPlaylists.find((p) => p.curatorId === id)?.curator;
+  return nome ? metaCompartilhavel({ titulo: nome, caminho: `/perfil/${id}`, tipo: "profile" }) : base;
+}
 
 /** Lista das playlists da Seleção radioOn (virtuais, recalculadas a cada leitura). */
 function ListaSelecao({ lista, titulo }: { lista: Selecao[]; titulo: string }) {

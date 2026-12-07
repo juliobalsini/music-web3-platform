@@ -10,9 +10,17 @@ import { ListaFaixas } from "@/components/lista-faixas";
 import { MenuDono } from "@/components/menu-dono";
 import { Tela } from "@/components/ui";
 import { isUuid } from "@/lib/playlists/rules";
+import { metaCompartilhavel } from "@/lib/compartilhar/meta";
 import { carregarRadio } from "@/lib/radio/queries";
 
-export const metadata: Metadata = { title: "Álbum · radioOn" };
+export async function generateMetadata({ params }: Pick<PageProps<"/album/[id]">, "params">): Promise<Metadata> {
+  const { id } = await params;
+  const base: Metadata = { title: "Álbum · radioOn" };
+  if (!isUuid(id)) return base;
+  const album = (await carregarRadio()).albuns.find((a) => a.id === id);
+  if (!album) return base;
+  return metaCompartilhavel({ titulo: `${album.title} · ${album.artistName}`, caminho: `/album/${id}`, tipo: "music.album" });
+}
 
 async function Conteudo({ params }: Pick<PageProps<"/album/[id]">, "params">) {
   const { id } = await params;
