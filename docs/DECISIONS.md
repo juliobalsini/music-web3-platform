@@ -148,3 +148,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 142. Login Google no Android (#264): botão GIS sem FedCM (`use_fedcm_for_button` removido) → modo popup "Escolher uma conta" do Google; One Tap segue FedCM. Chrome conectado: popup lista a conta; sem conta no Chrome: popup (sem tela "adicionar conta"); várias contas: seletor do Google; navegador interno: "Copiar link". "Colar código" removido (autopreenchimento + "Entrar agora").
 143. Cloudflare (#287): `cacheComponents` desligado (OpenNext travava toda página); catálogo da Home com `unstable_cache` (60 s, tag `catalogo`)
 144. Playlist 404/erro (#326): causa = PGRST201 (embed `profiles` ambíguo por `playlist_saves`); todo embed de profiles leva dica (`profiles!curator_id(...)`), garantido por teste.
+145. Next 16.5.0 derruba o Worker (OpenNext; #316 → revert #330): `tests/versao-next.test.ts` bloqueia a versão; bump do Next só com deploy validado.
