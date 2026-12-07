@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { DiagnosticoCliente, Lista } from "@/components/diagnostico-cliente";
 import { Tela } from "@/components/ui";
 import { temCookieDeSessao } from "@/lib/auth/renovar";
+import { diagnosticarPlaylist } from "@/lib/playlists/diagnostico";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Diagnóstico · radioOn", robots: { index: false } };
@@ -48,13 +49,24 @@ async function Servidor() {
   );
 }
 
-export default function DiagnosticoPage() {
+async function Playlist({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const id = typeof sp.playlist === "string" ? sp.playlist : null;
+  if (!id) return null;
+  const passos = await diagnosticarPlaylist(id).catch(() => null);
+  return <Lista titulo="Playlist (só para o dono logado)" linhas={passos ?? [["acesso", "entre na sua conta e use um id válido"]]} />;
+}
+
+export default function DiagnosticoPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
     <Tela>
       <h1 className="text-2xl font-semibold text-balance">Diagnóstico</h1>
       <p className="text-sm text-[var(--ds-texto-2)] text-pretty">Sem e-mail, token ou identificador. Pode mandar o print.</p>
       <Suspense>
         <Servidor />
+      </Suspense>
+      <Suspense>
+        <Playlist searchParams={searchParams} />
       </Suspense>
       <DiagnosticoCliente />
     </Tela>

@@ -11,7 +11,7 @@ import { EditorPlaylist } from "@/components/editor-playlist";
 import { RegistrarVisita } from "@/components/registrar-visita";
 import { ListaFaixas } from "@/components/lista-faixas";
 import { Tela } from "@/components/ui";
-import { obterPlaylist } from "@/lib/playlists/queries";
+import { lerPlaylist, obterPlaylist } from "@/lib/playlists/queries";
 import { renovarSessaoOuSegue } from "@/lib/auth/renovar";
 import { isUuid } from "@/lib/playlists/rules";
 import { metaCompartilhavel } from "@/lib/compartilhar/meta";
@@ -67,7 +67,18 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
   if (ehSelecao(id)) return <SelecaoPagina id={id} />;
   if (!isUuid(id)) notFound();
   const sp = await searchParams;
-  const playlist = await obterPlaylist(id);
+  const lida = await lerPlaylist(id);
+  if (lida.tipo === "erro") {
+    // Erro de leitura nunca vira 404: mostra o código curto para o print (#326).
+    return (
+      <div role="alert" data-testid="playlist-erro" className="flex flex-col gap-2">
+        <h1 className="text-xl font-semibold text-balance">Não foi possível abrir esta playlist</h1>
+        <p className="text-tinta/70 text-pretty">Tente de novo em instantes. Se continuar, mande um print desta tela.</p>
+        <p className="font-mono text-sm text-tinta/70">Código: {lida.codigo} · {lida.passo}</p>
+      </div>
+    );
+  }
+  const playlist = lida.tipo === "ok" ? lida.playlist : null;
   if (!playlist) {
     // Sessão expirada vira "anônimo" e a RLS esconde o rascunho: renova pela rota que grava cookie antes de desistir.
     await renovarSessaoOuSegue(`/playlist/${id}`, sp.r === "1");

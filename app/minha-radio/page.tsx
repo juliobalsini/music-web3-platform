@@ -159,11 +159,12 @@ function PainelDoPlaylister({ publicadas, rascunhos }: { publicadas: PlaylistDoP
       <h2 className="text-lg font-bold">Rascunhos</h2>
       <ul className="flex flex-col gap-2">
         {rascunhos.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className="flex flex-col gap-1">
             <Link href={`/playlist/${p.id}`} className={`${linha} min-h-12`}>
               <span className="min-w-0 truncate font-medium">{p.title}</span>
               <span className="shrink-0 text-sm text-[var(--ds-texto-2)] tabular-nums">{contagem(p.faixas, "faixa", "faixas")}</span>
             </Link>
+            <Link href={`/diagnostico?playlist=${p.id}`} className="self-end px-1 text-xs text-[var(--ds-texto-2)] underline underline-offset-2">Diagnosticar</Link>
           </li>
         ))}
       </ul>

@@ -15,7 +15,8 @@ const titulos = (page: Page) => page.getByTestId("faixa-editor").locator("span.t
 
 test("sem o cookie de teste, o rascunho de demonstração não existe", async ({ page }) => {
   await page.goto(PL);
-  await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible({ timeout: 20_000 });
+  // 404 com banco real; sem banco no CI a leitura falha e a tela mostra o erro com código (#326), nunca o editor.
+  await expect(page.getByRole("heading", { name: /Página não encontrada|Não foi possível abrir esta playlist/ })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId("editor-playlist")).toHaveCount(0);
 });
 
