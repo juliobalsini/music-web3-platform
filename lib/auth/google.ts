@@ -69,7 +69,39 @@ export function parseCredencialGoogle(token: unknown, nonce: unknown): { token: 
 }
 
 
-/** Opções do `initialize` do GIS: o botão e o prompt usam o seletor de contas nativo (FedCM), sem pedir e-mail e senha. */
+/**
+ * Opções do `initialize` do GIS (#332). Só `use_fedcm_for_prompt`: no toque, `prompt()` abre a gaveta com as contas
+ * do aparelho (Android usa as contas do sistema, mesmo com o Chrome sem login). `use_fedcm_for_button` fica de fora:
+ * no modo ativo o Google só vê contas logadas no navegador e, sem nenhuma, pede PIN e "adicionar conta".
+ */
 export function configGis(clientId: string, nonceHash: string, callback: (r: { credential?: string }) => void, extra: Record<string, unknown> = {}): Record<string, unknown> {
-  return { client_id: clientId, nonce: nonceHash, callback, use_fedcm_for_prompt: true, use_fedcm_for_button: true, ...extra };
+  return { ...extra, client_id: clientId, nonce: nonceHash, callback, use_fedcm_for_prompt: true };
+}
+
+/** Momento do `prompt()` do GIS (com FedCM, `isNotDisplayed` pode não existir). */
+export type MomentoGis = {
+  isNotDisplayed?: () => boolean;
+  isSkippedMoment?: () => boolean;
+  getSkippedReason?: () => string;
+};
+
+/** Quem fechou a gaveta foi a pessoa: não insistir com o redirecionamento. */
+const DESISTIU = new Set(["user_cancel", "tap_outside"]);
+
+/**
+ * Depois do toque: a gaveta do Google não apareceu (cooldown, sem FedCM, cookies bloqueados, falha) → login por
+ * redirecionamento (`prompt=select_account`). Se a própria pessoa fechou a gaveta, fica na tela.
+ */
+export function promptFalhou(m: MomentoGis): boolean {
+  const ler = (f?: () => unknown) => {
+    try {
+      return f?.call(m);
+    } catch {
+      return undefined;
+    }
+  };
+  if (ler(m.isNotDisplayed) === true) return true;
+  if (ler(m.isSkippedMoment) !== true) return false;
+  const motivo = ler(m.getSkippedReason);
+  return !(typeof motivo === "string" && DESISTIU.has(motivo));
 }

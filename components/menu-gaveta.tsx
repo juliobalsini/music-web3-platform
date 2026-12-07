@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google), sem otimizador (cota). */
 
-import { Cog, FileText, FolderOpen, LogIn, LogOut, Menu, ShieldCheck, Star, Upload, UserRound, Users, X } from "lucide-react";
+import { Cog, FileText, FolderOpen, LogOut, Menu, ShieldCheck, Star, Upload, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -10,7 +10,6 @@ import { createPortal } from "react-dom";
 import { entrarComGoogle, sair } from "@/app/login/actions";
 import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
 import { ItemInstalar } from "@/components/instalar-app";
-import { botao } from "@/components/ui";
 import { loginPorCodigoLigado } from "@/lib/auth/codigo";
 import { gravarPreferencias } from "@/lib/preferencias/cliente";
 import type { ResumoConta } from "@/lib/session";
@@ -131,14 +130,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
                 <input type="hidden" name="next" value={caminho} />
                 {/* Só com a gaveta aberta: o GIS é global e um botão escondido roubaria o retorno do da tela. */}
                 {aberta ? (
-                  <BotaoGoogle
-                    next={caminho}
-                    reserva={
-                      <button className={`${botao} !bg-none !bg-white !text-night-900 ring-1 ring-inset ring-[var(--ds-borda)]`}>
-                        <LogIn className="size-5" aria-hidden="true" /> Continuar com Google
-                      </button>
-                    }
-                  />
+                  <BotaoGoogle next={caminho} rotulo="Continuar com Google" />
                 ) : (
                   <div className="min-h-11" aria-hidden="true" />
                 )}

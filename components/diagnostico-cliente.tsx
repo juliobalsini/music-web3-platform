@@ -42,7 +42,7 @@ export function DiagnosticoCliente() {
       ["Script do Google (GIS) carregou", sn(gis)],
       ["Origem autorizada no Google", sn(autorizada)],
       ["FedCM disponível", sn("IdentityCredential" in window)],
-      ["Botão do Google", oficial ? "oficial" : "reserva (redirecionamento)"],
+      ["Google no toque", oficial ? "gaveta de contas (prompt)" : "redirecionamento"],
       ["E-mail lembrado no aparelho", sn(hint)],
     ]);
     });

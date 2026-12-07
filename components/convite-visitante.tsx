@@ -1,10 +1,9 @@
-import { Bookmark, Headphones, LogIn, Share2, UserPlus } from "lucide-react";
+import { Bookmark, Headphones, Share2, UserPlus } from "lucide-react";
 import Link from "next/link";
 
 import { entrarComGoogle } from "@/app/login/actions";
 import { BotaoGoogle } from "@/components/google-gis";
 import { Logo } from "@/components/logo";
-import { botao } from "@/components/ui";
 
 const beneficios = [
   { Icone: Headphones, titulo: "Ouvir e ganhar pontos", texto: "O que você ouve vira pontos na sua conta." },
@@ -37,14 +36,7 @@ export function ConviteVisitante({ compacto = false }: { compacto?: boolean }) {
       </ul>
       <form action={entrarComGoogle} className="flex w-full flex-col gap-2">
         <input type="hidden" name="next" value="/minha-radio" />
-        <BotaoGoogle
-          next="/minha-radio"
-          reserva={
-            <button className={`${botao} !bg-none !bg-white !text-night-900 ring-1 ring-inset ring-[var(--ds-borda)]`}>
-              <LogIn className="size-5" aria-hidden="true" /> Entrar com Google
-            </button>
-          }
-        />
+        <BotaoGoogle next="/minha-radio" />
         <Link href="/entrar?next=/minha-radio" className="flex min-h-11 items-center justify-center text-sm font-semibold text-brand underline underline-offset-2">
           Prefiro entrar por e-mail
         </Link>

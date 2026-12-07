@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { entrarComGoogleToken } from "@/app/login/actions";
-import { Mensagem } from "@/components/ui";
+import { entrarComGoogle, entrarComGoogleToken } from "@/app/login/actions";
+import { botao, Mensagem } from "@/components/ui";
 import { Copy } from "lucide-react";
 import {
   configGis,
@@ -15,6 +15,8 @@ import {
   hashNonce,
   loginGisLigado,
   origemGoogleAutorizada,
+  promptFalhou,
+  type MomentoGis,
 } from "@/lib/auth/google";
 
 type Gis = {
@@ -22,7 +24,7 @@ type Gis = {
     id: {
       initialize: (c: Record<string, unknown>) => void;
       renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
-      prompt: () => void;
+      prompt: (aoMomento?: (m: MomentoGis) => void) => void;
       cancel: () => void;
       disableAutoSelect: () => void;
     };
@@ -59,14 +61,6 @@ export function carregarGis(): Promise<Gis | null> {
     return g;
   });
   return carregando;
-}
-
-/** Prepara o GIS com um nonce novo; `aoEntrar` recebe o token de ID e o nonce cru. */
-async function iniciar(g: Gis, aoEntrar: (token: string, nonce: string) => void, extra: Record<string, unknown> = {}) {
-  const nonce = gerarNonce();
-  g.accounts.id.initialize(
-    configGis(googleClientId(), await hashNonce(nonce), (r) => r.credential && aoEntrar(r.credential, nonce), extra),
-  );
 }
 
 const CHAVE_JA_ENTROU = "radioon:gis-entrou";
@@ -138,93 +132,117 @@ async function concluir(token: string, nonce: string, next: string): Promise<str
   return r.erro;
 }
 
-/**
- * Botão oficial "Fazer login com o Google". Enquanto o script carrega, reserva o espaço; se não carregar
- * (bloqueado, offline, flag desligada), mostra `reserva` (o login por redirecionamento de antes).
- */
-/**
- * O GIS é global: o último `initialize` atende todos os botões renderizados. Por isso o retorno vai ao botão
- * montado mais recente (ex.: a gaveta aberta por cima da tela /entrar), e volta ao anterior quando ele sai.
- */
-const botoesAtivos: ((token: string, nonce: string) => void)[] = [];
+type Nonce = { cru: string; hash: string };
+async function novoNonce(): Promise<Nonce> {
+  const cru = gerarNonce();
+  return { cru, hash: await hashNonce(cru) };
+}
 
-export function BotaoGoogle({ next, reserva }: { next: string; reserva: ReactNode }) {
-  const caixa = useRef<HTMLDivElement>(null);
-  const [estado, setEstado] = useState<"carregando" | "pronto" | "reserva">("carregando");
+function jaEntrouAqui() {
+  try {
+    return localStorage.getItem(CHAVE_JA_ENTROU) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Botão "Entrar com Google" do design system (#332). Fica dentro de um `<form>` com o campo `next`.
+ * No toque: com o GIS carregado, `prompt()` (FedCM) abre a gaveta com as contas do aparelho; se ela não aparecer,
+ * ou sem o GIS (bloqueado, offline, flag desligada), o próprio botão envia o form: redirecionamento OAuth com
+ * `prompt=select_account`. Nada abre sozinho ao carregar a tela (#309).
+ */
+export function BotaoGoogle({ next, rotulo = "Entrar com Google" }: { next: string; rotulo?: string }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const gis = useRef<Gis | null>(null);
+  const nonce = useRef<Nonce | null>(null);
+  const redirecionar = useRef(false);
+  const esperando = useRef(false);
   const [erro, setErro] = useState<string>();
   const [entrando, setEntrando] = useState(false);
+  const [interno, setInterno] = useState(false);
 
   useEffect(() => {
     let vivo = true;
-    const receber = async (token: string, nonce: string) => {
-      setEntrando(true);
-      setErro(undefined);
-      const e = await concluir(token, nonce, next);
-      if (e) {
-        setErro(e);
-        setEntrando(false);
-      }
-    };
-    botoesAtivos.push(receber);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- userAgent só existe no navegador
+    setInterno(navegadorInterno());
     void carregarGis().then(async (g) => {
-      if (!vivo) return;
-      if (!g || !caixa.current) return setEstado("reserva");
+      if (!vivo || !g) return;
       try {
-        const jaEntrou = (() => {
-          try {
-            return localStorage.getItem(CHAVE_JA_ENTROU) === "1";
-          } catch {
-            return false;
-          }
-        })();
-        await iniciar(g, (token, nonce) => void (botoesAtivos.at(-1) ?? receber)(token, nonce), {
-          auto_select: jaEntrou,
-          button_auto_select: jaEntrou,
-        });
-        if (jaEntrou) g.accounts.id.prompt();
-        const largura = Math.min(400, Math.max(200, Math.round(caixa.current.getBoundingClientRect().width) || 320));
-        g.accounts.id.renderButton(caixa.current, {
-          type: "standard",
-          theme: "outline",
-          size: "large",
-          shape: "pill",
-          text: "signin_with",
-          logo_alignment: "center",
-          locale: "pt-BR",
-          width: largura,
-        });
-        if (vivo) setEstado("pronto");
+        nonce.current = await novoNonce();
+        if (vivo) gis.current = g;
       } catch {
-        if (vivo) setEstado("reserva");
+        /* sem crypto.subtle: fica o redirecionamento */
       }
     });
     return () => {
       vivo = false;
-      const i = botoesAtivos.indexOf(receber);
-      if (i >= 0) botoesAtivos.splice(i, 1);
     };
-  }, [next]);
+  }, []);
 
-  if (estado === "reserva") {
-    return (
-      <div className="flex flex-col gap-2">
-        {typeof navigator !== "undefined" && navegadorInterno() ? <AbrirNoNavegador /> : reserva}
-      </div>
-    );
-  }
+  /** Envia o form pelo botão, sem passar pelo GIS (o clique programático dispara o `formAction`). */
+  const usarRedirecionamento = () => {
+    esperando.current = false;
+    redirecionar.current = true;
+    ref.current?.click();
+  };
+
+  const receber = async (token: string, cru: string) => {
+    esperando.current = false;
+    setEntrando(true);
+    setErro(undefined);
+    const e = await concluir(token, cru, next);
+    if (e) {
+      setErro(e);
+      setEntrando(false);
+    }
+  };
+
+  const tocar = (ev: React.MouseEvent<HTMLButtonElement>) => {
+    if (redirecionar.current) {
+      redirecionar.current = false;
+      return; // segue o envio do form
+    }
+    const g = gis.current;
+    const n = nonce.current;
+    // Sem GIS, ou segundo toque com a gaveta sem resposta: redirecionamento (nunca fica preso).
+    if (!g || !n || esperando.current) return;
+    ev.preventDefault();
+    esperando.current = true;
+    nonce.current = null;
+    void novoNonce().then((novo) => (nonce.current = novo), () => undefined);
+    try {
+      g.accounts.id.initialize(
+        configGis(googleClientId(), n.hash, (r) => r.credential && void receber(r.credential, n.cru), { auto_select: jaEntrouAqui() }),
+      );
+      g.accounts.id.prompt((m) => {
+        if (promptFalhou(m)) usarRedirecionamento();
+        else if (m.isSkippedMoment?.()) esperando.current = false;
+      });
+    } catch {
+      usarRedirecionamento();
+    }
+  };
+
+  if (interno) return <AbrirNoNavegador />;
   return (
     <div className="flex flex-col gap-2">
-      <div
-        ref={caixa}
-        data-testid="google-oficial"
-        data-estado={estado}
-        aria-busy={estado === "carregando" || entrando}
-        className="flex min-h-11 w-full items-center justify-center [color-scheme:light]"
-      />
-      {entrando && <p role="status" className="text-center text-sm text-tinta/70">Entrando…</p>}
+      <button
+        ref={ref}
+        formAction={entrarComGoogle}
+        formNoValidate
+        onClick={tocar}
+        disabled={entrando}
+        aria-busy={entrando}
+        data-testid="google-entrar"
+        className={`${botao} !bg-none !bg-white !text-night-900 ring-1 ring-inset ring-[var(--ds-borda)] [color-scheme:light]`}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- logo estático do Google (SVG), sem otimizador */}
+        <img src="/brand/google-g.svg" alt="" width={20} height={20} className="size-5" />
+        {entrando ? "Entrando…" : rotulo}
+      </button>
+      <p role="status" className="sr-only">{entrando ? "Entrando…" : ""}</p>
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
-      {/* Se o token for recusado, o caminho antigo (redirecionamento) fica à mão. */}
-      {erro && reserva}
     </div>
   );
 }

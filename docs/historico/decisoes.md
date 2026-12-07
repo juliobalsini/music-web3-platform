@@ -952,3 +952,12 @@ foi removido. Vídeo segue pós-beta.
 144. **Embed de profiles sempre com dica (#326).** `playlist_saves` (playlist_id → playlists, user_id → profiles, PK composta) é vista pelo PostgREST como tabela de junção, criando um segundo relacionamento playlists↔profiles. O embed `profiles(display_name)` passou a falhar com PGRST201 (ambíguo) em toda leitura de playlist; antes da #327 isso virava `null` → 404 para o dono (e para playlists públicas). Correção: `profiles!curator_id(display_name)`. Regra: todo embed de `profiles` (e de qualquer tabela com junções) usa dica por coluna ou nome da FK; `tests/embed-profiles-ambiguo.test.ts` reprova embed sem dica.
 
 145. **Next 16.5.0 fora até validar no Worker (#316/#330).** O PR agrupado do Dependabot passou no gate (E2E roda `next start`, não o Worker), mas no Cloudflare (OpenNext) toda rota, inclusive `/api/health`, deu 500 em três deploys seguidos. Rollback por revert (o deploy só roda da `main`, ambiente `producao-db`). Para o gate não aceitar de novo, `tests/versao-next.test.ts` lista versões quebradas. Os demais pacotes do grupo voltam num PR próprio. Lição: bump de `next`/`@opennextjs/cloudflare` precisa de `opennextjs-cloudflare build` (e, se possível, `wrangler dev`) antes do merge.
+
+146. **Entrar com Google no toque (#332).** No Android o modo ativo (`use_fedcm_for_button`, #318) só enxerga contas logadas
+no Chrome e, sem nenhuma, pede PIN e "adicionar conta ao dispositivo". O modo passivo (`accounts.id.prompt` com
+`use_fedcm_for_prompt`) usa as contas do sistema. Decisão: o botão "Entrar com Google" passa a ser nosso (design system, logo
+oficial em `public/brand/google-g.svg`) em todos os pontos de login; no toque inicializa o GIS com nonce novo e chama
+`prompt()`. Se a gaveta não aparece (`isNotDisplayed`, ou `isSkippedMoment` fora de `user_cancel`/`tap_outside`), ou se a
+pessoa toca de novo sem resposta, o próprio botão envia o form (redirecionamento OAuth com `prompt=select_account`); quem
+fechou a gaveta fica na tela (sem loop). Nada de prompt ao carregar (#309) nem `renderButton`. `promptFalhou` em
+`lib/auth/google.ts` tem teste unitário; o E2E simula o GIS (gaveta ok → entra; não exibida → redirecionamento).
