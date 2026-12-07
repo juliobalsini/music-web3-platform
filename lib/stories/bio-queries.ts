@@ -9,6 +9,7 @@ import type { FaixaListada } from "@/lib/radio/rules";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
+import { IDENTIDADE_VAZIA, identidadeDaLinha, type Identidade } from "@/lib/perfil/identidade";
 import { SOBRE_VAZIO, sobreDaLinha, type Sobre } from "@/lib/perfil/sobre";
 import { fotoSegura, storiesDeBio, type PerfilBio } from "./bio";
 import type { Story } from "./rules";
@@ -149,4 +150,23 @@ export async function sobreDePerfil(id: string): Promise<Sobre> {
     /* sem banco */
   }
   return SOBRE_VAZIO;
+}
+
+/** Identidade do artista (#323). Consulta própria: sem a migration aplicada, devolve vazio sem quebrar o perfil. */
+export async function identidadeDePerfil(id: string): Promise<Identidade> {
+  if (id in PERFIS_DEMO) return { ...IDENTIDADE_VAZIA, moods: PERFIS_DEMO[id].moods ?? [], soaComo: PERFIS_DEMO[id].soaComo ?? [] };
+  const colunas = "moods,soa_como,ouca_primeiro";
+  try {
+    const { data, error } = await createAdminClient().from("profiles").select(colunas).eq("id", id).maybeSingle();
+    if (!error) return identidadeDaLinha(data as Record<string, unknown> | null);
+  } catch {
+    /* sem service_role */
+  }
+  try {
+    const { data, error } = await (await createClient()).from("profiles").select(colunas).eq("id", id).maybeSingle();
+    if (!error) return identidadeDaLinha(data as Record<string, unknown> | null);
+  } catch {
+    /* sem banco */
+  }
+  return IDENTIDADE_VAZIA;
 }

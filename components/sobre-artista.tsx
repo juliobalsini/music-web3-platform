@@ -5,9 +5,9 @@ import { localDe, REDES, sobreVazio, type Sobre } from "@/lib/perfil/sobre";
 const LIMITE_RESUMO = 280;
 
 /** Bloco "Sobre" do perfil público do artista (#274): bio completa (expande ao tocar), local e links das redes. */
-export function SobreArtista({ sobre }: { sobre: Sobre }) {
-  if (sobreVazio(sobre)) return null;
-  const local = localDe(sobre);
+export function SobreArtista({ sobre, localNoTopo = false }: { sobre: Sobre; /** Local já mostrado na Identidade (#323). */ localNoTopo?: boolean }) {
+  const local = localNoTopo ? "" : localDe(sobre);
+  if (sobreVazio(sobre) || (!sobre.sobre && !local && Object.keys(sobre.links).length === 0)) return null;
   const redes = REDES.filter((r) => sobre.links[r.chave]);
   const longo = (sobre.sobre?.length ?? 0) > LIMITE_RESUMO;
   return (

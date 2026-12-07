@@ -961,3 +961,13 @@ oficial em `public/brand/google-g.svg`) em todos os pontos de login; no toque in
 pessoa toca de novo sem resposta, o próprio botão envia o form (redirecionamento OAuth com `prompt=select_account`); quem
 fechou a gaveta fica na tela (sem loop). Nada de prompt ao carregar (#309) nem `renderButton`. `promptFalhou` em
 `lib/auth/google.ts` tem teste unitário; o E2E simula o GIS (gaveta ok → entra; não exibida → redirecionamento).
+
+## 147. Identidade do artista (#323) — 2026-12-07
+Migration aditiva `20261207020000_perfil_identidade`: `profiles.moods text[]` (≤5), `soa_como text[]` (≤5) e
+`ouca_primeiro uuid → tracks` (on delete set null). Escrita só pelo servidor (`salvarPerfilArtista`), num update separado
+do resto do perfil: sem a migration aplicada, bio/Sobre seguem salvos e o aviso diz que a identidade não foi salva; a
+leitura (`identidadeDePerfil`) devolve vazio. Moods: lista curada (`MOODS`) + livres, total 5, minúsculas. "Soa como":
+nome igual (sem caixa) ao de um artista da radioOn vira link do perfil. "Ouça primeiro": faixa escolhida se ainda
+publicada do próprio artista (conferido no servidor), senão a mais tocada. Ordem do painel Artista: Identidade → Ouça
+primeiro → Destaques (stories) → Populares → Lançamentos → Playlists (públicas com ≥1 faixa) → Sobre; com até 6 faixas,
+uma lista só ("Faixas") no lugar de Populares/Lançamentos.

@@ -19,8 +19,12 @@ import { curadoresAtivos, curadorOficial, IDS_OFICIAIS, selecoesDoCurador } from
 import { PLATAFORMA_ID, selecaoRadioOn, type Selecao } from "@/lib/radio/home";
 import { metaCompartilhavel } from "@/lib/compartilhar/meta";
 import { carregarRadio } from "@/lib/radio/queries";
+import { IdentidadeArtista } from "@/components/identidade-artista";
+import { OucaPrimeiro } from "@/components/ouca-primeiro";
 import { SobreArtista } from "@/components/sobre-artista";
-import { bioDePerfil, fotosDePerfis, sobreDePerfil } from "@/lib/stories/bio-queries";
+import { faixaOucaPrimeiro, generosDoArtista, IDENTIDADE_VAZIA, lancamentos, ligarReferencias, playlistsDoPerfil, populares } from "@/lib/perfil/identidade";
+import { localDe } from "@/lib/perfil/sobre";
+import { bioDePerfil, fotosDePerfis, identidadeDePerfil, sobreDePerfil } from "@/lib/stories/bio-queries";
 import { LinhaStories } from "@/components/faixa-stories";
 import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
 import { carregarStories } from "@/lib/stories/queries";
@@ -156,10 +160,24 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
       </div>
     );
   }
-  const [fotos, bio, sobre, pedida] = await Promise.all([fotosDePerfis([id]).catch(() => new Map<string, string>()), faixas.length > 0 ? bioDePerfil(id).catch(() => null) : null, faixas.length > 0 ? sobreDePerfil(id) : null, searchParams.then((q) => q.aba)]);
+  const [fotos, bio, sobre, identidade, pedida] = await Promise.all([
+    fotosDePerfis([id]).catch(() => new Map<string, string>()),
+    faixas.length > 0 ? bioDePerfil(id).catch(() => null) : null,
+    faixas.length > 0 ? sobreDePerfil(id) : null,
+    faixas.length > 0 ? identidadeDePerfil(id) : IDENTIDADE_VAZIA,
+    searchParams.then((q) => q.aba),
+  ]);
+  // Ordem do artista (#323): Identidade → Ouça primeiro → Destaques → Populares → Lançamentos → Playlists → Sobre.
+  const primeira = faixaOucaPrimeiro(faixas, identidade.oucaPrimeiro);
+  const fora = primeira?.id ?? null;
+  const muitas = faixas.length > 6;
+  const listaPopulares = muitas ? populares(faixas, fora) : faixas.filter((f) => f.id !== fora);
+  const listaLancamentos = muitas ? lancamentos(faixas, fora).filter((f) => !listaPopulares.includes(f)) : [];
+  const artistasDaRadio = [...new Map(radio.faixas.map((f) => [f.artistId, { id: f.artistId, nome: f.artistName }])).values()];
+  const playlistsVisiveis = playlistsDoPerfil(playlists);
   const foto = fotos.get(id) ?? null;
   // Mesmo seletor do próprio perfil, só com o lado público (estatísticas seguem privadas). Perfil oficial: lista direta.
-  const abas = id === PLATAFORMA_ID ? [] : abasPublicas({ gostos: lado.gostos.length, faixas: faixas.length, playlists: playlists.length });
+  const abas = id === PLATAFORMA_ID ? [] : abasPublicas({ gostos: lado.gostos.length, faixas: faixas.length, playlists: playlistsVisiveis.length });
   const paineis = {
     ouvinte: (
       <section aria-label="Gêneros preferidos" className="flex flex-col gap-2">
@@ -171,15 +189,32 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
     ),
     artista: (
       <>
-        {bio && <p data-testid="bio-publica" className="text-pretty text-[var(--ds-texto)]">{bio}</p>}
-        <section aria-label="Faixas do artista" className="flex flex-col gap-1">
-          <h2 className="text-lg font-bold">Faixas</h2>
-          <ListaFaixas rotulo="Faixas do artista" faixas={faixas} />
-        </section>
-        {sobre && <SobreArtista sobre={sobre} />}
+        <IdentidadeArtista
+          frase={bio}
+          generos={generosDoArtista(faixas)}
+          moods={identidade.moods}
+          soaComo={ligarReferencias(identidade.soaComo, artistasDaRadio, id)}
+          local={sobre ? localDe(sobre) : ""}
+        />
+        {primeira && <OucaPrimeiro faixa={primeira} fila={[primeira, ...faixas.filter((f) => f.id !== primeira.id)]} />}
+        {stories.length > 0 && faixas.length === 0 && <LinhaStories modo="autor" titulo="Destaques" bios={[]} postados={stories} seguidos={[]} faixas={mapaFaixas(radio.faixas, stories)} agora={agora} />}
+        {listaPopulares.length > 0 && (
+          <section aria-label={muitas ? "Populares" : "Faixas do artista"} className="flex flex-col gap-1">
+            <h2 className="text-lg font-bold">{muitas ? "Populares" : "Faixas"}</h2>
+            <ListaFaixas rotulo={muitas ? "Populares" : "Faixas do artista"} faixas={listaPopulares} numerar={muitas} />
+          </section>
+        )}
+        {listaLancamentos.length > 0 && (
+          <section aria-label="Lançamentos" className="flex flex-col gap-1">
+            <h2 className="text-lg font-bold">Lançamentos</h2>
+            <ListaFaixas rotulo="Lançamentos" faixas={listaLancamentos} />
+          </section>
+        )}
+        <PlaylistsDaSemana titulo="Playlists" lista={playlistsVisiveis} />
+        {sobre && <SobreArtista sobre={sobre} localNoTopo />}
       </>
     ),
-    playlister: <PlaylistsDaSemana titulo="Playlists" lista={playlists} />,
+    playlister: <PlaylistsDaSemana titulo="Playlists" lista={playlistsVisiveis} />,
   };
   const inicial = abaInicialPublica(abas, pedida);
   const comHero = !!foto && faixas.length > 0 && id !== PLATAFORMA_ID;
@@ -204,15 +239,15 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
         <div className="min-w-0">
           {!comHero && <h1 translate="no" className="truncate text-2xl font-semibold">{nome}</h1>}
           {id === PLATAFORMA_ID && <p className="text-sm font-semibold text-brand">Perfil oficial</p>}
-          {id !== PLATAFORMA_ID && (faixas.length > 0 || playlists.length > 0) && (
+          {id !== PLATAFORMA_ID && (faixas.length > 0 || playlistsVisiveis.length > 0) && (
             <ul aria-label="Selos" className="my-1 flex flex-wrap gap-1.5">
               {faixas.length > 0 && <li data-testid="selo-artista"><ChipStatus tom="destaque">Artista</ChipStatus></li>}
-              {playlists.length > 0 && <li data-testid="selo-playlister"><ChipStatus tom="destaque">Playlister</ChipStatus></li>}
+              {playlistsVisiveis.length > 0 && <li data-testid="selo-playlister"><ChipStatus tom="destaque">Playlister</ChipStatus></li>}
             </ul>
           )}
           <p data-testid="seguidores" className="text-sm text-tinta/70 tabular-nums">{seguidores.toLocaleString("pt-BR")} {seguidores === 1 ? "seguidor" : "seguidores"}</p>
           <p className="text-sm text-tinta/70">
-            {[faixas.length > 0 && `${faixas.length} ${faixas.length === 1 ? "faixa" : "faixas"}`, faixas.length > 0 && `${plays} escutas`, playlists.length > 0 && `${playlists.length} ${playlists.length === 1 ? "playlist" : "playlists"}`].filter(Boolean).join(" · ")}
+            {[faixas.length > 0 && `${faixas.length} ${faixas.length === 1 ? "faixa" : "faixas"}`, faixas.length > 0 && `${plays} escutas`, playlistsVisiveis.length > 0 && `${playlistsVisiveis.length} ${playlistsVisiveis.length === 1 ? "playlist" : "playlists"}`].filter(Boolean).join(" · ")}
           </p>
           {faixas.length > 0 && presenca.total > 0 && (
             <p data-testid="presenca-playlists" className="mt-1">
@@ -231,12 +266,11 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
         <AbasPerfil abas={abas} inicial={inicial} pedida paineis={paineis} />
       ) : (
         <>
-          {faixas.length > 0 && paineis.artista}
-          <PlaylistsDaSemana titulo="Playlists" lista={playlists} />
+          {faixas.length > 0 ? paineis.artista : <PlaylistsDaSemana titulo="Playlists" lista={playlistsVisiveis} />}
         </>
       )}
       {id === PLATAFORMA_ID && <OficialSelecao lista={selecaoRadioOn(radio.faixas, agora)} />}
-      {stories.length > 0 && <LinhaStories modo="autor" titulo="Stories" bios={[]} postados={stories} seguidos={[]} faixas={mapaFaixas(radio.faixas, stories)} agora={agora} />}
+      {stories.length > 0 && faixas.length === 0 && <LinhaStories modo="autor" titulo="Stories" bios={[]} postados={stories} seguidos={[]} faixas={mapaFaixas(radio.faixas, stories)} agora={agora} />}
     </>
   );
 }

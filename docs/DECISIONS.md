@@ -145,8 +145,9 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 139. Voltar faixa (#258): regra única `acaoAnterior` (>3 s reinicia; senão a anterior da fila; no início reinicia) nos três players e na Media Session; mini player sem botão novo, só gesto (direita = anterior, esquerda = próxima); foto do editor em `<canvas>` em vez de `<img src=blob:>` (alertas do CodeQL no #260)
 140. Editor de story, fatia 3 (#249): figurinha de música desenhada em canvas pela mesma função na tela e na imagem; capa pelo proxy com CORS (sem CORS, arte gerada); fundo "Cor da capa"; publica `trackId`/`clipStart` na API atual; botão do formulário simples saiu do editor
 141. Editor de story, fatia 4 (#249): figurinhas da marca = os 4 selos dos comentários (`FIGURINHAS`), desenhadas em canvas (contorno/cheia por toque); ao publicar abre o `PainelCompartilharAlvo` existente (cartão 9:16 de `/api/stories/[id]/cartao`); formulário simples (`?simples=1`, `story-form.tsx`) removido
-142. Login Google no Android (#264): botão GIS sem FedCM → popup "Escolher uma conta"; One Tap segue FedCM (substituída pela 146).
+142. Login Google no Android (#264): substituída pela 146.
 143. Cloudflare (#287): `cacheComponents` desligado (OpenNext travava toda página); catálogo da Home com `unstable_cache` (60 s, tag `catalogo`)
 144. Playlist 404/erro (#326): causa = PGRST201 (embed `profiles` ambíguo por `playlist_saves`); todo embed de profiles leva dica (`profiles!curator_id(...)`), garantido por teste.
 145. Next 16.5.0 derruba o Worker (OpenNext; #316 → revert #330): `tests/versao-next.test.ts` bloqueia a versão; bump do Next só com deploy validado.
 146. Google no toque (#332): botão nosso; no toque `prompt()` com FedCM (contas do aparelho); sem gaveta → OAuth `select_account`; nunca prompt automático.
+147. Identidade do artista (#323): moods, Soa como e Ouça primeiro em `profiles` (aditiva, update à parte).
