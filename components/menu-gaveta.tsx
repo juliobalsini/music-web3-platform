@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import { entrarComGoogle, sair } from "@/app/login/actions";
-import { BotaoGoogle, CampoDicaGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
+import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
 import { ItemInstalar } from "@/components/instalar-app";
 import { botao } from "@/components/ui";
 import { loginPorCodigoLigado } from "@/lib/auth/codigo";
@@ -54,13 +54,13 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
         aria-haspopup="dialog"
         aria-expanded={aberta}
         data-testid="menu-abrir"
-        className="foco-claro flex size-11 items-center justify-center rounded-full hover:bg-tinta/10"
+        className="foco-claro flex size-11 items-center justify-center self-end rounded-full hover:bg-tinta/10"
       >
         {conta.logado ? (
           conta.foto ? (
-            <img src={conta.foto} alt="" width={40} height={40} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-10 rounded-full object-cover ring-2 ring-brand" />
+            <img src={conta.foto} alt="" width={36} height={36} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-9 rounded-full object-cover ring-2 ring-brand" />
           ) : (
-            <span aria-hidden="true" data-testid="menu-avatar" className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-base font-bold text-sobre-destaque ring-2 ring-brand">
+            <span aria-hidden="true" data-testid="menu-avatar" className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-sm font-bold text-sobre-destaque ring-2 ring-brand">
               {(conta.nome ?? "?").slice(0, 1).toUpperCase()}
             </span>
           )
@@ -129,7 +129,6 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
               <p className="text-sm text-tinta/80 text-pretty">Salve seus pontos, crie playlists e envie música.</p>
               <form action={entrarComGoogle} className="flex flex-col gap-2">
                 <input type="hidden" name="next" value={caminho} />
-                <CampoDicaGoogle />
                 {/* Só com a gaveta aberta: o GIS é global e um botão escondido roubaria o retorno do da tela. */}
                 {aberta ? (
                   <BotaoGoogle

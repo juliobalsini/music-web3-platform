@@ -22,14 +22,14 @@ async function Menu() {
 /** Topo de todas as telas: só a logo à esquerda e o menu ☰ à direita (a gaveta traz conta e links legais). */
 export function Cabecalho() {
   const classe = "topo-fixo sticky top-0 z-30 w-full";
-  const interno = "mx-auto flex h-14 w-full max-w-md items-center justify-between gap-4 px-4";
+  const interno = "mx-auto flex h-14 w-full max-w-md items-end justify-between pb-1.5 gap-4 px-4";
   // Os hooks de rota (pathname) exigem fronteira de Suspense; o fallback é só a logo estática.
   return (
     <Suspense
       fallback={
         <header className={classe}>
           <div className={interno}>
-            <Link href="/" aria-label="radioOn, início" className="inline-flex min-h-11 items-center">
+            <Link href="/" aria-label="radioOn, início" className="inline-flex min-h-11 items-end">
               <Logo className="h-12 w-auto translate-y-px" />
             </Link>
           </div>

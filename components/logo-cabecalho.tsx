@@ -13,7 +13,7 @@ export function LogoCabecalho() {
       href="/"
       prefetch
       aria-label="radioOn, início"
-      className="inline-flex min-h-11 items-center rounded"
+      className="inline-flex min-h-11 items-end rounded"
       onClick={(e) => {
         if (caminho === "/") {
           e.preventDefault();

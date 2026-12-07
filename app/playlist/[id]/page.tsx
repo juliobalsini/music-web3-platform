@@ -12,6 +12,7 @@ import { RegistrarVisita } from "@/components/registrar-visita";
 import { ListaFaixas } from "@/components/lista-faixas";
 import { Tela } from "@/components/ui";
 import { obterPlaylist } from "@/lib/playlists/queries";
+import { renovarSessaoOuSegue } from "@/lib/auth/renovar";
 import { isUuid } from "@/lib/playlists/rules";
 import { metaCompartilhavel } from "@/lib/compartilhar/meta";
 import { curadorDaSelecao } from "@/lib/radio/curadores";
@@ -65,9 +66,13 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
   const { id } = await params;
   if (ehSelecao(id)) return <SelecaoPagina id={id} />;
   if (!isUuid(id)) notFound();
-  const playlist = await obterPlaylist(id);
-  if (!playlist) notFound();
   const sp = await searchParams;
+  const playlist = await obterPlaylist(id);
+  if (!playlist) {
+    // Sessão expirada vira "anônimo" e a RLS esconde o rascunho: renova pela rota que grava cookie antes de desistir.
+    await renovarSessaoOuSegue(`/playlist/${id}`, sp.r === "1");
+    notFound();
+  }
   const radio = await carregarRadio();
   const porId = new Map(radio.faixas.map((f) => [f.id, f]));
 

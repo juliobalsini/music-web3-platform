@@ -93,7 +93,7 @@ jobs:
           # Rotas reais (#287): páginas principais e uma faixa/playlist/perfil tirados da Home; exige 200 ou 3xx.
           # Links e payload RSC da Home e do Explorar (o id pode vir escapado no JSON, sem href).
           { curl -s "$URL/"; curl -s "$URL/explorar"; } > "$RUNNER_TEMP/home.html" || true
-          rotas="/ /entrar /login /explorar /biblioteca"
+          rotas="/ /entrar /login /explorar /biblioteca /diagnostico"
           for tipo in faixa playlist perfil; do
             r=$(grep -oE "/$tipo/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" "$RUNNER_TEMP/home.html" | head -1)
             [ -n "$r" ] && rotas="$rotas $r" || echo "Sem link /$tipo/<id> na Home (pulado)" | tee -a "$GITHUB_STEP_SUMMARY"

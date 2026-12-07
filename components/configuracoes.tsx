@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google) ou redirecionado ao bucket, sem otimizador (cota). */
 
 import { Camera, Check, ChevronRight, Download, ImagePlus, SlidersVertical, Trash2, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
@@ -167,6 +168,12 @@ export function Configuracoes({ conta, amostra = null }: { conta: DadosConta | n
           </div>
         </Secao>
       )}
+
+      <Secao titulo="Sobre">
+        <Link href="/diagnostico" data-testid="link-diagnostico" className="foco-claro min-h-11 w-fit py-2 text-sm text-[var(--ds-texto-2)] underline underline-offset-2">
+          Diagnóstico do aparelho
+        </Link>
+      </Secao>
     </div>
   );
 }
