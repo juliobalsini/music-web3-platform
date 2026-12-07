@@ -157,3 +157,22 @@ export function codigoDoErro(e: unknown): string {
   const c = (e as { code?: unknown } | null)?.code;
   return typeof c === "string" && c ? c.slice(0, 16) : "sem-codigo";
 }
+
+/** Título criado por `tituloPadrao` ("Minha playlist N"). */
+export function tituloEhPadrao(titulo: string): boolean {
+  return /^Minha playlist \d+$/.test(titulo.trim());
+}
+
+type Rascunho = { is_public: boolean; title: string; description?: string | null; cover_path?: string | null; faixas: number };
+
+/** Rascunho vazio: privado, sem faixas, título padrão, sem descrição nem capa. Reaproveitado ao criar e limpo após 24 h. */
+export function rascunhoVazio(p: Rascunho): boolean {
+  return !p.is_public && p.faixas === 0 && tituloEhPadrao(p.title) && !p.description?.trim() && !p.cover_path;
+}
+
+export const HORAS_LIMPEZA_RASCUNHO = 24;
+
+/** Limpeza lógica: rascunho vazio criado há mais de 24 h. */
+export function rascunhoLimpavel(p: Rascunho, criadoEm: string, agora: number): boolean {
+  return rascunhoVazio(p) && agora - Date.parse(criadoEm) > HORAS_LIMPEZA_RASCUNHO * 3600_000;
+}

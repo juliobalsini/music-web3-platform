@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { isUuid, MIN_FAIXAS_PUBLICAR, parseCreateKey, parseCuradoria, parseDescricao, parseTitle, podePublicar, tituloPadrao } from "@/lib/playlists/rules";
+import { isUuid, MIN_FAIXAS_PUBLICAR, parseCreateKey, parseCuradoria, parseDescricao, parseTitle, podePublicar, rascunhoVazio, tituloPadrao } from "@/lib/playlists/rules";
 import { loginPath } from "@/lib/auth/roles";
 import { apagarEnvio } from "@/lib/envios/apagar";
 import { chaveCapaValida } from "@/lib/playlists/capa";
@@ -32,6 +32,16 @@ export async function criarRascunho(chave: string): Promise<{ ok: true; id: stri
   if (!key) return { ok: false, erro: "Chave inválida." };
   const { data: existente } = await supabase.from("playlists").select("id").eq("curator_id", userId).eq("create_key", key).maybeSingle();
   if (existente) return { ok: true, id: existente.id };
+  // Reabre o rascunho vazio que já existe em vez de criar outro (toques antigos deixavam vários soltos).
+  const { data: privadas } = await supabase
+    .from("playlists")
+    .select("id,title,description,cover_path,is_public,playlist_tracks(count)")
+    .eq("curator_id", userId)
+    .eq("is_public", false)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  const vazio = (privadas ?? []).find((p) => rascunhoVazio({ ...p, faixas: (p.playlist_tracks as unknown as { count: number }[])[0]?.count ?? 0 }));
+  if (vazio) return { ok: true, id: vazio.id };
   const { count } = await supabase.from("playlists").select("id", { count: "exact", head: true }).eq("curator_id", userId);
   const { data, error } = await supabase
     .from("playlists")

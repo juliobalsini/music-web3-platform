@@ -64,7 +64,7 @@ export function CatalogoFaixas({ faixas }: { faixas: FaixaListada[] }) {
         </button>
       </div>
 
-      <div role="group" aria-label="Ordenar" className="-mx-4 flex gap-2 overflow-x-auto px-4">
+      <div role="group" aria-label="Ordenar" className="trilho -mx-4 flex gap-2 overflow-x-auto px-4">
         {ORDENS.map((o) => (
           <button key={o.id} type="button" aria-pressed={ordem === o.id} onClick={() => setOrdem(o.id)} className={`${chip} ${ordem === o.id ? ativoCls : inativoCls}`}>
             {o.label}
@@ -72,7 +72,7 @@ export function CatalogoFaixas({ faixas }: { faixas: FaixaListada[] }) {
         ))}
       </div>
       {generos.length > 1 && (
-        <div role="group" aria-label="Gênero" className="-mx-4 flex gap-2 overflow-x-auto px-4">
+        <div role="group" aria-label="Gênero" className="trilho -mx-4 flex gap-2 overflow-x-auto px-4">
           <button type="button" aria-pressed={genero === null} onClick={() => setGenero(null)} className={`${chip} ${genero === null ? ativoCls : inativoCls}`}>Todos</button>
           {generos.map((g) => (
             <button key={g.id} type="button" aria-pressed={genero === g.id} onClick={() => setGenero(g.id)} className={`${chip} ${genero === g.id ? ativoCls : inativoCls}`}>

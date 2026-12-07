@@ -62,7 +62,7 @@ test("perfil: Ouvinte, Artista e Playlister com a última aba lembrada", async (
   await expect(ouvinte).toBeHidden();
   await foto(page, "perfil-02-artista", testInfo);
 
-  // Playlister: publicadas com salvamentos e escutas, rascunhos e o atalho Nova playlist.
+  // Playlister: publicadas com salvamentos e escutas, e o atalho Nova playlist.
   await tocar(
     () => seletor.getByRole("radio", { name: "Playlister" }).click(),
     () => expect(main.getByTestId("painel-playlister")).toBeVisible({ timeout: 500 }),
@@ -70,7 +70,7 @@ test("perfil: Ouvinte, Artista e Playlister com a última aba lembrada", async (
   const playlister = main.getByTestId("painel-playlister");
   await expect(playlister.getByRole("heading", { name: "Suas playlists" })).toBeVisible();
   await expect(playlister.getByRole("link", { name: /Porto de domingo/ })).toBeVisible();
-  await expect(playlister.getByRole("heading", { name: "Rascunhos" })).toBeVisible();
+  await expect(playlister.getByRole("heading", { name: "Rascunhos" })).toHaveCount(0); // rascunhos ficam só na Biblioteca
   await expect(playlister.getByTestId("nova-playlist")).toHaveAttribute("href", "/playlist/nova");
   await foto(page, "perfil-03-playlister", testInfo);
 

@@ -107,7 +107,7 @@ export function RadioCliente({
 
   return (
     <>
-      <nav aria-label="Filtros" className="topo-filtros sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-4 flex gap-2 overflow-x-auto px-4 py-2">
+      <nav aria-label="Filtros" className="trilho topo-filtros sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-4 flex gap-2 overflow-x-auto px-4 py-2">
         {filtros.map((f) => (
           <button
             key={f.id}

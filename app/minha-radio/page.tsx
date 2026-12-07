@@ -152,29 +152,12 @@ function Convite({ titulo, texto, href, acao, testId }: { titulo: string; texto:
 
 type PlaylistDoPlaylister = { id: string; title: string; faixas: number; salvos: number; escutas: number };
 
-/** Aba Playlister: publicadas (salvamentos e escutas das faixas), rascunhos e o atalho Nova playlist. */
-function PainelDoPlaylister({ publicadas, rascunhos }: { publicadas: PlaylistDoPlaylister[]; rascunhos: PlaylistDoPlaylister[] }) {
-  const listaRascunhos = rascunhos.length > 0 && (
-    <section aria-label="Rascunhos" className="flex flex-col gap-2">
-      <h2 className="text-lg font-bold">Rascunhos</h2>
-      <ul className="flex flex-col gap-2">
-        {rascunhos.map((p) => (
-          <li key={p.id} className="flex flex-col gap-1">
-            <Link href={`/playlist/${p.id}`} className={`${linha} min-h-12`}>
-              <span className="min-w-0 truncate font-medium">{p.title}</span>
-              <span className="shrink-0 text-sm text-[var(--ds-texto-2)] tabular-nums">{contagem(p.faixas, "faixa", "faixas")}</span>
-            </Link>
-            <Link href={`/diagnostico?playlist=${p.id}`} className="self-end px-1 text-xs text-[var(--ds-texto-2)] underline underline-offset-2">Diagnosticar</Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+/** Aba Playlister: publicadas (salvamentos e escutas das faixas) e o atalho Nova playlist. */
+function PainelDoPlaylister({ publicadas }: { publicadas: PlaylistDoPlaylister[] }) {
   if (publicadas.length === 0) {
     return (
       <>
         <Convite testId="convite-playlister" titulo="Monte sua primeira playlist" texto="Publique uma playlist e ganhe o selo de Playlister." href="/playlist/nova" acao="Nova playlist" />
-        {listaRascunhos}
       </>
     );
   }
@@ -220,7 +203,6 @@ function PainelDoPlaylister({ publicadas, rascunhos }: { publicadas: PlaylistDoP
           Salvamentos contam quem guardou a playlist. Escutas somam as escutas válidas (30 s ou mais) das faixas dela em toda a radioOn.
         </Ajuda>
       </section>
-      {listaRascunhos}
     </>
   );
 }
@@ -335,7 +317,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
             </p>
           )}
         </div>
-        {semana.escutas === 0 ? (
+        {semana.escutas === 0 && resumo.minutos === 0 && minutosDia.every((d) => d.valor === 0) ? (
           <p className="text-sm text-[var(--ds-texto-2)] text-pretty">Ouça algumas faixas e veja aqui seus gêneros, artistas e minutos da semana.</p>
         ) : (
           <>
@@ -457,7 +439,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
         paineis={{
           ouvinte,
           artista,
-          playlister: <PainelDoPlaylister publicadas={publicadas.map(resumoPl)} rascunhos={dados.playlists.filter((p) => !p.is_public || p.faixas.length === 0).map(resumoPl)} />,
+          playlister: <PainelDoPlaylister publicadas={publicadas.map(resumoPl)} />,
         }}
       />
     </>
