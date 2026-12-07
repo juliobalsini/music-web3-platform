@@ -151,3 +151,9 @@ export function rotuloEmPlaylists(n: number): string | undefined {
   if (n <= 0) return undefined;
   return n === 1 ? "Em 1 playlist" : `Em ${n} playlists`;
 }
+
+/** Código curto e sem dados pessoais de um erro do PostgREST/Postgres (PGRST…, 42703…), para tela e log (#326). */
+export function codigoDoErro(e: unknown): string {
+  const c = (e as { code?: unknown } | null)?.code;
+  return typeof c === "string" && c ? c.slice(0, 16) : "sem-codigo";
+}

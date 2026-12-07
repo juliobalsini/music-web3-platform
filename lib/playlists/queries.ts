@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { urlCapaPlaylist } from "./capa";
 import { editorDemo, playlistDemoEditor } from "./demo-editor";
-import { contarPresenca, rankPlaylists, type LinhaPresenca, type PlaylistResumo, type Presenca } from "./rules";
+import { codigoDoErro, contarPresenca, rankPlaylists, type LinhaPresenca, type PlaylistResumo, type Presenca } from "./rules";
 
 type Linha = { id: string; title: string; created_at: string; playlist_tracks: { count: number }[] };
 
@@ -40,42 +40,70 @@ export type PlaylistPagina = {
   temaSemana: string | null;
 };
 
-export async function obterPlaylist(id: string): Promise<PlaylistPagina | null> {
+export type ResultadoPlaylist =
+  | { tipo: "ok"; playlist: PlaylistPagina }
+  | { tipo: "ausente" }
+  | { tipo: "erro"; codigo: string; passo: string };
+
+type ErroLeitura = { code?: string; message?: string } | null;
+
+/**
+ * Lê a playlist separando "não existe / RLS não deixou ver" (ausente) de erro de leitura ou exceção (erro).
+ * Erro nunca vira 404: a página mostra o código curto (#326).
+ */
+export async function lerPlaylist(id: string): Promise<ResultadoPlaylist> {
+  let passo = "inicio";
   try {
-    if (await editorDemo(id)) return playlistDemoEditor();
+    if (await editorDemo(id)) return { tipo: "ok", playlist: playlistDemoEditor() };
     const supabase = await createClient();
+    passo = "getUser";
     const { data: u } = await supabase.auth.getUser();
     const uid = u.user && !u.user.is_anonymous ? u.user.id : null;
     // description vem de migration nova: sem ela cai para a leitura antiga.
-    let lido: { data: unknown; error: unknown } = await supabase
+    passo = "select-completo";
+    let lido: { data: unknown; error: ErroLeitura } = await supabase
       .from("playlists")
       .select("id,title,description,cover_path,tema_semana,curator_id,is_public,profiles(display_name)")
       .eq("id", id)
       .maybeSingle();
     if (lido.error) {
+      console.error("obterPlaylist: passo", passo, "codigo", codigoDoErro(lido.error), uid ? "logado" : "anonimo");
+      passo = "select-sem-tema";
       lido = await supabase.from("playlists").select("id,title,description,cover_path,curator_id,is_public,profiles(display_name)").eq("id", id).maybeSingle();
     }
     if (lido.error) {
+      console.error("obterPlaylist: passo", passo, "codigo", codigoDoErro(lido.error), uid ? "logado" : "anonimo");
+      passo = "select-minimo";
       lido = await supabase.from("playlists").select("id,title,curator_id,is_public,profiles(display_name)").eq("id", id).maybeSingle();
+    }
+    if (lido.error) {
+      console.error("obterPlaylist: passo", passo, "codigo", codigoDoErro(lido.error), uid ? "logado" : "anonimo");
+      return { tipo: "erro", codigo: codigoDoErro(lido.error), passo };
     }
     const p = lido.data as { id: string; title: string; description?: string | null; cover_path?: string | null; tema_semana?: string | null; curator_id: string; is_public: boolean; profiles: { display_name: string | null } | { display_name: string | null }[] | null } | null;
     if (!p) {
-      // Distingue "não existe / RLS não deixou ver" de erro de leitura (diagnóstico no Worker; sem dados pessoais).
-      console.error("obterPlaylist: sem linha", lido.error ? "erro-de-leitura" : "inexistente-ou-privada", uid ? "logado" : "anonimo");
-      return null;
+      console.error("obterPlaylist: inexistente-ou-privada", uid ? "logado" : "anonimo");
+      return { tipo: "ausente" };
     }
     // hidden/featured vêm de migration nova: sem elas cai para a leitura antiga.
-    let lidos: { data: unknown; error: unknown } = await supabase
+    passo = "playlist_tracks";
+    let lidos: { data: unknown; error: ErroLeitura } = await supabase
       .from("playlist_tracks")
       .select("position,note,hidden,featured,tracks(id,title,status)")
       .eq("playlist_id", id)
       .order("position");
     if (lidos.error) {
+      console.error("obterPlaylist: passo", passo, "codigo", codigoDoErro(lidos.error));
+      passo = "playlist_tracks-antigo";
       lidos = await supabase
         .from("playlist_tracks")
         .select("position,note,tracks(id,title,status)")
         .eq("playlist_id", id)
         .order("position");
+    }
+    if (lidos.error) {
+      console.error("obterPlaylist: passo", passo, "codigo", codigoDoErro(lidos.error));
+      return { tipo: "erro", codigo: codigoDoErro(lidos.error), passo };
     }
     const mine = uid === p.curator_id;
     const faixas: FaixaDaPlaylist[] = [];
@@ -100,13 +128,19 @@ export async function obterPlaylist(id: string): Promise<PlaylistPagina | null> 
       const { data: s } = await supabase.from("playlist_saves").select("playlist_id").eq("playlist_id", id).eq("user_id", uid).maybeSingle();
       saved = !!s;
     }
-    return { id: p.id, title: p.title, description: p.description ?? null, capa: urlCapaPlaylist(p.id, p.cover_path), curator: prof?.display_name ?? null, curatorId: p.curator_id, isPublic: !!p.is_public, mine, saves, saved, faixas, temaSemana: p.tema_semana ?? null };
+    return { tipo: "ok", playlist: { id: p.id, title: p.title, description: p.description ?? null, capa: urlCapaPlaylist(p.id, p.cover_path), curator: prof?.display_name ?? null, curatorId: p.curator_id, isPublic: !!p.is_public, mine, saves, saved, faixas, temaSemana: p.tema_semana ?? null } };
   } catch (e) {
-    // Sinais internos do Next (leitura dinâmica de cookies, redirect) não podem virar "não achei" (404).
+    // Sinais internos do Next (leitura dinâmica de cookies, redirect) não podem virar erro nem "não achei".
     unstable_rethrow(e);
-    console.error("obterPlaylist: exceção", e instanceof Error ? e.name : "desconhecida");
-    return null;
+    console.error("obterPlaylist: exceção", passo, e instanceof Error ? e.name : "desconhecida");
+    return { tipo: "erro", codigo: `exc-${e instanceof Error ? e.name.slice(0, 12) : "desconhecida"}`, passo };
   }
+}
+
+/** Só a playlist (metadados e telas que não distinguem erro de ausência). */
+export async function obterPlaylist(id: string): Promise<PlaylistPagina | null> {
+  const r = await lerPlaylist(id);
+  return r.tipo === "ok" ? r.playlist : null;
 }
 
 /**
