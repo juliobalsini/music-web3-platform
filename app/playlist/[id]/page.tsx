@@ -24,7 +24,8 @@ import type { FaixaListada } from "@/lib/radio/rules";
 
 export async function generateMetadata({ params }: Pick<PageProps<"/playlist/[id]">, "params">): Promise<Metadata> {
   const { id } = await params;
-  const base: Metadata = { title: "Playlist · radioOn" };
+  // Sem playlist pública, ainda assim devolve título e imagem (robôs de prévia nunca ficam sem og:title/og:image).
+  const base: Metadata = metaCompartilhavel({ titulo: "Playlist", caminho: `/playlist/${id}` });
   if (ehSelecao(id)) {
     const sel = selecaoRadioOn((await carregarRadio()).faixas, new Date().getTime()).find((s) => s.id === id);
     return sel ? metaCompartilhavel({ titulo: sel.title, caminho: `/playlist/${id}` }) : base;

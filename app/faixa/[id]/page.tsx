@@ -8,22 +8,16 @@ import { Capa } from "@/components/capa";
 import { MenuDono } from "@/components/menu-dono";
 import { Tela } from "@/components/ui";
 import { isUuid } from "@/lib/playlists/rules";
+import { metaCompartilhavel } from "@/lib/compartilhar/meta";
 import { carregarRadio } from "@/lib/radio/queries";
 
-/** Pré-visualização (WhatsApp, redes): título, artista e imagem estática /og.png (1200x630). */
+/** Pré-visualização (WhatsApp, redes): título, artista e imagem /og.jpg (1200x630). */
 export async function generateMetadata({ params }: Pick<PageProps<"/faixa/[id]">, "params">): Promise<Metadata> {
   const { id } = await params;
   if (!isUuid(id)) return {};
   const faixa = (await carregarRadio()).faixas.find((f) => f.id === id);
   if (!faixa) return {};
-  const titulo = `${faixa.title} · ${faixa.artistName}`;
-  const imagem = { url: "/og.png", width: 1200, height: 630, alt: titulo };
-  return {
-    title: `${titulo} · radioOn`,
-    description: "Ouça na radioOn: música independente, sem cadastro.",
-    openGraph: { title: titulo, description: "Ouça na radioOn", type: "music.song", url: `/faixa/${id}`, siteName: "radioOn", images: [imagem] },
-    twitter: { card: "summary_large_image", title: titulo, images: [imagem.url] },
-  };
+  return metaCompartilhavel({ titulo: `${faixa.title} · ${faixa.artistName}`, caminho: `/faixa/${id}`, descricao: "Ouça na radioOn", tipo: "music.song" });
 }
 
 // Página de compartilhamento: capa, título, artista e play.

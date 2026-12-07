@@ -7,6 +7,7 @@ import { isUuid } from "@/lib/playlists/rules";
 import { carregarRadio } from "@/lib/radio/queries";
 import { storyDeBioPorRef } from "@/lib/stories/bio-queries";
 import { carregarStories } from "@/lib/stories/queries";
+import { metaCompartilhavel } from "@/lib/compartilhar/meta";
 import { ativo, agruparPorAutor } from "@/lib/stories/rules";
 
 /** Pré-visualização (WhatsApp, redes): o cartão vertical do story. */
@@ -15,14 +16,7 @@ export async function generateMetadata({ params }: Pick<PageProps<"/story/[id]">
   if (!isUuid(id)) return {};
   const story = (await carregarStories()).find((s) => s.id === id) ?? (await storyDeBioPorRef(id, (await carregarRadio()).faixas));
   if (!story) return {};
-  const titulo = `${story.authorName} na radioOn`;
-  const imagem = { url: "/og.png", width: 1200, height: 630, alt: titulo };
-  return {
-    title: `${titulo} · story`,
-    description: story.body ?? "Ouça na radioOn.",
-    openGraph: { title: titulo, description: story.body ?? "Ouça na radioOn", images: [imagem] },
-    twitter: { card: "summary_large_image", title: titulo, images: [imagem.url] },
-  };
+  return metaCompartilhavel({ titulo: `${story.authorName} na radioOn`, caminho: `/story/${id}`, descricao: story.body ?? undefined });
 }
 
 async function Conteudo({ params }: Pick<PageProps<"/story/[id]">, "params">) {

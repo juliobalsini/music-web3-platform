@@ -12,3 +12,13 @@ describe("metaCompartilhavel", () => {
     assert.equal((m.twitter as { card: string }).card, "summary_large_image");
   });
 });
+
+describe("imagem og", () => {
+  it("usa o cartão da marca em jpeg 1200x630 com url", async () => {
+    const { IMAGEM_OG } = await import("../lib/compartilhar/meta.ts");
+    assert.equal(IMAGEM_OG.url, "/og.jpg");
+    const m = metaCompartilhavel({ titulo: "X", caminho: "/playlist/1" });
+    const imgs = m.openGraph?.images as { url: string; width: number; height: number }[];
+    assert.deepEqual([imgs[0].url, imgs[0].width, imgs[0].height], ["/og.jpg", 1200, 630]);
+  });
+});
