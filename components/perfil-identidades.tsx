@@ -10,6 +10,7 @@ import { EscolherClimas, EscolherGostos } from "@/components/escolher-gostos";
 import { campo, Mensagem } from "@/components/ui";
 import { gravarPreferencias, usePreferencias } from "@/lib/preferencias/cliente";
 import { DESCOBERTAS, MAX_CLIMAS, MAX_GOSTOS, type Descoberta, type Preferencias } from "@/lib/preferencias/rules";
+import { MAX_LOCAL, MAX_SOBRE, REDES, type Sobre } from "@/lib/perfil/sobre";
 import { MAX_BIO } from "@/lib/stories/bio";
 
 /** Grava a preferência no aparelho e, com conta, na conta (erro vira aviso curto; vale no aparelho). */
@@ -69,12 +70,14 @@ export function PerfilDeArtista({
   fotoPropria,
   fotoNoPerfil,
   comConta,
+  sobre,
 }: {
   bio: string | null;
   foto: string | null;
   fotoPropria: boolean;
   fotoNoPerfil: boolean;
   comConta: boolean;
+  sobre: Sobre;
 }) {
   const [estado, acao] = useActionState(salvarPerfilArtista, null);
   const [bio, setBio] = useState(inicial ?? "");
@@ -98,6 +101,26 @@ export function PerfilDeArtista({
             />
             <p aria-live="polite" className="self-end text-xs tabular-nums text-[var(--ds-texto-2)]">{bio.length}/{MAX_BIO}</p>
           </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="perfil-sobre" className="text-sm font-semibold">Sobre você</label>
+            <textarea id="perfil-sobre" name="sobre" defaultValue={sobre.sobre ?? ""} maxLength={MAX_SOBRE} rows={5} autoComplete="off" placeholder="Sua história, influências, o que você toca…" className={`${campo} min-h-32 py-3`} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="perfil-cidade" className="text-sm font-semibold">Cidade</label>
+              <input id="perfil-cidade" name="cidade" defaultValue={sobre.cidade ?? ""} maxLength={MAX_LOCAL} autoComplete="address-level2" className={campo} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="perfil-pais" className="text-sm font-semibold">País</label>
+              <input id="perfil-pais" name="pais" defaultValue={sobre.pais ?? ""} maxLength={MAX_LOCAL} autoComplete="country-name" className={campo} />
+            </div>
+          </div>
+          {REDES.map((r) => (
+            <div key={r.chave} className="flex flex-col gap-2">
+              <label htmlFor={`perfil-link-${r.chave}`} className="text-sm font-semibold">{r.rotulo}</label>
+              <input id={`perfil-link-${r.chave}`} name={`link_${r.chave}`} type="text" inputMode="url" defaultValue={sobre.links[r.chave] ?? ""} maxLength={200} autoComplete="off" spellCheck={false} placeholder={r.hosts[0] ? `https://${r.hosts[0]}/…` : "https://…"} className={campo} />
+            </div>
+          ))}
           {foto ? (
             <label className="flex min-h-11 items-center gap-3">
               <input type="checkbox" name="foto" value="1" defaultChecked={fotoNoPerfil} className="size-5 accent-[var(--ds-destaque)]" />

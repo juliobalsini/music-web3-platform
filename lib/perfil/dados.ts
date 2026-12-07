@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 
 import { presencaEmPlaylists } from "@/lib/playlists/queries";
 import { fotoDaConta } from "@/lib/perfil/foto";
+import { SOBRE_VAZIO, type Sobre } from "@/lib/perfil/sobre";
+import { sobreDePerfil } from "@/lib/stories/bio-queries";
 import { demoAtivo } from "@/lib/radio/demo";
 import type { Radio } from "@/lib/radio/queries";
 import { getResumoConta, getSessaoAny } from "@/lib/session";
@@ -27,6 +29,7 @@ export type DadosPerfil = {
   painel: PainelArtista | null;
   emPlaylists: number;
   perfilArtista: { bio: string | null; avatar_url: string | null } | null;
+  sobre: Sobre;
   stories: { id: string; body: string | null; created_at: string; hidden: boolean; track_id: string | null }[];
   playlists: { id: string; title: string; is_public: boolean; faixas: string[] }[];
 };
@@ -71,6 +74,7 @@ export function dadosDemo(radio: Radio, agora: number): DadosPerfil {
     escutas,
     painel: { faixas: lista.map((faixa) => ({ faixa, metrica: mapa.get(faixa.id) ?? { trackId: faixa.id, escutas: 0, ouvintes: 0 } })), resumo: resumoArtista(linhas, lista, agora) },
     emPlaylists: 2,
+    sobre: SOBRE_VAZIO,
     perfilArtista: { bio: "Canções de porto, violão e voz para ouvir devagar.", avatar_url: "/demo/artista-lia.svg" },
     stories: [],
     playlists: [
@@ -88,7 +92,7 @@ export async function carregarDadosPerfil(): Promise<DadosPerfil | null> {
   const contarFollows = (coluna: "followed_id" | "follower_id") =>
     anonimo ? Promise.resolve(0) : Promise.resolve(supabase.from("follows").select("followed_id", { count: "exact", head: true }).eq(coluna, userId)).then((r) => r.count ?? 0).catch(() => 0);
   const artista = role === "artist" && !anonimo;
-  const [{ data: pontos, error: erroPontos }, { data: eventos }, resumo, seguidores, seguindo, painel, { data: stories }, { data: playlists }, perfilArtista, user] = await Promise.all([
+  const [{ data: pontos, error: erroPontos }, { data: eventos }, resumo, seguidores, seguindo, painel, { data: stories }, { data: playlists }, perfilArtista, sobre, user] = await Promise.all([
     supabase.from("points_ledger").select("id,amount,reason,created_at").order("created_at", { ascending: false }).limit(500),
     supabase.from("listen_events").select("track_id,seconds_listened,is_valid,started_at").order("started_at", { ascending: false }).limit(5000),
     anonimo ? null : getResumoConta().catch(() => null),
@@ -99,6 +103,7 @@ export async function carregarDadosPerfil(): Promise<DadosPerfil | null> {
     anonimo ? { data: [] } : supabase.from("stories").select("id,body,created_at,hidden,track_id").eq("author_id", userId).is("bio", null).order("created_at", { ascending: false }).limit(20),
     anonimo ? { data: [] } : supabase.from("playlists").select("id,title,is_public,playlist_tracks(track_id)").eq("curator_id", userId).order("created_at", { ascending: false }).limit(30),
     artista ? Promise.resolve(supabase.from("profiles").select("bio,avatar_url").eq("id", userId).maybeSingle()).then((r) => r.data).catch(() => null) : Promise.resolve(null),
+    artista ? sobreDePerfil(userId) : Promise.resolve(SOBRE_VAZIO),
     anonimo ? null : supabase.auth.getUser().then((r) => r.data.user).catch(() => null),
   ]);
   const temFaixas = !!painel && painel.faixas.length > 0;
@@ -118,6 +123,7 @@ export async function carregarDadosPerfil(): Promise<DadosPerfil | null> {
     painel,
     emPlaylists: presenca?.total ?? 0,
     perfilArtista: (perfilArtista ?? null) as DadosPerfil["perfilArtista"],
+    sobre,
     stories: (stories ?? []) as DadosPerfil["stories"],
     playlists: ((playlists ?? []) as { id: string; title: string; is_public: boolean; playlist_tracks: { track_id: string }[] }[]).map((p) => ({
       id: p.id,
