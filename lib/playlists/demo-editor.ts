@@ -12,17 +12,20 @@ import type { PlaylistPagina } from "./queries";
  * respondem sem tocar no banco (nada é gravado). Em produção `demoAtivo()` é falso: a playlist não existe (404).
  */
 export const PLAYLIST_DEMO_EDITOR = "00000000-0000-4000-8000-000000000701";
+/** Rascunho vazio (recém-criado): a gaveta "Adicionar músicas" abre sozinha (#337). */
+export const PLAYLIST_DEMO_VAZIA = "00000000-0000-4000-8000-000000000702";
 export const COOKIE_DEMO_EDITOR = "radioon_demo_editor";
 
 const faixa = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 export async function editorDemo(id: unknown): Promise<boolean> {
-  if (!demoAtivo() || id !== PLAYLIST_DEMO_EDITOR) return false;
+  if (!demoAtivo() || (id !== PLAYLIST_DEMO_EDITOR && id !== PLAYLIST_DEMO_VAZIA)) return false;
   return (await cookies()).get(COOKIE_DEMO_EDITOR)?.value === "1";
 }
 
-/** Rascunho com 3 faixas demo (faltam 2 para publicar); a 1ª com nota e destaque. */
-export function playlistDemoEditor(): PlaylistPagina {
+/** Rascunho com 3 faixas demo (faltam 2 para publicar); a 1ª com nota e destaque. A …0702 é o rascunho vazio. */
+export function playlistDemoEditor(id: string = PLAYLIST_DEMO_EDITOR): PlaylistPagina {
+  if (id === PLAYLIST_DEMO_VAZIA) return { ...playlistDemoEditor(), id, title: "Minha playlist 1", faixas: [] };
   return {
     id: PLAYLIST_DEMO_EDITOR,
     title: "Rascunho de teste",

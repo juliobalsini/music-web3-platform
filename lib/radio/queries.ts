@@ -10,7 +10,7 @@ import { TAG_CATALOGO } from "./cache-catalogo";
 import { dadosDemo, demoAtivo } from "./demo";
 import { totalOuvindo } from "./home";
 import { emAltaPorSalvamentos, maisPlaylistados, playlistersEmDestaque, type PlaylistDoHub } from "@/lib/playlists/hub";
-import { destaquesDoTemaAnterior, marcadasNaSemana, temaAtual, type TemaAtual } from "@/lib/playlists/tema";
+import { destaquesDoTemaAnterior, faixasDoTema, marcadasNaSemana, temaAtual, type TemaAtual } from "@/lib/playlists/tema";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSupabasePublicKey, getSupabaseUrl, retentarConsultas } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -48,7 +48,7 @@ export type Hub = {
   /** Ranking semanal de artistas por playlists em que entraram. */
   playlistados: { id: string; name: string; posicao: number; playlists: number }[];
   /** Tema da semana: o tema (sempre), as playlists marcadas nesta semana e os destaques do tema anterior. */
-  tema: { atual: TemaAtual; marcadas: PlaylistSemana[]; destaques: (PlaylistSemana & { salvos: number })[] };
+  tema: { atual: TemaAtual; marcadas: PlaylistSemana[]; destaques: (PlaylistSemana & { salvos: number })[]; faixas: string[] };
 };
 
 export type Radio = {
@@ -77,7 +77,7 @@ export type Radio = {
 };
 
 const VAZIO: Radio = {
-  hub: { emAlta: [], playlisters: [], playlistados: [], tema: { atual: temaAtual(0), marcadas: [], destaques: [] } },
+  hub: { emAlta: [], playlisters: [], playlistados: [], tema: { atual: temaAtual(0), marcadas: [], destaques: [], faixas: [] } },
   faixas: [],
   emAlta: [],
   descobertas: [],
@@ -413,6 +413,10 @@ export const carregarRadio = cache(async (): Promise<Radio> => {
         atual: temaAtual(agora),
         marcadas: marcadasNaSemana(comTema, agora).map((id) => resumo(plPorId.get(id)!)),
         destaques: destaquesDoTemaAnterior(comTema, salvamentos, agora).map(({ id, salvos }) => ({ ...resumo(plPorId.get(id)!), salvos })),
+        faixas: faixasDoTema(
+          playlists.map((p) => ({ tema: p.tema_semana ?? null, faixas: [...p.playlist_tracks].sort((a, b) => a.position - b.position).map((i) => i.track_id) })),
+          agora,
+        ).filter((id) => faixaPorId.has(id)),
       },
     };
 

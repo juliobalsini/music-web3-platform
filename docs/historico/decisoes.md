@@ -971,3 +971,16 @@ nome igual (sem caixa) ao de um artista da radioOn vira link do perfil. "Ouça p
 publicada do próprio artista (conferido no servidor), senão a mais tocada. Ordem do painel Artista: Identidade → Ouça
 primeiro → Destaques (stories) → Populares → Lançamentos → Playlists (públicas com ≥1 faixa) → Sobre; com até 6 faixas,
 uma lista só ("Faixas") no lugar de Populares/Lançamentos.
+
+## 148. Editor de playlist v2 (#337) — 2026-12-07
+
+Substitui o item 2 da #273. Celular: uma coluna (capa grande, título, descrição, "Faixas da playlist" com linhas completas:
+nº, capa, título, artista · duração, ⋯ e alça). A lixeira saiu da linha (liberava espaço para o título): remover fica no ⋯
+("Remover da playlist") e no deslizar para a esquerda, sempre com "Desfazer" (6 s) no rodapé, que devolve a faixa à mesma
+posição com nota/destaque/ocultar. Gaveta "Adicionar músicas" (`PainelInferior`): busca, abas em chips (Sugestões =
+clima + gênero predominante + populares; Curtidas; Recentes = histórico local; Tema da semana = faixas das playlists marcadas
+na semana, `hub.tema.faixas`), + vira ✓ e tocar de novo tira; as faixas que já estavam na playlist ao abrir não aparecem.
+Contador "N adicionadas · faltam X para publicar"; `navigator.vibrate(12)` quando existir. Abre sozinha em rascunho vazio
+(só celular). Desktop (≥1024 px): o editor sai da largura de `Tela` (64 rem) e a gaveta vira painel fixo à direita (arrastar
+para a lista). Rodapé fixo (acima da navegação e do mini player): barra de progresso até `MIN_FAIXAS_PUBLICAR` e Publicar
+só quando atinge. Sem migration nem API nova. E2E: rascunho vazio de demonstração …0702.

@@ -140,14 +140,15 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 134. Perfil com identidades (#231): abas Ouvinte/Artista/Playlister com convite em vez de aba vazia; gostos e perfil de artista saem de Configurações; escutas da playlist = soma das escutas das faixas; demo logado por cookie no E2E
 135. Temas Original/Grafite/Azul On (#232): só temas escuros, âmbar fixo; claro, automático e cor de destaque removidos (voltam ao Original); EQ ao vivo de 10 bandas no player com Comparar, Noite com compressão e 3 personalizados nas preferências
 136. Story de bio com interações (#248): uma linha em `stories` por artista (`bio = true`, índice único), criada pelo servidor; reaproveita curtidas, comentários, visualizações e denúncias com as RLS existentes; posts filtram `bio is null`
-137. Editor visual de story (#249, fatia 1): o editor desenha o palco num WebP 1080 × 1920 e publica pela API de sempre (sem migration); o visualizador reconhece esse tamanho e mostra em tela cheia, com o texto como `alt`; foto e música seguem no formulário simples (`?simples=1`) até as fatias 2–3
-138. Editor de story, fatia 2 (#249): foto da galeria lida só no aparelho, mesmos gestos do texto (+ teclado); 5 filtros como matriz de cor única para a prévia (SVG `feColorMatrix`) e os pixels do canvas; sobe só o WebP do palco (sem API nem migration)
-139. Voltar faixa (#258): regra única `acaoAnterior` (>3 s reinicia; senão a anterior da fila; no início reinicia) nos três players e na Media Session; mini player sem botão novo, só gesto (direita = anterior, esquerda = próxima); foto do editor em `<canvas>` em vez de `<img src=blob:>` (alertas do CodeQL no #260)
-140. Editor de story, fatia 3 (#249): figurinha de música desenhada em canvas pela mesma função na tela e na imagem; capa pelo proxy com CORS (sem CORS, arte gerada); fundo "Cor da capa"; publica `trackId`/`clipStart` na API atual; botão do formulário simples saiu do editor
-141. Editor de story, fatia 4 (#249): figurinhas da marca = os 4 selos dos comentários (`FIGURINHAS`), desenhadas em canvas (contorno/cheia por toque); ao publicar abre o `PainelCompartilharAlvo` existente (cartão 9:16 de `/api/stories/[id]/cartao`); formulário simples (`?simples=1`, `story-form.tsx`) removido
+137. Editor visual de story (#249, f1): palco em WebP 1080 × 1920 pela API de sempre; visualizador mostra em tela cheia com o texto como `alt`
+138. Story f2 (#249): foto lida só no aparelho; 5 filtros como matriz de cor única (prévia SVG e canvas); sobe só o WebP
+139. Voltar faixa (#258): `acaoAnterior` única (>3 s reinicia) nos 3 players e Media Session; mini player só gesto
+140. Story f3 (#249): figurinha de música em canvas; capa pelo proxy com CORS; publica `trackId`/`clipStart`
+141. Story f4 (#249): figurinhas = 4 selos (`FIGURINHAS`); ao publicar abre `PainelCompartilharAlvo`; formulário simples removido
 142. Login Google no Android (#264): substituída pela 146.
 143. Cloudflare (#287): `cacheComponents` desligado (OpenNext travava toda página); catálogo da Home com `unstable_cache` (60 s, tag `catalogo`)
 144. Playlist 404/erro (#326): causa = PGRST201 (embed `profiles` ambíguo por `playlist_saves`); todo embed de profiles leva dica (`profiles!curator_id(...)`), garantido por teste.
 145. Next 16.5.0 derruba o Worker (OpenNext; #316 → revert #330): `tests/versao-next.test.ts` bloqueia a versão; bump do Next só com deploy validado.
 146. Google no toque (#332): botão nosso; no toque `prompt()` com FedCM (contas do aparelho); sem gaveta → OAuth `select_account`; nunca prompt automático.
 147. Identidade do artista (#323): moods, Soa como e Ouça primeiro em `profiles` (aditiva, update à parte).
+148. Editor de playlist v2 (#337): uma coluna; gaveta "Adicionar músicas" com abas, seleção múltipla (+/✓) e contador; remover com Desfazer; Publicar fixo ao atingir o mínimo.
