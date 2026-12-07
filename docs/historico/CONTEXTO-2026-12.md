@@ -118,3 +118,5 @@ catálogo sem cache persistente no Worker (OpenNext sem incrementalCache; avalia
 
 
 0000000000000. 2026-12-06 (82ª) PR `item-308-play-destaque`: #308 fatia 2: `/faixa/<id>?de=radio` destaca o play (sem autoplay), `og:url`/`siteName` na faixa, E2E. Falta #308: og:image pré-gerada no B2 (item 3, JPEG ≤300 KB via proxy de áudio + script no Actions), meta tags em playlist/álbum/perfil, painel de compartilhar nas demais telas (item 1), smoke pós-deploy.
+
+0000000000000. 2026-12-07 (83ª) PR `item-308-meta-tags`: #308 item 4 parcial: `lib/compartilhar/meta.ts` + `generateMetadata` em álbum, playlist (pública/Seleção) e perfil (og/twitter, imagem `/og.png`); teste em `tests/compartilhar-meta.test.ts`. Falta #308: og:image pré-gerada no B2 (item 3), painel nas demais telas (item 1), meta da story já existe, smoke pós-deploy. #267 espera prints (login), #273 E2E precisa de conta de teste, #276 falta medir CPU (wrangler tail, sem token no runner).

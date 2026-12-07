@@ -630,3 +630,14 @@ test("Player On e mini player: voltar e avançar faixa por botão e por gesto", 
   await expect(titulo).toHaveText(primeira);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("compartilhar: botão na faixa abre o painel com redes e link (#308)", async ({ page }) => {
+  await page.goto(`/faixa/${FAIXA_DEMO}`);
+  await page.getByTestId("botao-compartilhar").click();
+  const painel = page.getByRole("region", { name: "Compartilhar" });
+  await expect(painel).toBeVisible();
+  await expect(painel.getByRole("link", { name: "X" })).toHaveAttribute("href", /^https:\/\/x\.com\/intent\/post\?text=/);
+  await expect(painel.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", new RegExp(`faixa%2F${FAIXA_DEMO}`));
+  await painel.getByRole("button", { name: "Fechar painel" }).click();
+  await expect(painel).toHaveCount(0);
+});

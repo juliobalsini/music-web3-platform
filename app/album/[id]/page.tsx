@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { BotaoAlbum } from "@/components/botao-album";
+import { BotaoCompartilhar } from "@/components/botao-compartilhar";
 import { RegistrarVisita } from "@/components/registrar-visita";
 import { Capa } from "@/components/capa";
 import { ListaFaixas } from "@/components/lista-faixas";
@@ -32,7 +33,8 @@ async function Conteudo({ params }: Pick<PageProps<"/album/[id]">, "params">) {
     <>
       <RegistrarVisita tipo="album" id={album.id} titulo={album.title} sub={`${album.kind === "ep" ? "EP" : "Álbum"} · ${album.artistName}`} capaId={primeira.id} temCapa={primeira.hasCover} />
       <div className="flex flex-col items-center gap-4 text-center">
-        <div className="self-end">
+        <div className="flex items-center gap-1 self-end">
+          <BotaoCompartilhar caminho={`/album/${album.id}`} texto={`${album.title} — ${album.artistName} na radioOn`} />
           <MenuDono tipo="album" id={album.id} titulo={album.title} donoId={album.artistId} />
         </div>
         <Capa id={primeira.id} title={album.title} hasCover={primeira.hasCover} className="size-56 !rounded-xl" />

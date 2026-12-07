@@ -4,6 +4,7 @@
 import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { useState } from "react";
 
+import { BotaoCompartilhar } from "@/components/botao-compartilhar";
 import { Capa } from "@/components/capa";
 import { Equalizador } from "@/components/equalizador";
 import { PainelFila } from "@/components/painel-fila";
@@ -70,11 +71,21 @@ export function CartaoNoAr({
       <Ambiente key={faixa.id} faixa={faixa} />
       <div className="flex items-center justify-between gap-3 text-sm font-semibold text-white/80">
         <p className="truncate">{atual ? `${atual.title} · ${hora(atual.startHour)}–${hora(atual.endHour)}` : "Player On"}</p>
-        {ouvindo >= LIMITE_AO_VIVO && (
-          <p data-testid="ao-vivo" className="shrink-0 whitespace-nowrap text-brand">
-            Ao vivo · {ouvindo} ouvindo
-          </p>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          {ouvindo >= LIMITE_AO_VIVO && (
+            <p data-testid="ao-vivo" className="whitespace-nowrap text-brand">
+              Ao vivo · {ouvindo} ouvindo
+            </p>
+          )}
+          <BotaoCompartilhar
+            escuro
+            rotulo={`Compartilhar ${faixa.title}`}
+            caminho={`/faixa/${faixa.id}?de=radio`}
+            texto={`Tocando agora na radioOn: ${faixa.title} — ${faixa.artistName}`}
+            cartaoUrl={`/api/tracks/${faixa.id}/og`}
+            arquivo={`radioon-${faixa.id}.png`}
+          />
+        </div>
       </div>
       <div key={faixa.id} className="ds-subir flex items-end gap-4">
         <Capa id={faixa.id} title={faixa.title} hasCover={faixa.hasCover} className="size-36 !rounded-2xl shadow-[0_12px_24px_-10px_rgba(0,0,0,0.7)]" />
