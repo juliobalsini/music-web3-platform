@@ -84,13 +84,33 @@ describe("ação pendente após entrar (#120)", () => {
   });
 });
 
-describe("configGis (#317)", async () => {
-  const { configGis } = await import("../lib/auth/google.ts");
-  it("usa o seletor de contas nativo no botão e no prompt, sem login_hint", () => {
-    const c = configGis("id.apps.googleusercontent.com", "ab", () => {}, { auto_select: false });
-    assert.equal(c.use_fedcm_for_button, true);
+describe("Google no toque (#332)", async () => {
+  const { configGis, promptFalhou } = await import("../lib/auth/google.ts");
+  it("prompt com FedCM, sem use_fedcm_for_button e sem login_hint", () => {
+    const c = configGis("id.apps.googleusercontent.com", "ab", () => {}, { auto_select: false, use_fedcm_for_prompt: false });
+    assert.equal("use_fedcm_for_button" in c, false);
     assert.equal(c.use_fedcm_for_prompt, true);
     assert.equal(c.auto_select, false);
     assert.equal("login_hint" in c, false);
+  });
+
+  it("gaveta não apareceu → redirecionamento; a pessoa fechou → fica", () => {
+    assert.equal(promptFalhou({ isNotDisplayed: () => true }), true);
+    assert.equal(promptFalhou({ isSkippedMoment: () => true, getSkippedReason: () => "issuing_failed" }), true);
+    assert.equal(promptFalhou({ isSkippedMoment: () => true, getSkippedReason: () => "auto_cancel" }), true);
+    assert.equal(promptFalhou({ isSkippedMoment: () => true }), true);
+    assert.equal(promptFalhou({ isSkippedMoment: () => true, getSkippedReason: () => "user_cancel" }), false);
+    assert.equal(promptFalhou({ isSkippedMoment: () => true, getSkippedReason: () => "tap_outside" }), false);
+    assert.equal(promptFalhou({ isNotDisplayed: () => { throw new Error("FedCM"); }, isSkippedMoment: () => false }), false);
+    assert.equal(promptFalhou({}), false);
+  });
+
+  it("o prompt só sai do clique: nada de prompt ao carregar nem botão renderizado pelo Google", () => {
+    const fonte = readFileSync("components/google-gis.tsx", "utf8");
+    assert.equal((fonte.match(/id\.prompt\(/g) ?? []).length, 1);
+    const tocar = fonte.slice(fonte.indexOf("const tocar ="), fonte.indexOf("if (interno)"));
+    assert.match(tocar, /id\.prompt\(/);
+    assert.doesNotMatch(fonte, /renderButton\(/);
+    assert.doesNotMatch(fonte, /button_auto_select/);
   });
 });

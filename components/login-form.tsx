@@ -1,9 +1,9 @@
 "use client";
 
-import { LogIn, Mail, MailCheck } from "lucide-react";
+import { Mail, MailCheck } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 
-import { entrarComGoogle, enviarLink, type LoginState } from "@/app/login/actions";
+import { enviarLink, type LoginState } from "@/app/login/actions";
 import { BotaoGoogle } from "@/components/google-gis";
 import { LoginCodigo } from "@/components/login-codigo";
 import { botao, campo, Mensagem } from "@/components/ui";
@@ -16,18 +16,11 @@ export function LoginForm({ next = "" }: { next?: string }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- cookie só existe no navegador
     if (document.cookie.split("; ").includes(`${COOKIE_TESTE_CODIGO}=1`)) setCodigo(true);
   }, []);
-  // Botão oficial do Google (GIS); sem o script, o login por redirecionamento de antes.
+  // Entrar com Google: gaveta de contas no toque; sem ela, redirecionamento (#332).
   const google = (
     <>
       <input type="hidden" name="next" value={next} />
-      <BotaoGoogle
-        next={next || "/"}
-        reserva={
-          <button formAction={entrarComGoogle} formNoValidate className={`${botao} !bg-none !bg-white !text-night-900 ring-1 ring-inset ring-[var(--ds-borda)]`}>
-            <LogIn className="size-5" aria-hidden="true" /> Entrar com Google
-          </button>
-        }
-      />
+      <BotaoGoogle next={next || "/"} />
     </>
   );
   if (codigo) return <LoginCodigo next={next} antes={google} />;
