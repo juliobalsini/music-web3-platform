@@ -68,3 +68,8 @@ export function parseCredencialGoogle(token: unknown, nonce: unknown): { token: 
   return { token, nonce };
 }
 
+
+/** Opções do `initialize` do GIS: o botão e o prompt usam o seletor de contas nativo (FedCM), sem pedir e-mail e senha. */
+export function configGis(clientId: string, nonceHash: string, callback: (r: { credential?: string }) => void, extra: Record<string, unknown> = {}): Record<string, unknown> {
+  return { client_id: clientId, nonce: nonceHash, callback, use_fedcm_for_prompt: true, use_fedcm_for_button: true, ...extra };
+}

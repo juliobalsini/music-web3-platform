@@ -83,3 +83,14 @@ describe("ação pendente após entrar (#120)", () => {
     assert.equal(lerAcao(null, agora), null);
   });
 });
+
+describe("configGis (#317)", async () => {
+  const { configGis } = await import("../lib/auth/google.ts");
+  it("usa o seletor de contas nativo no botão e no prompt, sem login_hint", () => {
+    const c = configGis("id.apps.googleusercontent.com", "ab", () => {}, { auto_select: false });
+    assert.equal(c.use_fedcm_for_button, true);
+    assert.equal(c.use_fedcm_for_prompt, true);
+    assert.equal(c.auto_select, false);
+    assert.equal("login_hint" in c, false);
+  });
+});

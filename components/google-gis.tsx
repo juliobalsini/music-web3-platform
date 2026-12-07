@@ -6,6 +6,7 @@ import { entrarComGoogleToken } from "@/app/login/actions";
 import { Mensagem } from "@/components/ui";
 import { Copy } from "lucide-react";
 import {
+  configGis,
   COOKIE_TESTE_GIS,
   gerarNonce,
   GIS_SCRIPT,
@@ -16,7 +17,6 @@ import {
   origemGoogleAutorizada,
 } from "@/lib/auth/google";
 
-type Credencial = { credential?: string };
 type Gis = {
   accounts: {
     id: {
@@ -64,13 +64,9 @@ export function carregarGis(): Promise<Gis | null> {
 /** Prepara o GIS com um nonce novo; `aoEntrar` recebe o token de ID e o nonce cru. */
 async function iniciar(g: Gis, aoEntrar: (token: string, nonce: string) => void, extra: Record<string, unknown> = {}) {
   const nonce = gerarNonce();
-  g.accounts.id.initialize({
-    client_id: googleClientId(),
-    nonce: await hashNonce(nonce),
-    callback: (r: Credencial) => r.credential && aoEntrar(r.credential, nonce),
-    use_fedcm_for_prompt: true,
-    ...extra,
-  });
+  g.accounts.id.initialize(
+    configGis(googleClientId(), await hashNonce(nonce), (r) => r.credential && aoEntrar(r.credential, nonce), extra),
+  );
 }
 
 const CHAVE_JA_ENTROU = "radioon:gis-entrou";
@@ -85,19 +81,6 @@ function emailDoToken(token: string): string | null {
   } catch {
     return null;
   }
-}
-
-/** Campo oculto `hint` (último e-mail Google usado neste aparelho) para o login por redirecionamento. */
-export function CampoDicaGoogle() {
-  const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    try {
-      if (ref.current) ref.current.value = localStorage.getItem(CHAVE_ULTIMO_EMAIL) ?? "";
-    } catch {
-      /* sem armazenamento */
-    }
-  }, []);
-  return <input ref={ref} type="hidden" name="hint" defaultValue="" />;
 }
 
 /** Ao sair: o Google não deve reentrar sozinho neste aparelho. */

@@ -44,9 +44,7 @@ export async function entrarComGoogle(form: FormData) {
   let url: string | null = null;
   try {
     const supabase = await createClient();
-    const hint = parseEmail(form.get("hint"));
     const queryParams: Record<string, string> = { prompt: "select_account" };
-    if (hint) queryParams.login_hint = hint;
     const options = { redirectTo: `${proto}://${host}/auth/callback`, skipBrowserRedirect: true, queryParams };
     const { data: atual } = await supabase.auth.getUser();
     if (atual.user?.is_anonymous) {

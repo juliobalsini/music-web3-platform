@@ -5,6 +5,8 @@ import { getSupabasePublicKey, getSupabaseUrl } from "@/lib/supabase/env";
 
 // Renova a sessão do Supabase (cookies) a cada navegação de página.
 export async function proxy(request: NextRequest) {
+  // Marcador lido por /diagnostico: prova que o proxy rodou nesta requisição (sem dado pessoal).
+  request.headers.set("x-radioon-proxy", "1");
   let response = NextResponse.next({ request });
   try {
     const supabase = createServerClient(getSupabaseUrl(), getSupabasePublicKey(), {
