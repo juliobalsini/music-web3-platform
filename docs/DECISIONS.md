@@ -152,3 +152,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 146. Google no toque (#332): botão nosso; no toque `prompt()` com FedCM (contas do aparelho); sem gaveta → OAuth `select_account`; nunca prompt automático.
 147. Identidade do artista (#323): moods, Soa como e Ouça primeiro em `profiles` (aditiva, update à parte).
 148. Editor de playlist v2 (#337): uma coluna; gaveta "Adicionar músicas" com abas, seleção múltipla (+/✓) e contador; remover com Desfazer; Publicar fixo ao atingir o mínimo.
+149. Vitrine (#338, f1): "Quem faz a radioOn" (artistas + playlisters por atividade, foto real) e carrossel de Playlists no Explorar; "Playlists em destaque" na Rádio (tema → recentes → mais salvas).

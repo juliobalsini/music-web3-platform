@@ -3,12 +3,15 @@ import { Suspense } from "react";
 
 import { Busca } from "@/components/busca";
 import { LinhaStories } from "@/components/faixa-stories";
-import { Artistas, CartoesColoridos } from "@/components/cartoes-explorar";
+import { CartoesColoridos } from "@/components/cartoes-explorar";
 import { CarrosselFaixas } from "@/components/carrossel-faixas";
 import { HubPlaylists } from "@/components/hub-playlists";
 import { ListaFaixas } from "@/components/lista-faixas";
 import { EstadoVazio, PlaylistersEmAlta, PlaylistsDaSemana } from "@/components/secoes-radio";
 import { Tela } from "@/components/ui";
+import { CarrosselPlaylists, QuemFaz } from "@/components/vitrine-playlists";
+import { quemFaz } from "@/lib/playlists/vitrine";
+import { fotosDePerfis } from "@/lib/stories/bio-queries";
 import { carregarRadio, reacoesDoUsuario } from "@/lib/radio/queries";
 import { lerClima, lerGenero, rotuloClima, rotuloGenero } from "@/lib/radio/generos";
 import { seguidosDe, seguidosDemo } from "@/lib/seguir/queries";
@@ -17,7 +20,6 @@ import { carregarBios } from "@/lib/stories/bio-queries";
 import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
 import { carregarStories } from "@/lib/stories/queries";
 import { storiesAtivos } from "@/lib/stories/rules";
-import { secaoVisivel } from "@/lib/playlists/hub";
 import { buscar, contarCampo, lerBusca, recomendar } from "@/lib/radio/rules";
 
 export const metadata = { title: "Explorar · radioOn" };
@@ -58,12 +60,18 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
   }
   const agora = new Date().getTime();
   // Tudo em paralelo: cada consulta ao Supabase é uma ida e volta (e, com a rede falhando, ~7 s de retentativas).
-  const [todos, bios, seguidos, reacoes] = await Promise.all([carregarStories().catch(() => []), carregarBios(radio.faixas), meusSeguidos(), reacoesDoUsuario()]);
+  const pessoas = quemFaz(radio.faixas, radio.todasPlaylists);
+  const [todos, bios, seguidos, reacoes, fotos] = await Promise.all([
+    carregarStories().catch(() => []),
+    carregarBios(radio.faixas),
+    meusSeguidos(),
+    reacoesDoUsuario(),
+    fotosDePerfis(pessoas.map((p) => p.id)).catch(() => new Map<string, string>()),
+  ]);
   const stories = storiesAtivos(todos, agora);
   const faixasDosStories = mapaFaixas(radio.faixas, [...stories, ...bios]);
   const curtidas = reacoes.like;
   const paraVoce = recomendar(radio.faixas, curtidas);
-  const artistas = contarCampo(radio.faixas, (f) => f.artistId).map(({ id, total }) => ({ id, nome: radio.faixas.find((f) => f.artistId === id)?.artistName ?? "Artista", faixas: total }));
   const generos = contarCampo(radio.faixas, (f) => f.genre).flatMap(({ id, total }) => (rotuloGenero(id) ? [{ id, rotulo: rotuloGenero(id)!, href: `/explorar?genero=${id}`, detalhe: `${total} ${total === 1 ? "faixa" : "faixas"}` }] : []));
   const climas = contarCampo(radio.faixas, (f) => f.mood).flatMap(({ id, total }) => (rotuloClima(id) ? [{ id, rotulo: rotuloClima(id)!, href: `/explorar?clima=${id}`, detalhe: `${total} ${total === 1 ? "faixa" : "faixas"}` }] : []));
   return (
@@ -77,10 +85,9 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
         faixas={radio.emAlta.length > 0 ? radio.emAlta.map((r) => r.faixa) : radio.novidades}
       />
       <CarrosselFaixas titulo="Novidades" dica="Acabaram de chegar" faixas={radio.novidades} />
-      <Artistas lista={artistas} />
-      {/* Hub de playlists (#122): "Playlisters em destaque" substitui "Playlisters em alta" quando tem o mínimo. */}
-      {!secaoVisivel(radio.hub.playlisters) && <PlaylistersEmAlta lista={radio.playlisters} />}
-      <PlaylistsDaSemana titulo="Playlists" lista={radio.playlists} />
+      {/* Vitrine (#338): artistas e playlisters lado a lado, com foto; playlists em carrossel de capas. */}
+      <QuemFaz lista={pessoas} fotos={fotos} />
+      <CarrosselPlaylists titulo="Playlists" lista={radio.todasPlaylists} testId="carrossel-playlists" />
       <HubPlaylists hub={radio.hub} />
       <CartoesColoridos titulo="Gêneros" itens={generos} />
       <CartoesColoridos titulo="Climas" itens={climas} />

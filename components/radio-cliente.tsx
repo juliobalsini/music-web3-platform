@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { CatalogoFaixas } from "@/components/catalogo-faixas";
+import { CarrosselPlaylists } from "@/components/vitrine-playlists";
+import { playlistsEmDestaque } from "@/lib/playlists/vitrine";
 import { CartaoNoAr } from "@/components/cartao-no-ar";
 import { CarrosselFaixas } from "@/components/carrossel-faixas";
 import type { FaixaDoStory } from "@/lib/stories/viewer";
@@ -100,6 +102,11 @@ export function RadioCliente({
   const clima = useMemo(() => prateleiraClima(radio.faixas, agora), [radio.faixas, agora]);
   const selecao = useMemo(() => selecaoRadioOn(radio.faixas, agora), [radio.faixas, agora]);
   const artistas = useMemo(() => artistasParaConhecer(radio.faixas), [radio.faixas]);
+  // Vitrine (#338): tema da semana primeiro, depois recém-publicadas e mais salvas.
+  const destaque = useMemo(
+    () => playlistsEmDestaque(radio.hub.tema.marcadas, radio.todasPlaylists, radio.hub.emAlta, 1),
+    [radio.hub.tema.marcadas, radio.todasPlaylists, radio.hub.emAlta],
+  );
   const alta = radio.emAlta;
   const vazio = radio.faixas.length === 0 || !radio.noAr;
   const visao = (f: Filtro) => (filtro === f ? "flex flex-col gap-5" : "hidden");
@@ -181,6 +188,7 @@ export function RadioCliente({
                 ))}
               {aba === "novidades" && <ListaFaixas rotulo="Novidades" numerar dica="Acabaram de chegar de artistas independentes" faixas={radio.novidades} />}
             </section>
+            <CarrosselPlaylists titulo="Playlists em destaque" lista={destaque} testId="playlists-destaque" />
           </>
         )}
       </div>

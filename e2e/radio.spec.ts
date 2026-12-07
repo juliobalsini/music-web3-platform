@@ -80,6 +80,10 @@ test("Rádio cheia: cartão No ar, grade, abas e Seleção radioOn", async ({ pa
   await expect(page.getByRole("heading", { name: "Playlisters em alta" })).toHaveCount(0);
   const abas = page.getByRole("tablist", { name: "Listas" });
   await expect(abas.getByRole("tab")).toHaveText(["Descobertas", "Em alta", "Novidades"]);
+  // Vitrine (#338): carrossel de playlists logo abaixo das abas, com capa (mosaico), nome e curador.
+  const destaque = page.getByTestId("playlists-destaque");
+  await expect(destaque.getByTestId("cartao-playlist").first()).toBeVisible();
+  await expect(destaque.getByTestId("capa-mosaico").first()).toBeVisible();
   // Abas nunca vazias: sem curadoria, Descobertas mostra as menos ouvidas.
   await expect(page.getByRole("list", { name: "Descobertas" }).getByRole("button").first()).toBeVisible();
   await abas.getByRole("tab", { name: "Em alta" }).click();
@@ -226,7 +230,7 @@ test("perfil público: id inválido ou desconhecido dá 404", async ({ page }) =
 
 test("Playlisters (no Explorar) levam ao perfil público", async ({ page }) => {
   await page.goto("/explorar");
-  const link = page.getByRole("region", { name: /^Playlisters em (alta|destaque)$/ }).getByRole("link").first();
+  const link = page.getByRole("region", { name: "Quem faz a radioOn" }).getByRole("link", { name: /Playlister$/ }).first();
   await link.click();
   await expect(page).toHaveURL(/\/perfil\/[0-9a-f-]{36}/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -269,9 +273,14 @@ test("capas geradas são distintas entre faixas", async ({ page }) => {
 
 test("Explorar: recomendações, carrosséis, artistas, gêneros e climas navegáveis", async ({ page }) => {
   await page.goto("/explorar");
-  for (const n of ["Para você", "Descobertas", "Em alta", "Novidades", "Artistas", "Gêneros", "Climas"]) {
+  for (const n of ["Para você", "Descobertas", "Em alta", "Novidades", "Quem faz a radioOn", "Playlists", "Gêneros", "Climas"]) {
     await expect(page.getByRole("region", { name: n, exact: true })).toBeVisible({ timeout: 20_000 });
   }
+  // Quem faz a radioOn (#338): artistas e playlisters lado a lado, com a etiqueta do papel.
+  const quem = page.getByRole("region", { name: "Quem faz a radioOn" });
+  await expect(quem.getByText("Artista", { exact: true }).first()).toBeVisible();
+  await expect(quem.getByText("Playlister", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("carrossel-playlists").getByTestId("cartao-playlist").first()).toBeVisible();
   // Recomendação toca com um toque.
   await page.getByRole("region", { name: "Para você", exact: true }).getByRole("listitem").first().getByRole("button").click();
   await expect(page.getByTestId("mini-player").getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 15_000 });
