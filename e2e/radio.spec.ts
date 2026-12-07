@@ -252,7 +252,7 @@ test("compartilhar: ?de=radio destaca o play e o og:url aponta para a faixa", as
 test("compartilhar: página da faixa tem Open Graph e a imagem é a estática da marca", async ({ page, request }) => {
   await page.goto(`/faixa/${FAIXA_DEMO}`);
   const og = page.locator('meta[property="og:image"]');
-  await expect(og).toHaveAttribute("content", /\/og\.png$/);
+  await expect(og).toHaveAttribute("content", /\/og\.jpg$/);
   await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Madrugada no Convés · Lia Norte/);
   const img = await request.get(`/api/tracks/${FAIXA_DEMO}/og`);
@@ -354,7 +354,7 @@ test("Stories: linha no Explorar, visor em tela cheia com música, compartilhar 
 test("Story: página abre o visualizador, com Open Graph, cartão 9:16 e arquivo no perfil", async ({ page, request }) => {
   await page.goto(`/story/${STORY_DEMO}`);
   await expect(page.getByRole("dialog", { name: /Stories de Lia Norte/ }).getByText("Ensaio aberto hoje à noite")).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\.png$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\.jpg$/);
   await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
   const img = await request.get(`/api/stories/${STORY_DEMO}/cartao`);
   expect(img.status()).toBe(200);
