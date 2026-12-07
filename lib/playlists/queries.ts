@@ -63,18 +63,18 @@ export async function lerPlaylist(id: string): Promise<ResultadoPlaylist> {
     passo = "select-completo";
     let lido: { data: unknown; error: ErroLeitura } = await supabase
       .from("playlists")
-      .select("id,title,description,cover_path,tema_semana,curator_id,is_public,profiles(display_name)")
+      .select("id,title,description,cover_path,tema_semana,curator_id,is_public,profiles!curator_id(display_name)")
       .eq("id", id)
       .maybeSingle();
     if (lido.error) {
       console.error("obterPlaylist: passo", passo, "codigo", codigoDoErro(lido.error), uid ? "logado" : "anonimo");
       passo = "select-sem-tema";
-      lido = await supabase.from("playlists").select("id,title,description,cover_path,curator_id,is_public,profiles(display_name)").eq("id", id).maybeSingle();
+      lido = await supabase.from("playlists").select("id,title,description,cover_path,curator_id,is_public,profiles!curator_id(display_name)").eq("id", id).maybeSingle();
     }
     if (lido.error) {
       console.error("obterPlaylist: passo", passo, "codigo", codigoDoErro(lido.error), uid ? "logado" : "anonimo");
       passo = "select-minimo";
-      lido = await supabase.from("playlists").select("id,title,curator_id,is_public,profiles(display_name)").eq("id", id).maybeSingle();
+      lido = await supabase.from("playlists").select("id,title,curator_id,is_public,profiles!curator_id(display_name)").eq("id", id).maybeSingle();
     }
     if (lido.error) {
       console.error("obterPlaylist: passo", passo, "codigo", codigoDoErro(lido.error), uid ? "logado" : "anonimo");
