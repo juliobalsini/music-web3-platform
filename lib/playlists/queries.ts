@@ -54,7 +54,7 @@ type ErroLeitura = { code?: string; message?: string } | null;
 export async function lerPlaylist(id: string): Promise<ResultadoPlaylist> {
   let passo = "inicio";
   try {
-    if (await editorDemo(id)) return { tipo: "ok", playlist: playlistDemoEditor() };
+    if (await editorDemo(id)) return { tipo: "ok", playlist: playlistDemoEditor(id) };
     const supabase = await createClient();
     passo = "getUser";
     const { data: u } = await supabase.auth.getUser();

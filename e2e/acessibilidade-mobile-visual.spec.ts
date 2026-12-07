@@ -119,16 +119,24 @@ for (const tema of ["grafite", "azul"] as const) {
   });
 }
 
-// Editor de playlist logado (#122): rascunho de demonstração aberto como dono pelo cookie de teste (só fora de produção).
-test("axe: editor de playlist e painel de adicionar faixas", async ({ page, baseURL }, testInfo) => {
-  await page.context().addCookies([{ name: "radioon_demo_editor", value: "1", url: baseURL! }]);
-  await abrir(page, "/playlist/00000000-0000-4000-8000-000000000701");
-  await expect(page.getByTestId("editor-playlist")).toBeVisible({ timeout: 20_000 });
-  await auditar(page, "editor-playlist", testInfo);
-  await page.getByTestId("adicionar-faixas").click();
-  await expect(page.getByRole("dialog", { name: "Adicionar faixas" })).toBeVisible();
-  await auditar(page, "editor-adicionar", testInfo);
-});
+// Editor de playlist logado (#122, v2 #337): rascunho de demonstração aberto como dono pelo cookie de teste (só fora de
+// produção), nos três temas; a gaveta "Adicionar músicas" com faixas marcadas (✓).
+for (const tema of ["original", "grafite", "azul"] as const) {
+  test(`axe: editor de playlist e gaveta Adicionar músicas (${tema})`, async ({ page, baseURL }, testInfo) => {
+    await page.context().addCookies([{ name: "radioon_demo_editor", value: "1", url: baseURL! }]);
+    if (tema !== "original") await page.addInitScript((t) => localStorage.setItem("radioon:prefs", JSON.stringify({ tema: t })), tema);
+    await abrir(page, "/playlist/00000000-0000-4000-8000-000000000701");
+    await expect(page.getByRole("main").getByTestId("editor-playlist")).toBeVisible({ timeout: 20_000 });
+    await auditar(page, `${tema}-editor-playlist`, testInfo);
+    await page.getByTestId("adicionar-faixas").click();
+    const gaveta = page.getByRole("dialog", { name: "Adicionar músicas" });
+    await expect(gaveta).toBeVisible();
+    await gaveta.getByRole("button", { name: /^Adicionar /, pressed: false }).first().click();
+    await expect(gaveta.getByRole("button", { name: /^Adicionar /, pressed: true })).toHaveCount(1);
+    await auditar(page, `${tema}-editor-adicionar`, testInfo);
+    await testInfo.attach(`${testInfo.project.name}-${tema}-gaveta`, { body: await page.screenshot(), contentType: "image/png" });
+  });
+}
 
 // Perfil logado com identidades (#231): perfil de demonstração pelo cookie de teste (só fora de produção).
 test("axe: perfil logado nas três abas", async ({ page, baseURL }, testInfo) => {

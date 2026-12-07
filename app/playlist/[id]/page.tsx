@@ -102,6 +102,7 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
         curadoria={Object.fromEntries(playlist.faixas.map((i) => [i.id, { note: i.note, featured: i.featured, hidden: i.hidden }]))}
         tema={tema}
         marcadaNoTema={playlist.temaSemana === tema.semana}
+        faixasDoTema={radio.hub.tema.faixas}
       />
     );
   }
@@ -120,9 +121,9 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
   return (
     <>
       <RegistrarVisita tipo="playlist" id={id} titulo={playlist.title} sub={playlist.curator ?? "Playlist"} capaId={faixas[0]?.id ?? null} temCapa={faixas[0]?.hasCover ?? false} />
-      <div className="flex items-start gap-4">
-        <CapaPlaylist titulo={playlist.title} faixas={faixas} capa={playlist.capa} />
-        <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+        <CapaPlaylist titulo={playlist.title} faixas={faixas} capa={playlist.capa} className="aspect-square w-[min(80vw,20rem)] sm:w-56" />
+        <div className="flex min-w-0 flex-col gap-1 self-stretch">
           <h1 className="text-2xl font-semibold text-balance">{playlist.title}</h1>
           {playlist.temaSemana && (
             <span data-testid="chip-tema">

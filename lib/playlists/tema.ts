@@ -60,6 +60,14 @@ export const temaAtual = (agora: number): TemaAtual => {
 };
 
 type PlaylistComTema = { id: string; tema: string | null };
+/** Faixas das playlists públicas marcadas com o tema desta semana, sem repetir, na ordem das playlists (aba "Tema da semana" do editor). */
+export function faixasDoTema(playlists: { tema: string | null; faixas: string[] }[], agora: number): string[] {
+  const semana = semanaIso(agora);
+  const vistas = new Set<string>();
+  for (const p of playlists) if (p.tema === semana) for (const f of p.faixas) vistas.add(f);
+  return [...vistas];
+}
+
 type Salvamento = { playlistId: string; createdAt: string };
 
 /** Playlists públicas marcadas com o tema desta semana, na ordem recebida. */
