@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { Prateleira, Trilho } from "@/components/ds/interativos";
 import { capaGerada } from "@/lib/radio/rules";
 
 export type ItemCartao = { id: string; rotulo: string; href: string; detalhe?: string };
@@ -26,31 +25,5 @@ export function CartoesColoridos({ titulo, itens }: { titulo: string; itens: Ite
         ))}
       </ul>
     </section>
-  );
-}
-
-/** Artistas em carrossel de círculos (inicial sobre o gradiente do nome). */
-export function Artistas({ lista }: { lista: { id: string; nome: string; faixas: number }[] }) {
-  if (lista.length === 0) return null;
-  return (
-    <Prateleira titulo="Artistas" total={lista.length}>
-      <Trilho visiveis={4}>
-        {lista.map((a) => (
-          <li key={a.id}>
-            <Link href={`/perfil/${a.id}`} className="flex flex-col items-center gap-1 rounded-lg py-1 text-center">
-              <span
-                aria-hidden="true"
-                style={{ background: capaGerada(a.nome).fundo }}
-                className="flex size-16 items-center justify-center rounded-full text-2xl font-bold text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]"
-              >
-                {a.nome.charAt(0).toUpperCase()}
-              </span>
-              <span className="w-full truncate text-sm font-semibold">{a.nome}</span>
-              <span className="text-xs text-tinta/70">{a.faixas} {a.faixas === 1 ? "faixa" : "faixas"}</span>
-            </Link>
-          </li>
-        ))}
-      </Trilho>
-    </Prateleira>
   );
 }

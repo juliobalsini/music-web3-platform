@@ -11,6 +11,7 @@ import { dadosDemo, demoAtivo } from "./demo";
 import { totalOuvindo } from "./home";
 import { emAltaPorSalvamentos, maisPlaylistados, playlistersEmDestaque, type PlaylistDoHub } from "@/lib/playlists/hub";
 import { destaquesDoTemaAnterior, faixasDoTema, marcadasNaSemana, temaAtual, type TemaAtual } from "@/lib/playlists/tema";
+import { urlCapaPlaylist } from "@/lib/playlists/capa";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSupabasePublicKey, getSupabaseUrl, retentarConsultas } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -39,6 +40,11 @@ export type PlaylistSemana = {
   id: string; title: string; curator: string | null; curatorId: string; trackCount: number;
   /** Primeira faixa da playlist: a capa dela ilustra a playlist. */
   capa: { id: string; title: string; hasCover: boolean } | null;
+  /** Até 4 primeiras faixas (mosaico 2×2 da vitrine, #338). */
+  mosaico?: { id: string; title: string; hasCover: boolean }[];
+  /** Capa própria (URL da rota do app), se o curador enviou uma. */
+  capaPropria?: string | null;
+  createdAt?: string;
 };
 
 export type Hub = {
@@ -100,7 +106,7 @@ type LinhaTrack = {
   created_at: string; composer?: string | null; performers?: string | null; album?: string | null; label?: string | null; genre?: string | null; mood?: string | null; album_id?: string | null; track_no?: number | null;
 };
 type LinhaPlaylist = {
-  id: string; title: string; curator_id: string; created_at: string; tema_semana?: string | null;
+  id: string; title: string; curator_id: string; created_at: string; tema_semana?: string | null; cover_path?: string | null;
   playlist_tracks: { track_id: string; note?: string | null; position: number; hidden?: boolean | null; featured?: boolean | null; added_at?: string | null }[];
 };
 type LinhaPrograma = { id: string; title: string; start_hour: number; end_hour: number; playlist_id: string; curator_id: string };
@@ -172,6 +178,7 @@ async function lerNomes(supabase: Cliente, ids: string[]): Promise<Map<string, s
 
 async function lerPlaylists(supabase: Cliente): Promise<LinhaPlaylist[]> {
   for (const colunas of [
+    "id,title,curator_id,created_at,tema_semana,cover_path,playlist_tracks(track_id,note,position,hidden,featured,added_at)",
     "id,title,curator_id,created_at,tema_semana,playlist_tracks(track_id,note,position,hidden,featured,added_at)",
     "id,title,curator_id,created_at,playlist_tracks(track_id,note,position,hidden,featured,added_at)",
     "id,title,curator_id,created_at,playlist_tracks(track_id,note,position,hidden,featured)",
@@ -362,10 +369,11 @@ export const carregarRadio = cache(async (): Promise<Radio> => {
     }
     const faixaPorId = new Map(faixas.map((f) => [f.id, f]));
     const resumo = (p: LinhaPlaylist): PlaylistSemana => {
-      const primeira = faixaPorId.get([...p.playlist_tracks].sort((a, b) => a.position - b.position).find((i) => faixaPorId.has(i.track_id))?.track_id ?? "");
+      const ordem = [...p.playlist_tracks].sort((a, b) => a.position - b.position).flatMap((i) => faixaPorId.get(i.track_id) ?? []);
+      const mosaico = ordem.slice(0, 4).map((f) => ({ id: f.id, title: f.title, hasCover: f.hasCover }));
       return {
         id: p.id, title: p.title, curator: nomeDe(p.curator_id), curatorId: p.curator_id, trackCount: p.playlist_tracks.length,
-        capa: primeira ? { id: primeira.id, title: primeira.title, hasCover: primeira.hasCover } : null,
+        capa: mosaico[0] ?? null, mosaico, capaPropria: urlCapaPlaylist(p.id, p.cover_path), createdAt: p.created_at,
       };
     };
     const semana = playlists.filter((p) => agora - Date.parse(p.created_at) < SEMANA);
