@@ -63,13 +63,13 @@ function CartaoStory({ g, tipo, vistos, faixas, visivel, onAbrir }: { g: GrupoSt
   const linha = bio ? (bio.genero ?? alvo.body ?? faixa?.title ?? "") : (alvo.body?.split("\n")[0] || (faixa ? faixa.title : alvo.hasImage ? "Imagem" : "Story"));
   const n = g.stories.length;
   // A novidade já tem o selo "Novo" no topo: embaixo, só a contagem.
-  const status = bio ? (visto ? "Visto" : "Conhecer") : visto ? "Visto" : tipo === "novidade" || n > 1 ? `${n} ${n === 1 ? "story" : "stories"}` : "Novo";
+  const status = bio ? (visto ? "Visto" : alvo.playlist ? "Ouvir" : "Conhecer") : visto ? "Visto" : tipo === "novidade" || n > 1 ? `${n} ${n === 1 ? "story" : "stories"}` : "Novo";
   const destaque = !visto && (tipo === "novidade" || tipo === "boas-vindas" || tipo === "postado");
   return (
     <button
       type="button"
       onClick={onAbrir}
-      aria-label={bio ? `Conhecer ${g.authorName}` : `Ver stories de ${g.authorName}`}
+      aria-label={alvo.playlist ? `Nova playlist ${alvo.playlist.titulo}, de ${g.authorName}` : bio ? `Conhecer ${g.authorName}` : `Ver stories de ${g.authorName}`}
       data-a11y-nome="cartao"
       data-visto={visto ? "sim" : "nao"}
       data-tipo={tipo}

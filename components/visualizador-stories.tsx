@@ -354,10 +354,11 @@ export function VisualizadorStories({
             <p className="text-lg font-semibold">Story apagado.</p>
           ) : bio ? (
             <div data-testid="story-bio" className="flex w-full flex-col items-center gap-4 text-center">
-              <img src={bio.foto} alt={`Foto de ${grupo.authorName}`} width={160} height={160} referrerPolicy="no-referrer" className="size-40 rounded-full object-cover shadow-[0_12px_32px_rgba(0,0,0,0.45)] ring-4 ring-white/15" />
+              <img src={bio.foto} alt={story.playlist ? `Capa da playlist ${story.playlist.titulo}` : `Foto de ${grupo.authorName}`} width={160} height={160} referrerPolicy="no-referrer" className={`size-40 object-cover shadow-[0_12px_32px_rgba(0,0,0,0.45)] ring-4 ring-white/15 ${story.playlist ? "rounded-2xl" : "rounded-full"}`} />
               <div className="flex flex-col items-center gap-1">
-                <h2 className="text-3xl font-bold text-balance drop-shadow">{grupo.authorName}</h2>
-                {bio.genero && <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{bio.genero}</span>}
+                <h2 className="text-3xl font-bold text-balance drop-shadow">{story.playlist ? story.playlist.titulo : grupo.authorName}</h2>
+                {story.playlist && <p className="text-sm text-white/85">Nova playlist de {grupo.authorName} · {story.playlist.faixas} faixas</p>}
+                {bio.genero && !story.playlist && <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{bio.genero}</span>}
               </div>
               {story.body && <p data-testid="story-texto" className="text-lg font-semibold text-pretty drop-shadow">{story.body}</p>}
               <div className="pointer-events-auto flex w-full flex-col gap-2">
@@ -376,9 +377,19 @@ export function VisualizadorStories({
                     </button>
                   </div>
                 )}
-                <div className="flex justify-center">
-                  <SeguirNoStory key={grupo.authorId} id={grupo.authorId} seguindo={seguidos.includes(grupo.authorId)} />
-                </div>
+                {story.playlist ? (
+                  <Link
+                    href={`/playlist/${story.playlist.id}`}
+                    data-testid="story-ouvir-playlist"
+                    className="flex min-h-11 w-full items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 px-5 text-sm font-bold text-night-900"
+                  >
+                    Ouvir
+                  </Link>
+                ) : (
+                  <div className="flex justify-center">
+                    <SeguirNoStory key={grupo.authorId} id={grupo.authorId} seguindo={seguidos.includes(grupo.authorId)} />
+                  </div>
+                )}
               </div>
             </div>
           ) : (
