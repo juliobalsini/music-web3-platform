@@ -257,7 +257,7 @@ test("compartilhar: página da faixa tem Open Graph e a imagem é a estática da
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Madrugada no Convés · Lia Norte/);
   const img = await request.get(`/api/tracks/${FAIXA_DEMO}/og`);
   expect(img.status()).toBe(200);
-  expect(img.headers()["content-type"]).toContain("image/png");
+  expect(img.headers()["content-type"]).toContain("image/jpeg");
   expect((await img.body()).length).toBeGreaterThan(5_000);
 });
 
@@ -358,7 +358,7 @@ test("Story: página abre o visualizador, com Open Graph, cartão 9:16 e arquivo
   await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
   const img = await request.get(`/api/stories/${STORY_DEMO}/cartao`);
   expect(img.status()).toBe(200);
-  expect(img.headers()["content-type"]).toContain("image/png");
+  expect(img.headers()["content-type"]).toContain("image/jpeg");
   // Story com mais de 7 dias já saiu da home, mas segue no link e no perfil do autor.
   await page.goto(`/story/${STORY_ARQUIVADO}`);
   await expect(page.getByRole("dialog").getByText("há 9 dias")).toBeVisible({ timeout: 20_000 });
