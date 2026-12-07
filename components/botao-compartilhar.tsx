@@ -1,0 +1,53 @@
+"use client";
+
+import { Share2 } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { PainelCompartilharAlvo } from "@/components/story-paineis";
+
+/**
+ * Botão Compartilhar das telas de consumo (faixa, álbum, Player On): abre o painel de link com prévia (#308).
+ * `escuro` = sobre fundo escuro (Player On); senão segue os tokens do tema.
+ */
+export function BotaoCompartilhar({
+  caminho,
+  texto,
+  cartaoUrl,
+  arquivo,
+  rotulo = "Compartilhar",
+  escuro = false,
+}: {
+  caminho: string;
+  texto: string;
+  cartaoUrl?: string;
+  arquivo?: string;
+  rotulo?: string;
+  escuro?: boolean;
+}) {
+  const [aberto, setAberto] = useState(false);
+  useEffect(() => {
+    if (!aberto) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [aberto]);
+  const cor = escuro ? "foco-claro bg-white/15 text-white hover:bg-white/25" : "bg-tinta/10 hover:bg-tinta/15";
+  return (
+    <>
+      <button
+        type="button"
+        data-testid="botao-compartilhar"
+        onClick={() => setAberto(true)}
+        aria-label={rotulo}
+        className={`flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${cor}`}
+      >
+        <Share2 className="size-5" aria-hidden="true" />
+      </button>
+      {aberto && (
+        <div className="tema-escuro fixed inset-0 z-50 text-white">
+          <PainelCompartilharAlvo caminho={caminho} texto={texto} cartaoUrl={cartaoUrl} arquivo={arquivo} onFechar={() => setAberto(false)} />
+        </div>
+      )}
+    </>
+  );
+}

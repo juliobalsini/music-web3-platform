@@ -117,6 +117,7 @@ export function linksRedes(url: string, texto: string) {
     whatsapp: `https://wa.me/?text=${encodeURIComponent(`${texto} ${url}`)}`,
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+    x: `https://x.com/intent/post?text=${encodeURIComponent(texto)}&url=${u}`,
   };
 }
 

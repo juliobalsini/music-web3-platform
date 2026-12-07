@@ -54,13 +54,14 @@ export function PainelCompartilhar({ story, onFechar }: { story: Story; onFechar
   );
 }
 
-/** Painel de compartilhar genérico (stories e playlists): mesmos ícones oficiais e mesmo cartão 9:16. */
-export function PainelCompartilharAlvo({ caminho, texto, resumo, cartaoUrl, arquivo: nomeArquivo, onFechar }: { caminho: string; texto: string; resumo?: string | null; cartaoUrl: string; arquivo: string; onFechar: () => void }) {
+/** Painel de compartilhar genérico: link com prévia nas redes; com `cartaoUrl`, Instagram e "Baixar cartão" usam o cartão 9:16. */
+export function PainelCompartilharAlvo({ caminho, texto, resumo, cartaoUrl, arquivo: nomeArquivo = "radioon.png", onFechar }: { caminho: string; texto: string; resumo?: string | null; cartaoUrl?: string; arquivo?: string; onFechar: () => void }) {
   const [aviso, setAviso] = useState<string | null>(null);
   const url = typeof window === "undefined" ? "" : `${location.origin}${caminho}`;
   const redes = linksRedes(url, texto);
 
   async function cartao(): Promise<File | null> {
+    if (!cartaoUrl) return null;
     try {
       const r = await fetch(cartaoUrl);
       if (!r.ok) return null;
@@ -116,12 +117,14 @@ export function PainelCompartilharAlvo({ caminho, texto, resumo, cartaoUrl, arqu
     <Folha titulo="Compartilhar" onFechar={onFechar}>
       <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         <li className={item}><a href={redes.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className={iconeRede}><IconeRede rede="whatsapp" /></a>WhatsApp</li>
-        <li className={item}><button type="button" onClick={() => void instagram()} aria-label="Instagram" className={iconeRede}><IconeRede rede="instagram" /></button>Instagram</li>
+        {cartaoUrl && <li className={item}><button type="button" onClick={() => void instagram()} aria-label="Instagram" className={iconeRede}><IconeRede rede="instagram" /></button>Instagram</li>}
         <li className={item}><a href={redes.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={iconeRede}><IconeRede rede="facebook" /></a>Facebook</li>
         <li className={item}><a href={redes.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={iconeRede}><IconeRede rede="linkedin" /></a>LinkedIn</li>
+        <li className={item}><a href={redes.x} target="_blank" rel="noopener noreferrer" aria-label="X" className={iconeRede}><IconeRede rede="x" /></a>X</li>
         <li className={item}><button type="button" onClick={() => void copiar()} aria-label="Copiar link" className={iconeRede}><Copy className="size-5" aria-hidden="true" /></button>Copiar link</li>
         <li className={item}><button type="button" onClick={() => void mais()} aria-label="Mais" className={iconeRede}><Share2 className="size-5" aria-hidden="true" /></button>Mais</li>
       </ul>
+      {cartaoUrl && (
       <button
         type="button"
         onClick={async () => {
@@ -133,6 +136,7 @@ export function PainelCompartilharAlvo({ caminho, texto, resumo, cartaoUrl, arqu
       >
         <Download className="size-4" aria-hidden="true" /> Baixar cartão
       </button>
+      )}
       {aviso && <p role="status" className="text-sm text-brand-2">{aviso}</p>}
     </Folha>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { BotaoCompartilhar } from "@/components/botao-compartilhar";
 import { BotaoFaixa } from "@/components/botao-faixa";
 import { Capa } from "@/components/capa";
 import { MenuDono } from "@/components/menu-dono";
@@ -36,7 +37,8 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/faixa/[id]">,
   if (!faixa) notFound();
   return (
     <div className="flex flex-col items-center gap-5 text-center">
-      <div className="self-end">
+      <div className="flex items-center gap-1 self-end">
+        <BotaoCompartilhar caminho={`/faixa/${faixa.id}`} texto={`${faixa.title} — ${faixa.artistName} na radioOn`} cartaoUrl={`/api/tracks/${faixa.id}/og`} arquivo={`radioon-${faixa.id}.png`} />
         <MenuDono tipo="faixa" id={faixa.id} titulo={faixa.title} donoId={faixa.artistId} />
       </div>
       <Capa id={faixa.id} title={faixa.title} hasCover={faixa.hasCover} className="size-60" />
