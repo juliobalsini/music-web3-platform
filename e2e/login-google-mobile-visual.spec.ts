@@ -84,9 +84,12 @@ test("Google no painel inferior: Seguir guarda a ação e volta ao perfil", asyn
   await expect.poll(() => page.evaluate(() => (window as unknown as { __antes?: boolean }).__antes ?? false).catch(() => true), { timeout: 20_000 }).toBe(false);
   expect(new URL(page.url()).pathname).toBe(PERFIL);
 
-  // Fechar o painel sem entrar desiste da ação.
-  await page.locator("[data-testid=botao-seguir]:visible").click();
-  await expect(painel).toBeVisible();
+  // Fechar o painel sem entrar desiste da ação (espera a tela recarregada hidratar antes de tocar).
+  await expect(page.getByTestId("sessao-lida")).toHaveAttribute("data-conta", "0", { timeout: 20_000 });
+  await expect(async () => {
+    if (!(await painel.isVisible())) await page.locator("[data-testid=botao-seguir]:visible").click();
+    await expect(painel).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   await page.keyboard.press("Escape");
   await expect(painel).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem("radioon_acao_pendente"))).toBeNull();
