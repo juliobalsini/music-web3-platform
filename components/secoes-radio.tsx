@@ -2,6 +2,8 @@ import { Play } from "lucide-react";
 import { Prateleira, Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 
+import { CapaPlaylist } from "@/components/capa-playlist";
+
 import type { PlaylisterResumo, PlaylistSemana } from "@/lib/radio/queries";
 
 export function PlayVazio() {
@@ -58,15 +60,18 @@ export function PlaylistsDaSemana({ lista, titulo = "Playlists da semana" }: { l
   return (
     <section aria-label={titulo} className="flex flex-col gap-2">
       <h2 className="text-lg font-bold">{titulo}</h2>
-      <ul className="flex flex-col gap-2">
+      <ul data-testid="lista-playlists-capinha" className="flex flex-col gap-1">
         {lista.map((p) => (
           <li key={p.id}>
-            <Link href={`/playlist/${p.id}`} className="flex min-h-14 items-center justify-between gap-3 rounded-lg bg-tinta/10 px-4 py-2 hover:bg-tinta/15">
-              <span className="min-w-0">
+            <Link href={`/playlist/${p.id}`} className="flex min-h-14 items-center gap-3 rounded-xl py-1 hover:bg-tinta/5">
+              <CapaPlaylist titulo={p.title} faixas={p.mosaico ?? (p.capa ? [p.capa] : [])} capa={p.capaPropria} className="size-14" />
+              <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{p.title}</span>
-                {p.curator && <span className="block truncate text-sm text-tinta/70">por {p.curator}</span>}
+                <span className="block truncate text-sm text-[var(--ds-texto-2)]">
+                  {p.curator ? `por ${p.curator} · ` : ""}
+                  {p.trackCount} {p.trackCount === 1 ? "faixa" : "faixas"}
+                </span>
               </span>
-              <span className="shrink-0 text-sm text-tinta/70 tabular-nums">{p.trackCount} faixas</span>
             </Link>
           </li>
         ))}
