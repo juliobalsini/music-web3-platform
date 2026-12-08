@@ -4,8 +4,10 @@ import { Suspense } from "react";
 
 import { ConviteVisitante } from "@/components/convite-visitante";
 import { ContinueOuvindo } from "@/components/continue-ouvindo";
+import { ListaPlaylists, type ItemPlaylist } from "@/components/lista-playlists";
 import { ListaFaixas } from "@/components/lista-faixas";
 import { linha, Tela } from "@/components/ui";
+import { urlCapaPlaylist } from "@/lib/playlists/capa";
 import { carregarRadio, continuarOuvindo, reacoesDoUsuario } from "@/lib/radio/queries";
 import { getSessaoAny } from "@/lib/session";
 
@@ -18,11 +20,14 @@ async function Conteudo() {
   const curtidas = reacoes ? radio.faixas.filter((f) => reacoes.like.has(f.id)) : [];
   const continuar = sessao ? await continuarOuvindo(sessao.userId, radio.faixas) : [];
   const { data: playlists } = conta
-    ? await conta.supabase.from("playlists").select("id,title,is_public,playlist_tracks(count)").eq("curator_id", conta.userId).order("created_at", { ascending: false }).limit(30)
+    ? await conta.supabase.from("playlists").select("id,title,is_public,cover_path,playlist_tracks(track_id,position)").eq("curator_id", conta.userId).order("created_at", { ascending: false }).limit(30)
     : { data: [] };
-  const lista = (playlists ?? []).map((p) => ({ id: p.id, title: p.title, is_public: p.is_public, faixas: (p.playlist_tracks as unknown as { count: number }[])[0]?.count ?? 0 }));
-  const publicas = lista.filter((p) => p.is_public);
-  const rascunhos = lista.filter((p) => !p.is_public);
+  const porId = new Map(radio.faixas.map((f) => [f.id, f]));
+  const lista: ItemPlaylist[] = (playlists ?? []).map((p) => {
+    const ordem = [...p.playlist_tracks].sort((x, y) => x.position - y.position);
+    const mosaico = ordem.flatMap((i) => porId.get(i.track_id) ?? []).slice(0, 4).map((f) => ({ id: f.id, title: f.title, hasCover: f.hasCover }));
+    return { id: p.id, title: p.title, is_public: p.is_public, faixas: ordem.length, capa: urlCapaPlaylist(p.id, p.cover_path), mosaico };
+  });
   const validos = [...radio.todasPlaylists.map((p) => p.id), ...radio.albuns.map((a) => a.id), ...radio.faixas.map((f) => f.artistId)];
 
   return (
@@ -47,35 +52,7 @@ async function Conteudo() {
             {lista.length === 0 ? (
               <p className="text-tinta/70 text-pretty">Nenhuma playlist ainda. Toque em + para criar a primeira.</p>
             ) : (
-              <ul className="flex flex-col gap-2">
-                {publicas.map((p) => (
-                  <li key={p.id}>
-                    <Link href={`/playlist/${p.id}`} className={`${linha} min-h-12`}>
-                      <span className="truncate font-medium">{p.title}</span>
-                      <span className="shrink-0 text-sm text-tinta/70 tabular-nums">{p.faixas} faixas</span>
-                    </Link>
-                  </li>
-                ))}
-                {rascunhos.length > 0 && (
-                  <li>
-                    <details data-testid="rascunhos" className="rounded-xl">
-                      <summary className={`${linha} foco-claro min-h-12 cursor-pointer font-medium`}>
-                        {rascunhos.length === 1 ? "1 rascunho" : `${rascunhos.length} rascunhos`}
-                      </summary>
-                      <ul className="mt-2 flex flex-col gap-2 pl-3">
-                        {rascunhos.map((p) => (
-                          <li key={p.id}>
-                            <Link href={`/playlist/${p.id}`} className={`${linha} min-h-12`}>
-                              <span className="truncate font-medium">{p.title}</span>
-                              <span className="shrink-0 text-sm text-tinta/70 tabular-nums">{p.faixas} faixas</span>
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  </li>
-                )}
-              </ul>
+              <ListaPlaylists itens={lista} />
             )}
           </section>
           <Link href="/meus-envios" className={`${linha} min-h-12 font-semibold`}>
