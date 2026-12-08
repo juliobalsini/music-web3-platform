@@ -70,7 +70,7 @@ export function resumoArtista(linhas: readonly EscutaDatada[], faixas: readonly 
   }
   const dias = porDia.map((valor, i) => {
     const d = new Date((hoje - (6 - i)) * DIA_MS);
-    return { rotulo: i === 6 ? "hoje" : `${DIAS_SEMANA[d.getUTCDay()]} ${d.getUTCDate()}`, valor };
+    return { rotulo: i === 6 ? "hoje" : DIAS_SEMANA[d.getUTCDay()], valor };
   });
   return { ouvintes: ouvintes.size, reproducoes, maisTocada, dias, semana, semanaAnterior };
 }

@@ -6,8 +6,10 @@ import { Suspense } from "react";
 import { AbasPerfil } from "@/components/abas-perfil";
 import { TrilhaArtista } from "@/components/trilha-artista";
 import { ConviteVisitante } from "@/components/convite-visitante";
-import { AnelProgresso, BarrasLeves, ChipStatus, EstadoVazio, GraficoCircular, LinhaEstatistica } from "@/components/ds";
+import { AnelProgresso, ChipStatus, EstadoVazio, GraficoCircular, LinhaEstatistica } from "@/components/ds";
+import { AneisKpi, ColunasPorDia } from "@/components/ds/desempenho";
 import { Ajuda } from "@/components/ds/interativos";
+import { kpisArtista, kpisOuvinte } from "@/lib/desempenho";
 import { PerfilDeArtista, PerfilDeOuvinte } from "@/components/perfil-identidades";
 import { botao, linha, Mensagem, Tela } from "@/components/ui";
 import { passosDaTrilha, type Passo } from "@/lib/artista/trilha";
@@ -108,7 +110,8 @@ function PainelDoArtista({ painel, emPlaylists, trilha }: { painel: PainelArtist
             {variacao ? ` · ${variacao}` : ""}
           </p>
         </div>
-        <BarrasLeves rotulo="Reproduções por dia" dados={r.dias} />
+        <AneisKpi rotulo="Desempenho dos últimos 7 dias" kpis={kpisArtista(r, emPlaylists)} />
+        <ColunasPorDia rotulo="Reproduções por dia" unidade="reproduções" dados={r.dias} />
       </section>
 
       <section aria-label="Minhas faixas" className="flex flex-col gap-2">
@@ -317,6 +320,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
             </p>
           )}
         </div>
+        <AneisKpi rotulo="Desempenho da semana" kpis={kpisOuvinte(escutas, radio.faixas, agoraMs, (id) => rotuloGenero(id) ?? id)} />
         {semana.escutas === 0 && resumo.minutos === 0 && minutosDia.every((d) => d.valor === 0) ? (
           <p className="text-sm text-[var(--ds-texto-2)] text-pretty">Ouça algumas faixas e veja aqui seus gêneros, artistas e minutos da semana.</p>
         ) : (
@@ -345,7 +349,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
         )}
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-[var(--ds-texto-2)]">Minutos por dia</h3>
-          <BarrasLeves rotulo="Minutos ouvidos por dia" dados={minutosDia} />
+          <ColunasPorDia rotulo="Minutos ouvidos por dia" unidade="minutos" dados={minutosDia} />
         </div>
       </section>
 

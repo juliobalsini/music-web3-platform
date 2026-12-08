@@ -3,7 +3,7 @@
 
 const DIA = 86_400_000;
 const SEMANA = 7 * DIA;
-const DIAS_CURTOS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 type Evento = { track_id: string; started_at: string; seconds_listened: number; is_valid: boolean };
 type Faixa = { id: string; artistId: string };
@@ -41,7 +41,7 @@ export function minutosPorDia(eventos: Pick<Evento, "started_at" | "seconds_list
     if (i >= 0 && i < 7) segundos[i] += Math.max(0, e.seconds_listened);
   }
   return segundos.map((s, i) => ({
-    rotulo: i === 6 ? "Hoje" : DIAS_CURTOS[new Date((hoje - 6 + i) * DIA).getUTCDay()],
+    rotulo: i === 6 ? "hoje" : DIAS_CURTOS[new Date((hoje - 6 + i) * DIA).getUTCDay()],
     valor: Math.floor(s / 60),
   }));
 }
