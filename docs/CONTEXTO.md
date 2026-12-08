@@ -29,7 +29,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 - [x] **TypeScript 6 e `@types/node` 26** — PR `deps-ts6` (49ª): sem mudança de código nem do tsconfig (DECISIONS 132).
 - [x] **#323 Identidade do artista** — em produção (#336).
 - [x] **#337 Editor de playlist v2** — em produção (#339); #273, #320 e #326 fechadas; PR #297 fechado.
-- [~] **#338 Playlists em vitrine** — fatia 1 (Explorar + Rádio) no PR `item-338-vitrine`; faltam itens 3 (story automático) e 4 (lista com capinha).
+- [x] **#338 Playlists em vitrine** — itens 1–4 em produção (#340, #344, #345); perfil já mostra playlists públicas em carrossel com capa; sem e2e antigo a ajustar.
 - [x] **#120 Login v2** — código de 6 dígitos ligado (50ª, PR `item-120-codigo-ligado`; DECISIONS 133) após o item 6 da
   Sessão manual. Reverter sem código: `NEXT_PUBLIC_LOGIN_CODIGO=0` na Vercel.
 - [~] **#221 Vercel: Function Storage no limite** — PR `vercel-storage`: `scripts/vercel-ignore.sh` (sem prévia p/ PR só de .md e Dependabot; produção pula só .md). Medição: `.next/server` 42 MB; rotas OG/cartão (`next/og`) ~25–28 MB cada, demais ≤5 MB; nada podável sem remover o recurso. Retention Policy é do Julio.
@@ -39,6 +39,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+0000000000000. 2026-12-08 (96ª) Caixa 7525734275 → #346 (Diário e resenhas; `pausado`, não iniciar). #338 fechada. Próximo na fila: #322 (gráficos em 2 colunas, componente único) ou #321 (Biblioteca v2); #341 fatia 2 depende do PR protegido/Sessão manual (ver 93ª).
 0000000000000. 2026-12-08 (95ª) #338 item 4 (PR `item-338-lista-capinha`): Biblioteca usa `components/lista-playlists.tsx` (linhas com capa/mosaico 56 px, subtítulo "Publicada · N faixas"/"Rascunho", chips Todas/Publicadas/Rascunhos, ⋯ Editar/Compartilhar/Apagar; regras em `lib/playlists/lista.ts` + teste). Falta: lista igual no perfil do dono, item 5 do #338 (E2E/prints; e2e antigo de `rascunhos` na Biblioteca, se houver, usa `details` removido), depois #341 fatia 2, #322, #321.
 0000000000000. 2026-12-07 (94ª) #338 item 3 (PR `item-338-story-playlist`): `lib/stories/playlist.ts` (`storiesDePlaylist`: playlist pública com ≥5 faixas e capa, 24 h desde a criação; id `pl-<id>`, usa o visual do bio + `Story.playlist`), visualizador mostra capa quadrada, título e botão Ouvir (`/playlist/<id>`), sem interações no servidor; ligado na Home e no Explorar. Falta: item 4 do #338 (lista com capinha na Biblioteca/perfil), item 5 (E2E/prints), depois #341 fatia 2, #322, #321.
 0000000000000. 2026-12-07 (93ª) Análise #341 fatia 2, sem código: gerar o cartão por conteúdo exige (a) escrita no B2 em `og/` — a chave `S3_WRITE_KEY*` só escreve em `audio/stream/` e o `transcodificar.yml` é protegido (vai no PR protegido semanal de segunda + item na Sessão manual p/ ampliar o prefixo da chave), ou (b) upload do navegador por URL assinada (rota nova tipo `app/api/tracks/upload`) com canvas usando `cartaoSvg`. Não usar `/api/tracks/<id>/capa` como og:image: é 302 para URL assinada (expira, robôs podem não seguir). Rasterizar no Worker não cabe (3 MB/10 ms). Caminho sugerido: (b) para faixa/playlist ao publicar/trocar capa, `?v=` na URL do proxy. Depois #338 itens 3–4, #322, #321.
