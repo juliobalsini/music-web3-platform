@@ -7,15 +7,16 @@ import { useState, useTransition } from "react";
 import { alternarSalvar, apagarPlaylist } from "@/app/playlist/actions";
 import { usePlayer } from "@/components/player-provider";
 import { PainelCompartilharAlvo } from "@/components/story-paineis";
+import { cartaoDaPlaylist } from "@/lib/compartilhar/cartao";
 import type { FaixaListada } from "@/lib/radio/rules";
 
 const btn = "flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold";
 
 /** Tocar tudo, Aleatório, Salvar, Compartilhar e menu ⋯ do dono (Editar/Apagar). */
 export function AcoesPlaylist({
-  id, titulo, autor, faixas, saves, salva, logado, dono, abrirCompartilhar,
+  id, titulo, autor, faixas, capa = null, saves, salva, logado, dono, abrirCompartilhar,
 }: {
-  id: string; titulo: string; autor: string | null; faixas: FaixaListada[]; saves: number; salva: boolean; logado: boolean; dono: boolean; abrirCompartilhar: boolean;
+  id: string; titulo: string; autor: string | null; faixas: FaixaListada[]; capa?: string | null; saves: number; salva: boolean; logado: boolean; dono: boolean; abrirCompartilhar: boolean;
 }) {
   const { tocar } = usePlayer();
   const [salvaAgora, setSalva] = useState(salva);
@@ -86,8 +87,8 @@ export function AcoesPlaylist({
           <PainelCompartilharAlvo
             caminho={`/playlist/${id}`}
             texto={`${titulo}${autor ? ` · ${autor}` : ""} na radioOn`}
-            cartaoUrl={`/api/playlists/${id}/cartao`}
-            arquivo={`playlist-radioon-${id}.png`}
+            cartao={cartaoDaPlaylist({ titulo, curador: autor, faixas, capa })}
+            arquivo={`playlist-radioon-${id}.jpg`}
             onFechar={() => setCompartilhar(false)}
           />
         </div>
