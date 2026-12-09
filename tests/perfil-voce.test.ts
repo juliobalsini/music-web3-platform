@@ -24,7 +24,7 @@ describe("perfil: dias seguidos", () => {
 describe("perfil: minutos por dia", () => {
   it("7 dias terminando em Hoje, com rótulos do dia da semana", () => {
     const r = minutosPorDia([ev("a", d(0), true, 125), ev("a", d(0), false, 60), ev("a", d(6), true, 600), ev("a", d(7), true, 600)], AGORA);
-    assert.deepEqual(r.map((x) => x.rotulo), ["Qui", "Sex", "Sáb", "Dom", "Seg", "Ter", "Hoje"]);
+    assert.deepEqual(r.map((x) => x.rotulo), ["qui", "sex", "sáb", "dom", "seg", "ter", "hoje"]);
     assert.equal(r[6].valor, 3); // 185 s, inclui escuta curta
     assert.equal(r[0].valor, 10);
     assert.equal(r.reduce((s, x) => s + x.valor, 0), 13); // 7 dias atrás fica de fora

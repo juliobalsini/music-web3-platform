@@ -27,6 +27,8 @@ export type EscutaDatada = EscutaLinha & { started_at: string };
 export type DiaArtista = { rotulo: string; valor: number };
 export type ResumoArtista = {
   ouvintes: number;
+  /** Ouvintes únicos nos últimos 7 dias. */
+  ouvintesSemana: number;
   reproducoes: number;
   maisTocada: { id: string; title: string; reproducoes: number } | null;
   dias: DiaArtista[];
@@ -46,6 +48,7 @@ export function resumoArtista(linhas: readonly EscutaDatada[], faixas: readonly 
   const hoje = Math.floor(agora / DIA_MS);
   const porDia = new Array<number>(7).fill(0);
   const ouvintes = new Set<string>();
+  const ouvintesSemana = new Set<string>();
   const porFaixa = new Map<string, number>();
   let reproducoes = 0;
   let semana = 0;
@@ -60,6 +63,7 @@ export function resumoArtista(linhas: readonly EscutaDatada[], faixas: readonly 
     const atras = hoje - Math.floor(t / DIA_MS);
     if (atras >= 0 && atras < 7) {
       porDia[6 - atras] += 1;
+      ouvintesSemana.add(l.user_id);
       semana += 1;
     } else if (atras >= 7 && atras < 14) semanaAnterior += 1;
   }
@@ -70,9 +74,9 @@ export function resumoArtista(linhas: readonly EscutaDatada[], faixas: readonly 
   }
   const dias = porDia.map((valor, i) => {
     const d = new Date((hoje - (6 - i)) * DIA_MS);
-    return { rotulo: i === 6 ? "hoje" : `${DIAS_SEMANA[d.getUTCDay()]} ${d.getUTCDate()}`, valor };
+    return { rotulo: i === 6 ? "hoje" : DIAS_SEMANA[d.getUTCDay()], valor };
   });
-  return { ouvintes: ouvintes.size, reproducoes, maisTocada, dias, semana, semanaAnterior };
+  return { ouvintes: ouvintes.size, ouvintesSemana: ouvintesSemana.size, reproducoes, maisTocada, dias, semana, semanaAnterior };
 }
 
 /** "↑ 40% em relação aos 7 dias anteriores" (ou null quando não há base para comparar). */
