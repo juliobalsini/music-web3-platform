@@ -158,7 +158,7 @@ body::after {
   to { opacity: 1; transform: none; }
 }
 .ds-entrar { animation: ds-entrar var(--ds-mov) var(--ds-ease); }
-.ds-anel, .ds-barra { transition: stroke-dashoffset var(--ds-mov) var(--ds-ease), width var(--ds-mov) var(--ds-ease); }
+.ds-anel, .ds-barra, .ds-coluna { transition: stroke-dashoffset var(--ds-mov) var(--ds-ease), width var(--ds-mov) var(--ds-ease), height var(--ds-mov) var(--ds-ease); }
 
 /* Superfícies do navegador que também carregam a marca. */
 ::selection {

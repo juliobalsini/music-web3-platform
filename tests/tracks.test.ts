@@ -42,7 +42,7 @@ describe("aba Artista (#125, item 3)", () => {
     assert.equal(r.dias[6].valor, 1);
     assert.equal(r.dias[5].valor, 1);
     assert.equal(r.dias[0].valor, 1);
-    assert.equal(r.dias[5].rotulo, "ter 17");
+    assert.equal(r.dias[5].rotulo, "ter");
     assert.equal(r.semana, 3);
     assert.equal(r.semanaAnterior, 1);
   });

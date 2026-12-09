@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { AbasPerfil } from "@/components/abas-perfil";
 import { TrilhaArtista } from "@/components/trilha-artista";
 import { ConviteVisitante } from "@/components/convite-visitante";
-import { AnelProgresso, BarrasLeves, ChipStatus, EstadoVazio, GraficoCircular, LinhaEstatistica } from "@/components/ds";
+import { AneisKpi, AnelProgresso, ChipStatus, ColunasPorDia, EstadoVazio, GraficoCircular, LinhaEstatistica } from "@/components/ds";
 import { Ajuda } from "@/components/ds/interativos";
 import { PerfilDeArtista, PerfilDeOuvinte } from "@/components/perfil-identidades";
 import { botao, linha, Mensagem, Tela } from "@/components/ui";
@@ -18,6 +18,7 @@ import { ABAS_PERFIL, escutasDaPlaylist, lerAba } from "@/lib/perfil/abas";
 import { carregarDadosPerfil, dadosDemo, perfilDemoAtivo, type DadosPerfil } from "@/lib/perfil/dados";
 import { resumirMinhaRadio } from "@/lib/radio/minha";
 import { descobertasDaSemana, diasSeguidos, escutasProprias, fatiasDeGeneros, minutosPorDia, perfilSonoro } from "@/lib/radio/perfil";
+import { kpisArtista, kpisOuvinte } from "@/lib/radio/kpis";
 import { carregarRadio } from "@/lib/radio/queries";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { resumoSemana } from "@/lib/radio/rules";
@@ -108,7 +109,8 @@ function PainelDoArtista({ painel, emPlaylists, trilha }: { painel: PainelArtist
             {variacao ? ` · ${variacao}` : ""}
           </p>
         </div>
-        <BarrasLeves rotulo="Reproduções por dia" dados={r.dias} />
+        <AneisKpi rotulo="Resumo da semana" itens={kpisArtista(r)} />
+        <ColunasPorDia rotulo="Reproduções por dia" dados={r.dias} />
       </section>
 
       <section aria-label="Minhas faixas" className="flex flex-col gap-2">
@@ -321,6 +323,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
           <p className="text-sm text-[var(--ds-texto-2)] text-pretty">Ouça algumas faixas e veja aqui seus gêneros, artistas e minutos da semana.</p>
         ) : (
           <>
+            <AneisKpi rotulo="Resumo da semana" itens={kpisOuvinte(escutas, radio.faixas, agoraMs, (id) => rotuloGenero(id) ?? id)} />
             {generos.length > 0 && <GraficoCircular rotulo="Gêneros da semana" dados={generos} tamanho={112} />}
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-semibold text-[var(--ds-texto-2)]">Artistas mais ouvidos</h3>
@@ -345,7 +348,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
         )}
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-[var(--ds-texto-2)]">Minutos por dia</h3>
-          <BarrasLeves rotulo="Minutos ouvidos por dia" dados={minutosDia} />
+          <ColunasPorDia rotulo="Minutos ouvidos por dia" dados={minutosDia} />
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { fatiasDoGrafico, type FatiaGrafico } from "@/lib/ds";
+import { indiceDoMaior, type Kpi } from "@/lib/radio/kpis";
 
 /**
  * Design system do radioOn (docs/design-system.md): componentes base sem estado, usáveis em servidor.
@@ -203,4 +204,48 @@ export function EstadoVazio({ titulo, texto, acao, ilustracao }: { titulo: strin
 /** Esqueleto de carregamento (aria-hidden; o contêiner deve ter aria-busy). */
 export function Esqueleto({ className = "h-4 w-full" }: { className?: string }) {
   return <div aria-hidden="true" className={`ds-esqueleto rounded-md ${className}`} />;
+}
+
+/** KPIs em grade de 2 colunas com anéis de preenchimento; variação ▲▼ contra a semana anterior (#322). */
+export function AneisKpi({ itens, rotulo }: { itens: Kpi[]; rotulo: string }) {
+  return (
+    <ul aria-label={rotulo} className="grid grid-cols-2 gap-3">
+      {itens.map((k) => (
+        <li key={k.rotulo} aria-label={k.aria} className="flex flex-col items-center gap-2 rounded-[var(--ds-raio)] bg-[var(--ds-surface)] px-3 py-4">
+          <AnelProgresso valor={k.fracao} tamanho={84} espessura={8} rotulo={k.aria}>
+            <span className="text-lg">{k.valor}</span>
+          </AnelProgresso>
+          <span className="max-w-full truncate text-sm text-[var(--ds-texto-2)]">{k.rotulo}</span>
+          {k.variacao !== null && (
+            <span className={`text-xs font-semibold tabular-nums ${k.variacao >= 0 ? "text-[var(--ds-ok)]" : "text-[var(--ds-texto-2)]"}`}>
+              <span aria-hidden="true">{k.variacao >= 0 ? "▲" : "▼"} </span>
+              {Math.abs(k.variacao)}%<span className="sr-only"> {k.variacao >= 0 ? "a mais" : "a menos"} que na semana anterior</span>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 7 colunas verticais compactas por dia; o maior dia em destaque; valor visível sobre cada coluna (#322). */
+export function ColunasPorDia({ dados, rotulo }: { dados: FatiaGrafico[]; rotulo: string }) {
+  const max = Math.max(1, ...dados.map((d) => (Number.isFinite(d.valor) ? d.valor : 0)));
+  const maior = indiceDoMaior(dados);
+  return (
+    <ul aria-label={rotulo} className="flex h-36 items-end gap-1.5">
+      {dados.map((d, i) => (
+        <li key={d.rotulo} aria-label={`${d.rotulo}: ${d.valor}`} title={`${d.rotulo}: ${d.valor}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+          <span className={`text-xs tabular-nums ${i === maior ? "font-bold text-[var(--ds-texto)]" : "text-[var(--ds-texto-2)]"}`}>{d.valor}</span>
+          <div className="flex w-full flex-1 items-end">
+            <div
+              className={`ds-coluna w-full rounded-t-md ${i === maior ? "bg-[var(--ds-destaque)]" : "bg-[var(--ds-surface-2)]"}`}
+              style={{ height: `${Math.max(d.valor > 0 ? 4 : 2, limitar(d.valor / max) * 100)}%` }}
+            />
+          </div>
+          <span className={`text-xs ${i === maior ? "font-semibold text-[var(--ds-texto)]" : "text-[var(--ds-texto-2)]"}`}>{d.rotulo}</span>
+        </li>
+      ))}
+    </ul>
+  );
 }
