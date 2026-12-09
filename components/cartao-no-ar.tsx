@@ -11,6 +11,7 @@ import { PainelFila } from "@/components/painel-fila";
 import { usePlayer, useTempo } from "@/components/player-provider";
 import { proximasDaFila } from "@/lib/player/fila";
 import { capaGerada, formatDuracao, type FaixaListada, type Programa } from "@/lib/radio/rules";
+import { cartaoDaFaixa } from "@/lib/compartilhar/cartao";
 
 /** O selo "Ao vivo" só aparece com público de verdade (evita "1 ouvindo"). */
 export const LIMITE_AO_VIVO = 10;
@@ -82,8 +83,8 @@ export function CartaoNoAr({
             rotulo={`Compartilhar ${faixa.title}`}
             caminho={`/faixa/${faixa.id}?de=radio`}
             texto={`Tocando agora na radioOn: ${faixa.title} — ${faixa.artistName}`}
-            cartaoUrl={`/api/tracks/${faixa.id}/og`}
-            arquivo={`radioon-${faixa.id}.png`}
+            cartao={cartaoDaFaixa(faixa)}
+            arquivo={`radioon-${faixa.id}.jpg`}
           />
         </div>
       </div>

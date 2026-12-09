@@ -14,7 +14,9 @@ import { Tela } from "@/components/ui";
 import { lerPlaylist, obterPlaylist } from "@/lib/playlists/queries";
 import { renovarSessaoOuSegue } from "@/lib/auth/renovar";
 import { isUuid } from "@/lib/playlists/rules";
+import { CartaoOgDono } from "@/components/cartao-og-dono";
 import { metaCompartilhavel } from "@/lib/compartilhar/meta";
+import { imagemOg } from "@/lib/compartilhar/og-servidor";
 import { curadorDaSelecao } from "@/lib/radio/curadores";
 import { temaAtual, temaDa } from "@/lib/playlists/tema";
 import { ehSelecao, selecaoRadioOn } from "@/lib/radio/home";
@@ -31,9 +33,9 @@ export async function generateMetadata({ params }: Pick<PageProps<"/playlist/[id
     return sel ? metaCompartilhavel({ titulo: sel.title, caminho: `/playlist/${id}` }) : base;
   }
   if (!isUuid(id)) return base;
-  const p = await obterPlaylist(id);
+  const [p, imagem] = await Promise.all([obterPlaylist(id), imagemOg("playlist", id)]);
   if (!p || !p.isPublic) return base;
-  return metaCompartilhavel({ titulo: `${p.title} · ${p.curator}`, caminho: `/playlist/${id}`, descricao: p.description ?? undefined });
+  return metaCompartilhavel({ titulo: `${p.title} · ${p.curator}`, caminho: `/playlist/${id}`, descricao: p.description ?? undefined, imagem });
 }
 
 /** Playlist automática da Seleção radioOn (virtual; assina o curador oficial do gênero ou o perfil radioOn; recalculada a cada leitura). */
@@ -121,6 +123,7 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
   const sessao = await getSessionRole().catch(() => null);
   return (
     <>
+      {playlist.mine && <CartaoOgDono alvo="playlist" id={id} />}
       <RegistrarVisita tipo="playlist" id={id} titulo={playlist.title} sub={playlist.curator ?? "Playlist"} capaId={faixas[0]?.id ?? null} temCapa={faixas[0]?.hasCover ?? false} />
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
         <CapaPlaylist titulo={playlist.title} faixas={faixas} capa={playlist.capa} className="aspect-square w-[min(80vw,20rem)] sm:w-56" />
@@ -142,6 +145,7 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
         titulo={playlist.title}
         autor={playlist.curator}
         faixas={faixas}
+        capa={playlist.capa}
         saves={playlist.saves}
         salva={playlist.saved}
         logado={!!sessao}

@@ -984,3 +984,17 @@ Contador "N adicionadas · faltam X para publicar"; `navigator.vibrate(12)` quan
 (só celular). Desktop (≥1024 px): o editor sai da largura de `Tela` (64 rem) e a gaveta vira painel fixo à direita (arrastar
 para a lista). Rodapé fixo (acima da navegação e do mini player): barra de progresso até `MIN_FAIXAS_PUBLICAR` e Publicar
 só quando atinge. Sem migration nem API nova. E2E: rascunho vazio de demonstração …0702.
+
+## 150. Cartão player por conteúdo (#341, fatia 2) — 2026-12-09
+
+Caminho (b) da análise da 93ª. O navegador do **dono** desenha o cartão (`cartaoSvg` → canvas → JPEG ≤ 300 KB,
+`lib/compartilhar/rasterizar.ts`; capas embutidas como data: URL porque SVG como imagem não carrega recursos externos;
+o proxy de áudio já responde CORS ao app) quando abre a própria faixa publicada ou playlist pública (`CartaoOgDono`,
+em ocioso). `/api/og` (só conta, só o dono) devolve os dados montados no servidor, assina o envio para
+`covers/<dono>/og-<alvo>-<id>-<impressão>.jpg` (prefixo que a chave do app já escreve e o proxy já serve com cache público)
+e, no PUT, confere chave do conteúdo atual + objeto no bucket e grava `og_path` (migration aditiva `20261209000000`, com
+check do formato). A impressão (sha256 de título, nomes, contagem e chaves das capas; `v` versiona o desenho) muda a
+chave quando o conteúdo muda, então não há invalidação nem URL em cache velha. A meta lê `og_path` numa consulta à parte
+e tolerante (coluna ausente/erro → `/og.jpg`). Itens antigos ganham o cartão na próxima visita do dono (sem script no
+Actions: a chave do Actions só escreve em `audio/stream/`). "Baixar cartão"/Instagram de faixa e playlist também desenham
+no navegador (antes caíam no `/og.jpg` genérico pelos redirects do #276). Fora desta fatia: álbum, perfil e story.

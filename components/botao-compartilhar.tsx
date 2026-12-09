@@ -4,6 +4,7 @@ import { Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PainelCompartilharAlvo } from "@/components/story-paineis";
+import type { CartaoDados } from "@/lib/compartilhar/cartao";
 
 /**
  * Botão Compartilhar das telas de consumo (faixa, álbum, Player On): abre o painel de link com prévia (#308).
@@ -12,14 +13,14 @@ import { PainelCompartilharAlvo } from "@/components/story-paineis";
 export function BotaoCompartilhar({
   caminho,
   texto,
-  cartaoUrl,
+  cartao,
   arquivo,
   rotulo = "Compartilhar",
   escuro = false,
 }: {
   caminho: string;
   texto: string;
-  cartaoUrl?: string;
+  cartao?: CartaoDados;
   arquivo?: string;
   rotulo?: string;
   escuro?: boolean;
@@ -45,7 +46,7 @@ export function BotaoCompartilhar({
       </button>
       {aberto && (
         <div className="tema-escuro fixed inset-0 z-50 text-white">
-          <PainelCompartilharAlvo caminho={caminho} texto={texto} cartaoUrl={cartaoUrl} arquivo={arquivo} onFechar={() => setAberto(false)} />
+          <PainelCompartilharAlvo caminho={caminho} texto={texto} cartao={cartao} arquivo={arquivo} onFechar={() => setAberto(false)} />
         </div>
       )}
     </>

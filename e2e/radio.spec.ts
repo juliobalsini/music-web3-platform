@@ -249,6 +249,22 @@ test("compartilhar: ?de=radio destaca o play e o og:url aponta para a faixa", as
   await expect(page.getByTestId("play-destaque")).toHaveCount(0);
 });
 
+test("compartilhar: Baixar cartão desenha o cartão player da faixa no navegador (JPEG 1200x630, ≤ 300 KB)", async ({ page }) => {
+  await page.goto(`/faixa/${FAIXA_DEMO}`);
+  await page.getByRole("button", { name: "Compartilhar" }).first().click();
+  const painel = page.getByRole("region", { name: "Compartilhar" });
+  const baixou = page.waitForEvent("download", { timeout: 20_000 });
+  await painel.getByRole("button", { name: "Baixar cartão" }).click();
+  const download = await baixou;
+  expect(download.suggestedFilename()).toBe(`radioon-${FAIXA_DEMO}.jpg`);
+  const caminho = await download.path();
+  const { readFile } = await import("node:fs/promises");
+  const jpeg = await readFile(caminho);
+  expect(jpeg.subarray(0, 3).toString("hex")).toBe("ffd8ff");
+  expect(jpeg.length).toBeGreaterThan(5_000);
+  expect(jpeg.length).toBeLessThanOrEqual(300 * 1024);
+});
+
 test("compartilhar: página da faixa tem Open Graph e a imagem é a estática da marca", async ({ page, request }) => {
   await page.goto(`/faixa/${FAIXA_DEMO}`);
   const og = page.locator('meta[property="og:image"]');

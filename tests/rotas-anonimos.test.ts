@@ -97,6 +97,7 @@ describe("rotas de servidor recusam anônimos", () => {
       "lib/preferencias/conta.ts", // só chamada de app/ajustes/actions.ts, depois de getSessionRole; filtra pelo dono
       "lib/stories/bio-queries.ts", // só insere a linha de bio (author_id, bio = true) de artistas elegíveis derivados do catálogo no servidor; nenhum dado do cliente
       "lib/envios/apagar.ts", // só chamada de app/meus-envios/actions.ts e app/playlist/actions.ts, depois de getSessionRole; filtra pelo dono
+      "app/api/og/route.ts", // getSessionRole (anônimo = null); só grava og_path com a chave do conteúdo atual do próprio item, filtrando pelo dono
     ]);
     const achados = ["app", "lib", "components"]
       .flatMap((d) => listar(d))
@@ -107,6 +108,13 @@ describe("rotas de servidor recusam anônimos", () => {
         return usaBanco && /\.(insert|update|upsert|delete|rpc)\(/.test(src.replace(/cookies\.delete\(/g, ""));
       });
     for (const f of achados) assert.ok(permitidos.has(f), `escrita não auditada para anônimos: ${f}`);
+  });
+
+  it("cartão player (/api/og): exige conta, grava só a chave do dono e filtra pelo dono", () => {
+    const src = ler("app/api/og/route.ts");
+    assert.equal((src.match(/getSessionRole\(\)/g) ?? []).length, 2);
+    assert.match(src, /chaveOgDe\(corpo\.chave, sessao\.userId/);
+    assert.match(src, /\.eq\(dono, sessao\.userId\)/);
   });
 
   it("configurações: toda ação exige conta (getSessionRole) e excluir exige a palavra de confirmação", () => {
