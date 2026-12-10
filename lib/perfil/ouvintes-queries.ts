@@ -1,7 +1,6 @@
 import "server-only";
 
-import { unstable_cache } from "next/cache";
-
+import { memoEmMemoria } from "@/lib/cache/memoria";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { DIAS_OUVINTES, ouvintesNoPeriodo } from "./ouvintes";
@@ -29,6 +28,12 @@ async function lerOuvintesDoMes(trackIds: string[]): Promise<number | null> {
   }
 }
 
+// 5 min por isolate (o `unstable_cache` não persiste no OpenNext sem `incrementalCache`; DECISIONS 154).
+const ouvintesEmCache = memoEmMemoria((_artistId: string, trackIds: string[]) => lerOuvintesDoMes([...trackIds].sort()), {
+  ttlMs: 5 * 60_000,
+  chave: (artistId, trackIds) => `${artistId}:${trackIds.length}`,
+});
+
 export function ouvintesDoMes(artistId: string, trackIds: string[]): Promise<number | null> {
-  return unstable_cache(() => lerOuvintesDoMes([...trackIds].sort()), ["ouvintes-mes", artistId, String(trackIds.length)], { revalidate: 300 })();
+  return ouvintesEmCache(artistId, trackIds);
 }

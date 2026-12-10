@@ -1017,3 +1017,17 @@ GET ao B2 e uma escrita no KV por faixa pulada antes de tocar (faixa que toca j�
 `*.workers.dev`, onde os dois Workers estão hoje. RUM (`/api/rum`, tabela com retenção) depende de migration, travada
 pela Sessão manual item 8. Medição de base (runner em IAD, mediana de 7): TTFB ~85 ms (shell em streaming), resposta
 completa ~1,2 s em `/`, `/explorar` e perfil.
+
+## 154. Cache do catálogo em memória do isolate (#354, fatia 3) — 2026-12-10
+
+O OpenNext para Cloudflare usa `incrementalCache` "dummy" quando `open-next.config.ts` não define outro: o
+`unstable_cache` do catálogo (60 s, tag `catalogo`) e o dos ouvintes do mês (5 min) não guardavam nada, e cada visita
+à Rádio/Explorar refazia ~10 consultas (até 20 mil escutas). Alternativas gratuitas descartadas: KV como
+`incrementalCache` (teto de 1.000 escritas/dia no plano grátis, já usado pelo proxy de áudio; 60 s geraria até 1.440
+por chave), R2 (serviço/credencial novos) e Cache API (inócua em `*.workers.dev`). Escolha: `memoEmMemoria`
+(`lib/cache/memoria.ts`), cache por isolate com leitura compartilhada entre requisições simultâneas, erro não guardado
+e limite de entradas. Só dados públicos (cliente sem cookies e contagens). `catalogoMudou` limpa o cache do isolate que
+atendeu a escrita (registro em `globalThis`); outros isolates renovam em até 60 s, o mesmo prazo já aceito antes. Cada
+leitura real do catálogo registra `[tempo] catalogo Nms` nos Workers Logs (medição do lado do servidor sem dado pessoal;
+o cabeçalho Server-Timing não dá para emitir de um Server Component em streaming). Medição após a fatia 2 (runner em
+LAX, mediana de 7, resposta completa): `/` 0,71 s, `/explorar` 0,66 s, perfil 0,71 s.
