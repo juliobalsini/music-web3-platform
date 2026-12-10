@@ -1,12 +1,13 @@
 import "server-only";
 
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { unstable_cache } from "next/cache";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
 
-import { TAG_CATALOGO } from "./cache-catalogo";
+import { memoEmMemoria } from "@/lib/cache/memoria";
+
+import { aoMudarCatalogo } from "./cache-catalogo";
 import { dadosDemo, demoAtivo } from "./demo";
 import { totalOuvindo } from "./home";
 import { emAltaPorSalvamentos, maisPlaylistados, playlistersEmDestaque, type PlaylistDoHub } from "@/lib/playlists/hub";
@@ -280,7 +281,7 @@ async function lerAgregados(agora: number): Promise<Agregados> {
 }
 
 /**
- * Catálogo público em cache por 60 s (tag `catalogo`, invalidada ao publicar/editar: `catalogoMudou`).
+ * Catálogo público em cache por 60 s (em memória, limpo ao publicar/editar: `catalogoMudou`).
  * Antes cada visita à Home (e cada toque na logo) refazia ~8 consultas, incluindo até 20 mil escutas.
  * Nada aqui depende de cookies: dados por usuário (quem sou eu, demo, histórico) ficam fora do cache.
  */
@@ -301,7 +302,17 @@ async function lerCatalogoPublico(): Promise<CatalogoPublico> {
   return { tracks, pls, progs, albuns, nomes: [...nomes], escutas, likes, batidas, salvamentos, seguidores };
 }
 
-const catalogoPublico = unstable_cache(lerCatalogoPublico, ["catalogo-publico"], { revalidate: 60, tags: [TAG_CATALOGO] });
+/** Leitura do catálogo com o tempo no log (Workers Logs): mede as idas ao banco sem dado pessoal (#354). */
+async function lerCatalogoMedido(): Promise<CatalogoPublico> {
+  const inicio = Date.now();
+  const cat = await lerCatalogoPublico();
+  console.info(`[tempo] catalogo ${Date.now() - inicio}ms`);
+  return cat;
+}
+
+// 60 s por isolate (o `unstable_cache` não persiste no OpenNext sem `incrementalCache`; DECISIONS 154).
+const catalogoPublico = memoEmMemoria(lerCatalogoMedido, { ttlMs: 60_000 });
+aoMudarCatalogo(catalogoPublico.invalidar);
 
 /** Tudo da Rádio numa leitura por requisição. Cada parte falha sozinha: nunca derruba as faixas. */
 export const carregarRadio = cache(async (): Promise<Radio> => {
