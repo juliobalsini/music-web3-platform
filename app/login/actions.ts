@@ -14,7 +14,18 @@ import {
   parseTipoCodigo,
   type TipoCodigo,
 } from "@/lib/auth/codigo";
-import { COOKIE_TESTE_GIS, parseCredencialGoogle, TOKEN_TESTE_GOOGLE } from "@/lib/auth/google";
+import { COOKIE_TESTE_GIS, gerarNonce, googleClientId, hashNonce, parseCredencialGoogle, TOKEN_TESTE_GOOGLE } from "@/lib/auth/google";
+import {
+  CAMINHO_RETORNO,
+  COOKIE_RETORNO,
+  COOKIE_RETORNO_PATH,
+  COOKIE_TESTE_RETORNO,
+  montarCookieRetorno,
+  RETORNO_MAX_IDADE_S,
+  retornoProprioLigado,
+  urlAutorizacaoGoogle,
+} from "@/lib/auth/google-retorno";
+import { entrarComTokenGoogle } from "@/lib/auth/google-sessao";
 import { NEXT_COOKIE, parseEmail, safeNext } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
@@ -38,9 +49,36 @@ async function origemEDestino(form: FormData) {
   return { host, proto };
 }
 
-/** Login com Google via Supabase (precisa do provedor ligado no painel; ver relatório). */
+/**
+ * Botão "Entrar com Google" sem a gaveta do GIS (form enviado). Com o retorno próprio ligado (#365), vai ao Google
+ * com o retorno no nosso domínio; senão (último recurso), `signInWithOAuth` do Supabase.
+ */
 export async function entrarComGoogle(form: FormData) {
   const { host, proto } = await origemEDestino(form);
+  const jar = await cookies();
+  const teste = !ehProducao() && jar.get(COOKIE_TESTE_RETORNO)?.value === "1";
+  if (host && (teste || retornoProprioLigado())) {
+    const state = gerarNonce();
+    const nonce = gerarNonce();
+    const https = proto === "https";
+    // O Google devolve por POST vindo de accounts.google.com: o cookie precisa de SameSite=None (exige Secure).
+    jar.set(COOKIE_RETORNO, montarCookieRetorno({ state, nonce, destino: String(form.get("next") ?? "/") }), {
+      httpOnly: true,
+      secure: https,
+      sameSite: https ? "none" : "lax",
+      path: COOKIE_RETORNO_PATH,
+      maxAge: RETORNO_MAX_IDADE_S,
+    });
+    redirect(
+      urlAutorizacaoGoogle({
+        clientId: googleClientId(),
+        redirectUri: `${proto}://${host}${CAMINHO_RETORNO}`,
+        state,
+        nonceHash: await hashNonce(nonce),
+      }),
+    );
+  }
+  console.warn("login-google: reserva pelo Supabase (signInWithOAuth)");
   let url: string | null = null;
   try {
     const supabase = await createClient();
@@ -78,15 +116,7 @@ export async function entrarComGoogleToken(token: string, nonce: string, next: s
     return cred.token === TOKEN_TESTE_GOOGLE ? { entrou: destino } : { erro: "Não foi possível entrar com Google. Tente de novo ou use o e-mail." };
   }
   try {
-    const supabase = await createClient();
-    const { data: atual } = await supabase.auth.getUser();
-    const credenciais = { provider: "google", token: cred.token, nonce: cred.nonce };
-    if (atual.user?.is_anonymous) {
-      const { error } = await supabase.auth.linkIdentity(credenciais);
-      if (!error) return { entrou: destino };
-    }
-    const { error } = await supabase.auth.signInWithIdToken(credenciais);
-    if (error) return { erro: "Não foi possível entrar com Google. Tente de novo ou use o e-mail." };
+    if (!(await entrarComTokenGoogle(cred.token, cred.nonce))) return { erro: "Não foi possível entrar com Google. Tente de novo ou use o e-mail." };
     return { entrou: destino };
   } catch {
     return { erro: "Login indisponível no momento." };

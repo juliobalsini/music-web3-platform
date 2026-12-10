@@ -1040,3 +1040,19 @@ runner em LAX. Troca: `placement` com `mode: "targeted"` e `region: "aws:us-west
 sem custo; wrangler 4.170 aceita). Para quem está longe, entra um salto borda → Oregon por requisição de página, mas saem
 várias idas e voltas ao banco; estáticos e áudio (proxy) seguem na borda. Reverter: `{ "mode": "smart" }` no
 `wrangler.jsonc`. Medir após o deploy: o cabeçalho deve virar `remote-…` e o total cair perto do de LAX.
+
+## 156. Login Google sem gaveta: retorno no nosso domínio (#365) — 2026-12-10
+Na aba anônima (sem FedCM) a gaveta do GIS não aparece e o reserva era o `signInWithOAuth` do Supabase: o Google mostrava
+"Prosseguir para hxeonkyggmpvvdbajwhr.supabase.co", com cara de golpe. Domínio próprio no Supabase é pago (fora).
+Troca: o botão (form) vai direto ao endpoint OIDC do Google com `response_type=id_token`, `response_mode=form_post`,
+`prompt=select_account` e `redirect_uri` = `<origem>/auth/google/retorno`. É o mesmo fluxo do GIS em `ux_mode: "redirect"`,
+mas sem depender do script nem do botão renderizado pelo Google (que exigiria um segundo toque num botão fora do design
+system); por isso o Supabase OAuth fica como último recurso só quando o retorno próprio está desligado, não quando o
+script não carrega. CSRF: `state` de 32 bytes num cookie httpOnly (`radioon_google_retorno`, `path=/auth/google`, 10 min,
+`SameSite=None; Secure` em https porque o POST vem de accounts.google.com), comparado em tempo constante com o corpo
+(o papel do `g_csrf_token`). Nonce: cru no cookie, hash SHA-256 ao Google; `signInWithIdToken` (e `linkIdentity` para
+sessão anônima) num helper comum com a gaveta (`lib/auth/google-sessao.ts`). Destino: `safeNext` + fora de
+`/auth`, `/api`, `/login`, `/entrar`, `/_next` (senão `/`); `error` do Google (cancelou) volta ao destino sem entrar.
+Chave: `RETORNO_PROPRIO_POR_PADRAO = false` até o Julio cadastrar o URI em "Authorized redirect URIs" (em 10/12 o
+Google respondeu `redirect_uri_mismatch`); sobrescrita no servidor `GOOGLE_RETORNO_PROPRIO=1|0`. Conferência sem login:
+`curl -sL` na URL de autorização com o `redirect_uri` novo e procurar `redirect_uri_mismatch`. Ligar = trocar a constante.

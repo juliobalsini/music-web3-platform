@@ -22,7 +22,8 @@ describe("ehProducao (padrão seguro)", () => {
     const ler = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
     assert.match(ler("lib/radio/demo.ts"), /return !ehProducao\(\) &&/);
     const login = ler("app/login/actions.ts");
-    assert.equal((login.match(/ehProducao\(\)/g) ?? []).length, 2);
+    assert.equal((login.match(/ehProducao\(\)/g) ?? []).length, 3);
+    assert.match(ler("app/auth/google/retorno/route.ts"), /!ehProducao\(\) && request\.cookies/);
     assert.doesNotMatch(login + ler("lib/radio/demo.ts"), /VERCEL_ENV/);
     // o play só serve tom.wav se demoAtivo() (que exige !ehProducao())
     assert.match(ler("app/api/tracks/[id]/play/route.ts"), /demoAtivo\(\) && ehFaixaDemo/);
