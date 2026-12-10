@@ -6,6 +6,8 @@ import { Suspense } from "react";
 
 import { BotaoCompartilhar } from "@/components/botao-compartilhar";
 import { BotaoSeguir } from "@/components/botao-seguir";
+import { BotaoTocarArtista } from "@/components/botao-tocar-artista";
+import { CapaArte } from "@/components/capa";
 import { ChipStatus } from "@/components/ds";
 import { ListaFaixas } from "@/components/lista-faixas";
 import { PlaylistsDaSemana } from "@/components/secoes-radio";
@@ -175,6 +177,9 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
   const listaLancamentos = muitas ? lancamentos(faixas, fora).filter((f) => !listaPopulares.includes(f)) : [];
   const artistasDaRadio = [...new Map(radio.faixas.map((f) => [f.artistId, { id: f.artistId, nome: f.artistName }])).values()];
   const playlistsVisiveis = playlistsDoPerfil(playlists);
+  // Playlists públicas de outras pessoas com faixas do artista (#274), na ordem da vitrine.
+  const idsComArtista = new Set(presenca.ids);
+  const playlistsComArtista = radio.todasPlaylists.filter((p) => idsComArtista.has(p.id) && p.curatorId !== id).slice(0, 10);
   const foto = fotos.get(id) ?? null;
   // Mesmo seletor do próprio perfil, só com o lado público (estatísticas seguem privadas). Perfil oficial: lista direta.
   const abas = id === PLATAFORMA_ID ? [] : abasPublicas({ gostos: lado.gostos.length, faixas: faixas.length, playlists: playlistsVisiveis.length });
@@ -211,19 +216,22 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
           </section>
         )}
         <PlaylistsDaSemana titulo="Playlists" lista={playlistsVisiveis} />
+        <PlaylistsDaSemana titulo="Playlists com o artista" lista={playlistsComArtista} />
         {sobre && <SobreArtista sobre={sobre} localNoTopo />}
       </>
     ),
     playlister: <PlaylistsDaSemana titulo="Playlists" lista={playlistsVisiveis} />,
   };
   const inicial = abaInicialPublica(abas, pedida);
-  const comHero = !!foto && faixas.length > 0 && id !== PLATAFORMA_ID;
+  // Topo de ponta a ponta para todo artista (#274); sem foto, a capa automática do nome faz o fundo.
+  const comHero = faixas.length > 0 && id !== PLATAFORMA_ID;
+  const filaTocar = [...new Set([...(primeira ? [primeira] : []), ...listaPopulares, ...listaLancamentos, ...faixas])];
   return (
     <>
       <RegistrarVisita tipo="perfil" id={id} titulo={nome} sub={id === PLATAFORMA_ID ? "Perfil oficial" : "Perfil"} />
       {comHero && (
         <div data-testid="topo-foto" className="relative -mx-6 -mt-10 aspect-[4/3] max-h-[60vh] w-[calc(100%+3rem)] overflow-hidden bg-[var(--ds-surface-2)] sm:mx-0 sm:mt-0 sm:w-full sm:rounded-2xl">
-          <img src={foto} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+          {foto ? <img src={foto} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : <CapaArte title={nome} cobrir className="size-full" />}
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
           <h1 translate="no" className="absolute inset-x-4 bottom-4 text-balance text-3xl font-bold text-white drop-shadow">{nome}</h1>
         </div>
@@ -261,6 +269,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
       <div className="flex items-center gap-2">
         {seguir.mostrar && <BotaoSeguir id={id} seguindo={seguir.seguindo} />}
         <BotaoCompartilhar caminho={`/perfil/${id}`} texto={`${nome} na radioOn`} rotulo="Compartilhar perfil" />
+        {comHero && <span className="ml-auto"><BotaoTocarArtista faixas={filaTocar} nome={nome} /></span>}
       </div>
       {inicial ? (
         <AbasPerfil abas={abas} inicial={inicial} pedida paineis={paineis} />

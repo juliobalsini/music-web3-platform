@@ -7,7 +7,8 @@ import { capaSvgInterno } from "@/lib/radio/capa-svg";
 import { capaGerada } from "@/lib/radio/rules";
 
 /** Arte gerada (SVG): gradiente do par de cores, textura, anéis e glifo; tudo derivado do título. */
-export function CapaArte({ title, className = "", redonda = false }: { title: string; className?: string; redonda?: boolean }) {
+/** `cobrir`: preenche qualquer proporção (corta as bordas) e sem cantos, para fundos de ponta a ponta (topo do perfil). */
+export function CapaArte({ title, className = "", redonda = false, cobrir = false }: { title: string; className?: string; redonda?: boolean; cobrir?: boolean }) {
   const uid = useId().replace(/:/g, "");
   const c = capaGerada(title);
   return (
@@ -17,7 +18,8 @@ export function CapaArte({ title, className = "", redonda = false }: { title: st
       data-testid="capa-gerada"
       data-glifo={c.glifo}
       data-textura={c.textura}
-      className={`${className} ${redonda ? "rounded-full" : "rounded-md"} shrink-0 select-none overflow-hidden`}
+      preserveAspectRatio={cobrir ? "xMidYMid slice" : undefined}
+      className={`${className} ${redonda ? "rounded-full" : cobrir ? "" : "rounded-md"} shrink-0 select-none overflow-hidden`}
       // Markup 100% derivado do hash do título (números e cores), sem texto do usuário.
       dangerouslySetInnerHTML={{ __html: capaSvgInterno(title, uid) }}
     />

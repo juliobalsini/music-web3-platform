@@ -37,3 +37,23 @@ test("perfil do artista: identidade, Ouça primeiro e ordem das seções", async
   expect(await topo(ident)).toBeLessThan(await topo(ouca));
   await testInfo.attach(`${testInfo.project.name}-perfil-identidade`, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
 });
+
+// Issue #274, fatia 2: topo de ponta a ponta também sem foto (capa automática) e Tocar ao lado de Seguir.
+test("perfil do artista: topo sem foto com capa automática e Tocar toca as populares", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await page.goto("/perfil/00000000-0000-4000-8000-000000000603");
+  const topo = page.locator("[data-testid=topo-foto]:visible");
+  await expect(topo.getByRole("heading", { level: 1, name: "Duo Vitrola" })).toBeVisible({ timeout: 20_000 });
+  await expect(topo.locator("img")).toHaveCount(0);
+  await expect(topo.locator("svg").first()).toBeVisible();
+  const tocar = page.locator("[data-testid=tocar-artista]:visible");
+  await expect(tocar).toHaveAccessibleName("Tocar Duo Vitrola");
+  await expect(async () => {
+    await tocar.click();
+    await expect(page.getByTestId("mini-player")).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(page.getByTestId("mini-faixa")).toContainText("Duo Vitrola");
+  await expect(tocar).toHaveAccessibleName("Pausar Duo Vitrola");
+  await expect(page.getByTestId("abertura")).toHaveCount(0, { timeout: 5_000 });
+  await testInfo.attach(`${testInfo.project.name}-perfil-sem-foto-tocar`, { body: await page.screenshot(), contentType: "image/png" });
+});

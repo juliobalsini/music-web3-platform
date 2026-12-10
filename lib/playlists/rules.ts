@@ -113,7 +113,7 @@ export type LinhaPresenca = {
   tracks: { artist_id: string; status: string } | { artist_id: string; status: string }[] | null;
 };
 
-export type Presenca = { total: number; porFaixa: Map<string, number> };
+export type Presenca = { total: number; porFaixa: Map<string, number>; /** Ids das playlists (para "Playlists com o artista"). */ ids: string[] };
 
 const primeiro = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
@@ -136,7 +136,7 @@ export function contarPresenca(linhas: LinhaPresenca[], artistId: string): Prese
     s.add(l.playlist_id);
     porFaixa.set(l.track_id, s);
   }
-  return { total: todas.size, porFaixa: new Map([...porFaixa].map(([k, s]) => [k, s.size])) };
+  return { total: todas.size, porFaixa: new Map([...porFaixa].map(([k, s]) => [k, s.size])), ids: [...todas] };
 }
 
 /** Texto curto da presença: "Sua faixa está em 1 playlist" / "Suas faixas estão em 3 playlists". */
