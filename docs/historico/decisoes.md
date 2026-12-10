@@ -1007,3 +1007,13 @@ servidor (o RLS não deixa o visitante ler escutas alheias) e devolve só o núm
 erro ou sem service_role (prévias) a linha some. O topo encolhe por animação ligada à rolagem (`animation-timeline: view()`,
 só com suporte e sem "reduzir animações"); o nome vai para a barra superior por IntersectionObserver
 (`components/topo-artista.tsx`), em camada só visual (`aria-hidden`; o h1 segue no topo).
+
+153. Desempenho, fatia 1 (#354) — 2026-12-10. Sem migration: (a) `"placement": { "mode": "smart" }` no `wrangler.jsonc`
+(gratuito; o SSR faz várias idas ao Supabase em us-west-2 e o Cloudflare pode rodar o Worker perto do banco);
+(b) `<link rel="preconnect">` à origem do proxy de áudio no `<head>`; (c) aos 70% da faixa, com reprodução contínua ligada,
+o player busca a URL da próxima e pede 1 byte ao proxy (que traz o arquivo ao KV), uma vez por faixa. Custo: no máximo um
+GET ao B2 e uma escrita no KV por faixa pulada antes de tocar (faixa que toca já gastaria isso). Itens 3 e 5 da issue
+(Cache API do catálogo e do áudio) ficam para quando houver domínio próprio: a Cache API do Workers não funciona em
+`*.workers.dev`, onde os dois Workers estão hoje. RUM (`/api/rum`, tabela com retenção) depende de migration, travada
+pela Sessão manual item 8. Medição de base (runner em IAD, mediana de 7): TTFB ~85 ms (shell em streaming), resposta
+completa ~1,2 s em `/`, `/explorar` e perfil.

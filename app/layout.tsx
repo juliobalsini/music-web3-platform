@@ -11,6 +11,7 @@ import { MiniPlayer } from "@/components/mini-player";
 import { NavInferior } from "@/components/nav-inferior";
 import { PlayerProvider } from "@/components/player-provider";
 import { RegistrarSW } from "@/components/registrar-sw";
+import { resolverAudioBaseUrl } from "@/lib/audio/base-url";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,6 +39,16 @@ export const viewport: Viewport = {
   themeColor: "#00112a",
 };
 
+/** Origem do proxy de áudio: conexão aberta já no carregamento, para o primeiro som não esperar DNS + TLS (#354). */
+const ORIGEM_AUDIO = (() => {
+  try {
+    const base = resolverAudioBaseUrl(process.env.NEXT_PUBLIC_AUDIO_BASE_URL);
+    return base ? new URL(base).origin : null;
+  } catch {
+    return null;
+  }
+})();
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -48,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_APARENCIA }} />
+        {ORIGEM_AUDIO && <link rel="preconnect" href={ORIGEM_AUDIO} crossOrigin="anonymous" />}
       </head>
       <body className="flex min-h-full flex-col font-sans">
         <RegistrarSW />

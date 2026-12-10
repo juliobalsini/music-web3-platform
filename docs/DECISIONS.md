@@ -137,8 +137,8 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 131. Revisão pré-beta (fatia 3): TBT alto da Home era artefato do Supabase fictício (medir contra a `main` lado a lado); Explorar em paralelo; favicon 63 → 20 KB
 132. TypeScript 6 e `@types/node` 26 aceitos (Sprint 2026-48): sem mudança de código nem do tsconfig; runtime segue Node 24
 133. Login por código ligado (#120): `LOGIN_CODIGO_POR_PADRAO = true` após o SMTP do Julio; reverter sem deploy com `NEXT_PUBLIC_LOGIN_CODIGO=0`
-134. Perfil com identidades (#231): abas Ouvinte/Artista/Playlister com convite em vez de aba vazia; gostos e perfil de artista saem de Configurações; escutas da playlist = soma das escutas das faixas; demo logado por cookie no E2E
-135. Temas Original/Grafite/Azul On (#232): só temas escuros, âmbar fixo; claro, automático e cor de destaque removidos (voltam ao Original); EQ ao vivo de 10 bandas no player com Comparar, Noite com compressão e 3 personalizados nas preferências
+134. Perfil com identidades (#231): abas Ouvinte/Artista/Playlister com convite em vez de aba vazia; escutas da playlist = soma das faixas
+135. Temas Original/Grafite/Azul On (#232): só temas escuros, âmbar fixo; claro, automático e cor de destaque removidos (voltam ao Original); EQ de 10 bandas no player
 136. Story de bio com interações (#248): uma linha em `stories` por artista (`bio = true`, índice único), criada pelo servidor; reaproveita curtidas, comentários, visualizações e denúncias com as RLS existentes; posts filtram `bio is null`
 137. Editor visual de story (#249, f1): palco em WebP 1080 × 1920 pela API de sempre; visualizador mostra em tela cheia com o texto como `alt`
 138. Story f2 (#249): foto lida só no aparelho; 5 filtros como matriz de cor única (prévia SVG e canvas); sobe só o WebP
@@ -156,3 +156,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 150. Cartão player por conteúdo (#341, f2): JPEG desenhado no navegador do dono, enviado a `covers/` (proxy), `og_path` com impressão do conteúdo; sem Worker/chave nova.
 151. Biblioteca v2 (#321): gêneros com % das escutas válidas; sugestões = faixas não ouvidas dos seus gêneros, senão `recomendar`.
 152. Perfil do artista (#274, f3): "ouvintes do mês" = pessoas distintas com escuta válida em 28 dias (service_role, só a contagem, cache 5 min, some se 0/erro); topo encolhe por CSS de rolagem.
+153. Desempenho (#354, f1): Smart Placement no Worker do app, preconnect ao proxy e próxima faixa preparada aos 70%; Cache API fica para domínio próprio (no `*.workers.dev` é inócua).

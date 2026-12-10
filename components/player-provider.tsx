@@ -12,6 +12,7 @@ import { lerPreferencias } from "@/lib/preferencias/cliente";
 import { criarGanho } from "@/lib/player/ganho";
 import { usePainelEq } from "@/lib/player/painel-eq";
 import { resolverAudioBaseUrl } from "@/lib/audio/base-url";
+import { proximaParaPreparar } from "@/lib/player/preparar";
 
 export type FaixaTocavel = FaixaListada;
 export type EstadoPlayer = "parado" | "carregando" | "tocando" | "erro" | "limite";
@@ -75,8 +76,8 @@ const cache = createUrlCache(async (id) => {
 const vazio = (): Record<TipoReacao, Set<string>> => ({ like: new Set(), save: new Set(), support: new Set() });
 
 /**
- * Player único e persistente (vive no layout): um <audio> com preload="none", sem pré-busca da
- * próxima faixa, no máx. 1 nova tentativa em erro do bucket. Heartbeat de escuta a cada 10 s.
+ * Player único e persistente (vive no layout): um <audio> com preload="none", no máx. 1 nova tentativa em erro do
+ * bucket. Heartbeat de escuta a cada 10 s. Aos 70% da faixa, prepara a próxima (#354): URL pronta e proxy aquecido.
  */
 // Painel do equalizador: código baixado só na 1ª abertura.
 const PainelEq = dynamic(() => import("@/components/painel-eq").then((m) => m.PainelEq), { ssr: false });
@@ -97,6 +98,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const continuo = useRef(false);
   const inicio = useRef(0);
   const salvoEm = useRef(0);
+  const preparada = useRef<string | null>(null);
   const [usuarioId, setUsuarioId] = useState<string | null>(null);
   const [atual, setAtual] = useState<FaixaTocavel | null>(null);
   const [fila, setFila] = useState<FaixaTocavel[]>([]);
@@ -310,6 +312,24 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     navigator.mediaSession.setActionHandler("previoustrack", anterior);
   }, [atual, alternar, proxima, anterior]);
 
+  // Play instantâneo (#354): aos 70% da faixa, busca a URL da próxima (some a ida ao servidor no toque) e pede 1 byte ao
+  // proxy, que traz o arquivo do B2 ao cache (KV) antes da troca. Uma vez por faixa; só com reprodução contínua ligada.
+  function prepararProxima(agora: number, duracao: number) {
+    const { atual: a, fila: f } = refs.current;
+    if (!a || preparada.current === a.id || !lerPreferencias().continua) return;
+    const prox = proximaParaPreparar(f, a.id, agora, duracao, continuo.current);
+    if (!prox) return;
+    preparada.current = a.id;
+    void cache
+      .get(prox.id)
+      .then((url) => {
+        if (BASE_PROXY && url.startsWith(`${BASE_PROXY}/`)) return fetch(url, { headers: { Range: "bytes=0-0" } });
+      })
+      .catch(() => {
+        /* sem preparo: o toque segue o caminho normal */
+      });
+  }
+
   function aoErrar() {
     // 403/429 do bucket: uma nova tentativa com URL nova; depois, aviso de limite.
     const a = refs.current.atual;
@@ -344,6 +364,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           // Ler antes: dentro do updater o currentTarget já é null e derrubava a página ao tocar.
           const agora = e.currentTarget.currentTime;
           if (Math.abs(agora - salvoEm.current) >= 5) guardarPonto();
+          prepararProxima(agora, e.currentTarget.duration);
           setTempo((t) => ({ ...t, atual: agora }));
         }}
         onLoadedMetadata={(e) => {
