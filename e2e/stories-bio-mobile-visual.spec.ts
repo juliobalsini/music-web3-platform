@@ -13,6 +13,8 @@ const rotulos = async (page: Page) =>
 const LIA = "00000000-0000-4000-8000-000000000601";
 
 async function foto(page: Page, nome: string, testInfo: TestInfo) {
+  // A tela de abertura (~1,4 s na 1ª visita) cobre a página: o print espera ela sumir.
+  await expect(page.getByTestId("abertura")).toHaveCount(0, { timeout: 5_000 });
   await testInfo.attach(`${testInfo.project.name}-${nome}`, { body: await page.screenshot(), contentType: "image/png" });
 }
 
@@ -68,6 +70,26 @@ test("Home: Player On primeiro, sem círculos; Artistas para conhecer com cards 
   await expect(visor).toBeHidden();
   // Conta como visto depois da primeira visualização.
   await expect(linha.getByRole("button", { name: "Conhecer Lia Norte" })).toHaveAttribute("data-visto", "sim");
+});
+
+test("Story de bio: Conhecer artista abre o perfil e a música segue no mini player", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await home(page);
+  const linha = page.getByTestId("linha-artistas");
+  await linha.scrollIntoViewIfNeeded();
+  await linha.getByRole("button", { name: "Conhecer Lia Norte" }).click();
+  const visor = page.getByRole("dialog", { name: "Stories de Lia Norte" });
+  await expect(visor).toBeVisible();
+  const faixa = visor.getByTestId("story-faixa");
+  const titulo = (await faixa.locator("p").first().textContent())?.trim() ?? "";
+  expect(titulo).not.toBe("");
+  await faixa.getByRole("button", { name: "Conhecer artista" }).click();
+  await expect(visor).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`/perfil/${LIA}$`), { timeout: 20_000 });
+  const mini = page.getByTestId("mini-player");
+  await expect(mini).toBeVisible({ timeout: 15_000 });
+  await expect(mini.getByTestId("mini-faixa")).toContainText(titulo);
+  await foto(page, "bio-02b-perfil-mini-player", testInfo);
 });
 
 test("Home: artista seguido com story novo vem primeiro, com selo, e abre os stories postados", async ({ page, baseURL }, testInfo) => {
