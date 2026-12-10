@@ -69,8 +69,11 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
   const { id } = await params;
   if (ehSelecao(id)) return <SelecaoPagina id={id} />;
   if (!isUuid(id)) notFound();
-  const sp = await searchParams;
-  const lida = await lerPlaylist(id);
+  // Catálogo e sessão saem junto com a playlist (#354): uma ida ao banco em vez de três em série.
+  const radioP = carregarRadio();
+  const sessaoP = getSessionRole().catch(() => null);
+  radioP.catch(() => {}); // erro/404 da playlist: a leitura antecipada não vira rejeição solta
+  const [sp, lida] = await Promise.all([searchParams, lerPlaylist(id)]);
   if (lida.tipo === "erro") {
     // Erro de leitura nunca vira 404: mostra o código curto para o print (#326).
     return (
@@ -87,7 +90,7 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
     await renovarSessaoOuSegue(`/playlist/${id}`, sp.r === "1");
     notFound();
   }
-  const radio = await carregarRadio();
+  const radio = await radioP;
   const porId = new Map(radio.faixas.map((f) => [f.id, f]));
 
   const tema = temaAtual(new Date().getTime());
@@ -120,7 +123,7 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
     .filter((f): f is { faixa: FaixaListada; destaque: boolean } => !!f);
   const faixas = todas.map((x) => x.faixa);
   const destaques = todas.filter((x) => x.destaque).map((x) => x.faixa);
-  const sessao = await getSessionRole().catch(() => null);
+  const sessao = await sessaoP;
   return (
     <>
       {playlist.mine && <CartaoOgDono alvo="playlist" id={id} />}

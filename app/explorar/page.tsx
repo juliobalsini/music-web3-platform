@@ -27,7 +27,14 @@ import { buscar, contarCampo, lerBusca, recomendar } from "@/lib/radio/rules";
 export const metadata = { title: "Explorar · radioOn" };
 
 async function Conteudo({ q, genero, clima }: { q: string; genero: string | null; clima: string | null }) {
-  const radio = await carregarRadio();
+  // Vitrine (sem busca nem filtro): o que não depende do catálogo sai junto com ele (#354, menos idas em série).
+  const vitrine = !q && !genero && !clima;
+  const [radio, todos, seguidos, reacoes] = await Promise.all([
+    carregarRadio(),
+    vitrine ? carregarStories().catch(() => []) : [],
+    vitrine ? meusSeguidos() : [],
+    vitrine ? reacoesDoUsuario() : null,
+  ]);
   if (radio.faixas.length === 0 && radio.playlists.length === 0) return <EstadoVazio />;
   if (genero || clima) {
     const rotulo = genero ? rotuloGenero(genero) : rotuloClima(clima);
@@ -63,17 +70,14 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
   const agora = new Date().getTime();
   // Tudo em paralelo: cada consulta ao Supabase é uma ida e volta (e, com a rede falhando, ~7 s de retentativas).
   const pessoas = quemFaz(radio.faixas, radio.todasPlaylists);
-  const [todos, biosArtistas, seguidos, reacoes, fotos] = await Promise.all([
-    carregarStories().catch(() => []),
+  const [biosArtistas, fotos] = await Promise.all([
     carregarBios(radio.faixas),
-    meusSeguidos(),
-    reacoesDoUsuario(),
     fotosDePerfis(pessoas.map((p) => p.id)).catch(() => new Map<string, string>()),
   ]);
   const stories = storiesAtivos(todos, agora);
   const bios = [...biosArtistas, ...storiesDePlaylist(radio.todasPlaylists, agora, MIN_FAIXAS_PUBLICAR)];
   const faixasDosStories = mapaFaixas(radio.faixas, [...stories, ...bios]);
-  const curtidas = reacoes.like;
+  const curtidas = reacoes?.like ?? new Set<string>();
   const paraVoce = recomendar(radio.faixas, curtidas);
   const generos = contarCampo(radio.faixas, (f) => f.genre).flatMap(({ id, total }) => (rotuloGenero(id) ? [{ id, rotulo: rotuloGenero(id)!, href: `/explorar?genero=${id}`, detalhe: `${total} ${total === 1 ? "faixa" : "faixas"}` }] : []));
   const climas = contarCampo(radio.faixas, (f) => f.mood).flatMap(({ id, total }) => (rotuloClima(id) ? [{ id, rotulo: rotuloClima(id)!, href: `/explorar?clima=${id}`, detalhe: `${total} ${total === 1 ? "faixa" : "faixas"}` }] : []));

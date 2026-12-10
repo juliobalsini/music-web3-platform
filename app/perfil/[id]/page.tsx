@@ -140,7 +140,14 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
   if (curadorOficial(id)) return <PerfilCurador id={id} />;
-  const [radio, todosStories, seguir, lado, presenca] = await Promise.all([carregarRadio(), carregarStories().catch(() => []), seguindoPerfil(id), ladoPublico(id), presencaEmPlaylists(id)]);
+  const [radio, todosStories, seguir, lado, presenca, fotos] = await Promise.all([
+    carregarRadio(),
+    carregarStories().catch(() => []),
+    seguindoPerfil(id),
+    ladoPublico(id),
+    presencaEmPlaylists(id),
+    fotosDePerfis([id]).catch(() => new Map<string, string>()),
+  ]);
   const publico = lado.publico;
   const stories = todosStories.filter((s) => s.authorId === id);
   const agora = new Date().getTime();
@@ -165,8 +172,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
       </div>
     );
   }
-  const [fotos, bio, sobre, identidade, pedida, ouvintes] = await Promise.all([
-    fotosDePerfis([id]).catch(() => new Map<string, string>()),
+  const [bio, sobre, identidade, pedida, ouvintes] = await Promise.all([
     faixas.length > 0 ? bioDePerfil(id).catch(() => null) : null,
     faixas.length > 0 ? sobreDePerfil(id) : null,
     faixas.length > 0 ? identidadeDePerfil(id) : IDENTIDADE_VAZIA,
