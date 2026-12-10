@@ -998,3 +998,5 @@ chave quando o conteúdo muda, então não há invalidação nem URL em cache ve
 e tolerante (coluna ausente/erro → `/og.jpg`). Itens antigos ganham o cartão na próxima visita do dono (sem script no
 Actions: a chave do Actions só escreve em `audio/stream/`). "Baixar cartão"/Instagram de faixa e playlist também desenham
 no navegador (antes caíam no `/og.jpg` genérico pelos redirects do #276). Fora desta fatia: álbum, perfil e story.
+
+151. Biblioteca v2 (#321) — 2026-12-10. "Seus gêneros" usa as últimas 500 escutas válidas (% sobre as que têm gênero, até 5); sem escutas, mostra os 5 gêneros mais presentes no catálogo ("Gêneros para começar"). "Sugestões": faixas dos seus gêneros que você não ouviu nem são suas, ordenadas pela ordem do gênero e por curtidas/escutas; sem nenhuma, cai no `recomendar` existente com as não ouvidas (sem IA). O item 5 (grade 2 colunas) foi substituído pela lista com capinha do #338. A seção some quando não há o que sugerir (sem estado vazio).
