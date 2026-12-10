@@ -57,8 +57,10 @@ describe("login com Google Identity Services (#120, fatia 2)", () => {
   it("o servidor chama signInWithIdToken com nonce e tenta vincular a sessão anônima antes", () => {
     const fonte = readFileSync("app/login/actions.ts", "utf8");
     assert.match(fonte, /parseCredencialGoogle\(token, nonce\)/);
-    assert.match(fonte, /linkIdentity\(credenciais\)/);
-    assert.match(fonte, /signInWithIdToken\(credenciais\)/);
+    assert.match(fonte, /entrarComTokenGoogle\(cred\.token, cred\.nonce\)/);
+    const sessao = readFileSync("lib/auth/google-sessao.ts", "utf8");
+    assert.match(sessao, /linkIdentity\(credenciais\)/);
+    assert.match(sessao, /signInWithIdToken\(credenciais\)/);
   });
 });
 

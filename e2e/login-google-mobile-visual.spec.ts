@@ -119,7 +119,7 @@ test("Gaveta do visitante: Continuar com Google abre a gaveta de contas só no t
   await expect.poll(() => page.evaluate(() => (window as unknown as { __antes?: boolean }).__antes ?? false).catch(() => true), { timeout: 20_000 }).toBe(false);
 });
 
-test("Gaveta de contas não apareceu: cai no redirecionamento OAuth, sem loop", async ({ page, context, baseURL }) => {
+test("Último recurso (retorno próprio desligado): redirecionamento OAuth do Supabase, sem loop", async ({ page, context, baseURL }) => {
   await preparar(page, context, baseURL!);
   // Nunca sair para o Supabase/Google de verdade.
   await page.route(/\/auth\/v1\/authorize|accounts\.google\.com\/o\/oauth2/, (r) => r.fulfill({ contentType: "text/html", body: "<p>oauth</p>" }));
@@ -130,8 +130,101 @@ test("Gaveta de contas não apareceu: cai no redirecionamento OAuth, sem loop", 
   await expect.poll(() => page.evaluate(() => !!(window as unknown as { __gis?: Gis }).__gis), { timeout: 20_000 }).toBe(true);
   await page.evaluate(() => ((window as unknown as { __gis: Gis }).__gis.modo = "nao"));
   await google.click();
-  await page.waitForURL((u) => /\/authorize/.test(u.pathname) || u.searchParams.get("erro") === "google" || u.hostname !== new URL(baseURL!).hostname, {
+  await page.waitForURL((u) => /\/auth\/v1\/authorize/.test(u.pathname) || u.searchParams.get("erro") === "google", {
     timeout: 20_000,
     waitUntil: "commit",
+  });
+});
+
+// #365: sem a gaveta, o redirecionamento vai ao Google com o retorno no NOSSO domínio (nunca supabase.co). O Google
+// é simulado: a ida é interceptada e o POST (form_post) a /auth/google/retorno sai de uma página nossa. Em http
+// (CI) o cookie do retorno é SameSite=Lax; em https (produção) é SameSite=None, para o POST vindo do Google.
+async function googleFalso(page: Page, opcoes: { state?: string; token?: string } = {}) {
+  const pedidos: string[] = [];
+  await page.route(/accounts\.google\.com\/o\/oauth2/, (r) => {
+    const u = new URL(r.request().url());
+    pedidos.push(u.toString());
+    const retorno = new URL(u.searchParams.get("redirect_uri")!);
+    const volta = new URL("/termos", retorno.origin);
+    volta.hash = new URLSearchParams({ state: opcoes.state ?? u.searchParams.get("state")!, token: opcoes.token ?? "teste.google.ok" }).toString();
+    return r.fulfill({ status: 302, headers: { location: volta.toString() } });
+  });
+  return pedidos;
+}
+
+/** Faz o papel do Google: POST com id_token e state ao retorno. */
+async function postarRetorno(page: Page) {
+  await page.waitForURL((u) => u.pathname === "/termos", { timeout: 20_000, waitUntil: "domcontentloaded" });
+  await page.evaluate(() => {
+    const p = new URLSearchParams(location.hash.slice(1));
+    const f = document.createElement("form");
+    f.method = "post";
+    f.action = "/auth/google/retorno";
+    for (const [nome, valor] of [["id_token", p.get("token")!], ["state", p.get("state")!]]) {
+      const i = document.createElement("input");
+      i.name = nome;
+      i.value = valor;
+      f.appendChild(i);
+    }
+    document.body.appendChild(f);
+    f.submit();
+  });
+}
+
+async function semGaveta(page: Page, caminho: string) {
+  await page.goto(caminho);
+  const conteudo = page.getByTestId("conteudo-login").filter({ visible: true });
+  const google = conteudo.getByRole("button", { name: "Entrar com Google" });
+  await expect(google).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => page.evaluate(() => !!(window as unknown as { __gis?: Gis }).__gis), { timeout: 20_000 }).toBe(true);
+  await page.evaluate(() => ((window as unknown as { __gis: Gis }).__gis.modo = "nao"));
+  await google.click();
+}
+
+test.describe("Retorno do Google no nosso domínio (#365)", () => {
+  test.beforeEach(async ({ context, baseURL }) => {
+    await context.addCookies([{ name: "radioon_teste_google_retorno", value: "1", url: baseURL! }]);
+  });
+
+  test("sem gaveta: vai ao Google com o retorno nosso e volta à página de origem", async ({ page, context, baseURL }) => {
+    await preparar(page, context, baseURL!);
+    await page.route(/supabase|\/auth\/v1\//, (r) => r.abort());
+    const pedidos = await googleFalso(page);
+    await semGaveta(page, "/entrar?next=%2Fexplorar");
+    await page.waitForURL((u) => u.pathname === "/termos", { timeout: 20_000, waitUntil: "commit" });
+    const cookie = (await context.cookies()).find((c) => c.name === "radioon_google_retorno");
+    expect(cookie).toMatchObject({ httpOnly: true, path: "/auth/google" });
+    await postarRetorno(page);
+    await page.waitForURL((u) => u.pathname === "/explorar", { timeout: 20_000, waitUntil: "commit" });
+    expect(pedidos).toHaveLength(1);
+    const ida = new URL(pedidos[0]);
+    expect(ida.searchParams.get("redirect_uri")).toBe(`${new URL(baseURL!).origin}/auth/google/retorno`);
+    expect(ida.searchParams.get("response_mode")).toBe("form_post");
+    expect(ida.searchParams.get("nonce")).toMatch(/^[0-9a-f]{64}$/);
+    expect(pedidos[0]).not.toContain("supabase");
+    // O cookie do retorno é de uso único.
+    expect((await context.cookies()).some((c) => c.name === "radioon_google_retorno")).toBe(false);
+  });
+
+  test("state diferente do cookie (CSRF) é recusado", async ({ page, context, baseURL }) => {
+    await preparar(page, context, baseURL!);
+    await googleFalso(page, { state: "f".repeat(64) });
+    await semGaveta(page, "/entrar?next=%2Fexplorar");
+    await postarRetorno(page);
+    await page.waitForURL((u) => u.pathname === "/login" && u.searchParams.get("erro") === "google", { timeout: 20_000, waitUntil: "commit" });
+  });
+
+  test("POST sem cookie (outra origem) é recusado", async ({ request }) => {
+    const r = await request.post("/auth/google/retorno", { form: { id_token: "teste.google.ok", state: "a".repeat(64) }, maxRedirects: 0 });
+    expect(r.status()).toBe(303);
+    expect(new URL(r.headers()["location"]!, "http://x").pathname + new URL(r.headers()["location"]!, "http://x").search).toBe("/login?erro=google");
+  });
+
+  test("destino fora da lista vai para a Rádio", async ({ page, context, baseURL }) => {
+    await preparar(page, context, baseURL!);
+    await googleFalso(page);
+    await semGaveta(page, `/entrar?next=${encodeURIComponent("/auth/callback")}`);
+    await postarRetorno(page);
+    await page.waitForURL((u) => u.pathname === "/" && u.hostname === new URL(baseURL!).hostname, { timeout: 20_000, waitUntil: "commit" });
   });
 });

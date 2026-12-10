@@ -156,6 +156,7 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 150. Cartão player por conteúdo (#341, f2): JPEG desenhado no navegador do dono, enviado a `covers/` (proxy), `og_path` com impressão do conteúdo; sem Worker/chave nova.
 151. Biblioteca v2 (#321): gêneros com % das escutas válidas; sugestões = faixas não ouvidas dos seus gêneros, senão `recomendar`.
 152. Perfil do artista (#274, f3): "ouvintes do mês" = pessoas distintas com escuta válida em 28 dias (só a contagem; some se 0/erro).
-153. Desempenho (#354, f1): Smart Placement no Worker do app, preconnect ao proxy e próxima faixa preparada aos 70%; Cache API fica para domínio próprio (no `*.workers.dev` é inócua).
-154. Cache do catálogo (#354, f3): `unstable_cache` não persiste no OpenNext (cache "dummy"); catálogo (60 s) e ouvintes do mês (5 min) em memória do isolate, limpo em `catalogoMudou`; tempo da leitura no log `[tempo]`.
+153. Desempenho (#354, f1): Smart Placement, preconnect ao proxy, próxima faixa preparada aos 70%; Cache API só com domínio próprio.
+154. Cache do catálogo (#354, f3): `unstable_cache` não persiste no OpenNext; catálogo (60 s) e ouvintes do mês (5 min) em memória do isolate.
 155. Placement (#354, f4): região fixa `aws:us-west-2` no lugar do Smart Placement, que deixava o Worker na borda (`local-BOS`).
+156. Google sem gaveta (#365): OIDC `form_post` com retorno em `/auth/google/retorno` (nosso domínio; state em cookie = CSRF); Supabase OAuth só se desligado.
