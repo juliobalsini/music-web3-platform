@@ -237,32 +237,14 @@ function clientePublico(): Cliente {
   }) as unknown as Cliente;
 }
 
-/**
- * Catálogo público em cache por 60 s (tag `catalogo`, invalidada ao publicar/editar: `catalogoMudou`).
- * Antes cada visita à Home (e cada toque na logo) refazia ~8 consultas, incluindo até 20 mil escutas.
- * Nada aqui depende de cookies: dados por usuário (quem sou eu, demo, histórico) ficam fora do cache.
- */
-async function lerCatalogoPublico(): Promise<CatalogoPublico> {
-  const supabase = clientePublico();
-  const agora = Date.now();
-  const [tracks, pls, progs, albuns] = await Promise.all([
-    lerFaixasPublicadas(supabase).catch(() => [] as LinhaTrack[]),
-    lerPlaylists(supabase).catch(() => [] as LinhaPlaylist[]),
-    lerProgramas(supabase).catch(() => [] as LinhaPrograma[]),
-    lerAlbuns(supabase).catch(() => [] as LinhaAlbum[]),
-  ]);
-  const ids = new Set([...tracks.map((t) => t.artist_id), ...pls.map((p) => p.curator_id), ...progs.map((p) => p.curator_id)]);
-  const nomes = await lerNomes(supabase, [...ids]).catch(() => new Map<string, string>());
+type Agregados = Pick<CatalogoPublico, "escutas" | "likes" | "batidas" | "salvamentos" | "seguidores">;
 
-  // Agregados que o RLS não deixa o visitante ler: só contagens, via service_role no servidor.
-  const likes = new Map<string, number>();
-  let escutas: CatalogoPublico["escutas"] = [];
-  let batidas: CatalogoPublico["batidas"] = null;
-  let salvamentos: CatalogoPublico["salvamentos"] = [];
-  const seguidores = new Map<string, number>();
+/** Agregados que o RLS não deixa o visitante ler: só contagens, via service_role no servidor (5 consultas em paralelo). */
+async function lerAgregados(agora: number): Promise<Agregados> {
+  const vazio: Agregados = { escutas: [], likes: [], batidas: null, salvamentos: [], seguidores: [] };
   try {
     const admin = createAdminClient();
-    const [v, l, o] = await Promise.all([
+    const [v, l, o, sv, sg] = await Promise.all([
       admin
         .from("listen_events")
         .select("track_id,started_at")
@@ -275,23 +257,48 @@ async function lerCatalogoPublico(): Promise<CatalogoPublico> {
         .select("user_id,last_beat_at")
         .gte("last_beat_at", new Date(agora - 3 * 60 * 1000).toISOString())
         .limit(2000),
-    ]);
-    escutas = (v.data ?? []) as typeof escutas;
-    // Hub de playlists: contagens de salvamentos e seguidores, sem ler quem salvou/segue.
-    const [sv, sg] = await Promise.all([
+      // Hub de playlists: contagens de salvamentos e seguidores, sem ler quem salvou/segue.
       admin.from("playlist_saves").select("playlist_id,created_at").order("created_at", { ascending: false }).limit(20000),
       admin.from("follows").select("followed_id").limit(20000),
     ]);
     if (sv.error) console.error("[radio] salvamentos:", sv.error.message);
     if (sg.error) console.error("[radio] seguidores:", sg.error.message);
-    salvamentos = ((sv.data ?? []) as { playlist_id: string; created_at: string }[]).map((r) => [r.playlist_id, r.created_at]);
+    const likes = new Map<string, number>();
+    const seguidores = new Map<string, number>();
     for (const r of (sg.data ?? []) as { followed_id: string }[]) seguidores.set(r.followed_id, (seguidores.get(r.followed_id) ?? 0) + 1);
     for (const r of (l.data ?? []) as { track_id: string }[]) likes.set(r.track_id, (likes.get(r.track_id) ?? 0) + 1);
-    if (!v.error && !o.error) batidas = (o.data ?? []) as NonNullable<CatalogoPublico["batidas"]>;
+    return {
+      escutas: (v.data ?? []) as Agregados["escutas"],
+      likes: [...likes],
+      batidas: !v.error && !o.error ? ((o.data ?? []) as NonNullable<Agregados["batidas"]>) : null,
+      salvamentos: ((sv.data ?? []) as { playlist_id: string; created_at: string }[]).map((r) => [r.playlist_id, r.created_at]),
+      seguidores: [...seguidores],
+    };
   } catch {
-    /* sem service_role (prévias/testes): contagens zeradas */
+    return vazio; // sem service_role (prévias/testes): contagens zeradas
   }
-  return { tracks, pls, progs, albuns, nomes: [...nomes], escutas, likes: [...likes], batidas, salvamentos, seguidores: [...seguidores] };
+}
+
+/**
+ * Catálogo público em cache por 60 s (tag `catalogo`, invalidada ao publicar/editar: `catalogoMudou`).
+ * Antes cada visita à Home (e cada toque na logo) refazia ~8 consultas, incluindo até 20 mil escutas.
+ * Nada aqui depende de cookies: dados por usuário (quem sou eu, demo, histórico) ficam fora do cache.
+ */
+async function lerCatalogoPublico(): Promise<CatalogoPublico> {
+  const supabase = clientePublico();
+  const agora = Date.now();
+  // Duas idas ao banco (#354): leituras do catálogo e contagens juntas; depois só os nomes (dependem dos ids).
+  const [tracks, pls, progs, albuns, agregados] = await Promise.all([
+    lerFaixasPublicadas(supabase).catch(() => [] as LinhaTrack[]),
+    lerPlaylists(supabase).catch(() => [] as LinhaPlaylist[]),
+    lerProgramas(supabase).catch(() => [] as LinhaPrograma[]),
+    lerAlbuns(supabase).catch(() => [] as LinhaAlbum[]),
+    lerAgregados(agora),
+  ]);
+  const ids = new Set([...tracks.map((t) => t.artist_id), ...pls.map((p) => p.curator_id), ...progs.map((p) => p.curator_id)]);
+  const nomes = await lerNomes(supabase, [...ids]).catch(() => new Map<string, string>());
+  const { escutas, likes, batidas, salvamentos, seguidores } = agregados;
+  return { tracks, pls, progs, albuns, nomes: [...nomes], escutas, likes, batidas, salvamentos, seguidores };
 }
 
 const catalogoPublico = unstable_cache(lerCatalogoPublico, ["catalogo-publico"], { revalidate: 60, tags: [TAG_CATALOGO] });

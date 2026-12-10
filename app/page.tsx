@@ -15,28 +15,26 @@ import { carregarStories } from "@/lib/stories/queries";
 import { storiesAtivos } from "@/lib/stories/rules";
 
 async function Conteudo({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  const sp = await searchParams;
-  const [radio, todosStories] = await Promise.all([carregarRadio(), carregarStories().catch(() => [])]);
+  // Duas etapas (#354): catálogo, stories e sessão juntos; depois o que depende das faixas ou da sessão.
+  const [sp, radio, todosStories, sessao] = await Promise.all([
+    searchParams,
+    carregarRadio(),
+    carregarStories().catch(() => []),
+    getSessaoAny().catch(() => null),
+  ]);
   const agora = new Date().getTime();
   const stories = storiesAtivos(todosStories, agora);
-  const bios = [...(await carregarBios(radio.faixas)), ...storiesDePlaylist(radio.todasPlaylists, agora, MIN_FAIXAS_PUBLICAR)];
-  const faixasDosStories = mapaFaixas(radio.faixas, [...stories, ...bios]);
-
   // "Continue ouvindo" só existe para quem tem histórico (conta ou visitante com sessão).
-  let continuar: Awaited<ReturnType<typeof continuarOuvindo>> = [];
-  let seguidos: string[] = [];
-  let visitante = true;
-  try {
-    const sessao = await getSessaoAny();
-    if (sessao && !sessao.anonimo) {
-      visitante = false;
-      seguidos = await seguidosDe(sessao.supabase, sessao.userId);
-    }
-    if (sessao) continuar = await continuarOuvindo(sessao.userId, radio.faixas);
-  } catch {
-    /* sem sessão */
-  }
-  seguidos = [...new Set([...seguidos, ...(await seguidosDemo())])];
+  const visitante = !sessao || sessao.anonimo;
+  const [biosFaixas, reais, continuar, demo] = await Promise.all([
+    carregarBios(radio.faixas),
+    sessao && !sessao.anonimo ? seguidosDe(sessao.supabase, sessao.userId).catch(() => [] as string[]) : ([] as string[]),
+    sessao ? continuarOuvindo(sessao.userId, radio.faixas).catch(() => []) : [],
+    seguidosDemo(),
+  ]);
+  const bios = [...biosFaixas, ...storiesDePlaylist(radio.todasPlaylists, agora, MIN_FAIXAS_PUBLICAR)];
+  const faixasDosStories = mapaFaixas(radio.faixas, [...stories, ...bios]);
+  const seguidos = [...new Set([...reais, ...demo])];
 
   // Ids que existem (playlists, seleção, álbuns, perfis): validam os atalhos locais do "Continue ouvindo".
   const validos = [
