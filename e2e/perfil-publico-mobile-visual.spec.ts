@@ -72,6 +72,8 @@ for (const tema of ["original", "grafite", "azul"] as const) {
       await expect(topo.getByRole("heading", { level: 1, name: nome })).toBeVisible({ timeout: 20_000 });
       await expect(page.getByTestId("abertura")).toHaveCount(0, { timeout: 10_000 });
       const barra = page.getByTestId("nome-na-barra");
+      // Com o streaming, o React deixa por instantes uma cópia oculta do trecho antes da troca: esperar sobrar uma.
+      await expect(barra).toHaveCount(1, { timeout: 10_000 });
       await expect(barra).not.toHaveAttribute("data-visivel");
       await testInfo.attach(`${testInfo.project.name}-perfil-${rotulo}-${tema}`, { body: await page.screenshot(), contentType: "image/png" });
       await page.mouse.wheel(0, 700);
