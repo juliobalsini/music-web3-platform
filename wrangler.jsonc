@@ -6,9 +6,10 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": true,
   "observability": { "enabled": true },
-  // Smart Placement (#354, plano gratuito): o SSR consulta o Supabase (us-west-2) várias vezes por página; o Cloudflare
-  // pode rodar o Worker perto do banco quando isso encurta o total. Estáticos seguem na borda (assets).
-  "placement": { "mode": "smart" },
+  // Placement com região fixa (#354, DECISIONS 155): o SSR consulta o Supabase (us-west-2) várias vezes por página; o
+  // Smart Placement deixava o Worker na borda do usuário ("local-BOS": +0,3 s). Com a dica, o Cloudflare roda o Worker no
+  // data center mais perto do banco. Estáticos seguem na borda (assets). Reverter: { "mode": "smart" }.
+  "placement": { "mode": "targeted", "region": "aws:us-west-2" },
   "vars": { "APP_ENV": "production" },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" }
 }
