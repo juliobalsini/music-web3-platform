@@ -154,3 +154,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 148. Editor de playlist v2 (#337): uma coluna; gaveta "Adicionar músicas" com abas, seleção múltipla (+/✓) e contador; remover com Desfazer; Publicar fixo ao atingir o mínimo.
 149. Vitrine (#338, f1): "Quem faz a radioOn" (artistas + playlisters por atividade, foto real) e carrossel de Playlists no Explorar; "Playlists em destaque" na Rádio (tema → recentes → mais salvas).
 150. Cartão player por conteúdo (#341, f2): JPEG desenhado no navegador do dono, enviado a `covers/` (proxy), `og_path` com impressão do conteúdo; sem Worker/chave nova.
+151. Biblioteca v2 (#321): gêneros com % das escutas válidas; sugestões = faixas não ouvidas dos seus gêneros, senão `recomendar`.
