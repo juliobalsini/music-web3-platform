@@ -1000,3 +1000,10 @@ Actions: a chave do Actions só escreve em `audio/stream/`). "Baixar cartão"/In
 no navegador (antes caíam no `/og.jpg` genérico pelos redirects do #276). Fora desta fatia: álbum, perfil e story.
 
 151. Biblioteca v2 (#321) — 2026-12-10. "Seus gêneros" usa as últimas 500 escutas válidas (% sobre as que têm gênero, até 5); sem escutas, mostra os 5 gêneros mais presentes no catálogo ("Gêneros para começar"). "Sugestões": faixas dos seus gêneros que você não ouviu nem são suas, ordenadas pela ordem do gênero e por curtidas/escutas; sem nenhuma, cai no `recomendar` existente com as não ouvidas (sem IA). O item 5 (grade 2 colunas) foi substituído pela lista com capinha do #338. A seção some quando não há o que sugerir (sem estado vazio).
+
+152. Perfil do artista, fatia 3 (#274) — 2026-12-10. "Ouvintes do mês" conta pessoas diferentes com escuta válida nas
+faixas do artista nos últimos 28 dias (janela usual dos serviços de streaming). Lê `listen_events` com service_role no
+servidor (o RLS não deixa o visitante ler escutas alheias) e devolve só o número, em cache de 5 min por artista; com 0,
+erro ou sem service_role (prévias) a linha some. O topo encolhe por animação ligada à rolagem (`animation-timeline: view()`,
+só com suporte e sem "reduzir animações"); o nome vai para a barra superior por IntersectionObserver
+(`components/topo-artista.tsx`), em camada só visual (`aria-hidden`; o h1 segue no topo).

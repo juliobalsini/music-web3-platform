@@ -57,3 +57,29 @@ test("perfil do artista: topo sem foto com capa automática e Tocar toca as popu
   await expect(page.getByTestId("abertura")).toHaveCount(0, { timeout: 5_000 });
   await testInfo.attach(`${testInfo.project.name}-perfil-sem-foto-tocar`, { body: await page.screenshot(), contentType: "image/png" });
 });
+
+// Issue #274, fatia 3: ao rolar, o topo encolhe e o nome vai para a barra superior; prints com e sem foto nos 3 temas.
+for (const tema of ["original", "grafite", "azul"] as const) {
+  test(`perfil do artista: nome na barra ao rolar (${tema})`, async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    await page.addInitScript((t) => localStorage.setItem("radioon:prefs", JSON.stringify({ tema: t })), tema);
+    for (const [caminho, nome, rotulo] of [
+      [LIA, "Lia Norte", "com-foto"],
+      ["/perfil/00000000-0000-4000-8000-000000000603", "Duo Vitrola", "sem-foto"],
+    ] as const) {
+      await page.goto(caminho);
+      const topo = page.locator("[data-testid=topo-foto]:visible");
+      await expect(topo.getByRole("heading", { level: 1, name: nome })).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("abertura")).toHaveCount(0, { timeout: 10_000 });
+      const barra = page.getByTestId("nome-na-barra");
+      await expect(barra).not.toHaveAttribute("data-visivel");
+      await testInfo.attach(`${testInfo.project.name}-perfil-${rotulo}-${tema}`, { body: await page.screenshot(), contentType: "image/png" });
+      await page.mouse.wheel(0, 700);
+      await expect(barra).toHaveAttribute("data-visivel", "", { timeout: 5_000 });
+      await expect(barra).toHaveText(nome);
+      await testInfo.attach(`${testInfo.project.name}-perfil-${rotulo}-${tema}-rolado`, { body: await page.screenshot(), contentType: "image/png" });
+      await page.mouse.wheel(0, -2000);
+      await expect(barra).not.toHaveAttribute("data-visivel", { timeout: 5_000 });
+    }
+  });
+}

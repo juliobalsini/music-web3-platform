@@ -277,3 +277,36 @@ html[data-rolou] .topo-filtros {
 html[data-rolou] .topo-fixo {
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.18);
 }
+
+/* Perfil do artista (#274): ao rolar, a foto desce mais devagar e escurece (encolhe por baixo da página) e o nome
+   sai do topo; components/topo-artista.tsx leva o nome à barra superior. Sem suporte a animação por rolagem: estático. */
+.nome-na-barra {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nome-na-barra[data-visivel] {
+  opacity: 1;
+  transform: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-movimento="reduzido"]) .topo-artista > img,
+    :root:not([data-movimento="reduzido"]) .topo-artista > svg {
+      animation: topo-artista-foto linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    :root:not([data-movimento="reduzido"]) .topo-artista > h1 {
+      animation: topo-artista-nome linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 60%;
+    }
+  }
+}
+@keyframes topo-artista-foto {
+  to { transform: translateY(35%) scale(0.92); filter: brightness(0.55); }
+}
+@keyframes topo-artista-nome {
+  to { opacity: 0; transform: translateY(-12px); }
+}
