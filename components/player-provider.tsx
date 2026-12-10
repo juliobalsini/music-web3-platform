@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { PlayerCheio } from "@/components/player-cheio";
 import { acaoAnterior, moverItem, removerDaLista } from "@/lib/player/fila";
 import { capaGerada, type FaixaListada } from "@/lib/radio/rules";
 import { salvarPosicao } from "@/lib/radio/continuar-local";
@@ -86,6 +85,19 @@ function PainelEqSob() {
   const [usado, setUsado] = useState(false);
   if (aberto && !usado) setUsado(true); // monta na 1ª abertura e mantém
   return usado ? <PainelEq /> : null;
+}
+
+// Player em tela cheia (com fila, compartilhar e reações): fora do JS do caminho crítico de toda página. O código
+// é pré-carregado quando a 1ª faixa começa (o toque no mini player não espera rede) e o diálogo monta na 1ª abertura.
+const carregarPlayerCheio = () => import("@/components/player-cheio").then((m) => m.PlayerCheio);
+const PlayerCheio = dynamic(carregarPlayerCheio, { ssr: false });
+function PlayerCheioSob({ aberto, temFaixa }: { aberto: boolean; temFaixa: boolean }) {
+  const [usado, setUsado] = useState(false);
+  if (aberto && !usado) setUsado(true); // monta na 1ª abertura e mantém
+  useEffect(() => {
+    if (temFaixa) void carregarPlayerCheio().catch(() => {});
+  }, [temFaixa]);
+  return usado ? <PlayerCheio /> : null;
 }
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
@@ -349,7 +361,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     <AcoesCtx.Provider value={acoes}>
       <TempoCtx.Provider value={tempo}>
         {children}
-        <PlayerCheio />
+        <PlayerCheioSob aberto={aberto} temFaixa={atual !== null} />
         <PainelEqSob />
       </TempoCtx.Provider>
       <audio

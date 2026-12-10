@@ -36,8 +36,3 @@ export function capaSvgInterno(titulo: string, uid = "c"): string {
   );
 }
 
-/** Capa gerada como data URI (para imagens geradas no servidor, como o Open Graph). */
-export function capaSvgDataUri(titulo: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="600" height="600">${capaSvgInterno(titulo)}</svg>`;
-  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
-}

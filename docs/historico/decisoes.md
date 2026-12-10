@@ -1056,3 +1056,15 @@ sessão anônima) num helper comum com a gaveta (`lib/auth/google-sessao.ts`). D
 Chave: `RETORNO_PROPRIO_POR_PADRAO = false` até o Julio cadastrar o URI em "Authorized redirect URIs" (em 10/12 o
 Google respondeu `redirect_uri_mismatch`); sobrescrita no servidor `GOOGLE_RETORNO_PROPRIO=1|0`. Conferência sem login:
 `curl -sL` na URL de autorização com o `redirect_uri` novo e procurar `redirect_uri_mismatch`. Ligar = trocar a constante.
+
+## 157. JS do caminho crítico: sem polyfill de `Buffer` e player cheio sob demanda (Sprint 2026-49, item 1) — 2026-12-10
+Medição (build local, JS gzip referenciado pelo HTML; inclui o polyfill `noModule` de 38,5 KB que navegador moderno não
+baixa): `/termos` 222,2 → 201,0 KB, `/explorar` ~220 → 207,5 KB, `/` 236,2 → 226,7 KB.
+1. `lib/radio/capa-svg.ts` tinha `capaSvgDataUri` (sem uso) com `Buffer.from`; o módulo vai ao cliente por
+   `components/capa.tsx`, e o Turbopack injetava o polyfill de `buffer` (~7 KB gz) em toda página. Função removida.
+   Regra: código importado por componente cliente não usa `Buffer`/`node:*` (usar `btoa`/`TextEncoder`).
+2. `PlayerCheio` (tela cheia, fila, compartilhar, reações) saiu do import estático do `PlayerProvider` (layout): agora
+   `next/dynamic` com `ssr: false`, montado na 1ª abertura (mesmo padrão do `PainelEq`). Para o toque não esperar rede,
+   o chunk é pré-carregado quando a 1ª faixa começa (só dá para abrir o player com faixa atual).
+Restante do layout é runtime do React/Next (react-dom ~70 KB, next ~35 KB, polyfill de `process` do próprio Next) e
+não sai sem trocar de framework. Fontes: a mono já não é pré-carregada (2 WOFF Geist ficam).
