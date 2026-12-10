@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { BotaoCompartilhar } from "@/components/botao-compartilhar";
 import { BotaoSeguir } from "@/components/botao-seguir";
 import { BotaoTocarArtista } from "@/components/botao-tocar-artista";
+import { TopoArtista } from "@/components/topo-artista";
 import { CapaArte } from "@/components/capa";
 import { ChipStatus } from "@/components/ds";
 import { ListaFaixas } from "@/components/lista-faixas";
@@ -26,6 +27,8 @@ import { OucaPrimeiro } from "@/components/ouca-primeiro";
 import { SobreArtista } from "@/components/sobre-artista";
 import { faixaOucaPrimeiro, generosDoArtista, IDENTIDADE_VAZIA, lancamentos, ligarReferencias, playlistsDoPerfil, populares } from "@/lib/perfil/identidade";
 import { localDe } from "@/lib/perfil/sobre";
+import { textoOuvintes } from "@/lib/perfil/ouvintes";
+import { ouvintesDoMes } from "@/lib/perfil/ouvintes-queries";
 import { bioDePerfil, fotosDePerfis, identidadeDePerfil, sobreDePerfil } from "@/lib/stories/bio-queries";
 import { LinhaStories } from "@/components/faixa-stories";
 import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
@@ -162,12 +165,13 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
       </div>
     );
   }
-  const [fotos, bio, sobre, identidade, pedida] = await Promise.all([
+  const [fotos, bio, sobre, identidade, pedida, ouvintes] = await Promise.all([
     fotosDePerfis([id]).catch(() => new Map<string, string>()),
     faixas.length > 0 ? bioDePerfil(id).catch(() => null) : null,
     faixas.length > 0 ? sobreDePerfil(id) : null,
     faixas.length > 0 ? identidadeDePerfil(id) : IDENTIDADE_VAZIA,
     searchParams.then((q) => q.aba),
+    faixas.length > 0 && id !== PLATAFORMA_ID ? ouvintesDoMes(id, faixas.map((f) => f.id)) : null,
   ]);
   // Ordem do artista (#323): Identidade → Ouça primeiro → Destaques → Populares → Lançamentos → Playlists → Sobre.
   const primeira = faixaOucaPrimeiro(faixas, identidade.oucaPrimeiro);
@@ -230,11 +234,11 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
     <>
       <RegistrarVisita tipo="perfil" id={id} titulo={nome} sub={id === PLATAFORMA_ID ? "Perfil oficial" : "Perfil"} />
       {comHero && (
-        <div data-testid="topo-foto" className="relative -mx-6 -mt-10 aspect-[4/3] max-h-[60vh] w-[calc(100%+3rem)] overflow-hidden bg-[var(--ds-surface-2)] sm:mx-0 sm:mt-0 sm:w-full sm:rounded-2xl">
+        <TopoArtista nome={nome} className="relative -mx-6 -mt-10 aspect-[4/3] max-h-[60vh] w-[calc(100%+3rem)] overflow-hidden bg-[var(--ds-surface-2)] sm:mx-0 sm:mt-0 sm:w-full sm:rounded-2xl">
           {foto ? <img src={foto} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : <CapaArte title={nome} cobrir className="size-full" />}
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
           <h1 translate="no" className="absolute inset-x-4 bottom-4 text-balance text-3xl font-bold text-white drop-shadow">{nome}</h1>
-        </div>
+        </TopoArtista>
       )}
       <div className="flex items-center gap-4">
         {comHero ? null : foto ? (
@@ -253,7 +257,10 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
               {playlistsVisiveis.length > 0 && <li data-testid="selo-playlister"><ChipStatus tom="destaque">Playlister</ChipStatus></li>}
             </ul>
           )}
-          <p data-testid="seguidores" className="text-sm text-tinta/70 tabular-nums">{seguidores.toLocaleString("pt-BR")} {seguidores === 1 ? "seguidor" : "seguidores"}</p>
+          <p className="text-sm text-tinta/70 tabular-nums">
+            <span data-testid="seguidores">{seguidores.toLocaleString("pt-BR")} {seguidores === 1 ? "seguidor" : "seguidores"}</span>
+            {!!ouvintes && <span data-testid="ouvintes-mes"> · {textoOuvintes(ouvintes)}</span>}
+          </p>
           <p className="text-sm text-tinta/70">
             {[faixas.length > 0 && `${faixas.length} ${faixas.length === 1 ? "faixa" : "faixas"}`, faixas.length > 0 && `${plays} escutas`, playlistsVisiveis.length > 0 && `${playlistsVisiveis.length} ${playlistsVisiveis.length === 1 ? "playlist" : "playlists"}`].filter(Boolean).join(" · ")}
           </p>
