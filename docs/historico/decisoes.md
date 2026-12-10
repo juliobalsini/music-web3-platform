@@ -1031,3 +1031,12 @@ atendeu a escrita (registro em `globalThis`); outros isolates renovam em até 60
 leitura real do catálogo registra `[tempo] catalogo Nms` nos Workers Logs (medição do lado do servidor sem dado pessoal;
 o cabeçalho Server-Timing não dá para emitir de um Server Component em streaming). Medição após a fatia 2 (runner em
 LAX, mediana de 7, resposta completa): `/` 0,71 s, `/explorar` 0,66 s, perfil 0,71 s.
+
+## 155. Placement com região fixa perto do banco (#354, fatia 4) — 2026-12-10
+Na 103ª execução o runner caiu na borda de Boston e a resposta veio com `cf-placement: local-BOS`: o Smart Placement não
+moveu o Worker (ainda sem dados ou julgou não compensar) e cada página fez as consultas ao Supabase (us-west-2) cruzando o
+continente. Mediana de 15 da resposta completa: `/` 0,69 s, `/explorar` 0,71 s, perfil 0,64 s, contra 0,40–0,42 s com o
+runner em LAX. Troca: `placement` com `mode: "targeted"` e `region: "aws:us-west-2"` (recurso das configurações do Worker,
+sem custo; wrangler 4.170 aceita). Para quem está longe, entra um salto borda → Oregon por requisição de página, mas saem
+várias idas e voltas ao banco; estáticos e áudio (proxy) seguem na borda. Reverter: `{ "mode": "smart" }` no
+`wrangler.jsonc`. Medir após o deploy: o cabeçalho deve virar `remote-…` e o total cair perto do de LAX.

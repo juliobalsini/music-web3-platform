@@ -158,3 +158,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 152. Perfil do artista (#274, f3): "ouvintes do mês" = pessoas distintas com escuta válida em 28 dias (só a contagem; some se 0/erro).
 153. Desempenho (#354, f1): Smart Placement no Worker do app, preconnect ao proxy e próxima faixa preparada aos 70%; Cache API fica para domínio próprio (no `*.workers.dev` é inócua).
 154. Cache do catálogo (#354, f3): `unstable_cache` não persiste no OpenNext (cache "dummy"); catálogo (60 s) e ouvintes do mês (5 min) em memória do isolate, limpo em `catalogoMudou`; tempo da leitura no log `[tempo]`.
+155. Placement (#354, f4): região fixa `aws:us-west-2` no lugar do Smart Placement, que deixava o Worker na borda (`local-BOS`).
