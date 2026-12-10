@@ -25,7 +25,7 @@ name: autonomo
 # "limite-de-uso" (lida por scripts/limites-de-uso.sh para o CONTEXTO.md e o resumo).
 on:
   schedule:
-    - cron: "0 3,7,11,15,19,23 * * *"
+    - cron: "17 1,5,9,13,17,21 * * *"
   issues:
     types: [labeled]
   issue_comment:
@@ -267,6 +267,16 @@ jobs:
           if [ "${descartadas:-0}" -gt 0 ] && [ "${fila:-0}" -gt 0 ]; then
             pendente=true
             echo "- Gatilho pendente: $descartadas execução(ões) descartada(s) pela guarda; $fila issue(s) na fila." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          # Fila aberta (#351): issue "fila" do Julio, sem "pausado" e sem PR aberto que cite o número.
+          prs=$(GH_TOKEN="$PAT_FILA" gh pr list --state open --json number,title,body,headRefName || echo '[]')
+          livres=$(GH_TOKEN="$PAT_FILA" gh issue list --label fila --state open --author juliobalsini --json number,labels \
+            | jq --argjson prs "${prs:-[]}" '[.[] | select(([.labels[].name] | index("pausado")) == null)
+                | select(.number as $n | ([$prs[] | select(((.title + " " + (.body // "") + " " + .headRefName) | test("#" + ($n|tostring) + "([^0-9]|$)"))
+                    or (.headRefName | test("item-" + ($n|tostring) + "([^0-9]|$)")))] | length) == 0)] | length' || echo 0)
+          if [ "${livres:-0}" -gt 0 ] && [ ! -f "$RUNNER_TEMP/encadear" ]; then
+            touch "$RUNNER_TEMP/encadear"
+            echo "- Fila pendente: $livres issue(s) livre(s) com label fila." >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ ! -f "$RUNNER_TEMP/encadear" ] && [ "$pendente" != true ]; then
             echo "- Encadeamento: nada aprovado pendente." >> "$GITHUB_STEP_SUMMARY"; exit 0
