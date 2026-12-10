@@ -82,6 +82,7 @@ describe("presença do artista em playlists", () => {
     const r = contarPresenca([l("p1", "t1"), l("p1", "t2"), l("p2", "t1", { arr: true }), l("p3", "t2")], A);
     assert.equal(r.total, 3);
     assert.equal(r.porFaixa.get("t1"), 2);
+    assert.deepEqual([...r.ids].sort(), ["p1", "p2", "p3"]);
     assert.equal(r.porFaixa.get("t2"), 2);
   });
   it("ignora playlist própria, privada, item oculto, faixa não publicada e de outro artista", () => {

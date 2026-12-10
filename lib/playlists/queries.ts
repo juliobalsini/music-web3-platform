@@ -148,7 +148,7 @@ export async function obterPlaylist(id: string): Promise<PlaylistPagina | null> 
  * cliente da sessão: RLS só deixa ver playlists públicas e esconde apagadas. Falha → zero (a tela não quebra).
  */
 export async function presencaEmPlaylists(artistId: string): Promise<Presenca> {
-  const vazio: Presenca = { total: 0, porFaixa: new Map() };
+  const vazio: Presenca = { total: 0, porFaixa: new Map(), ids: [] };
   try {
     const supabase = await createClient();
     const { data, error } = await supabase
