@@ -2,12 +2,16 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getSupabasePublicKey, getSupabaseUrl } from "@/lib/supabase/env";
+import { serverTiming } from "@/lib/supabase/tempo";
 
 // Renova a sessão do Supabase (cookies) a cada navegação de página.
 export async function proxy(request: NextRequest) {
   // Marcador lido por /diagnostico: prova que o proxy rodou nesta requisição (sem dado pessoal).
   request.headers.set("x-radioon-proxy", "1");
   let response = NextResponse.next({ request });
+  // Server-Timing (#354): quanto da resposta foi a renovação da sessão (ida ao Supabase Auth).
+  const inicio = performance.now();
+  let auth = "sem sessao";
   try {
     const supabase = createServerClient(getSupabaseUrl(), getSupabasePublicKey(), {
       cookies: {
@@ -19,10 +23,12 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    await supabase.auth.getUser();
+    const { data } = await supabase.auth.getUser();
+    if (data.user) auth = "sessao";
   } catch {
     // Sem variáveis do Supabase (testes/prévias): segue sem sessão.
   }
+  response.headers.set("Server-Timing", serverTiming([{ nome: "auth", ms: performance.now() - inicio, desc: auth }]));
   return response;
 }
 
