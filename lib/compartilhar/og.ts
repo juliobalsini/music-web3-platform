@@ -5,13 +5,20 @@ import { createHash } from "node:crypto";
 
 import type { CartaoDados } from "./cartao";
 
-export type AlvoOg = "faixa" | "playlist";
-export const ALVOS_OG: readonly AlvoOg[] = ["faixa", "playlist"];
+export type AlvoOg = "faixa" | "playlist" | "album" | "perfil";
+export const ALVOS_OG: readonly AlvoOg[] = ["faixa", "playlist", "album", "perfil"];
+/** Tabela e coluna do dono de cada alvo (og_path vive na própria linha do item). */
+export const TABELA_OG: Record<AlvoOg, { tabela: string; dono: string }> = {
+  faixa: { tabela: "tracks", dono: "artist_id" },
+  playlist: { tabela: "playlists", dono: "curator_id" },
+  album: { tabela: "albums", dono: "artist_id" },
+  perfil: { tabela: "profiles", dono: "id" },
+};
 /** Teto do JPEG (o mesmo do cartão: WhatsApp ignora imagens grandes). */
 export const OG_MAX_BYTES = 300 * 1024;
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-const RE_CHAVE = new RegExp(`^covers/(${UUID})/og-(faixa|playlist)-(${UUID})-([0-9a-f]{16})\\.jpg$`);
+const RE_CHAVE = new RegExp(`^covers/(${UUID})/og-(faixa|playlist|album|perfil)-(${UUID})-([0-9a-f]{16})\\.jpg$`);
 
 /**
  * Impressão do conteúdo do cartão: muda quando título, nomes, contagem ou capas (chaves do bucket) mudam.

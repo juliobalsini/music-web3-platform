@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import { cartaoDaFaixa, cartaoDaPlaylist } from "../lib/compartilhar/cartao.ts";
 import { metaCompartilhavel } from "../lib/compartilhar/meta.ts";
-import { chaveOg, chaveOgDe, ehChaveOg, impressaoOg } from "../lib/compartilhar/og.ts";
+import { chaveOg, chaveOgDe, ehChaveOg, impressaoOg, TABELA_OG } from "../lib/compartilhar/og.ts";
 
 const U = "11111111-2222-4333-8444-555555555555";
 const ID = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
@@ -38,6 +38,21 @@ describe("cartão player por conteúdo (#341, fatia 2)", () => {
     const re = /og_path ~ '([^']+)'/.exec(sql)?.[1];
     assert.ok(re);
     assert.ok(new RegExp(re).test(chaveOg(U, "faixa", ID, "0123456789abcdef")));
+  });
+
+  it("álbum e perfil (fatia 3): chave própria por alvo e check da migration nova", () => {
+    const sql = readFileSync(new URL("../supabase/migrations/20261212000000_og_path_album_perfil.sql", import.meta.url), "utf8");
+    const [album, perfil] = [...sql.matchAll(/og_path ~ '([^']+)'/g)].map((m) => new RegExp(m[1]));
+    const ka = chaveOg(U, "album", ID, "0123456789abcdef");
+    const kp = chaveOg(U, "perfil", U, "0123456789abcdef");
+    assert.ok(ehChaveOg(ka) && ehChaveOg(kp));
+    assert.ok(chaveOgDe(kp, U, "perfil", U));
+    assert.ok(!chaveOgDe(kp, U, "perfil", ID));
+    assert.ok(!chaveOgDe(ka, U, "faixa", ID));
+    assert.ok(album.test(ka) && !album.test(kp));
+    assert.ok(perfil.test(kp) && !perfil.test(ka));
+    assert.deepEqual(TABELA_OG.perfil, { tabela: "profiles", dono: "id" });
+    assert.deepEqual(TABELA_OG.album, { tabela: "albums", dono: "artist_id" });
   });
 
   it("dados do cartão no navegador: capa pela rota do app; playlist usa capa própria ou mosaico de até 4", () => {

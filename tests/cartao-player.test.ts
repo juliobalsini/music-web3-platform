@@ -21,6 +21,9 @@ describe("cartão player", () => {
     const f = cartaoSvg({ tipo: "perfil", nome: "Ana", papel: "Artista", generos: ["rock", "mpb", "jazz", "samba"] });
     assert.match(f, /rock · mpb · jazz/);
     assert.doesNotMatch(f, /samba/);
+    // Sem foto: a inicial do nome no círculo (capa automática); com foto, nenhuma letra solta.
+    assert.match(f, /font-size="170"[^>]*>A<\/text>/);
+    assert.doesNotMatch(cartaoSvg({ tipo: "perfil", nome: "Ana", papel: "Artista", foto: "data:image/png;base64,x" }), /font-size="170"/);
   });
   it("escapa texto e a marca não cita domínio", () => {
     assert.match(cartaoSvg({ tipo: "faixa", titulo: "<b>&", artista: "x" }), /&lt;b&gt;&amp;/);
