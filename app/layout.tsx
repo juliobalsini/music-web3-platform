@@ -10,6 +10,7 @@ import { LoginContextualProvider } from "@/components/login-contextual";
 import { MiniPlayer } from "@/components/mini-player";
 import { NavInferior } from "@/components/nav-inferior";
 import { PlayerProvider } from "@/components/player-provider";
+import { Rum } from "@/components/rum";
 import { RegistrarSW } from "@/components/registrar-sw";
 import { resolverAudioBaseUrl } from "@/lib/audio/base-url";
 
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col font-sans">
         <RegistrarSW />
+        <Rum />
         <Aparencia />
         <PlayerProvider>
           <LoginContextualProvider>

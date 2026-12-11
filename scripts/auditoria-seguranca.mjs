@@ -58,7 +58,7 @@ for (const t of new Set(tabelas)) {
 
 // 3. Rotas de API: exigem sessão/dono? Upload valida tipo, tamanho e caminho?
 // Públicas de propósito (ouvinte anônimo toca faixas publicadas; a rota confere status=published e assina URL curta).
-const PUBLICAS_OK = new Set(["app/api/health/route.ts", "app/api/tracks/[id]/play/route.ts", "app/api/tracks/[id]/capa/route.ts"]);
+const PUBLICAS_OK = new Set(["app/api/health/route.ts", "app/api/tracks/[id]/play/route.ts", "app/api/tracks/[id]/capa/route.ts", "app/api/rum/route.ts"]);
 for (const f of andar("app/api", (p) => p.endsWith("route.ts"))) {
   const t = ler(f);
   if (!PUBLICAS_OK.has(f) && !/getUser|getSession|lib\/session|sessao|requireUser|exigir/i.test(t)) add("médio", "rotas", `${f} sem verificação de sessão aparente (confirmar se é pública de propósito).`);

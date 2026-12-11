@@ -99,6 +99,7 @@ describe("rotas de servidor recusam anônimos", () => {
       "lib/stories/bio-queries.ts", // só insere a linha de bio (author_id, bio = true) de artistas elegíveis derivados do catálogo no servidor; nenhum dado do cliente
       "lib/envios/apagar.ts", // só chamada de app/meus-envios/actions.ts e app/playlist/actions.ts, depois de getSessionRole; filtra pelo dono
       "app/minha-radio/actions.ts", // destaques (#271): getSessionRole (anônimo = null); confere que cada story é do autor da sessão
+      "app/api/rum/route.ts", // beacon de desempenho (#354): mesma origem, limite por IP, corpo validado; grava só rota/país/borda/ms, nada pessoal
       "app/api/og/route.ts", // getSessionRole (anônimo = null); só grava og_path com a chave do conteúdo atual do próprio item, filtrando pelo dono
     ]);
     const achados = ["app", "lib", "components"]
