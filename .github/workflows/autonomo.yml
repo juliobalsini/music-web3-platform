@@ -15,8 +15,9 @@ name: autonomo
 # Execução contínua (issue #103): se o agente deixar "$RUNNER_TEMP/encadear" (há item
 # aprovado pendente), o passo final dispara a próxima execução, até o teto diário
 # definido no CLAUDE.md ("Teto de execuções encadeadas por dia: N", padrão 6).
-# No máximo 2 execuções seguidas (issue #153): a encadeada não encadeia outra;
-# depois, espera o próximo agendamento.
+# Com issue "fila" livre (#371), segue encadeando até o teto diário, com intervalo mínimo
+# de 10 min e parando se a execução não gerou PR nem comentário (proteção contra loop).
+# Sem issue livre: no máximo 2 execuções seguidas (issue #153); depois, o agendamento.
 # Gatilho descartado (issue #288): se, enquanto esta execução rodava, outra foi descartada
 # pela guarda (livre=false) e ainda há issue "fila" do Julio aberta, o passo final dispara
 # mais uma execução (respeitando o teto diário), mesmo que esta já seja encadeada.
@@ -278,21 +279,42 @@ jobs:
             touch "$RUNNER_TEMP/encadear"
             echo "- Fila pendente: $livres issue(s) livre(s) com label fila." >> "$GITHUB_STEP_SUMMARY"
           fi
-          if [ ! -f "$RUNNER_TEMP/encadear" ] && [ "$pendente" != true ]; then
-            echo "- Encadeamento: nada aprovado pendente." >> "$GITHUB_STEP_SUMMARY"; exit 0
-          fi
-          if [ "$ENCADEADA" = "true" ] && [ "$pendente" != true ]; then
-            # No máximo 2 execuções seguidas (issue #153): espera o próximo agendamento.
-            echo "- Encadeamento: 2 execuções seguidas; retoma no próximo agendamento." >> "$GITHUB_STEP_SUMMARY"; exit 0
-          fi
           teto=$(grep -oE 'Teto de execuções encadeadas por dia: [0-9]+' CLAUDE.md | grep -oE '[0-9]+$' || true)
           teto=${teto:-6}
           hoje=$(TZ=America/Sao_Paulo date +%F)
           # Conta as execuções manuais/encadeadas criadas hoje (horário de Brasília).
           feitas=$(gh api "repos/$GH_REPO/actions/workflows/autonomo.yml/runs?event=workflow_dispatch&per_page=100" \
-            | jq --arg d "$hoje" '[.workflow_runs[] | select((.created_at | fromdateiso8601 - 10800 | strftime("%Y-%m-%d")) == $d)] | length')
-          if [ "${feitas:-0}" -ge "$teto" ]; then
+            | jq --arg d "$hoje" '[.workflow_runs[] | select((.created_at | fromdateiso8601 - 10800 | strftime("%Y-%m-%d")) == $d)] | length' || echo 0)
+          feitas=${feitas:-0}
+          echo "- Execuções manuais/encadeadas hoje: $feitas/$teto." >> "$GITHUB_STEP_SUMMARY"
+          if [ ! -f "$RUNNER_TEMP/encadear" ] && [ "$pendente" != true ]; then
+            echo "- Encadeamento: nada aprovado pendente." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ "$ENCADEADA" = "true" ] && [ "$pendente" != true ] && [ "${livres:-0}" -eq 0 ]; then
+            # Sem issue livre na fila: no máximo 2 execuções seguidas (issue #153); espera o agendamento.
+            # Com issue livre (#371), segue encadeando até o teto diário.
+            echo "- Encadeamento: 2 execuções seguidas sem issue livre; retoma no próximo agendamento." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ "$feitas" -ge "$teto" ]; then
             echo "- Encadeamento: teto diário atingido ($feitas/$teto); retoma no agendamento." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          inicio=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq .run_started_at)
+          if [ "$pendente" != true ]; then
+            # Proteção contra loop (#371): sem PR criado/atualizado nem comentário desde o início desta
+            # execução, não encadeia (o agente comenta com o PAT do Julio, daí o filtro de autor).
+            prs_exec=$(GH_TOKEN="$PAT_FILA" gh api "repos/$GH_REPO/pulls?state=all&sort=updated&direction=desc&per_page=30" \
+              | jq --arg t "$inicio" '[.[] | select(.updated_at >= $t)] | length' || echo 0)
+            coms_exec=$(GH_TOKEN="$PAT_FILA" gh api "repos/$GH_REPO/issues/comments?since=$inicio&per_page=100" \
+              | jq --arg t "$inicio" '[.[] | select(.user.login == "juliobalsini" and .created_at >= $t)] | length' || echo 0)
+            if [ "${prs_exec:-0}" -eq 0 ] && [ "${coms_exec:-0}" -eq 0 ]; then
+              echo "- Encadeamento: esta execução não gerou PR nem comentário; retoma no agendamento (proteção contra loop)." >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+          fi
+          # Intervalo mínimo de 10 min entre o início desta execução e a próxima (#371): evita rajada.
+          decorrido=$(( $(date +%s) - $(date -d "$inicio" +%s) ))
+          if [ "$decorrido" -lt 600 ]; then
+            echo "- Encadeamento: aguardando $((600 - decorrido)) s (intervalo mínimo de 10 min)." >> "$GITHUB_STEP_SUMMARY"
+            sleep $((600 - decorrido))
           fi
           gh workflow run autonomo.yml --ref main -f encadeada=true
           echo "- Encadeamento: próxima execução disparada ($((feitas + 1))/$teto hoje)." >> "$GITHUB_STEP_SUMMARY"
