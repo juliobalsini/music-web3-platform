@@ -1091,3 +1091,15 @@ Migration aditiva `20261211000000_ciclo_de_vida.sql`, numa só vez para as três
    **`playlists.archived_at`** (policy restritiva: arquivada só para o dono) já entram no banco; telas na fatia 2
    (criar destaque a partir do Arquivo, linha de Destaques no perfil, arquivar/republicar playlist no ⋯ e aba Playlists do
    Arquivo). Atenção na fatia 2: consultas com service_role (catálogo da Rádio) precisam filtrar `archived_at is null`.
+
+## 160. Ciclo de vida, fatia 2: Destaques e playlist arquivada (#271, itens 2–4 e 7) — 2026-12-11
+1. **Destaques:** server action `destacarStories` (app/minha-radio/actions.ts), não rota de API: `getSessionRole`, service_role
+   confere que todos os stories são do autor e não ocultos; mesmo nome (sem diferença de maiúsculas/espaços) = mesmo destaque.
+   Sem remover destaque nesta fatia (seria DELETE; se pedirem, migration aditiva com `hidden_at`). "Novo destaque" no
+   Arquivo da Minha rádio; linha "Destaques" (círculos, abre no visualizador padrão) no perfil público, logo abaixo de Seguir.
+2. **Playlist arquivada:** `arquivarPlaylist(id, bool)` pelo cliente do dono (RLS de update); ⋯ da playlist com
+   Arquivar/Republicar; Apagar abre painel "Isso não pode ser desfeito. Prefere arquivar?" (item 4). Catálogo
+   (`lerPlaylists`, inclusive service_role), `listarPlaylistsPublicas` e Biblioteca filtram `archived_at is null`; o dono vê a
+   arquivada em Perfil › Playlister › Arquivadas e na própria página (chip "Arquivada · só você vê"; sem gerar cartão OG).
+3. **E2E** `e2e/ciclo-de-vida-mobile-visual.spec.ts` com o demo (destaque "Bastidores" de Clara Sintonia; story arquivado e
+   playlist "Verão que passou" da Lia). "Apagar some de todas as listas" já era coberto (#301).

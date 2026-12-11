@@ -192,7 +192,8 @@ async function lerPlaylists(supabase: Cliente): Promise<LinhaPlaylist[]> {
     "id,title,curator_id,created_at,playlist_tracks(track_id,note,position)",
     "id,title,curator_id,created_at,playlist_tracks(track_id,position)",
   ]) {
-    const { data, error } = await supabase.from("playlists").select(colunas).eq("is_public", true).order("created_at", { ascending: false }).limit(100);
+    // Arquivada (#271) nunca entra no catálogo, nem para o dono (a RLS deixa o dono vê-la; o service_role, todos).
+    const { data, error } = await supabase.from("playlists").select(colunas).eq("is_public", true).is("archived_at", null).order("created_at", { ascending: false }).limit(100);
     // Faixas ocultas pelo curador não entram em contagens, notas nem na fila "No ar".
     if (!error) {
       return ((data ?? []) as unknown as LinhaPlaylist[]).map((p) => ({ ...p, playlist_tracks: p.playlist_tracks.filter((i) => !i.hidden) }));

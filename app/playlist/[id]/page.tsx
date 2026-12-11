@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarHeart } from "lucide-react";
+import { Archive, BadgeCheck, CalendarHeart } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -126,12 +126,17 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
   const sessao = await sessaoP;
   return (
     <>
-      {playlist.mine && <CartaoOgDono alvo="playlist" id={id} />}
+      {playlist.mine && !playlist.arquivada && <CartaoOgDono alvo="playlist" id={id} />}
       <RegistrarVisita tipo="playlist" id={id} titulo={playlist.title} sub={playlist.curator ?? "Playlist"} capaId={faixas[0]?.id ?? null} temCapa={faixas[0]?.hasCover ?? false} />
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
         <CapaPlaylist titulo={playlist.title} faixas={faixas} capa={playlist.capa} className="aspect-square w-[min(80vw,20rem)] sm:w-56" />
         <div className="flex min-w-0 flex-col gap-1 self-stretch">
           <h1 className="text-2xl font-semibold text-balance">{playlist.title}</h1>
+          {playlist.mine && playlist.arquivada && (
+            <span data-testid="chip-arquivada">
+              <ChipStatus icone={<Archive className="size-3.5" aria-hidden="true" />}>Arquivada · só você vê</ChipStatus>
+            </span>
+          )}
           {playlist.temaSemana && (
             <span data-testid="chip-tema">
               <ChipStatus tom="destaque" icone={<CalendarHeart className="size-3.5" aria-hidden="true" />}>
@@ -154,6 +159,7 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
         logado={!!sessao}
         dono={playlist.mine}
         abrirCompartilhar={sp.publicada === "1"}
+        arquivada={playlist.mine && !!playlist.arquivada}
       />
       {faixas.length === 0 ? (
         <p className="text-tinta/70 text-pretty">Esta playlist ainda não tem faixas. Volte em breve.</p>

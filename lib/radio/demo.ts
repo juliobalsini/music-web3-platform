@@ -63,6 +63,8 @@ export type DemoDados = {
   /** Hub de playlists: salvamentos [playlist, data] e seguidores [perfil, n] (só contagens). */
   salvamentos: [string, string][];
   seguidores: [string, number][];
+  /** Destaques (#271): grupos nomeados de stories do Arquivo, no perfil do autor. */
+  destaques: { id: string; author_id: string; title: string; stories: string[] }[];
 };
 
 export function dadosDemo(agora: number): DemoDados {
@@ -122,12 +124,15 @@ export function dadosDemo(agora: number): DemoDados {
     { id: id(501), author_id: ARTISTAS[0].id, is_platform: false, body: "Ensaio aberto hoje à noite. Esse é o refrão novo.", image_key: null, track_id: id(1), clip_start: 0, hidden: false, created_at: new Date(agora - 2 * 3600 * 1000).toISOString() },
     { id: id(502), author_id: PLATAFORMA_ID, is_platform: true, body: "Bem-vindo à rádio. Música independente, sem cadastro para ouvir.", image_key: null, track_id: null, clip_start: null, hidden: false, created_at: new Date(agora - 5 * 3600 * 1000).toISOString() },
     { id: id(503), author_id: CURADORES[0].id, is_platform: false, body: "Story antigo: já saiu da faixa da home, fica no perfil.", image_key: null, track_id: null, clip_start: null, hidden: false, created_at: new Date(agora - 9 * dia).toISOString() },
+    // Vencido, mas num destaque (#271): some das linhas de stories e aparece em Destaques no perfil de Clara Sintonia.
+    { id: id(504), author_id: CURADORES[0].id, is_platform: false, body: "Bastidores da playlist da manhã.", image_key: null, track_id: id(2), clip_start: 0, hidden: false, created_at: new Date(agora - 3 * dia).toISOString() },
   ];
+  const destaques = [{ id: id(511), author_id: CURADORES[0].id, title: "Bastidores", stories: [id(504)] }];
   // Salvamentos na semana: Manhã no porto (4), Estrada de vitrola (3), Madrugada de rádio (2).
   const salvamentos: DemoDados["salvamentos"] = [];
   for (const [pl, n] of [[301, 4], [303, 3], [302, 2]] as const) {
     for (let k = 0; k < n; k++) salvamentos.push([id(pl), new Date(agora - (k + 1) * 5 * 3600 * 1000).toISOString()]);
   }
   const seguidores: DemoDados["seguidores"] = [[CURADORES[0].id, 3], [CURADORES[1].id, 2], [CURADORES[2].id, 1]];
-  return { tracks, albums, stories, playlists, programs, nomes, escutas, curtidas: [{ track_id: id(2) }, { track_id: id(2) }, { track_id: id(3) }], salvamentos, seguidores };
+  return { tracks, albums, stories, playlists, programs, nomes, escutas, curtidas: [{ track_id: id(2) }, { track_id: id(2) }, { track_id: id(3) }], salvamentos, seguidores, destaques };
 }

@@ -33,7 +33,7 @@ export type DadosPerfil = {
   sobre: Sobre;
   identidade: Identidade;
   stories: { id: string; body: string | null; created_at: string; hidden: boolean; track_id: string | null }[];
-  playlists: { id: string; title: string; is_public: boolean; faixas: string[] }[];
+  playlists: { id: string; title: string; is_public: boolean; faixas: string[]; arquivada?: boolean }[];
 };
 
 /**
@@ -79,10 +79,13 @@ export function dadosDemo(radio: Radio, agora: number): DadosPerfil {
     sobre: SOBRE_VAZIO,
     identidade: IDENTIDADE_VAZIA,
     perfilArtista: { bio: "Canções de porto, violão e voz para ouvir devagar.", avatar_url: "/demo/artista-lia.svg" },
-    stories: [],
+    // #271: um story vencido (no Arquivo), para criar um Destaque no E2E.
+    stories: [{ id: id(505), body: "Gravando a voz do refrão novo.", created_at: dia(3), hidden: false, track_id: minhas[0]?.id ?? null }],
     playlists: [
       ...(publicada ? [{ id: publicada.id, title: "Porto de domingo", is_public: true, faixas: outras.slice(0, 5).map((f) => f.id) }] : []),
       { id: id(701), title: "Rascunho de teste", is_public: false, faixas: outras.slice(0, 2).map((f) => f.id) },
+      // #271: arquivada pelo dono (some do público; só ele a vê em Arquivadas).
+      { id: id(703), title: "Verão que passou", is_public: true, faixas: outras.slice(0, 3).map((f) => f.id), arquivada: true },
     ],
   };
 }
@@ -104,7 +107,7 @@ export async function carregarDadosPerfil(): Promise<DadosPerfil | null> {
     artista ? metricasDoArtista(userId) : Promise.resolve(null),
     // RLS: o autor enxerga os próprios stories, inclusive os ocultos por denúncias.
     anonimo ? { data: [] } : supabase.from("stories").select("id,body,created_at,hidden,track_id").eq("author_id", userId).is("bio", null).order("created_at", { ascending: false }).limit(60),
-    anonimo ? { data: [] } : supabase.from("playlists").select("id,title,is_public,playlist_tracks(track_id)").eq("curator_id", userId).order("created_at", { ascending: false }).limit(30),
+    anonimo ? { data: [] } : supabase.from("playlists").select("id,title,is_public,archived_at,playlist_tracks(track_id)").eq("curator_id", userId).order("created_at", { ascending: false }).limit(30),
     artista ? Promise.resolve(supabase.from("profiles").select("bio,avatar_url").eq("id", userId).maybeSingle()).then((r) => r.data).catch(() => null) : Promise.resolve(null),
     artista ? sobreDePerfil(userId) : Promise.resolve(SOBRE_VAZIO),
     artista ? identidadeDePerfil(userId) : Promise.resolve(IDENTIDADE_VAZIA),
@@ -130,10 +133,11 @@ export async function carregarDadosPerfil(): Promise<DadosPerfil | null> {
     sobre,
     identidade,
     stories: (stories ?? []) as DadosPerfil["stories"],
-    playlists: ((playlists ?? []) as { id: string; title: string; is_public: boolean; playlist_tracks: { track_id: string }[] }[]).map((p) => ({
+    playlists: ((playlists ?? []) as { id: string; title: string; is_public: boolean; archived_at: string | null; playlist_tracks: { track_id: string }[] }[]).map((p) => ({
       id: p.id,
       title: p.title,
       is_public: p.is_public,
+      arquivada: !!p.archived_at,
       faixas: (p.playlist_tracks ?? []).map((t) => t.track_id),
     })),
   };

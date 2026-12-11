@@ -203,6 +203,25 @@ export async function marcarTema(id: string, marcar: boolean): Promise<Resultado
   return { ok: true };
 }
 
+/**
+ * Arquivar (#271): a playlist some do público (RLS restritiva em `archived_at`) e só o dono a vê em Arquivados;
+ * republicar limpa a marca. Reversível, sem DELETE.
+ */
+export async function arquivarPlaylist(id: string, arquivar: boolean): Promise<Resultado> {
+  if (await editorDemo(id)) return { ok: true }; // E2E: demonstração, nada é gravado.
+  const d = await donoDe(id);
+  if (!d || typeof arquivar !== "boolean") return { ok: false, erro: "Playlist não encontrada." };
+  const { error } = await d.supabase
+    .from("playlists")
+    .update({ archived_at: arquivar ? new Date().toISOString() : null })
+    .eq("id", id)
+    .eq("curator_id", d.userId);
+  if (error) return { ok: false, erro: arquivar ? "Não foi possível arquivar agora." : "Não foi possível republicar agora." };
+  catalogoMudou();
+  for (const rota of ["/", "/explorar", "/biblioteca", "/minha-radio", `/playlist/${id}`, `/perfil/${d.userId}`]) revalidatePath(rota);
+  return { ok: true };
+}
+
 /** Apagar lógico (sem DELETE): some para todos na hora; o dono desfaz em Meus envios por 30 dias. */
 export async function apagarPlaylist(id: string) {
   const d = await donoDe(id);

@@ -1,10 +1,12 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, MoreHorizontal, Pencil, Play, Share2, Shuffle, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Bookmark, BookmarkCheck, MoreHorizontal, Pencil, Play, Share2, Shuffle, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { alternarSalvar, apagarPlaylist } from "@/app/playlist/actions";
+import { alternarSalvar, apagarPlaylist, arquivarPlaylist } from "@/app/playlist/actions";
+import { PainelInferior } from "@/components/ds/interativos";
 import { usePlayer } from "@/components/player-provider";
 import { PainelCompartilharAlvo } from "@/components/story-paineis";
 import { cartaoDaPlaylist } from "@/lib/compartilhar/cartao";
@@ -12,12 +14,14 @@ import type { FaixaListada } from "@/lib/radio/rules";
 
 const btn = "flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold";
 
-/** Tocar tudo, Aleatório, Salvar, Compartilhar e menu ⋯ do dono (Editar/Apagar). */
+/** Tocar tudo, Aleatório, Salvar, Compartilhar e menu ⋯ do dono (Editar, Arquivar/Republicar, Apagar). */
 export function AcoesPlaylist({
-  id, titulo, autor, faixas, capa = null, saves, salva, logado, dono, abrirCompartilhar,
+  id, titulo, autor, faixas, capa = null, saves, salva, logado, dono, abrirCompartilhar, arquivada = false,
 }: {
-  id: string; titulo: string; autor: string | null; faixas: FaixaListada[]; capa?: string | null; saves: number; salva: boolean; logado: boolean; dono: boolean; abrirCompartilhar: boolean;
+  id: string; titulo: string; autor: string | null; faixas: FaixaListada[]; capa?: string | null; saves: number; salva: boolean; logado: boolean; dono: boolean; abrirCompartilhar: boolean; arquivada?: boolean;
 }) {
+  const router = useRouter();
+  const [confirmarApagar, setConfirmarApagar] = useState(false);
   const { tocar } = usePlayer();
   const [salvaAgora, setSalva] = useState(salva);
   const [total, setTotal] = useState(saves);
@@ -41,6 +45,18 @@ export function AcoesPlaylist({
       if (!r.ok) return setAviso(r.erro);
       setSalva(!!r.salva);
       setTotal((n) => Math.max(0, n + (r.salva ? 1 : -1)));
+    });
+  }
+
+  /** #271: arquivar tira do público (reversível); republicar devolve. */
+  function alternarArquivo() {
+    setMenu(false);
+    setConfirmarApagar(false);
+    iniciar(async () => {
+      const r = await arquivarPlaylist(id, !arquivada);
+      if (!r.ok) return setAviso(r.erro);
+      setAviso(arquivada ? "Playlist republicada." : "Playlist arquivada. Só você a vê.");
+      router.refresh();
     });
   }
 
@@ -70,9 +86,13 @@ export function AcoesPlaylist({
             {menu && (
               <div role="menu" className="absolute right-0 z-20 mt-1 flex w-44 flex-col rounded-xl bg-fundo-2 p-1 shadow-lg ring-1 ring-tinta/10">
                 <Link role="menuitem" href={`/playlist/${id}?editar=1`} className="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-tinta/10"><Pencil className="size-4" aria-hidden="true" /> Editar</Link>
-                <form action={apagarPlaylist.bind(null, id)} onSubmit={(e) => { if (!confirm("Apagar esta playlist? Isso não pode ser desfeito.")) e.preventDefault(); }}>
-                  <button role="menuitem" className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left hover:bg-tinta/10"><Trash2 className="size-4" aria-hidden="true" /> Apagar</button>
-                </form>
+                <button type="button" role="menuitem" onClick={alternarArquivo} disabled={pendente} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left hover:bg-tinta/10">
+                  {arquivada ? <ArchiveRestore className="size-4" aria-hidden="true" /> : <Archive className="size-4" aria-hidden="true" />}
+                  {arquivada ? "Republicar" : "Arquivar"}
+                </button>
+                <button type="button" role="menuitem" onClick={() => (setMenu(false), setConfirmarApagar(true))} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left hover:bg-tinta/10">
+                  <Trash2 className="size-4" aria-hidden="true" /> Apagar
+                </button>
               </div>
             )}
           </div>
@@ -82,6 +102,25 @@ export function AcoesPlaylist({
         {total} {total === 1 ? "salvamento" : "salvamentos"}
       </p>
       {aviso && <p role="status" className="text-sm text-brand-2">{aviso}</p>}
+      {dono && (
+        <PainelInferior aberto={confirmarApagar} aoFechar={() => setConfirmarApagar(false)} titulo="Apagar playlist?">
+          <p className="text-pretty">
+            Isso não pode ser desfeito.{arquivada ? "" : " Prefere arquivar? Ela some do público e só você continua vendo."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {!arquivada && (
+              <button type="button" onClick={alternarArquivo} disabled={pendente} className={`${btn} flex-1 bg-tinta/10 hover:bg-tinta/15`}>
+                <Archive className="size-4" aria-hidden="true" /> Arquivar
+              </button>
+            )}
+            <form action={apagarPlaylist.bind(null, id)} className="flex flex-1">
+              <button type="submit" className={`${btn} w-full bg-[var(--ds-erro)] text-[var(--ds-bg)]`}>
+                <Trash2 className="size-4" aria-hidden="true" /> Apagar
+              </button>
+            </form>
+          </div>
+        </PainelInferior>
+      )}
       {compartilhar && (
         <div className="fixed inset-0 z-50">
           <PainelCompartilharAlvo

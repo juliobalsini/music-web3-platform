@@ -23,6 +23,7 @@ export async function listarPlaylistsPublicas(limite = 12): Promise<PlaylistResu
       .from("playlists")
       .select("id,title,created_at,playlist_tracks(count)")
       .eq("is_public", true)
+      .is("archived_at", null)
       .order("created_at", { ascending: false })
       .limit(100);
     return rankPlaylists(((data ?? []) as Linha[]).map(resumir)).slice(0, limite);
@@ -38,6 +39,8 @@ export type PlaylistPagina = {
   isPublic: boolean; mine: boolean; saves: number; saved: boolean; faixas: FaixaDaPlaylist[];
   /** Semana ISO do tema com que foi marcada ("2026-47"), ou null. */
   temaSemana: string | null;
+  /** Arquivada pelo dono (#271): só ele a vê; o público recebe 404. */
+  arquivada?: boolean;
 };
 
 export type ResultadoPlaylist =
@@ -63,7 +66,7 @@ export async function lerPlaylist(id: string): Promise<ResultadoPlaylist> {
     passo = "select-completo";
     let lido: { data: unknown; error: ErroLeitura } = await supabase
       .from("playlists")
-      .select("id,title,description,cover_path,tema_semana,curator_id,is_public,profiles!curator_id(display_name)")
+      .select("id,title,description,cover_path,tema_semana,curator_id,is_public,archived_at,profiles!curator_id(display_name)")
       .eq("id", id)
       .maybeSingle();
     if (lido.error) {
@@ -80,7 +83,7 @@ export async function lerPlaylist(id: string): Promise<ResultadoPlaylist> {
       console.error("obterPlaylist: passo", passo, "codigo", codigoDoErro(lido.error), uid ? "logado" : "anonimo");
       return { tipo: "erro", codigo: codigoDoErro(lido.error), passo };
     }
-    const p = lido.data as { id: string; title: string; description?: string | null; cover_path?: string | null; tema_semana?: string | null; curator_id: string; is_public: boolean; profiles: { display_name: string | null } | { display_name: string | null }[] | null } | null;
+    const p = lido.data as { id: string; title: string; description?: string | null; cover_path?: string | null; tema_semana?: string | null; archived_at?: string | null; curator_id: string; is_public: boolean; profiles: { display_name: string | null } | { display_name: string | null }[] | null } | null;
     if (!p) {
       console.error("obterPlaylist: inexistente-ou-privada", uid ? "logado" : "anonimo");
       return { tipo: "ausente" };
@@ -128,7 +131,7 @@ export async function lerPlaylist(id: string): Promise<ResultadoPlaylist> {
       const { data: s } = await supabase.from("playlist_saves").select("playlist_id").eq("playlist_id", id).eq("user_id", uid).maybeSingle();
       saved = !!s;
     }
-    return { tipo: "ok", playlist: { id: p.id, title: p.title, description: p.description ?? null, capa: urlCapaPlaylist(p.id, p.cover_path), curator: prof?.display_name ?? null, curatorId: p.curator_id, isPublic: !!p.is_public, mine, saves, saved, faixas, temaSemana: p.tema_semana ?? null } };
+    return { tipo: "ok", playlist: { id: p.id, title: p.title, description: p.description ?? null, capa: urlCapaPlaylist(p.id, p.cover_path), curator: prof?.display_name ?? null, curatorId: p.curator_id, isPublic: !!p.is_public, mine, saves, saved, faixas, temaSemana: p.tema_semana ?? null, arquivada: !!p.archived_at } };
   } catch (e) {
     // Sinais internos do Next (leitura dinâmica de cookies, redirect) não podem virar erro nem "não achei".
     unstable_rethrow(e);
