@@ -56,8 +56,8 @@ async function origemEDestino(form: FormData) {
 export async function entrarComGoogle(form: FormData) {
   const { host, proto } = await origemEDestino(form);
   const jar = await cookies();
-  const teste = !ehProducao() && jar.get(COOKIE_TESTE_RETORNO)?.value === "1";
-  if (host && (teste || retornoProprioLigado())) {
+  const teste = ehProducao() ? undefined : jar.get(COOKIE_TESTE_RETORNO)?.value;
+  if (host && (teste === "1" || (teste !== "0" && retornoProprioLigado()))) {
     const state = gerarNonce();
     const nonce = gerarNonce();
     const https = proto === "https";
