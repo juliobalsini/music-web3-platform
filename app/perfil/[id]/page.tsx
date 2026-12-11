@@ -30,7 +30,8 @@ import { localDe } from "@/lib/perfil/sobre";
 import { textoOuvintes } from "@/lib/perfil/ouvintes";
 import { ouvintesDoMes } from "@/lib/perfil/ouvintes-queries";
 import { bioDePerfil, fotosDePerfis, identidadeDePerfil, sobreDePerfil } from "@/lib/stories/bio-queries";
-import { LinhaStories } from "@/components/faixa-stories";
+import { LinhaDestaques, LinhaStories } from "@/components/faixa-stories";
+import { carregarDestaques } from "@/lib/stories/destaques-queries";
 import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
 import { carregarStories } from "@/lib/stories/queries";
 import { ativo } from "@/lib/stories/rules";
@@ -141,13 +142,14 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
   if (curadorOficial(id)) return <PerfilCurador id={id} />;
-  const [radio, todosStories, seguir, lado, presenca, fotos] = await Promise.all([
+  const [radio, todosStories, seguir, lado, presenca, fotos, destaques] = await Promise.all([
     carregarRadio(),
     carregarStories().catch(() => []),
     seguindoPerfil(id),
     ladoPublico(id),
     presencaEmPlaylists(id),
     fotosDePerfis([id]).catch(() => new Map<string, string>()),
+    carregarDestaques(id),
   ]);
   const publico = lado.publico;
   const agora = new Date().getTime();
@@ -286,6 +288,8 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
         <BotaoCompartilhar caminho={`/perfil/${id}`} texto={`${nome} na radioOn`} rotulo="Compartilhar perfil" />
         {comHero && <span className="ml-auto"><BotaoTocarArtista faixas={filaTocar} nome={nome} /></span>}
       </div>
+      {/* Destaques (#271): stories do Arquivo escolhidos pelo autor, em círculos. */}
+      <LinhaDestaques destaques={destaques} faixas={mapaFaixas(radio.faixas, destaques.flatMap((d) => d.stories))} agora={agora} />
       {inicial ? (
         <AbasPerfil abas={abas} inicial={inicial} pedida paineis={paineis} />
       ) : (

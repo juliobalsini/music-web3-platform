@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- fotos de perfil (Google ou rota própria), sem otimizador (cota). */
-import { Bookmark, Flame, Headphones, ListMusic, Pencil, Play, Plus, UserRound } from "lucide-react";
+import { Archive, Bookmark, Flame, Headphones, ListMusic, Pencil, Play, Plus, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -22,7 +22,9 @@ import { kpisArtista, kpisOuvinte } from "@/lib/radio/kpis";
 import { carregarRadio } from "@/lib/radio/queries";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { resumoSemana } from "@/lib/radio/rules";
+import { CriarDestaque } from "@/components/criar-destaque";
 import { LinhaStories } from "@/components/faixa-stories";
+import { titulosDosDestaques } from "@/lib/stories/destaques-queries";
 import { fotosDePerfis } from "@/lib/stories/bio-queries";
 import { faixasDosStories } from "@/lib/stories/faixas";
 import { type Story, idsDaPlataforma, podePublicarStory, separarArquivo } from "@/lib/stories/rules";
@@ -154,12 +156,36 @@ function Convite({ titulo, texto, href, acao, testId }: { titulo: string; texto:
 
 type PlaylistDoPlaylister = { id: string; title: string; faixas: number; salvos: number; escutas: number };
 
-/** Aba Playlister: publicadas (salvamentos e escutas das faixas) e o atalho Nova playlist. */
-function PainelDoPlaylister({ publicadas }: { publicadas: PlaylistDoPlaylister[] }) {
+/** Arquivadas (#271): só o dono vê; abrir a playlist leva ao ⋯ com Republicar. */
+function PlaylistsArquivadas({ itens }: { itens: { id: string; title: string }[] }) {
+  if (itens.length === 0) return null;
+  return (
+    <section aria-labelledby="playlists-arquivadas" data-testid="playlists-arquivadas" className="flex flex-col gap-2">
+      <h2 id="playlists-arquivadas" className="text-lg font-bold">Arquivadas</h2>
+      <ul className="flex flex-col gap-2">
+        {itens.map((p) => (
+          <li key={p.id}>
+            <Link href={`/playlist/${p.id}`} className={`${linha} min-h-12`}>
+              <span className="flex min-w-0 flex-1 items-center gap-2">
+                <Archive className="size-5 shrink-0 text-[var(--ds-texto-2)]" aria-hidden="true" />
+                <span className="truncate font-medium">{p.title}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Ajuda titulo="Playlists arquivadas">Só você vê. Abra a playlist e toque em ⋯ para republicar.</Ajuda>
+    </section>
+  );
+}
+
+/** Aba Playlister: publicadas (salvamentos e escutas das faixas), arquivadas e o atalho Nova playlist. */
+function PainelDoPlaylister({ publicadas, arquivadas }: { publicadas: PlaylistDoPlaylister[]; arquivadas: { id: string; title: string }[] }) {
   if (publicadas.length === 0) {
     return (
       <>
         <Convite testId="convite-playlister" titulo="Monte sua primeira playlist" texto="Publique uma playlist e ganhe o selo de Playlister." href="/playlist/nova" acao="Nova playlist" />
+        <PlaylistsArquivadas itens={arquivadas} />
       </>
     );
   }
@@ -205,6 +231,7 @@ function PainelDoPlaylister({ publicadas }: { publicadas: PlaylistDoPlaylister[]
           Salvamentos contam quem guardou a playlist. Escutas somam as escutas válidas (30 s ou mais) das faixas dela em toda a radioOn.
         </Ajuda>
       </section>
+      <PlaylistsArquivadas itens={arquivadas} />
     </>
   );
 }
@@ -232,6 +259,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   }));
   // #271: 24 h no ar; os vencidos vão para o Arquivo (só o dono vê).
   const { noAr: storiesNoAr, arquivados: storiesArquivados } = separarArquivo(meusStories, agoraMs);
+  const titulosDestaques = !demo && storiesArquivados.length > 0 ? await titulosDosDestaques(userId) : [];
   const extrato = dados.pontos;
   const escutas = dados.escutas;
   const total = extrato.reduce((s, l) => s + l.amount, 0);
@@ -254,7 +282,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   // Identidades: Artista = tem faixa publicada; Playlister = tem playlist publicada.
   const ehArtista = !anonimo && !!painel && painel.faixas.length > 0;
   const comFaixas = dados.playlists.filter((p) => p.faixas.length > 0);
-  const publicadas = comFaixas.filter((p) => p.is_public);
+  const publicadas = comFaixas.filter((p) => p.is_public && !p.arquivada);
+  const arquivadas = dados.playlists.filter((p) => p.arquivada);
   const ehPlaylister = publicadas.length > 0;
   const resumoPl = (p: DadosPerfil["playlists"][number]) => ({ id: p.id, title: p.title, faixas: p.faixas.length, salvos: radio.salvos[p.id] ?? 0, escutas: escutasDaPlaylist(p.faixas, plays) });
   const trilha = passosDaTrilha({
@@ -384,9 +413,17 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
                 <div className="mt-2 flex flex-col gap-2" data-testid="stories-arquivados">
                   <h3 className="text-base font-bold">Arquivados</h3>
                   <LinhaStories modo="autor" titulo="" rotulo="Stories arquivados" bios={[]} postados={storiesArquivados} seguidos={[]} faixas={faixasDosStories(radio.faixas, storiesArquivados)} agora={agoraMs} />
+                  <CriarDestaque
+                    titulos={titulosDestaques}
+                    stories={storiesArquivados.map((st) => ({
+                      id: st.id,
+                      rotulo: st.body?.split("\n")[0] || (st.trackId ? (radio.faixas.find((f) => f.id === st.trackId)?.title ?? "Story") : "Story"),
+                      data: new Date(st.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+                    }))}
+                  />
                 </div>
               )}
-              <Ajuda titulo="Quanto tempo o story fica no ar">Cada story fica 24 horas no ar. Depois vai para Arquivados, que só você vê.</Ajuda>
+              <Ajuda titulo="Quanto tempo o story fica no ar">Cada story fica 24 horas no ar. Depois vai para Arquivados, que só você vê. Para mantê-lo no seu perfil, ponha num destaque.</Ajuda>
               {dados.stories.some((st) => st.hidden) && <p className="text-sm text-[var(--ds-texto-2)]">Há stories ocultos por denúncias.</p>}
             </>
           )}
@@ -457,7 +494,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
         paineis={{
           ouvinte,
           artista,
-          playlister: <PainelDoPlaylister publicadas={publicadas.map(resumoPl)} />,
+          playlister: <PainelDoPlaylister publicadas={publicadas.map(resumoPl)} arquivadas={arquivadas.map((p) => ({ id: p.id, title: p.title }))} />,
         }}
       />
     </>

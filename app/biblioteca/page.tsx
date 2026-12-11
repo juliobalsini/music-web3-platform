@@ -72,12 +72,13 @@ async function Conteudo() {
             .then(({ data }) => (data ?? []) as Escuta[], () => [] as Escuta[])
         : Promise.resolve<Escuta[]>([]),
     dDemo
-      ? Promise.resolve<PlaylistCrua[]>(dDemo.playlists.map((p) => ({ ...p, cover_path: null })))
+      ? Promise.resolve<PlaylistCrua[]>(dDemo.playlists.filter((p) => !p.arquivada).map((p) => ({ ...p, cover_path: null })))
       : conta
         ? conta.supabase
             .from("playlists")
             .select("id,title,is_public,cover_path,playlist_tracks(track_id,position)")
             .eq("curator_id", conta.userId)
+            .is("archived_at", null) // arquivadas (#271) ficam em Perfil › Playlister › Arquivadas
             .order("created_at", { ascending: false })
             .limit(30)
             .then(

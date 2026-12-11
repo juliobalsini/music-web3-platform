@@ -167,3 +167,44 @@ export function LinhaStories({
     </section>
   );
 }
+
+/**
+ * Destaques do perfil (#271, item 3): círculos com a capa do 1º story e o nome dado pelo autor; abrem no visualizador
+ * padrão, um destaque por grupo (passa ao próximo no fim).
+ */
+export function LinhaDestaques({ destaques, faixas, agora }: { destaques: { id: string; titulo: string; stories: Story[] }[]; faixas: Record<string, FaixaDoStory>; agora: number }) {
+  const [aberto, setAberto] = useState<{ grupos: GrupoStories[]; inicio: Posicao } | null>(null);
+  const [VisualizadorStories, setVisualizador] = useState<Visualizador | null>(null);
+  // O grupo leva o autor real (o visualizador liga nome e foto ao perfil); o nome do destaque fica no círculo.
+  const grupos = useMemo<GrupoStories[]>(
+    () => destaques.map((d) => ({ authorId: d.stories[0]?.authorId ?? "", authorName: d.stories[0]?.authorName ?? d.titulo, isPlatform: false, stories: d.stories })),
+    [destaques],
+  );
+  if (grupos.length === 0) return null;
+  const abrir = (idx: number) => {
+    setAberto({ grupos, inicio: { g: idx, i: 0 } });
+    void carregarVisualizador().then((v) => setVisualizador(() => v));
+  };
+  return (
+    <section aria-labelledby="titulo-destaques" className="flex flex-col gap-2" data-testid="destaques">
+      <h2 id="titulo-destaques" className="text-lg font-bold">Destaques</h2>
+      <ul className="-mx-1 flex gap-3 overflow-x-auto overscroll-x-contain px-1 pb-1" onPointerDown={precarregar} onFocus={precarregar}>
+        {destaques.map((d, idx) => {
+          const primeiro = d.stories[0];
+          const faixa = primeiro?.trackId ? (faixas[primeiro.trackId] ?? null) : null;
+          return (
+            <li key={d.id} className="shrink-0">
+              <button type="button" onClick={() => abrir(idx)} aria-label={`Ver destaque ${d.titulo}`} className="foco-claro flex w-20 flex-col items-center gap-1.5 rounded-lg">
+                <span className="relative size-16 overflow-hidden rounded-full ring-2 ring-[var(--ds-borda)] ring-offset-2 ring-offset-[var(--ds-bg)]" style={{ background: capaGerada(d.titulo).fundo }}>
+                  {primeiro && <Fundo story={primeiro} faixa={faixa} visivel={idx < 4} />}
+                </span>
+                <span className="w-full truncate text-center text-xs font-semibold">{d.titulo}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {aberto && VisualizadorStories && <VisualizadorStories grupos={aberto.grupos} faixas={faixas} agora={agora} inicio={aberto.inicio} seguidos={[]} onFechar={() => setAberto(null)} />}
+    </section>
+  );
+}

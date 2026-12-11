@@ -40,7 +40,8 @@ test("perfil: Ouvinte, Artista e Playlister com a última aba lembrada", async (
     () => expect(ouvinte.getByTestId("pref-clima-chuva")).toBeChecked({ timeout: 500 }),
   );
   await tocar(
-    () => ouvinte.getByText("Novo", { exact: true }).click(),
+    // O card do story arquivado (#271) também diz "Novo": o alvo é a opção de descoberta.
+    () => ouvinte.locator("label", { has: page.getByTestId("pref-descoberta-novo") }).click(),
     () => expect(ouvinte.getByTestId("pref-descoberta-novo")).toBeChecked({ timeout: 500 }),
   );
   const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem("radioon:prefs") ?? "{}"));
