@@ -3,6 +3,7 @@
 // o id muda, então o story volta a contar como "não visto".
 
 import { caminhoFotoPerfil } from "../perfil/foto.ts";
+import { embaralharPonderado, gerador, pesoDaBio } from "../rodizio.ts";
 import { ATIVO_MS, agruparPorAutor, type GrupoStories, type Story } from "./rules.ts";
 
 export const PREFIXO_BIO = "bio-";
@@ -17,6 +18,8 @@ export type PerfilBio = {
   bio: string | null;
   /** Ocultado pelo artista em Configurações (ou perfil privado). */
   oculto: boolean;
+  /** Cadastro do perfil (`profiles.created_at`). */
+  desde?: string | null;
 };
 
 export type FaixaBio = { id: string; artistId: string; genre: string | null; plays: number; createdAt: string };
@@ -101,7 +104,7 @@ export function storyDeBio(perfil: PerfilBio, faixasDoArtista: FaixaBio[], gener
     trackId: faixa.id,
     clipStart: INICIO_TRECHO_BIO,
     createdAt: recente,
-    bio: { foto, genero: genero ? (generoRotulo(genero) ?? null) : null },
+    bio: { foto, genero: genero ? (generoRotulo(genero) ?? null) : null, ...(perfil.desde ? { desde: perfil.desde } : {}) },
   };
 }
 
@@ -119,6 +122,19 @@ export function storiesDeBio(perfis: PerfilBio[], faixas: FaixaBio[], generoRotu
 /** Um grupo por story de bio (cada bio é um "perfil" de um story só). */
 const gruposDeBio = (bios: Story[]): GrupoStories[] => bios.map((s) => ({ authorId: s.authorId, authorName: s.authorName, isPlatform: false, stories: [s] }));
 
+/**
+ * Bios não vistas e depois as vistas. Com `semente` (uma por visita), cada bloco é sorteado com peso (#271, item 5:
+ * artista novo e quem lançou na semana aparecem mais na frente); sem ela, mantém a ordem recebida.
+ */
+function ordenarBios(bios: Story[], vistos: ReadonlySet<string>, agora: number, semente?: number): Story[] {
+  const naoVistas = bios.filter((s) => !vistos.has(s.id));
+  const vistas = bios.filter((s) => vistos.has(s.id));
+  if (semente === undefined) return [...naoVistas, ...vistas];
+  const aleatorio = gerador(semente);
+  const peso = (s: Story) => pesoDaBio(s, agora);
+  return [...embaralharPonderado(naoVistas, peso, aleatorio), ...embaralharPonderado(vistas, peso, aleatorio)];
+}
+
 export type CardHome = { grupo: GrupoStories; tipo: "boas-vindas" | "novidade" | "bio" };
 
 /**
@@ -134,6 +150,7 @@ export function linhaDaHome({
   vistos,
   visitante,
   agora,
+  semente,
 }: {
   bios: Story[];
   postados: Story[];
@@ -141,6 +158,8 @@ export function linhaDaHome({
   vistos: ReadonlySet<string>;
   visitante: boolean;
   agora: number;
+  /** Uma por visita: sorteia a ordem das bios (#271). */
+  semente?: number;
 }): CardHome[] {
   const recentes = postados.filter((s) => agora - Date.parse(s.createdAt) < ATIVO_MS);
   const cards: CardHome[] = [];
@@ -151,10 +170,8 @@ export function linhaDaHome({
   const novos = agruparPorAutor(recentes.filter((s) => !s.isPlatform && seguidos.has(s.authorId)));
   for (const g of novos) cards.push({ grupo: g, tipo: "novidade" });
   const comNovidade = new Set(novos.map((g) => g.authorId));
-  const restantes = gruposDeBio(bios.filter((s) => !comNovidade.has(s.authorId)));
-  const naoVistos = restantes.filter((g) => !vistos.has(g.stories[0].id));
-  const vistosG = restantes.filter((g) => vistos.has(g.stories[0].id));
-  for (const g of [...naoVistos, ...vistosG]) cards.push({ grupo: g, tipo: "bio" });
+  const restantes = ordenarBios(bios.filter((s) => !comNovidade.has(s.authorId)), vistos, agora, semente);
+  for (const g of gruposDeBio(restantes)) cards.push({ grupo: g, tipo: "bio" });
   return cards;
 }
 
@@ -168,16 +185,17 @@ export function gruposDoExplorar({
   seguidos,
   vistos,
   agora,
+  semente,
 }: {
   bios: Story[];
   postados: Story[];
   seguidos: ReadonlySet<string>;
   vistos: ReadonlySet<string>;
   agora: number;
+  semente?: number;
 }): GrupoStories[] {
   const grupos = agruparPorAutor(postados.filter((s) => agora - Date.parse(s.createdAt) < ATIVO_MS));
   const deSeguidos = grupos.filter((g) => !g.isPlatform && seguidos.has(g.authorId));
   const outros = grupos.filter((g) => g.isPlatform || !seguidos.has(g.authorId)).sort((a, b) => Number(b.isPlatform) - Number(a.isPlatform));
-  const bioG = gruposDeBio(bios);
-  return [...deSeguidos, ...outros, ...bioG.filter((g) => !vistos.has(g.stories[0].id)), ...bioG.filter((g) => vistos.has(g.stories[0].id))];
+  return [...deSeguidos, ...outros, ...gruposDeBio(ordenarBios(bios, vistos, agora, semente))];
 }

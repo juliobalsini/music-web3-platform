@@ -26,7 +26,7 @@ export type Story = {
    * voltar a "não visto"); `ref` é o uuid da linha `stories` (bio = true) usada por curtidas, comentários, visualizações e
    * menu. Sem `ref` (demo, prévia sem banco), o story de bio fica sem essas interações.
    */
-  bio?: { foto: string; genero: string | null; ref?: string };
+  bio?: { foto: string; genero: string | null; ref?: string; /** Cadastro do artista (rodízio: artista novo sobe; #271). */ desde?: string | null };
   /** Story automático "Nova playlist" (#338): usa o visual do bio (capa no lugar da foto), sem interações no servidor. */
   playlist?: { id: string; titulo: string; faixas: number };
 };

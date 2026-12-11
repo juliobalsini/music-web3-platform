@@ -8,6 +8,7 @@ import { CapaArte } from "@/components/capa";
 import { Logo } from "@/components/logo";
 import { useVistos } from "@/components/stories-vistos";
 import { capaGerada } from "@/lib/radio/rules";
+import { sementeDaVisita } from "@/lib/rodizio";
 import { gruposDoExplorar, linhaDaHome, type CardHome } from "@/lib/stories/bio";
 import type { GrupoStories, Story } from "@/lib/stories/rules";
 import { primeiroNaoVisto, tudoVisto, type FaixaDoStory, type Posicao } from "@/lib/stories/viewer";
@@ -131,8 +132,10 @@ export function LinhaStories({
   const cards = useMemo<{ grupo: GrupoStories; tipo: CardHome["tipo"] | "postado" }[]>(() => {
     // Perfil e Rádio: cada story do autor é um card (um grupo de um story só), o mais recente primeiro.
     if (modo === "autor") return postados.map((st) => ({ grupo: { authorId: st.id, authorName: st.authorName, isPlatform: st.isPlatform, stories: [st] }, tipo: "postado" as const }));
-    if (modo === "home") return linhaDaHome({ bios, postados, seguidos, vistos, visitante, agora });
-    return gruposDoExplorar({ bios, postados, seguidos, vistos, agora }).map((g) => ({ grupo: g, tipo: g.stories[0]?.bio ? "bio" : "postado" }));
+    // Rodízio por visita (#271): a semente vem do instante do servidor, igual na renderização e na hidratação.
+    const semente = sementeDaVisita(agora);
+    if (modo === "home") return linhaDaHome({ bios, postados, seguidos, vistos, visitante, agora, semente });
+    return gruposDoExplorar({ bios, postados, seguidos, vistos, agora, semente }).map((g) => ({ grupo: g, tipo: g.stories[0]?.bio ? "bio" : "postado" }));
   }, [modo, bios, postados, seguidos, vistos, visitante, agora]);
   const [aberto, setAberto] = useState<{ grupos: GrupoStories[]; inicio: Posicao } | null>(null);
   const [VisualizadorStories, setVisualizador] = useState<Visualizador | null>(null);

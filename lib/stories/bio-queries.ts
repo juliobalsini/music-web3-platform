@@ -14,10 +14,10 @@ import { SOBRE_VAZIO, sobreDaLinha, type Sobre } from "@/lib/perfil/sobre";
 import { fotoSegura, storiesDeBio, type PerfilBio } from "./bio";
 import type { Story } from "./rules";
 
-type LinhaPerfil = { id: string; display_name: string | null; bio: string | null; avatar_url: string | null; deleted_at: string | null };
+type LinhaPerfil = { id: string; display_name: string | null; bio: string | null; avatar_url: string | null; deleted_at: string | null; created_at?: string | null };
 
 async function lerPerfis(ids: string[]): Promise<LinhaPerfil[]> {
-  const colunas = "id,display_name,bio,avatar_url,deleted_at";
+  const colunas = "id,display_name,bio,avatar_url,deleted_at,created_at";
   try {
     const { data, error } = await createAdminClient().from("profiles").select(colunas).in("id", ids);
     if (!error) return (data ?? []) as LinhaPerfil[];
@@ -89,7 +89,7 @@ export const carregarBios = cache(async (faixas: FaixaListada[]): Promise<Story[
   const perfis: PerfilBio[] = [
     ...linhas
       .filter((l) => !l.deleted_at)
-      .map((l) => ({ id: l.id, nome: l.display_name ?? nomes.get(l.id) ?? null, foto: l.avatar_url, bio: l.bio, oculto: escondidos.has(l.id) })),
+      .map((l) => ({ id: l.id, nome: l.display_name ?? nomes.get(l.id) ?? null, foto: l.avatar_url, bio: l.bio, oculto: escondidos.has(l.id), desde: l.created_at ?? null })),
     ...demo.map((id) => ({ id, nome: nomes.get(id) ?? null, foto: PERFIS_DEMO[id].foto, bio: PERFIS_DEMO[id].bio, oculto: false })),
   ];
   const lista = faixas.map((f) => ({ id: f.id, artistId: f.artistId, genre: f.genre, plays: f.plays, createdAt: f.createdAt }));

@@ -1,6 +1,8 @@
 // Regras puras do hub de playlists (#122, fase 2, item 1). Só contagens: nenhuma regra recebe
 // quem salvou ou quem segue (o servidor lê só `playlist_id`/`followed_id` com service_role).
 
+import { embaralharPonderado } from "../rodizio.ts";
+
 const SEMANA = 7 * 24 * 3600 * 1000;
 
 /** Cada seção do hub só aparece com pelo menos este número de itens (nada de seção rala nem dado falso). */
@@ -101,3 +103,51 @@ export function maisPlaylistados(
 }
 
 export const vezes = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+/** Recém-publicadas (#271, item 6): janela da seção, em horas. */
+export const RECENTES_HORAS = 72;
+
+/** Playlists publicadas nas últimas 72 h, da mais nova para a mais antiga. Sem data de publicação, vale a de criação. */
+export function recemPublicadas(playlists: { id: string; publicadaEm: string | null }[], agora: number, limite = 10): string[] {
+  return playlists
+    .map((p) => ({ id: p.id, t: p.publicadaEm ? Date.parse(p.publicadaEm) : NaN }))
+    .filter((p) => p.t <= agora && agora - p.t < RECENTES_HORAS * 3600 * 1000)
+    .sort((a, b) => b.t - a.t || a.id.localeCompare(b.id))
+    .slice(0, limite)
+    .map((p) => p.id);
+}
+
+/** Fração do rodízio reservada a playlisters com pouca audiência. */
+export const FRACAO_POUCA_AUDIENCIA = 0.3;
+
+/**
+ * Rodízio do hub (#271, item 6): sorteio ponderado por salvamentos e escutas (as das faixas da playlist; não há escuta
+ * por playlist), com ~30% das posições (a cada 3ª) sorteadas entre playlisters com pouca audiência (salvamentos +
+ * seguidores na metade de baixo). A semente muda a ordem; `excluir` tira as que já aparecem em outra seção.
+ */
+export function rodizioDePlaylists(
+  playlists: { id: string; curatorId: string; salvos: number; escutas: number }[],
+  audiencia: Map<string, number>,
+  aleatorio: () => number,
+  { limite = 10, excluir = new Set<string>() }: { limite?: number; excluir?: ReadonlySet<string> } = {},
+): string[] {
+  const candidatas = playlists.filter((p) => !excluir.has(p.id));
+  const niveis = [...new Set(candidatas.map((p) => p.curatorId))].map((id) => audiencia.get(id) ?? 0).sort((a, b) => a - b);
+  const mediana = niveis.length > 0 ? niveis[Math.floor((niveis.length - 1) / 2)] : 0;
+  const pequenos = candidatas.filter((p) => (audiencia.get(p.curatorId) ?? 0) <= mediana);
+  const peso = (p: { salvos: number; escutas: number }) => 1 + 2 * Math.log1p(p.salvos) + Math.log1p(p.escutas);
+  const principal = embaralharPonderado(candidatas, peso, aleatorio);
+  const reserva = embaralharPonderado(pequenos, () => 1, aleatorio);
+  const r: string[] = [];
+  const usados = new Set<string>();
+  const proxima = (fila: { id: string }[]) => fila.find((p) => !usados.has(p.id))?.id;
+  while (r.length < Math.min(limite, candidatas.length)) {
+    const vez = (r.length + 1) * FRACAO_POUCA_AUDIENCIA;
+    const daReserva = Math.floor(vez) > Math.floor(r.length * FRACAO_POUCA_AUDIENCIA);
+    const id = (daReserva ? proxima(reserva) : undefined) ?? proxima(principal);
+    if (!id) break;
+    usados.add(id);
+    r.push(id);
+  }
+  return r;
+}

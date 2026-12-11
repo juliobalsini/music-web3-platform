@@ -10,7 +10,8 @@ import { memoEmMemoria } from "@/lib/cache/memoria";
 import { aoMudarCatalogo } from "./cache-catalogo";
 import { dadosDemo, demoAtivo } from "./demo";
 import { totalOuvindo } from "./home";
-import { emAltaPorSalvamentos, maisPlaylistados, playlistersEmDestaque, type PlaylistDoHub } from "@/lib/playlists/hub";
+import { emAltaPorSalvamentos, maisPlaylistados, playlistersEmDestaque, recemPublicadas, rodizioDePlaylists, type PlaylistDoHub } from "@/lib/playlists/hub";
+import { gerador } from "@/lib/rodizio";
 import { destaquesDoTemaAnterior, faixasDoTema, marcadasNaSemana, temaAtual, type TemaAtual } from "@/lib/playlists/tema";
 import { urlCapaPlaylist } from "@/lib/playlists/capa";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -51,6 +52,10 @@ export type PlaylistSemana = {
 export type Hub = {
   /** Mais salvas em 7 dias. */
   emAlta: (PlaylistSemana & { salvos: number })[];
+  /** Publicadas nas últimas 72 h (#271). */
+  recentes: PlaylistSemana[];
+  /** Rodízio ponderado por salvamentos e escutas, com vez para quem tem pouca audiência (#271); gira a cada 10 min. */
+  rodizio: PlaylistSemana[];
   playlisters: { id: string; name: string; salvos: number; seguidores: number; playlists: number; topPlaylistId: string }[];
   /** Ranking semanal de artistas por playlists em que entraram. */
   playlistados: { id: string; name: string; posicao: number; playlists: number }[];
@@ -84,7 +89,7 @@ export type Radio = {
 };
 
 const VAZIO: Radio = {
-  hub: { emAlta: [], playlisters: [], playlistados: [], tema: { atual: temaAtual(0), marcadas: [], destaques: [], faixas: [] } },
+  hub: { emAlta: [], recentes: [], rodizio: [], playlisters: [], playlistados: [], tema: { atual: temaAtual(0), marcadas: [], destaques: [], faixas: [] } },
   faixas: [],
   emAlta: [],
   descobertas: [],
@@ -107,7 +112,7 @@ type LinhaTrack = {
   created_at: string; composer?: string | null; performers?: string | null; album?: string | null; label?: string | null; genre?: string | null; mood?: string | null; album_id?: string | null; track_no?: number | null;
 };
 type LinhaPlaylist = {
-  id: string; title: string; curator_id: string; created_at: string; tema_semana?: string | null; cover_path?: string | null;
+  id: string; title: string; curator_id: string; created_at: string; published_at?: string | null; tema_semana?: string | null; cover_path?: string | null;
   playlist_tracks: { track_id: string; note?: string | null; position: number; hidden?: boolean | null; featured?: boolean | null; added_at?: string | null }[];
 };
 type LinhaPrograma = { id: string; title: string; start_hour: number; end_hour: number; playlist_id: string; curator_id: string };
@@ -179,6 +184,7 @@ async function lerNomes(supabase: Cliente, ids: string[]): Promise<Map<string, s
 
 async function lerPlaylists(supabase: Cliente): Promise<LinhaPlaylist[]> {
   for (const colunas of [
+    "id,title,curator_id,created_at,published_at,tema_semana,cover_path,playlist_tracks(track_id,note,position,hidden,featured,added_at)",
     "id,title,curator_id,created_at,tema_semana,cover_path,playlist_tracks(track_id,note,position,hidden,featured,added_at)",
     "id,title,curator_id,created_at,tema_semana,playlist_tracks(track_id,note,position,hidden,featured,added_at)",
     "id,title,curator_id,created_at,playlist_tracks(track_id,note,position,hidden,featured,added_at)",
@@ -431,8 +437,21 @@ export const carregarRadio = cache(async (): Promise<Radio> => {
     for (const [k, n] of demo?.seguidores ?? []) seguidores.set(k, (seguidores.get(k) ?? 0) + n);
     const plPorId = new Map(playlists.map((p) => [p.id, p]));
     const comTema = playlists.map((p) => ({ id: p.id, tema: p.tema_semana ?? null }));
+    const recentes = recemPublicadas(playlists.map((p) => ({ id: p.id, publicadaEm: p.published_at ?? p.created_at })), agora);
+    const salvosTotal = new Map<string, number>();
+    for (const s of salvamentos) salvosTotal.set(s.playlistId, (salvosTotal.get(s.playlistId) ?? 0) + 1);
+    const audiencia = new Map(seguidores);
+    for (const p of playlists) audiencia.set(p.curator_id, (audiencia.get(p.curator_id) ?? 0) + (salvosTotal.get(p.id) ?? 0));
+    const rodizio = rodizioDePlaylists(
+      playlists.map((p) => ({ id: p.id, curatorId: p.curator_id, salvos: salvosTotal.get(p.id) ?? 0, escutas: p.playlist_tracks.reduce((n, i) => n + (plays.get(i.track_id) ?? 0), 0) })),
+      audiencia,
+      gerador(Math.floor(agora / 600_000)),
+      { excluir: new Set(recentes) },
+    );
     const hub: Hub = {
       emAlta: emAltaPorSalvamentos(doHub, salvamentos, agora).map(({ id, salvos }) => ({ ...resumo(plPorId.get(id)!), salvos })),
+      recentes: recentes.map((id) => resumo(plPorId.get(id)!)),
+      rodizio: rodizio.map((id) => resumo(plPorId.get(id)!)),
       playlisters: playlistersEmDestaque(doHub, salvamentos, seguidores).map((r) => ({ ...r, name: nomeDe(r.id) ?? "Playlister" })),
       playlistados: maisPlaylistados(doHub, new Map(faixas.map((f) => [f.id, f.artistId])), agora).map((a) => ({ ...a, name: nomeDe(a.id) ?? "Artista" })),
       tema: {

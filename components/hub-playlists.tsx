@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Capa, CapaArte } from "@/components/capa";
 import { CuradoresOficiais, SelecaoRadioOn } from "@/components/home-prateleiras";
 import { TemaDaSemana } from "@/components/tema-semana";
+import { CarrosselPlaylists } from "@/components/vitrine-playlists";
 import { secaoVisivel, vezes } from "@/lib/playlists/hub";
 import type { Selecao } from "@/lib/radio/home";
 import type { Hub } from "@/lib/radio/queries";
@@ -93,7 +94,9 @@ function Playlistados({ lista }: { lista: Hub["playlistados"] }) {
 }
 
 /**
- * Hub de playlists (#122, fase 2): Seleção radioOn, Curadores oficiais, Tema da semana, Em alta, Playlisters em destaque e Mais playlistados. Cada seção só aparece com o mínimo de itens (`secaoVisivel`).
+ * Hub de playlists (#122, fase 2; #271): Seleção radioOn, Curadores oficiais, Recém-publicadas, Tema da semana, Em alta,
+ * Da comunidade (rodízio), Playlisters em destaque e Mais playlistados. Cada seção só aparece com o mínimo de itens
+ * (`secaoVisivel`); Recém-publicadas aparece com uma só (é a vitrine de quem acabou de publicar).
  * `selecao` vazio esconde a Seleção (no Explorar ela já aparece na Rádio).
  */
 export function HubPlaylists({ hub, selecao = [] }: { hub: Hub; selecao?: Selecao[] }) {
@@ -101,8 +104,10 @@ export function HubPlaylists({ hub, selecao = [] }: { hub: Hub; selecao?: Seleca
     <div data-testid="hub-playlists" className="flex flex-col gap-6">
       {selecao.length > 0 && <SelecaoRadioOn lista={selecao} />}
       {selecao.length > 0 && <CuradoresOficiais lista={selecao} />}
+      <CarrosselPlaylists titulo="Recém-publicadas" apoio="Nas últimas 72 horas" lista={hub.recentes} testId="hub-recentes" />
       <TemaDaSemana tema={hub.tema} />
       {secaoVisivel(hub.emAlta) && <EmAlta lista={hub.emAlta} />}
+      {secaoVisivel(hub.rodizio) && <CarrosselPlaylists titulo="Da comunidade" apoio="Muda ao longo do dia" lista={hub.rodizio} testId="hub-rodizio" />}
       {secaoVisivel(hub.playlisters) && <Playlisters lista={hub.playlisters} />}
       {secaoVisivel(hub.playlistados) && <Playlistados lista={hub.playlistados} />}
     </div>
