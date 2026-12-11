@@ -122,8 +122,9 @@ test("Explorar: stories abaixo da busca — postados de quem sigo, recentes, bio
   // Abaixo da busca.
   const [busca, caixa] = await Promise.all([page.getByRole("search").boundingBox(), sec.boundingBox()]);
   expect(caixa!.y).toBeGreaterThan(busca!.y);
-  // Sem seguir ninguém: radioOn (boas-vindas) primeiro, postado da Lia, depois as bios.
-  await expect.poll(() => rotulos(page)).toEqual(["Ver stories de radioOn", "Ver stories de Lia Norte", "Conhecer Lia Norte", "Conhecer Maré Alta"]);
+  // Sem seguir ninguém: radioOn (boas-vindas) primeiro, postado da Lia, depois as bios (ordem sorteada por visita, #271).
+  const bios = (r: string[]) => [...r.slice(0, 2), ...[...r.slice(2)].sort()];
+  await expect.poll(async () => bios(await rotulos(page))).toEqual(["Ver stories de radioOn", "Ver stories de Lia Norte", "Conhecer Lia Norte", "Conhecer Maré Alta"]);
   await foto(page, "bio-04-explorar", testInfo);
 
   // Seguindo a Lia e com a bio dela já vista: o postado dela vem primeiro e a bio vista vai ao fim.

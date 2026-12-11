@@ -454,8 +454,9 @@ test("Filtros são visões próprias e lembram a rolagem", async ({ page }) => {
   await expect(filtros.getByRole("button", { name: "Stories" })).toHaveCount(0);
 });
 
-// Hub de playlists (#122, fase 2): com a demonstração, cada seção tem o mínimo de 3 itens.
-test("hub de playlists: Seleção, Curadores oficiais, Tema da semana, Playlists em alta, Playlisters em destaque e Mais playlistados", async ({ page }) => {
+// Hub de playlists (#122, fase 2; #271): com a demonstração, cada seção tem o mínimo de 3 itens. As playlists da
+// demonstração são recentes: todas vão para Recém-publicadas e o rodízio ("Da comunidade") fica sem o mínimo.
+test("hub de playlists: Seleção, Curadores oficiais, Recém-publicadas, Tema da semana, Playlists em alta, Playlisters em destaque e Mais playlistados", async ({ page }) => {
   await page.goto("/?f=playlists");
   const hub = page.getByTestId("hub-playlists").first();
   await expect(hub).toBeVisible({ timeout: 20_000 });
@@ -463,7 +464,8 @@ test("hub de playlists: Seleção, Curadores oficiais, Tema da semana, Playlists
   for (const nome of secoes) await expect(hub.getByRole("region", { name: nome })).toBeVisible();
   await expect(hub.getByRole("region", { name: /^Tema da semana: / })).toBeVisible();
   const titulos = await hub.getByRole("heading", { level: 2 }).allTextContents();
-  expect(titulos.map((t) => t.replace(/^Tema da semana: .*/, "Tema da semana"))).toEqual(["Seleção radioOn", "Curadores oficiais", "Tema da semana", ...secoes.slice(2)]);
+  expect(titulos.map((t) => t.replace(/^Tema da semana: .*/, "Tema da semana"))).toEqual(["Seleção radioOn", "Curadores oficiais", "Recém-publicadas", "Tema da semana", ...secoes.slice(2)]);
+  await expect(hub.getByTestId("hub-recentes").getByTestId("cartao-playlist").first()).toBeVisible();
   await expect(hub.getByText(/Monte a sua|Monte sua playlist/)).toHaveCount(0);
   const alta = hub.getByRole("region", { name: "Playlists em alta" });
   await expect(alta.getByText(/\d+ salvamentos?/).first()).toBeVisible();
