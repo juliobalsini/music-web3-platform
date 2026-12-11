@@ -1068,3 +1068,16 @@ baixa): `/termos` 222,2 → 201,0 KB, `/explorar` ~220 → 207,5 KB, `/` 236,2 �
    o chunk é pré-carregado quando a 1ª faixa começa (só dá para abrir o player com faixa atual).
 Restante do layout é runtime do React/Next (react-dom ~70 KB, next ~35 KB, polyfill de `process` do próprio Next) e
 não sai sem trocar de framework. Fontes: a mono já não é pré-carregada (2 WOFF Geist ficam).
+
+## 158. Rodízio de bios e de playlists sem migration (#271, itens 5 e 6) — 2026-12-11
+Itens 1–3 da #271 (stories 24 h, Arquivo, Destaques) precisam de migration e esperam o item 8 da Sessão manual; 5 e 6
+saem só com o que o banco já tem. Regras puras em `lib/rodizio.ts` (mulberry32 + sorteio ponderado Efraimidis–Spirakis).
+1. **Bios (Home e Explorar):** semente = instante do servidor (`agora`), igual no SSR e na hidratação e diferente a cada
+   visita. Peso 1; artista cadastrado há ≤ 14 dias (`profiles.created_at`) ×3; faixa publicada nos últimos 7 dias ×2.
+   "−peso para bios já vistas" = as vistas são sorteadas à parte, depois das não vistas (mantém a regra anterior).
+   Seguidos com story novo e o boas-vindas continuam na frente.
+2. **Hub de playlists:** "Recém-publicadas" (`published_at`, sem ela `created_at`, últimas 72 h; aparece com 1 só) e
+   "Da comunidade" (≥ 3): peso 1 + 2·ln(1+salvamentos) + ln(1+escutas), escutas = soma das escutas das faixas da
+   playlist (não há escuta por playlist). A cada 3ª posição (~30%) entra uma playlist de playlister com pouca audiência
+   (salvamentos + seguidores na metade de baixo), sorteada sem peso. Semente = janela de 10 min (o catálogo fica em
+   cache do isolate), sem repetir as Recém-publicadas.
