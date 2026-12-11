@@ -1117,3 +1117,18 @@ Migration aditiva `20261211000000_ciclo_de_vida.sql`, numa só vez para as três
 4. `imagemOg` passa a conferir que a chave gravada pertence ao dono do item (`chaveOgDe`) antes de usá-la como og:image.
 5. Smoke em produção (11/12, UA facebookexternalhit): playlist "Play - JB" e perfil já devolvem og:title/description/url e
    `og:image` = `/og.jpg` (200); o cartão por conteúdo aparece depois da 1ª visita do dono após o deploy.
+
+## 162. RUM próprio e painel em /diagnostico (#354, fatia 5) — 2026-12-11
+
+1. **Coleta** (`lib/rum/cliente.ts`, montado no layout por `components/rum.tsx`): 50% das visitas (`AMOSTRAGEM`), uma
+   amostra por carregamento: TTFB (`responseStart`), FCP, LCP e "som" = do pedido de play até `play()` resolver, só na 1ª faixa
+   carregada da visita (registrado em `carregarETocar` do player). Envio único por `sendBeacon` ao esconder a aba/`pagehide`.
+   Rota normalizada sem id (`/faixa/[id]`…; desconhecida → `/outras`).
+2. **Gravação** (`app/api/rum`, pública de propósito; em `PUBLICAS_OK` da auditoria e na lista de escritas auditadas):
+   mesma origem, corpo ≤ 1 KB validado (ms 0–60 000), limite de 10/min por IP na memória do isolate (melhor esforço; o IP não
+   é gravado). País por `cf-ipcountry`, borda por `getCloudflareContext().cf.colo`. Sempre 204.
+3. **Tabela** `rum_amostras` (migration `20261212010000`): sem coluna pessoal; RLS com select `using (false)` para anon e
+   authenticated; escrita e leitura só com service_role. Retenção de 30 dias **na leitura** (sem DELETE, regra das travas);
+   o volume é pequeno (≤ 1 linha por visita amostrada). Se crescer, propor limpeza com aprovação.
+4. **Painel** em `/diagnostico`: mediana / p75 de resposta (TTFB) e som, por país (BR, US, PT, outros) e por tela, com
+   `Ajuda` "Como ler". Server-Timing por consulta fica para a próxima fatia.

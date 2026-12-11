@@ -12,6 +12,7 @@ import { criarGanho } from "@/lib/player/ganho";
 import { usePainelEq } from "@/lib/player/painel-eq";
 import { resolverAudioBaseUrl } from "@/lib/audio/base-url";
 import { proximaParaPreparar } from "@/lib/player/preparar";
+import { registrarSom } from "@/lib/rum/cliente";
 
 export type FaixaTocavel = FaixaListada;
 export type EstadoPlayer = "parado" | "carregando" | "tocando" | "erro" | "limite";
@@ -181,6 +182,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const carregarETocar = useCallback(async (id: string, forcar = false) => {
     const el = audio.current;
     if (!el) return;
+    const pedido = performance.now();
     try {
       if (carregada.current !== id || forcar) {
         setEstado("carregando");
@@ -197,6 +199,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         inicio.current = 0;
       }
       await el.play();
+      registrarSom(performance.now() - pedido);
     } catch {
       setEstado("erro");
     }

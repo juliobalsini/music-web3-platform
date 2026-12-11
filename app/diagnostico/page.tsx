@@ -3,9 +3,12 @@ import { headers } from "next/headers";
 import { Suspense } from "react";
 
 import { DiagnosticoCliente, Lista } from "@/components/diagnostico-cliente";
+import { Ajuda } from "@/components/ds/interativos";
 import { Tela } from "@/components/ui";
 import { temCookieDeSessao } from "@/lib/auth/renovar";
 import { diagnosticarPlaylist } from "@/lib/playlists/diagnostico";
+import { textoPar, type LinhaResumo } from "@/lib/rum/rules";
+import { lerResumoRum } from "@/lib/rum/queries";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Diagnóstico · radioOn", robots: { index: false } };
@@ -57,6 +60,27 @@ async function Playlist({ searchParams }: { searchParams: Promise<Record<string,
   return <Lista titulo="Playlist (só para o dono logado)" linhas={passos ?? [["acesso", "entre na sua conta e use um id válido"]]} />;
 }
 
+const linhaRum = (r: LinhaResumo): [string, string] => [
+  `${r.grupo} · ${r.n}`,
+  `Resposta ${textoPar(r.ttfb)} · Som ${textoPar(r.som)}`,
+];
+
+/** Desempenho real (RUM, #354): mediana / p75 dos últimos 30 dias, por país e por rota. Sem dado pessoal. */
+async function Desempenho() {
+  const r = await lerResumoRum();
+  if (!r || r.total === 0) return <Lista titulo="Desempenho real (30 dias)" linhas={[["Amostras", r ? "0" : "indisponível"]]} />;
+  return (
+    <>
+      <Lista titulo="Desempenho por país (30 dias)" linhas={r.porPais.map(linhaRum)} />
+      <Lista titulo="Desempenho por tela (30 dias)" linhas={r.porRota.map(linhaRum)} />
+      <Ajuda titulo="Como ler">
+        Metade das visitas fica abaixo do 1º número (mediana) e 3 em 4 abaixo do 2º (p75). Resposta: até o servidor começar a
+        responder. Som: do toque no play até tocar. O número depois do país é o de visitas medidas.
+      </Ajuda>
+    </>
+  );
+}
+
 export default function DiagnosticoPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
     <Tela>
@@ -69,6 +93,9 @@ export default function DiagnosticoPage({ searchParams }: { searchParams: Promis
         <Playlist searchParams={searchParams} />
       </Suspense>
       <DiagnosticoCliente />
+      <Suspense>
+        <Desempenho />
+      </Suspense>
     </Tela>
   );
 }
