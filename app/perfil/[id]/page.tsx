@@ -33,6 +33,7 @@ import { bioDePerfil, fotosDePerfis, identidadeDePerfil, sobreDePerfil } from "@
 import { LinhaStories } from "@/components/faixa-stories";
 import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
 import { carregarStories } from "@/lib/stories/queries";
+import { ativo } from "@/lib/stories/rules";
 import { podeSeguir } from "@/lib/seguir/rules";
 import { ladoPublico } from "@/lib/preferencias/conta";
 import { AbasPerfil } from "@/components/abas-perfil";
@@ -149,8 +150,9 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
     fotosDePerfis([id]).catch(() => new Map<string, string>()),
   ]);
   const publico = lado.publico;
-  const stories = todosStories.filter((s) => s.authorId === id);
   const agora = new Date().getTime();
+  // Só os stories no ar (24 h); os vencidos ficam no Arquivo do dono (Minha rádio), #271.
+  const stories = todosStories.filter((s) => s.authorId === id && ativo(s.createdAt, agora));
   const faixas = radio.faixas.filter((f) => f.artistId === id);
   const playlists = radio.todasPlaylists.filter((p) => p.curatorId === id);
   if (faixas.length === 0 && playlists.length === 0 && stories.length === 0) notFound();
@@ -212,7 +214,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
           local={sobre ? localDe(sobre) : ""}
         />
         {primeira && <OucaPrimeiro faixa={primeira} fila={[primeira, ...faixas.filter((f) => f.id !== primeira.id)]} />}
-        {stories.length > 0 && faixas.length === 0 && <LinhaStories modo="autor" titulo="Destaques" bios={[]} postados={stories} seguidos={[]} faixas={mapaFaixas(radio.faixas, stories)} agora={agora} />}
+        {stories.length > 0 && faixas.length === 0 && <LinhaStories modo="autor" titulo="Stories" bios={[]} postados={stories} seguidos={[]} faixas={mapaFaixas(radio.faixas, stories)} agora={agora} />}
         {listaPopulares.length > 0 && (
           <section aria-label={muitas ? "Populares" : "Faixas do artista"} className="flex flex-col gap-1">
             <h2 className="text-lg font-bold">{muitas ? "Populares" : "Faixas"}</h2>

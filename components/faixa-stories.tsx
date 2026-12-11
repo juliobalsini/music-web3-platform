@@ -105,6 +105,7 @@ function CartaoStory({ g, tipo, vistos, faixas, visivel, onAbrir }: { g: GrupoSt
 export function LinhaStories({
   modo,
   titulo: tituloProp,
+  rotulo,
   bios,
   postados,
   seguidos: seguidosIds,
@@ -116,8 +117,10 @@ export function LinhaStories({
   modo: "home" | "explorar" | "autor";
   /** Título da seção (padrão por modo). */
   titulo?: string;
+  /** Nome acessível da seção quando não há título visível (padrão: o título ou "Stories"). */
+  rotulo?: string;
   bios: Story[];
-  /** Stories postados ativos (últimos 7 dias), inclusive o de boas-vindas da radioOn. */
+  /** Stories postados ativos (últimas 24 h), inclusive o de boas-vindas da radioOn. */
   postados: Story[];
   seguidos: string[];
   /** Sem conta: o story de boas-vindas abre a linha da Home até ser visto. */
@@ -150,7 +153,7 @@ export function LinhaStories({
   const titulo = tituloProp ?? (modo === "home" ? "Artistas para conhecer" : "Stories");
 
   return (
-    <section aria-label={titulo || "Stories"} className="flex flex-col gap-2">
+    <section aria-label={rotulo ?? (titulo || "Stories")} className="flex flex-col gap-2">
       {titulo && <h2 className="text-lg font-bold">{titulo}</h2>}
       {cards.length > 0 && <Trilho visiveis={2} data-testid={modo === "home" ? "linha-artistas" : modo === "autor" ? "stories-autor" : "stories-linha"} onPointerDown={precarregar} onFocus={precarregar} className="pt-1">
         {cards.map((c, idx) => (

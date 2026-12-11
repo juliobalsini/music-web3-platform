@@ -103,7 +103,7 @@ export async function carregarDadosPerfil(): Promise<DadosPerfil | null> {
     contarFollows("follower_id"),
     artista ? metricasDoArtista(userId) : Promise.resolve(null),
     // RLS: o autor enxerga os próprios stories, inclusive os ocultos por denúncias.
-    anonimo ? { data: [] } : supabase.from("stories").select("id,body,created_at,hidden,track_id").eq("author_id", userId).is("bio", null).order("created_at", { ascending: false }).limit(20),
+    anonimo ? { data: [] } : supabase.from("stories").select("id,body,created_at,hidden,track_id").eq("author_id", userId).is("bio", null).order("created_at", { ascending: false }).limit(60),
     anonimo ? { data: [] } : supabase.from("playlists").select("id,title,is_public,playlist_tracks(track_id)").eq("curator_id", userId).order("created_at", { ascending: false }).limit(30),
     artista ? Promise.resolve(supabase.from("profiles").select("bio,avatar_url").eq("id", userId).maybeSingle()).then((r) => r.data).catch(() => null) : Promise.resolve(null),
     artista ? sobreDePerfil(userId) : Promise.resolve(SOBRE_VAZIO),

@@ -102,8 +102,8 @@ describe("linha da Home (Artistas para conhecer)", () => {
     assert.ok(!cards.some((c) => c.grupo.authorId === "x" || c.grupo.isPlatform));
   });
 
-  it("story do seguido com mais de 7 dias não conta como novidade", () => {
-    const cards = linhaDaHome({ bios, postados: [postado("p1", "b", 24 * 8)], seguidos: new Set(["b"]), vistos: new Set(), visitante: false, agora: AGORA });
+  it("story do seguido com mais de 24 h não conta como novidade", () => {
+    const cards = linhaDaHome({ bios, postados: [postado("p1", "b", 25)], seguidos: new Set(["b"]), vistos: new Set(), visitante: false, agora: AGORA });
     assert.ok(cards.every((c) => c.tipo === "bio"));
     assert.equal(cards.length, 3);
   });

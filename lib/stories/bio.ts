@@ -140,7 +140,7 @@ export type CardHome = { grupo: GrupoStories; tipo: "boas-vindas" | "novidade" |
 /**
  * Linha "Artistas para conhecer" da Home: só cards de bio, com duas exceções no início:
  * 1) visitante novo (sem conta, ainda não viu): o story de boas-vindas da radioOn;
- * 2) artistas seguidos com story postado nos últimos 7 dias (novidade; abre os stories postados).
+ * 2) artistas seguidos com story postado nas últimas 24 h (novidade; abre os stories postados).
  * Depois, bios não vistas e por fim as vistas. Nenhum outro story postado aparece na Home.
  */
 export function linhaDaHome({
@@ -177,7 +177,7 @@ export function linhaDaHome({
 
 /**
  * Stories do Explorar: postados de quem a pessoa segue, postados recentes (a radioOn primeiro),
- * bios ainda não vistas, bios vistas. Postados só dos últimos 7 dias.
+ * bios ainda não vistas, bios vistas. Postados só das últimas 24 h.
  */
 export function gruposDoExplorar({
   bios,

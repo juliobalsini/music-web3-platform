@@ -676,3 +676,51 @@ describe("RLS — story de bio com interações (migration 20261202000000)", () 
     assert.equal((await como("conta", `select * from public.story_likes where story_id = '${bio}'`)).rows.length, 0);
   });
 });
+
+describe("RLS — ciclo de vida: stories 24 h, destaques e playlists arquivadas (migration 20261211000000)", () => {
+  const velho = "00000000-0000-4000-8000-00000000c1a1";
+  const novo = "00000000-0000-4000-8000-00000000c1a2";
+  const destacado = "00000000-0000-4000-8000-00000000c1a3";
+  const destaque = "00000000-0000-4000-8000-00000000c1d1";
+  before(async () => {
+    await db.exec(`
+      insert into public.stories (id, author_id, body, created_at) values
+        ('${velho}', '${ids.artista}', 'velho', now() - interval '25 hours'),
+        ('${novo}', '${ids.artista}', 'novo', now() - interval '2 hours'),
+        ('${destacado}', '${ids.artista}', 'destacado', now() - interval '3 days');
+    `);
+  });
+
+  it("vencido (> 24 h) só para o autor; no ar para todos, inclusive a sessão anônima", async () => {
+    const alvo = `select id from public.stories where id in ('${velho}', '${novo}', '${destacado}') order by id`;
+    for (const quem of ["anon", "conta", "curador"] as Quem[]) {
+      assert.deepEqual((await como(quem, alvo)).rows.map((r) => r.id), [novo], quem);
+    }
+    assert.equal((await como("artista", alvo)).rows.length, 3);
+  });
+
+  it("destaque: só o servidor cria; leitura pública; story em destaque volta a ser visível", async () => {
+    const cliente = await como("artista", `insert into public.story_highlights (author_id, title) values ('${ids.artista}', 'Turnê')`);
+    assert.match(cliente.error ?? "", /row-level security|permission denied/);
+    assert.equal((await como("service", `insert into public.story_highlights (id, author_id, title) values ('${destaque}', '${ids.artista}', 'Turnê')`)).error, null);
+    assert.match((await como("service", `insert into public.story_highlights (author_id, title) values ('${ids.artista}', '')`)).error ?? "", /check/);
+    const item = await como("artista", `insert into public.story_highlight_items (highlight_id, story_id) values ('${destaque}', '${destacado}')`);
+    assert.match(item.error ?? "", /row-level security|permission denied/);
+    assert.equal((await como("service", `insert into public.story_highlight_items (highlight_id, story_id) values ('${destaque}', '${destacado}')`)).error, null);
+    for (const quem of ["anon", "conta"] as Quem[]) {
+      assert.equal((await como(quem, `select id from public.story_highlights where id = '${destaque}'`)).rows.length, 1, quem);
+      assert.equal((await como(quem, `select id from public.stories where id = '${destacado}'`)).rows.length, 1, quem);
+      assert.equal((await como(quem, `select id from public.stories where id = '${velho}'`)).rows.length, 0, quem);
+    }
+  });
+
+  it("playlist arquivada some do público; o dono continua vendo", async () => {
+    assert.equal((await como("curador", `update public.playlists set archived_at = now() where id = '${ids.playlist}'`)).affected, 1);
+    for (const quem of ["anon", "conta"] as Quem[]) {
+      assert.equal((await como(quem, `select id from public.playlists where id = '${ids.playlist}'`)).rows.length, 0, quem);
+    }
+    assert.equal((await como("curador", `select id from public.playlists where id = '${ids.playlist}'`)).rows.length, 1);
+    await como("curador", `update public.playlists set archived_at = null where id = '${ids.playlist}'`);
+    assert.equal((await como("anon", `select id from public.playlists where id = '${ids.playlist}'`)).rows.length, 1);
+  });
+});
