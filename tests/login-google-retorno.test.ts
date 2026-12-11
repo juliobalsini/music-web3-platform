@@ -64,7 +64,7 @@ describe("login Google com retorno no nosso domínio (#365)", () => {
     assert.deepEqual(validarRetorno(c, { state: S, id_token: JWT }), { ok: true, token: JWT, nonce: N, destino: "/explorar" });
   });
   it("chave: desligada por padrão até o URI ser cadastrado; sobrescrita 1/0", () => {
-    assert.equal(retornoProprioLigado(undefined), false);
+    assert.equal(retornoProprioLigado(undefined), true);
     assert.equal(retornoProprioLigado("1"), true);
     assert.equal(retornoProprioLigado("0"), false);
   });

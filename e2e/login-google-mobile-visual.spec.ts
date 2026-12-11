@@ -121,6 +121,7 @@ test("Gaveta do visitante: Continuar com Google abre a gaveta de contas só no t
 
 test("Último recurso (retorno próprio desligado): redirecionamento OAuth do Supabase, sem loop", async ({ page, context, baseURL }) => {
   await preparar(page, context, baseURL!);
+  await context.addCookies([{ name: "radioon_teste_google_retorno", value: "0", url: baseURL! }]);
   // Nunca sair para o Supabase/Google de verdade.
   await page.route(/\/auth\/v1\/authorize|accounts\.google\.com\/o\/oauth2/, (r) => r.fulfill({ contentType: "text/html", body: "<p>oauth</p>" }));
   await page.goto("/entrar?next=%2Fexplorar");

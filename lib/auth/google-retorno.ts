@@ -24,13 +24,12 @@ export const COOKIE_RETORNO_PATH = "/auth/google";
 export const RETORNO_MAX_IDADE_S = 600;
 
 /**
- * Desligado até o Julio cadastrar o URI de retorno no Google (Sessão manual). Conferir sem login:
- * `curl -sL -o /dev/null -w '%{url_effective}'` na URL de `urlAutorizacaoGoogle` → sem `redirect_uri_mismatch`, ligar.
- * Sobrescrita no servidor: `GOOGLE_RETORNO_PROPRIO=1|0`.
+ * Ligado desde 2026-12-11: URI de retorno cadastrado no Google (conferido sem login: sem `redirect_uri_mismatch`).
+ * Sobrescrita no servidor: `GOOGLE_RETORNO_PROPRIO=1|0` (`0` volta ao `signInWithOAuth` do Supabase).
  */
-export const RETORNO_PROPRIO_POR_PADRAO = false;
+export const RETORNO_PROPRIO_POR_PADRAO = true;
 
-/** Cookie de teste (E2E, só fora de produção): liga o retorno próprio. */
+/** Cookie de teste (E2E, só fora de produção): "1" liga e "0" desliga o retorno próprio. */
 export const COOKIE_TESTE_RETORNO = "radioon_teste_google_retorno";
 
 export function retornoProprioLigado(valor = process.env.GOOGLE_RETORNO_PROPRIO): boolean {
