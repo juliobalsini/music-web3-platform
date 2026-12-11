@@ -1132,3 +1132,12 @@ Migration aditiva `20261211000000_ciclo_de_vida.sql`, numa só vez para as três
    o volume é pequeno (≤ 1 linha por visita amostrada). Se crescer, propor limpeza com aprovação.
 4. **Painel** em `/diagnostico`: mediana / p75 de resposta (TTFB) e som, por país (BR, US, PT, outros) e por tela, com
    `Ajuda` "Como ler". Server-Timing por consulta fica para a próxima fatia.
+
+## 163. Tempo de cada consulta ao Supabase (#354, fatia 6) — 2026-12-11
+Server Components em streaming não emitem cabeçalho depois do início da resposta (DECISIONS 154), então o "Server-Timing
+por consulta" vira duas peças: (1) `lib/supabase/tempo.ts` `fetchMedido`, passado em `global.fetch` dos clientes do
+servidor (`server.ts`, `admin.ts` e o cliente público do catálogo), registra no log `[tempo] consulta rest:tracks GET 200
+124ms` (Workers Logs; só tabela/função/serviço, sem query string, ids ou e-mail; rótulo fora de `[a-z0-9_]` vira `?`);
+(2) o `proxy.ts`, que responde antes do streaming, emite `Server-Timing: auth;dur=…;desc="sessao|sem sessao"` com o tempo
+da renovação da sessão (visível no DevTools e em `PerformanceNavigationTiming.serverTiming`). Sem migration; RUM não guarda
+o Server-Timing (exigiria coluna nova). Volume de log: ~1 linha por consulta, dentro do grátis dos Workers Logs no beta.

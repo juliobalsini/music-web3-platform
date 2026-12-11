@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import { limpar } from "../env";
 import { getSupabaseUrl, retentarConsultas } from "./env";
+import { fetchMedido } from "./tempo";
 
 /**
  * Cliente administrativo (ignora RLS). SOMENTE no servidor.
@@ -21,5 +22,6 @@ export function createAdminClient() {
   return createClient(url, key, {
     db: { retry: retentarConsultas(url) },
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: fetchMedido() },
   });
 }

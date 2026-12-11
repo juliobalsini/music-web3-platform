@@ -17,6 +17,7 @@ import { urlCapaPlaylist } from "@/lib/playlists/capa";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSupabasePublicKey, getSupabaseUrl, retentarConsultas } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
+import { fetchMedido } from "@/lib/supabase/tempo";
 
 import {
   descobertas,
@@ -242,6 +243,7 @@ function clientePublico(): Cliente {
   return createSupabaseClient(url, getSupabasePublicKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
     db: { retry: retentarConsultas(url) },
+    global: { fetch: fetchMedido() },
   }) as unknown as Cliente;
 }
 

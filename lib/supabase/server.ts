@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 import { getSupabasePublicKey, getSupabaseUrl, retentarConsultas } from "./env";
+import { fetchMedido } from "./tempo";
 
 /**
  * Cliente Supabase para Server Components, Server Actions e Route Handlers.
@@ -15,6 +16,7 @@ export async function createClient() {
   const url = getSupabaseUrl();
   return createServerClient(url, getSupabasePublicKey(), {
     db: { retry: retentarConsultas(url) },
+    global: { fetch: fetchMedido() },
     cookies: {
       getAll() {
         return cookieStore.getAll();
