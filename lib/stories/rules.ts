@@ -1,8 +1,8 @@
 // Regras puras de Stories (sem servidor; testáveis).
 
 export const DIA_MS = 24 * 3600 * 1000;
-/** Quanto tempo o story fica na faixa de stories da home; depois só no perfil do autor. */
-export const ATIVO_MS = 7 * DIA_MS;
+/** Quanto tempo o story fica no ar (#271); depois vai para o Arquivo do dono (só ele vê, salvo em Destaque). */
+export const ATIVO_MS = DIA_MS;
 export const CLIP_SEGUNDOS = 15;
 export const MAX_TEXTO = 280;
 /** Denúncias distintas (de contas) para ocultar automaticamente. */
@@ -33,8 +33,14 @@ export type Story = {
 
 export const ativo = (createdAt: string, agora: number) => agora - Date.parse(createdAt) < ATIVO_MS;
 
-/** Dias restantes (arredondado para cima) até o story sair da faixa da home. */
-export const diasRestantes = (createdAt: string, agora: number) => Math.max(0, Math.ceil((Date.parse(createdAt) + ATIVO_MS - agora) / DIA_MS));
+/** Horas restantes (arredondado para cima) até o story ir para o Arquivo. */
+export const horasRestantes = (createdAt: string, agora: number) => Math.max(0, Math.ceil((Date.parse(createdAt) + ATIVO_MS - agora) / 3_600_000));
+
+/** Separa os stories do dono em "no ar" e "arquivados" (vencidos), cada lista do mais recente ao mais antigo. */
+export function separarArquivo<T extends { createdAt: string }>(stories: T[], agora: number): { noAr: T[]; arquivados: T[] } {
+  const ordenados = [...stories].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return { noAr: ordenados.filter((s) => ativo(s.createdAt, agora)), arquivados: ordenados.filter((s) => !ativo(s.createdAt, agora)) };
+}
 
 /** Ativos mais recentes primeiro; no máx. `limite`. */
 export function storiesAtivos(stories: Story[], agora: number, limite = 40): Story[] {

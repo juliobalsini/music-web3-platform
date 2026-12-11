@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { PLATAFORMA_ID, PLATAFORMA_NOME, STORY_BOAS_VINDAS_ID, TEXTO_BOAS_VINDAS } from "@/lib/radio/home";
 
-import type { Story } from "./rules";
+import { ativo, type Story } from "./rules";
 
 type Linha = {
   id: string; author_id: string; is_platform: boolean; body: string | null; image_key: string | null;
@@ -51,8 +51,8 @@ export async function nomesDe(ids: string[]): Promise<Map<string, string>> {
 }
 
 /**
- * Stories públicos (não ocultos), mais recentes primeiro — ativos e arquivados (o perfil do autor
- * mostra os antigos). Falha ou tabela ausente → lista vazia: a Rádio nunca quebra por causa de stories.
+ * Stories públicos (não ocultos), mais recentes primeiro. A RLS já esconde os vencidos (> 24 h) de quem não é o autor;
+ * o autor recebe também os próprios arquivados. Falha ou tabela ausente → lista vazia: a Rádio nunca quebra por causa de stories.
  */
 export const carregarStories = cache(async (): Promise<Story[]> => {
   await connection();
@@ -66,7 +66,9 @@ export const carregarStories = cache(async (): Promise<Story[]> => {
   }
   const semDemo = (await cookies()).has("radioon_sem_demo");
   const demo = demoAtivo() && !semDemo ? dadosDemo(Date.now()) : null;
-  const todas = [...linhas, ...(demo?.stories ?? [])];
+  // O demo não passa pela RLS: emula a policy de 24 h (vencido só para o autor; o demo não tem dono), #271.
+  const agoraDemo = Date.now();
+  const todas = [...linhas, ...(demo?.stories ?? []).filter((l) => l.is_platform || ativo(l.created_at, agoraDemo))];
   const nomes = await nomesDe([...new Set(todas.filter((l) => !l.is_platform).map((l) => l.author_id))].filter((id) => !demo?.nomes.has(id)));
   for (const [k, v] of demo?.nomes ?? []) nomes.set(k, v);
   // Story fixo de boas-vindas do perfil oficial radioOn: virtual, sempre ativo (nunca vira arquivo).

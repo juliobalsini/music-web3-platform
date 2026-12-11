@@ -25,7 +25,7 @@ import { resumoSemana } from "@/lib/radio/rules";
 import { LinhaStories } from "@/components/faixa-stories";
 import { fotosDePerfis } from "@/lib/stories/bio-queries";
 import { faixasDosStories } from "@/lib/stories/faixas";
-import { type Story, idsDaPlataforma, podePublicarStory } from "@/lib/stories/rules";
+import { type Story, idsDaPlataforma, podePublicarStory, separarArquivo } from "@/lib/stories/rules";
 import { variacaoSemana } from "@/lib/tracks/rules";
 import type { PainelArtista } from "@/lib/tracks/queries";
 
@@ -230,6 +230,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   const meusStories: Story[] = dados.stories.filter((st) => !st.hidden).map((st) => ({
     id: st.id, authorId: userId, authorName: "Você", isPlatform: false, body: st.body, hasImage: false, trackId: st.track_id, clipStart: null, createdAt: st.created_at,
   }));
+  // #271: 24 h no ar; os vencidos vão para o Arquivo (só o dono vê).
+  const { noAr: storiesNoAr, arquivados: storiesArquivados } = separarArquivo(meusStories, agoraMs);
   const extrato = dados.pontos;
   const escutas = dados.escutas;
   const total = extrato.reduce((s, l) => s + l.amount, 0);
@@ -373,7 +375,18 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
             <p className="text-[var(--ds-texto-2)] text-pretty">{publicaStory ? "Nenhum story ainda. Toque em + para publicar o primeiro." : "Artistas e playlisters publicam stories. Escolha um perfil para começar."}</p>
           ) : (
             <>
-              <LinhaStories modo="autor" titulo="" bios={[]} postados={meusStories} seguidos={[]} faixas={faixasDosStories(radio.faixas, meusStories)} agora={agoraMs} />
+              {storiesNoAr.length > 0 ? (
+                <LinhaStories modo="autor" titulo="" rotulo="Stories no ar" bios={[]} postados={storiesNoAr} seguidos={[]} faixas={faixasDosStories(radio.faixas, storiesNoAr)} agora={agoraMs} />
+              ) : (
+                <p className="text-[var(--ds-texto-2)] text-pretty">Nenhum story no ar agora.</p>
+              )}
+              {storiesArquivados.length > 0 && (
+                <div className="mt-2 flex flex-col gap-2" data-testid="stories-arquivados">
+                  <h3 className="text-base font-bold">Arquivados</h3>
+                  <LinhaStories modo="autor" titulo="" rotulo="Stories arquivados" bios={[]} postados={storiesArquivados} seguidos={[]} faixas={faixasDosStories(radio.faixas, storiesArquivados)} agora={agoraMs} />
+                </div>
+              )}
+              <Ajuda titulo="Quanto tempo o story fica no ar">Cada story fica 24 horas no ar. Depois vai para Arquivados, que só você vê.</Ajuda>
               {dados.stories.some((st) => st.hidden) && <p className="text-sm text-[var(--ds-texto-2)]">Há stories ocultos por denúncias.</p>}
             </>
           )}

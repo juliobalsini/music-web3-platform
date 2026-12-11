@@ -1081,3 +1081,13 @@ saem só com o que o banco já tem. Regras puras em `lib/rodizio.ts` (mulberry32
    playlist (não há escuta por playlist). A cada 3ª posição (~30%) entra uma playlist de playlister com pouca audiência
    (salvamentos + seguidores na metade de baixo), sorteada sem peso. Semente = janela de 10 min (o catálogo fica em
    cache do isolate), sem repetir as Recém-publicadas.
+
+## 159. Ciclo de vida, fatia 1: stories 24 h e Arquivo (#271, itens 1–3) — 2026-12-11
+Migration aditiva `20261211000000_ciclo_de_vida.sql`, numa só vez para as três fatias (evita outra rodada do `migracao`):
+1. **Stories 24 h:** `ATIVO_MS` 7 d → 24 h. Policy restritiva de leitura: vencido só aparece ao autor, salvo story de bio,
+   da plataforma ou em destaque. Sem DELETE nem job: o "arquivar" é só a leitura que muda (reversível).
+2. **Arquivo do dono:** Minha rádio separa "no ar" e "Arquivados" (só o dono vê); o perfil público mostra só os no ar.
+3. **Destaques** (`story_highlights` + `story_highlight_items`, leitura pública, escrita só pelo servidor) e
+   **`playlists.archived_at`** (policy restritiva: arquivada só para o dono) já entram no banco; telas na fatia 2
+   (criar destaque a partir do Arquivo, linha de Destaques no perfil, arquivar/republicar playlist no ⋯ e aba Playlists do
+   Arquivo). Atenção na fatia 2: consultas com service_role (catálogo da Rádio) precisam filtrar `archived_at is null`.

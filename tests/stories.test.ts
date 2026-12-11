@@ -6,12 +6,13 @@ import {
   ativo,
   chaveImagemStory,
   deveOcultar,
-  diasRestantes,
+  horasRestantes,
   idsDaPlataforma,
   inicioDoTrecho,
   linksCompartilhar,
   parseStoryInput,
   podePublicarStory,
+  separarArquivo,
   storiesAtivos,
   type Story,
 } from "../lib/stories/rules.ts";
@@ -21,16 +22,21 @@ const dia = (d: number) => new Date(AGORA - d * 86400000).toISOString();
 const st = (id: string, authorId: string, createdAt: string): Story => ({ id, authorId, authorName: authorId.toUpperCase(), isPlatform: false, body: id, hasImage: false, trackId: null, clipStart: null, createdAt });
 const T = "00000000-0000-4000-8000-000000000001";
 
-describe("stories: validade de 7 dias", () => {
-  it("ativo por 7 dias; depois fica só no perfil", () => {
-    assert.equal(ativo(dia(6.9), AGORA), true);
-    assert.equal(ativo(dia(7.1), AGORA), false);
-    assert.equal(diasRestantes(dia(1), AGORA), 6);
-    assert.equal(diasRestantes(dia(9), AGORA), 0);
+describe("stories: 24 h no ar (#271)", () => {
+  it("ativo por 24 h; depois vai para o Arquivo", () => {
+    assert.equal(ativo(dia(0.99), AGORA), true);
+    assert.equal(ativo(dia(1.01), AGORA), false);
+    assert.equal(horasRestantes(dia(0.25), AGORA), 18);
+    assert.equal(horasRestantes(dia(2), AGORA), 0);
   });
   it("storiesAtivos: só os ativos, mais recentes primeiro", () => {
-    const r = storiesAtivos([st("a", "x", dia(3)), st("b", "x", dia(1)), st("c", "y", dia(8))], AGORA);
+    const r = storiesAtivos([st("a", "x", dia(0.5)), st("b", "x", dia(0.1)), st("c", "y", dia(3))], AGORA);
     assert.deepEqual(r.map((s) => s.id), ["b", "a"]);
+  });
+  it("separarArquivo: no ar e arquivados, cada um do mais recente ao mais antigo", () => {
+    const r = separarArquivo([st("a", "x", dia(3)), st("b", "x", dia(0.2)), st("c", "x", dia(1.5)), st("d", "x", dia(0.5))], AGORA);
+    assert.deepEqual(r.noAr.map((s) => s.id), ["b", "d"]);
+    assert.deepEqual(r.arquivados.map((s) => s.id), ["c", "a"]);
   });
   it("agrupa por autor; dentro do grupo, do mais antigo ao mais novo", () => {
     const g = agruparPorAutor([st("a", "x", dia(3)), st("b", "y", dia(2)), st("c", "x", dia(1))]);

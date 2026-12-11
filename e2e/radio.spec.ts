@@ -375,11 +375,13 @@ test("Story: página abre o visualizador, com Open Graph, cartão 9:16 e arquivo
   const img = await request.get(`/api/stories/${STORY_DEMO}/cartao`);
   expect(img.status()).toBe(200);
   expect(img.headers()["content-type"]).toContain("image/jpeg");
-  // Story com mais de 7 dias já saiu da home, mas segue no link e no perfil do autor.
+  // #271: story com mais de 24 h vai para o Arquivo do dono; ninguém mais o vê (nem pelo link nem no perfil).
   await page.goto(`/story/${STORY_ARQUIVADO}`);
-  await expect(page.getByRole("dialog").getByText("há 9 dias")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.goto("/perfil/00000000-0000-4000-8000-000000000201");
-  await expect(page.getByTestId("stories-autor").getByRole("button", { name: /Ver stories de/ }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("stories-autor")).toHaveCount(0);
 });
 
 test("Stories: publicar e denunciar exigem conta; novo story redireciona ao login", async ({ page, request }) => {
