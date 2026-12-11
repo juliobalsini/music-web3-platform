@@ -87,7 +87,9 @@ export function cartaoSvg(d: CartaoDados): string {
   } else {
     const generos = (d.generos ?? []).slice(0, 3).join(" · ");
     corpo = `<clipPath id="f"><circle cx="300" cy="315" r="210"/></clipPath><circle cx="300" cy="315" r="210" fill="#0E2A52"/>` +
-      (d.foto ? `<image href="${esc(d.foto)}" x="90" y="105" width="420" height="420" preserveAspectRatio="xMidYMid slice" clip-path="url(#f)"/>` : "") +
+      (d.foto
+        ? `<image href="${esc(d.foto)}" x="90" y="105" width="420" height="420" preserveAspectRatio="xMidYMid slice" clip-path="url(#f)"/>`
+        : `<text x="300" y="375" text-anchor="middle" ${FONTE} font-size="170" font-weight="700" fill="${AMBAR}">${esc(Array.from(d.nome.trim())[0]?.toUpperCase() ?? "")}</text>`) +
       texto(quebrar(d.nome, 22, 2), 560, 250, 58, 700, "#fff") + texto([d.papel], 560, 340, 34, 700, AMBAR) +
       (generos ? texto(quebrar(generos, 38, 1), 560, 395, 30, 400, "#C9D4E6") : "") + texto(["Ouça na radioOn"], 560, 480, 30, 700, "#fff");
   }

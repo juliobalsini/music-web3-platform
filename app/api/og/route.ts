@@ -1,5 +1,5 @@
 import { conteudoOg } from "@/lib/compartilhar/og-servidor";
-import { ALVOS_OG, chaveOgDe, OG_MAX_BYTES, type AlvoOg } from "@/lib/compartilhar/og";
+import { ALVOS_OG, chaveOgDe, OG_MAX_BYTES, TABELA_OG, type AlvoOg } from "@/lib/compartilhar/og";
 import { isUuid } from "@/lib/playlists/rules";
 import { getSessionRole } from "@/lib/session";
 import { isStorageConfigured, objetoExiste, signUpload } from "@/lib/storage/client";
@@ -47,9 +47,8 @@ export async function PUT(request: Request) {
   if (!c) return erro("item não encontrado", 404);
   if (c.chave !== corpo.chave) return erro("conteúdo mudou; gere o cartão de novo", 409);
   if (!(await objetoExiste(c.chave))) return erro("cartão não enviado", 409);
-  // tracks não tem grant de update para authenticated: grava pelo servidor, preso ao dono.
-  const tabela = corpo.alvo === "faixa" ? "tracks" : "playlists";
-  const dono = corpo.alvo === "faixa" ? "artist_id" : "curator_id";
+  // tracks/albums/profiles(og_path) não têm grant de update para authenticated: grava pelo servidor, preso ao dono.
+  const { tabela, dono } = TABELA_OG[corpo.alvo];
   const { error } = await createAdminClient().from(tabela).update({ og_path: c.chave }).eq("id", corpo.id).eq(dono, sessao.userId);
   if (error) return erro("não foi possível salvar o cartão", 500);
   return Response.json({ ok: true }, { headers: noStore });

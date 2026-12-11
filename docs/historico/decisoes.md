@@ -1103,3 +1103,17 @@ Migration aditiva `20261211000000_ciclo_de_vida.sql`, numa só vez para as três
    arquivada em Perfil › Playlister › Arquivadas e na própria página (chip "Arquivada · só você vê"; sem gerar cartão OG).
 3. **E2E** `e2e/ciclo-de-vida-mobile-visual.spec.ts` com o demo (destaque "Bastidores" de Clara Sintonia; story arquivado e
    playlist "Verão que passou" da Lia). "Apagar some de todas as listas" já era coberto (#301).
+
+## 161. Cartão player de álbum e perfil (#341, fatia 3) — 2026-12-11
+
+1. **Migration aditiva** `20261212000000_og_path_album_perfil`: `albums.og_path` e `profiles.og_path` com check por alvo
+   (`og-album-` / `og-perfil-`). Sem grant de update para authenticated: grava só o servidor (`app/api/og`, service_role,
+   filtrando pelo dono). `TABELA_OG` em `lib/compartilhar/og.ts` mapeia alvo → tabela/coluna do dono.
+2. **Álbum:** capa da 1ª faixa publicada (ordem `track_no`), "artista · ano" (ano de `created_at`); sem faixa publicada, sem cartão.
+   Gerado quando o dono abre o álbum (`MenuDono cartaoOg="album"`).
+3. **Perfil:** foto própria (chave do bucket via proxy, CORS ok) ou do Google (CORS `*`); sem foto, inicial do nome no círculo.
+   Papel Artista (tem faixa publicada) ou Playlister; até 3 gêneros. Gerado quando o dono abre o próprio perfil público
+   com faixa ou playlist; perfil público desligado → prévia volta a `/og.jpg`.
+4. `imagemOg` passa a conferir que a chave gravada pertence ao dono do item (`chaveOgDe`) antes de usá-la como og:image.
+5. Smoke em produção (11/12, UA facebookexternalhit): playlist "Play - JB" e perfil já devolvem og:title/description/url e
+   `og:image` = `/og.jpg` (200); o cartão por conteúdo aparece depois da 1ª visita do dono após o deploy.

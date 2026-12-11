@@ -21,6 +21,8 @@ import Link from "next/link";
 import { curadoresAtivos, curadorOficial, IDS_OFICIAIS, selecoesDoCurador } from "@/lib/radio/curadores";
 import { PLATAFORMA_ID, selecaoRadioOn, type Selecao } from "@/lib/radio/home";
 import { metaCompartilhavel } from "@/lib/compartilhar/meta";
+import { imagemOg } from "@/lib/compartilhar/og-servidor";
+import { CartaoOgDono } from "@/components/cartao-og-dono";
 import { carregarRadio } from "@/lib/radio/queries";
 import { IdentidadeArtista } from "@/components/identidade-artista";
 import { OucaPrimeiro } from "@/components/ouca-primeiro";
@@ -57,9 +59,11 @@ export async function generateMetadata({ params }: Pick<PageProps<"/perfil/[id]"
   const base: Metadata = { title: "Perfil · radioOn" };
   if (!isUuid(id)) return base;
   const oficial = curadorOficial(id);
-  const radio = oficial ? null : await carregarRadio();
+  const [radio, og, lado] = oficial ? [null, undefined, null] : await Promise.all([carregarRadio(), imagemOg("perfil", id), ladoPublico(id)]);
+  // Perfil público desligado: a prévia volta à imagem da marca (sem foto nem gêneros).
+  const imagem = lado?.publico ? og : undefined;
   const nome = oficial?.nome ?? radio?.faixas.find((f) => f.artistId === id)?.artistName ?? radio?.todasPlaylists.find((p) => p.curatorId === id)?.curator;
-  return nome ? metaCompartilhavel({ titulo: nome, caminho: `/perfil/${id}`, tipo: "profile" }) : base;
+  return nome ? metaCompartilhavel({ titulo: nome, caminho: `/perfil/${id}`, tipo: "profile", imagem }) : base;
 }
 
 /** Lista das playlists da Seleção radioOn (virtuais, recalculadas a cada leitura). */
@@ -243,6 +247,8 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
   return (
     <>
       <RegistrarVisita tipo="perfil" id={id} titulo={nome} sub={id === PLATAFORMA_ID ? "Perfil oficial" : "Perfil"} />
+      {/* O dono no próprio perfil mantém em dia o cartão player (og:image), sem nada na tela (#341). */}
+      {publico && seguir.eu === id && id !== PLATAFORMA_ID && (faixas.length > 0 || playlistsVisiveis.length > 0) && <CartaoOgDono alvo="perfil" id={id} />}
       {comHero && (
         <TopoArtista nome={nome} className="relative -mx-6 -mt-10 aspect-[4/3] max-h-[60vh] w-[calc(100%+3rem)] overflow-hidden bg-[var(--ds-surface-2)] sm:mx-0 sm:mt-0 sm:w-full sm:rounded-2xl">
           {foto ? <img src={foto} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : <CapaArte title={nome} cobrir className="size-full" />}
