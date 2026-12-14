@@ -12,7 +12,7 @@ import { chaveDaRota } from "@/lib/perfil/foto";
 import { fotoSegura } from "@/lib/stories/bio";
 
 import type { CartaoDados } from "./cartao";
-import { chaveOg, chaveOgDe, ehChaveOg, impressaoOg, TABELA_OG, type AlvoOg } from "./og";
+import { chaveOg, escolherChaveOg, impressaoOg, TABELA_OG, type AlvoOg } from "./og";
 
 export type ConteudoOg = { dados: CartaoDados; chave: string; atual: string | null };
 
@@ -98,17 +98,21 @@ async function conteudoPerfil(supabase: SupabaseClient, userId: string): Promise
 }
 
 /**
- * og:image por conteúdo (URL absoluta do proxy) ou undefined (a prévia usa /og.jpg).
+ * og:image por conteúdo (URL absoluta do proxy): a do dono (og_path) ou a gerada no Actions (og_auto, #385);
+ * undefined = a prévia usa /og.jpg.
  * Consulta à parte e tolerante: coluna ausente ou erro nunca derrubam a página.
  */
 export async function imagemOg(alvo: AlvoOg, id: string): Promise<string | undefined> {
   try {
     const supabase = await createClient();
     const { tabela, dono } = TABELA_OG[alvo];
-    const { data, error } = await supabase.from(tabela).select(`og_path,${dono}`).eq("id", id).maybeSingle();
-    const linha = data as Record<string, unknown> | null;
-    if (error || !linha || !ehChaveOg(linha.og_path) || !chaveOgDe(linha.og_path, String(linha[dono]), alvo, id)) return undefined;
-    return urlDoProxy(linha.og_path, resolverAudioBaseUrl(process.env.NEXT_PUBLIC_AUDIO_BASE_URL));
+    // og_auto (#385) pode não existir ainda (migration pendente): cai na leitura só de og_path.
+    let r = await supabase.from(tabela).select(`og_path,og_auto,${dono}`).eq("id", id).maybeSingle();
+    if (r.error) r = await supabase.from(tabela).select(`og_path,${dono}`).eq("id", id).maybeSingle();
+    const linha = r.data as Record<string, unknown> | null;
+    if (r.error || !linha) return undefined;
+    const chave = escolherChaveOg({ og_path: linha.og_path, og_auto: linha.og_auto, dono: String(linha[dono]) }, alvo, id);
+    return chave ? urlDoProxy(chave, resolverAudioBaseUrl(process.env.NEXT_PUBLIC_AUDIO_BASE_URL)) : undefined;
   } catch {
     return undefined;
   }
