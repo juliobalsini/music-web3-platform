@@ -7,4 +7,8 @@ allowBuilds:
 # minimatch 10.x (via @typescript-eslint/typescript-estree) tem advisory corrigido só na 11.0.1;
 # o Dependabot não consegue subir a transitiva sozinho (job "minimatch" falhava com "No update possible").
 overrides:
-  'minimatch@10': '^11.0.1'
+  'minimatch@10': '^11.0.10'
+# Advisories de transitivas só de build/dev (wrangler/miniflare, @opennextjs, eslint); auditoria de 14/12.
+  'ws@>=8.0.0 <8.23.0': '^8.23.0'
+  'terser@>=5.0.0 <5.51.3': '^5.51.3'
+  'minimatch@>=11.0.6 <11.0.10': '^11.0.10'
