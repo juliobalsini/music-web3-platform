@@ -14,7 +14,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #385 urgente (fatias 1–2 em produção; arte sem capa em PR), #386, #387 (checkpoint de design antes de implementar), #354, #341.
+- **Fila (issues):** #386, #387 (checkpoint de design antes de implementar), #354 (dados até ~18/12).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
 
@@ -31,7 +31,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 - [x] **#323 Identidade do artista** — em produção (#336).
 - [x] **#337 Editor de playlist v2** — em produção (#339); #273, #320 e #326 fechadas; PR #297 fechado.
 - [x] **#338 Playlists em vitrine** — itens 1–4 em produção (#340, #344, #345); perfil já mostra playlists públicas em carrossel com capa; sem e2e antigo a ajustar.
-- [~] **#341 Cartão player** — fatias 2 (faixa/playlist) e 3 (álbum/perfil, #376, DECISIONS 161) em produção; migration `20261212000000` aplicada. Smoke 11/12: playlist/perfil com og:title/url e `/og.jpg` 200 (19 KB); cartão por conteúdo só após a 1ª visita do dono. Falta: confirmar og:image do proxy depois que o Julio abrir a playlist/perfil, aí fechar #341 e #308.
+- [x] **#341 Cartão player** — fechada em 14/12 pela #385 (cartão gerado no Actions, `og_auto`); #308 fechada.
 - [x] **#351 Cadência** — PR #352 mergeado em 10/12 (529a0b5); #351 e #361 fechadas.
 - [x] **#267 Stories** e **#321 Biblioteca v2** — em produção (#356, #357), fechadas.
 - [x] **#274 Perfil público do artista** — fatias 1 (#319), 2 (#358) e 3 (PR `item-274-topo-rolagem`: topo encolhe, nome na barra, ouvintes do mês, prints nos 3 temas; DECISIONS 152). Fechada em 10/12 (prints no branch `prints`, pasta 274-f3).
@@ -49,13 +49,14 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-14 (4ª execução) Caixa de entrada (id 7707840198): criadas #385 (urgente), #386 e #387 (fila). #385 fatias 1 (#388)
-e 2 (#389, `og_auto` + `scripts/cartoes-og.mjs` no transcodificador; DECISIONS 166–167) em produção: 6 cartões gerados e
-og:image das URLs reais = `…/a/audio/stream/og/…jpg` (200, image/jpeg). Capas pelo proxy (#390); sem capa enviada, PR
-`item-385-cartao-arte` usa a arte gerada do título (como no app) em vez do quadro vazio (`gerador: 3`). **Próximo:** (0) após o merge, `gh workflow run
-transcodificar.yml -f lote=5` e baixar o og:image da playlist `cef19e13-7588-4ea5-89ab-ccbf20407098` (capa ou arte, nunca quadro vazio);
-log sem "capa(s) não carregaram"; então comentar e fechar #385, #341 e #308. (b) Julio testa a tela apagada:
-`/diagnostico` › "Pausas sem toque" e Workers Logs `[pausa]` dizem a causa. (c) #386 e #387 (checkpoint de design primeiro).
-(d) #354 a partir de ~18/12. E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
+2026-12-14 (4ª execução) Caixa de entrada (id 7707840198): criadas #385, #386 e #387. **#385 concluída e fechada** (#388 itens
+1, 3–7; #389–#391 cartão no Actions: `og_auto` + `scripts/cartoes-og.mjs` no transcodificador, capas pelo proxy, arte gerada
+sem capa; DECISIONS 166–167); #341 e #308 fechadas (og:image real = `…/a/audio/stream/og/…jpg`, 200). **Próximo:** (a) **#386**
+1ª fatia = checkpoint de design: telas novas de Enviar música em 4 etapas, editor de playlist inline e player com vinil atrás da
+capa (360 px e desktop, 3 temas) como protótipos (rota de demonstração fora de produção ou spec de prints), prints na branch
+`prints/386`, comentar na #386 pedindo "aprovado"; não implementar o resto antes. Arquivos: `components/upload-form.tsx`,
+`components/editor-playlist.tsx`, `components/player-cheio.tsx`. (b) **#387** idem (editor de stories, figurinhas SVG, ícones
+Phosphor só com mapa no PR; conferir licença MIT e que não pesa no bundle). (c) Tela apagada: `/diagnostico` › "Pausas sem
+toque" e Workers Logs `[pausa]` dizem a causa quando o Julio testar. (d) #354 a partir de ~18/12. E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (não usar `pkill -f next-server`
 no mesmo comando: mata o próprio shell). Worker local: `pnpm exec opennextjs-cloudflare build` + `pnpm exec wrangler dev --port 8787`.
