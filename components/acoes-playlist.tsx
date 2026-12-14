@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, ArchiveRestore, Bookmark, BookmarkCheck, MoreHorizontal, Pencil, Play, Share2, Shuffle, Trash2 } from "lucide-react";
+import { Bookmark, BookmarkCheck, MoreHorizontal, Pencil, Play, Eye, EyeOff, Share2, Shuffle, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -8,7 +8,7 @@ import { useState, useTransition } from "react";
 import { alternarSalvar, apagarPlaylist, arquivarPlaylist } from "@/app/playlist/actions";
 import { PainelInferior } from "@/components/ds/interativos";
 import { usePlayer } from "@/components/player-provider";
-import { PainelCompartilharAlvo } from "@/components/story-paineis";
+import { PainelCompartilharAlvo, SobreTudo } from "@/components/story-paineis";
 import { cartaoDaPlaylist } from "@/lib/compartilhar/cartao";
 import type { FaixaListada } from "@/lib/radio/rules";
 
@@ -87,8 +87,8 @@ export function AcoesPlaylist({
               <div role="menu" className="absolute right-0 z-20 mt-1 flex w-44 flex-col rounded-xl bg-fundo-2 p-1 shadow-lg ring-1 ring-tinta/10">
                 <Link role="menuitem" href={`/playlist/${id}?editar=1`} className="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-tinta/10"><Pencil className="size-4" aria-hidden="true" /> Editar</Link>
                 <button type="button" role="menuitem" onClick={alternarArquivo} disabled={pendente} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left hover:bg-tinta/10">
-                  {arquivada ? <ArchiveRestore className="size-4" aria-hidden="true" /> : <Archive className="size-4" aria-hidden="true" />}
-                  {arquivada ? "Republicar" : "Arquivar"}
+                  {arquivada ? <Eye className="size-4" aria-hidden="true" /> : <EyeOff className="size-4" aria-hidden="true" />}
+                  {arquivada ? "Republicar" : "Tirar do perfil"}
                 </button>
                 <button type="button" role="menuitem" onClick={() => (setMenu(false), setConfirmarApagar(true))} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left hover:bg-tinta/10">
                   <Trash2 className="size-4" aria-hidden="true" /> Apagar
@@ -105,12 +105,12 @@ export function AcoesPlaylist({
       {dono && (
         <PainelInferior aberto={confirmarApagar} aoFechar={() => setConfirmarApagar(false)} titulo="Apagar playlist?">
           <p className="text-pretty">
-            Isso não pode ser desfeito.{arquivada ? "" : " Prefere arquivar? Ela some do público e só você continua vendo."}
+            Isso não pode ser desfeito.{arquivada ? "" : " Prefere tirar do perfil? Ela some do público e só você continua vendo."}
           </p>
           <div className="flex flex-wrap gap-2">
             {!arquivada && (
               <button type="button" onClick={alternarArquivo} disabled={pendente} className={`${btn} flex-1 bg-tinta/10 hover:bg-tinta/15`}>
-                <Archive className="size-4" aria-hidden="true" /> Arquivar
+                <EyeOff className="size-4" aria-hidden="true" /> Tirar do perfil
               </button>
             )}
             <form action={apagarPlaylist.bind(null, id)} className="flex flex-1">
@@ -122,7 +122,7 @@ export function AcoesPlaylist({
         </PainelInferior>
       )}
       {compartilhar && (
-        <div className="fixed inset-0 z-50">
+        <SobreTudo>
           <PainelCompartilharAlvo
             caminho={`/playlist/${id}`}
             texto={`${titulo}${autor ? ` · ${autor}` : ""} na radioOn`}
@@ -130,7 +130,7 @@ export function AcoesPlaylist({
             arquivo={`playlist-radioon-${id}.jpg`}
             onFechar={() => setCompartilhar(false)}
           />
-        </div>
+        </SobreTudo>
       )}
     </div>
   );

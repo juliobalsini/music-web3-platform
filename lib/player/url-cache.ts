@@ -13,6 +13,11 @@ export function createUrlCache(
 ) {
   const entries = new Map<string, SignedUrl>();
   return {
+    /** URL ainda válida já em mãos, sem rede (troca de faixa síncrona no fim da anterior, com a tela apagada). */
+    peek(trackId: string): string | null {
+      const hit = entries.get(trackId);
+      return isFresh(hit, now()) ? hit.url : null;
+    },
     async get(trackId: string, force = false): Promise<string> {
       const hit = entries.get(trackId);
       if (!force && isFresh(hit, now())) return hit.url;

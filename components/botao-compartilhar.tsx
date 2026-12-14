@@ -3,7 +3,7 @@
 import { Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { PainelCompartilharAlvo } from "@/components/story-paineis";
+import { PainelCompartilharAlvo, SobreTudo } from "@/components/story-paineis";
 import type { CartaoDados } from "@/lib/compartilhar/cartao";
 
 /**
@@ -45,9 +45,9 @@ export function BotaoCompartilhar({
         <Share2 className="size-5" aria-hidden="true" />
       </button>
       {aberto && (
-        <div className="tema-escuro fixed inset-0 z-50 text-white">
+        <SobreTudo className="tema-escuro text-white">
           <PainelCompartilharAlvo caminho={caminho} texto={texto} cartao={cartao} arquivo={arquivo} onFechar={() => setAberto(false)} />
-        </div>
+        </SobreTudo>
       )}
     </>
   );

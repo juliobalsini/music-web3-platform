@@ -32,11 +32,11 @@ export async function metricasDoArtista(artistId: string): Promise<PainelArtista
     const supabase = await createClient();
     const { data: faixas } = await supabase
       .from("tracks")
-      .select("id,title")
+      .select("id,title,cover_key")
       .eq("artist_id", artistId)
       .eq("status", "published")
       .order("created_at", { ascending: false });
-    const lista = (faixas ?? []) as FaixaResumo[];
+    const lista: FaixaResumo[] = ((faixas ?? []) as { id: string; title: string; cover_key: string | null }[]).map((f) => ({ id: f.id, title: f.title, hasCover: !!f.cover_key }));
     if (lista.length === 0) return { faixas: [], resumo: resumoArtista([], [], Date.now()) };
     const admin = createAdminClient();
     const { data: escutas, error } = await admin

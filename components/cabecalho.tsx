@@ -5,14 +5,19 @@ import { Logo } from "@/components/logo";
 import { LogoCabecalho } from "@/components/logo-cabecalho";
 import { MarcaRolagem } from "@/components/marca-rolagem";
 import { MenuGaveta } from "@/components/menu-gaveta";
+import { cookies } from "next/headers";
+
+import { demoAtivo } from "@/lib/radio/demo";
 import { getResumoConta, type ResumoConta } from "@/lib/session";
 
 const VISITANTE: ResumoConta = { logado: false, nome: null, foto: null };
+/** E2E (#385): a prévia não tem conta; fora de produção, o cookie `radioon_demo_menu=1` mostra a gaveta logada. */
+const DEMO: ResumoConta = { logado: true, nome: "Lia Norte", foto: "/demo/artista-lia.svg", pontos: 1280 };
 
 async function Menu() {
   let conta = VISITANTE;
   try {
-    conta = await getResumoConta();
+    conta = demoAtivo() && (await cookies()).get("radioon_demo_menu")?.value === "1" ? DEMO : await getResumoConta();
   } catch {
     // Sem Supabase (testes/prévias): trata como visitante.
   }

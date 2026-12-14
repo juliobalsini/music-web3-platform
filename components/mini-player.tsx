@@ -79,6 +79,7 @@ export function MiniPlayer() {
   return (
     <div
       data-testid="mini-player"
+      data-mini-player
       className="fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] z-30 mx-auto max-w-md overflow-hidden rounded-xl bg-fundo-2 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.6)] ring-1 ring-tinta/10"
     >
       {aviso && (

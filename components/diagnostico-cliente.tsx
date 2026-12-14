@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 
+import { Ajuda } from "@/components/ds/interativos";
 import { carregarGis } from "@/components/google-gis";
 import { COOKIE_TESTE_GIS, loginGisLigado, origemGoogleAutorizada } from "@/lib/auth/google";
+import { lerPausasLocais, type PausaLocal } from "@/lib/rum/pausas";
 
 type Linha = [string, string];
 
@@ -48,6 +50,46 @@ export function DiagnosticoCliente() {
     });
   }, []);
   return <Lista titulo="Aparelho" linhas={linhas ?? [["Lendo…", ""]]} />;
+}
+
+const MOTIVO: Record<PausaLocal["motivo"], string> = {
+  meio: "parou no meio",
+  "sem-url": "troca esperou a rede",
+  "play-recusado": "troca recusada",
+};
+const CTX: Record<PausaLocal["ctx"], string> = {
+  running: "som ativo",
+  suspended: "som suspenso",
+  interrupted: "som interrompido",
+  closed: "som fechado",
+  "sem-grafo": "direto",
+};
+
+/** Pausas que o ouvinte não pediu, gravadas neste aparelho (#385): a rádio parou com a tela apagada? */
+export function PausasCliente() {
+  const [pausas, setPausas] = useState<PausaLocal[] | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- o armazenamento do aparelho só existe no navegador
+    setPausas(lerPausasLocais());
+  }, []);
+  if (pausas === null) return null;
+  const linhas: Linha[] = pausas.length
+    ? pausas.map((p) => [
+        new Date(p.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+        `${MOTIVO[p.motivo]} · ${p.vis === "hidden" ? "tela apagada" : "tela acesa"} · ${CTX[p.ctx]}`,
+      ])
+    : [["Nenhuma", "a rádio não parou sozinha"]];
+  return (
+    <>
+      <Lista titulo="Pausas sem toque (este aparelho)" linhas={linhas} />
+      {pausas.some((p) => p.vis === "hidden") ? (
+        <Ajuda titulo="A rádio parou com a tela apagada?">
+          No Android: Configurações › Apps › Chrome (ou radioOn) › Bateria › Sem restrições. Assim o aparelho não pausa
+          o navegador enquanto a tela está apagada.
+        </Ajuda>
+      ) : null}
+    </>
+  );
 }
 
 export function Lista({ titulo, linhas }: { titulo: string; linhas: Linha[] }) {

@@ -1,4 +1,4 @@
-import { FolderOpen, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -8,7 +8,7 @@ import { ConviteVisitante } from "@/components/convite-visitante";
 import { AneisKpi, EstadoVazio } from "@/components/ds";
 import { ListaFaixas } from "@/components/lista-faixas";
 import { ListaPlaylists, type ItemPlaylist } from "@/components/lista-playlists";
-import { linha, Tela } from "@/components/ui";
+import { Tela } from "@/components/ui";
 import { seusGeneros, sugestoesDosGeneros } from "@/lib/biblioteca/regras";
 import { dadosDemo, perfilDemoAtivo } from "@/lib/perfil/dados";
 import { urlCapaPlaylist } from "@/lib/playlists/capa";
@@ -163,10 +163,6 @@ async function Conteudo() {
               <ListaPlaylists itens={lista} />
             )}
           </section>
-          <Link href="/meus-envios" className={`${linha} min-h-12 font-semibold`}>
-            <span className="flex items-center gap-3"><FolderOpen className="size-5 text-brand" aria-hidden="true" />Meus envios</span>
-            <span aria-hidden="true">›</span>
-          </Link>
         </>
       )}
     </>

@@ -169,3 +169,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 163. Tempo por consulta (#354, f6): `fetchMedido` loga `[tempo] consulta <recurso> <ms>`; proxy emite `Server-Timing: auth`.
 164. Ranking de playlists (Sprint 51, item 4; revisa a 26): escutas válidas em 30 d no servidor, todas as públicas; Explorar e perfil.
 165. Remover destaque (Sprint 51, item 5): migration `20261214000000` (`hidden_at`, só service_role marca; RLS esconde destaque e stories).
+166. Tela apagada e atalhos (#385): grafo Web Audio só com EQ; troca de faixa síncrona; pausas não pedidas no /diagnostico.

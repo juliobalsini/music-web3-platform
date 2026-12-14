@@ -13,6 +13,7 @@ import { usePainelEq } from "@/lib/player/painel-eq";
 import { resolverAudioBaseUrl } from "@/lib/audio/base-url";
 import { proximaParaPreparar } from "@/lib/player/preparar";
 import { registrarSom } from "@/lib/rum/cliente";
+import { registrarPausa } from "@/lib/rum/pausas";
 
 export type FaixaTocavel = FaixaListada;
 export type EstadoPlayer = "parado" | "carregando" | "tocando" | "erro" | "limite";
@@ -112,6 +113,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const inicio = useRef(0);
   const salvoEm = useRef(0);
   const preparada = useRef<string | null>(null);
+  /** O ouvinte (ou o próprio player, ao trocar de faixa) pediu a pausa; senão ela é registrada (#385). */
+  const pedida = useRef(false);
+  const posicaoEm = useRef(0);
   const [usuarioId, setUsuarioId] = useState<string | null>(null);
   const [atual, setAtual] = useState<FaixaTocavel | null>(null);
   const [fila, setFila] = useState<FaixaTocavel[]>([]);
@@ -185,9 +189,15 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const pedido = performance.now();
     try {
       if (carregada.current !== id || forcar) {
-        setEstado("carregando");
-        const url = await cache.get(id, forcar);
-        ganho.current ??= criarGanho(el);
+        // URL já em mãos (preparada antes do fim da anterior): troca síncrona, sem esperar rede. Com a tela apagada,
+        // o silêncio de uma ida ao servidor deixa o Android congelar a aba e a rádio para na troca de faixa (#385).
+        const pronta = forcar ? null : cache.peek(id);
+        if (!pronta) {
+          setEstado("carregando");
+          if (document.visibilityState === "hidden") registrarPausa("sem-url", ganho.current?.estado() ?? "sem-grafo");
+        }
+        const url = pronta ?? (await cache.get(id, forcar));
+        ganho.current ??= criarGanho(el, (estado) => registrarPausa("meio", estado));
         ganho.current.preparar(url, ehProxy(url));
         ganho.current.aplicar(lufsPorFaixa.get(id), ehProxy(url));
         el.src = url;
@@ -200,7 +210,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       }
       await el.play();
       registrarSom(performance.now() - pedido);
-    } catch {
+    } catch (e) {
+      // AbortError: outra faixa foi pedida antes desta começar (troca rápida), não é falha.
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      if (e instanceof DOMException && e.name === "NotAllowedError") registrarPausa("play-recusado", ganho.current?.estado() ?? "sem-grafo");
       setEstado("erro");
     }
   }, []);
@@ -237,9 +250,13 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       if (refs.current.atual?.id === faixa.id && el && carregada.current === faixa.id) {
         if (desde > 0) el.currentTime = desde;
         if (el.paused) void el.play().catch(() => setEstado("erro"));
-        else if (desde <= 0) el.pause();
+        else if (desde <= 0) {
+          pedida.current = true;
+          el.pause();
+        }
         return;
       }
+      if (el && !el.paused) pedida.current = true; // a troca de src pausa a anterior
       tentou.current = false;
       inicio.current = desde;
       setAtual(faixa);
@@ -257,8 +274,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const el = audio.current;
     const { atual: a } = refs.current;
     if (!el || !a) return;
-    if (!el.paused) el.pause();
-    else {
+    if (!el.paused) {
+      pedida.current = true;
+      el.pause();
+    } else {
       tentou.current = false;
       void carregarETocar(a.id);
     }
@@ -325,14 +344,36 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     navigator.mediaSession.setActionHandler("pause", alternar);
     navigator.mediaSession.setActionHandler("nexttrack", proxima);
     navigator.mediaSession.setActionHandler("previoustrack", anterior);
+    try {
+      navigator.mediaSession.setActionHandler("seekto", (d) => {
+        if (audio.current && d.seekTime !== undefined) audio.current.currentTime = d.seekTime;
+      });
+    } catch {
+      /* navegador sem "seekto" */
+    }
   }, [atual, alternar, proxima, anterior]);
+
+  // Estado e posição na tela de bloqueio (#385): o sistema sabe que há mídia ativa e não trata a aba como parada.
+  function sessao(el: HTMLAudioElement, forcar = false) {
+    if (!("mediaSession" in navigator)) return;
+    navigator.mediaSession.playbackState = el.paused ? "paused" : "playing";
+    if (!forcar && Math.abs(el.currentTime - posicaoEm.current) < 5) return;
+    posicaoEm.current = el.currentTime;
+    const d = el.duration;
+    if (!Number.isFinite(d) || d <= 0 || el.currentTime > d) return;
+    try {
+      navigator.mediaSession.setPositionState?.({ duration: d, position: el.currentTime, playbackRate: el.playbackRate || 1 });
+    } catch {
+      /* valores fora do intervalo durante a troca */
+    }
+  }
 
   // Play instantâneo (#354): aos 70% da faixa, busca a URL da próxima (some a ida ao servidor no toque) e pede 1 byte ao
   // proxy, que traz o arquivo do B2 ao cache (KV) antes da troca. Uma vez por faixa; só com reprodução contínua ligada.
   function prepararProxima(agora: number, duracao: number) {
     const { atual: a, fila: f } = refs.current;
     if (!a || preparada.current === a.id || !lerPreferencias().continua) return;
-    const prox = proximaParaPreparar(f, a.id, agora, duracao, continuo.current);
+    const prox = proximaParaPreparar(f, a.id, agora, duracao, continuo.current, document.visibilityState === "hidden");
     if (!prox) return;
     preparada.current = a.id;
     void cache
@@ -370,21 +411,31 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       <audio
         ref={audio}
         preload="none"
-        onPlay={() => setEstado("tocando")}
-        onPause={() => {
-          setEstado((e) => (e === "tocando" ? "parado" : e));
-          if (!audio.current?.ended) guardarPonto();
+        onPlay={(e) => {
+          pedida.current = false;
+          sessao(e.currentTarget, true);
+          setEstado("tocando");
+        }}
+        onPause={(e) => {
+          const el = e.currentTarget;
+          sessao(el, true);
+          if (!pedida.current && !el.ended) registrarPausa("meio", ganho.current?.estado() ?? "sem-grafo");
+          pedida.current = false;
+          setEstado((x) => (x === "tocando" ? "parado" : x));
+          if (!el.ended) guardarPonto();
         }}
         onTimeUpdate={(e) => {
           // Ler antes: dentro do updater o currentTarget já é null e derrubava a página ao tocar.
           const agora = e.currentTarget.currentTime;
           if (Math.abs(agora - salvoEm.current) >= 5) guardarPonto();
           prepararProxima(agora, e.currentTarget.duration);
+          sessao(e.currentTarget);
           setTempo((t) => ({ ...t, atual: agora }));
         }}
         onLoadedMetadata={(e) => {
           const d = e.currentTarget.duration;
           if (Number.isFinite(d)) setTempo((t) => ({ ...t, duracao: d }));
+          sessao(e.currentTarget, true);
           if (inicio.current > 0) {
             e.currentTarget.currentTime = inicio.current;
             inicio.current = 0;

@@ -10,7 +10,7 @@ import { chaveCapaValida } from "@/lib/playlists/capa";
 import { semanaIso } from "@/lib/playlists/tema";
 import { isStorageConfigured, objetoExiste } from "@/lib/storage/client";
 import { catalogoMudou } from "@/lib/radio/cache-catalogo";
-import { editorDemo } from "@/lib/playlists/demo-editor";
+import { demoEditorLigado, editorDemo, PLAYLIST_DEMO_VAZIA } from "@/lib/playlists/demo-editor";
 import { getSessionRole } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -27,6 +27,7 @@ export type Resultado = { ok: true } | { ok: false; erro: string };
  * (índice único por conta); toque repetido cai no rascunho já criado.
  */
 export async function criarRascunho(chave: string): Promise<{ ok: true; id: string } | { ok: false; erro: string }> {
+  if (await demoEditorLigado()) return { ok: true, id: PLAYLIST_DEMO_VAZIA }; // E2E: nada é gravado.
   const { supabase, userId } = await conta();
   const key = parseCreateKey(chave);
   if (!key) return { ok: false, erro: "Chave inválida." };
@@ -216,7 +217,7 @@ export async function arquivarPlaylist(id: string, arquivar: boolean): Promise<R
     .update({ archived_at: arquivar ? new Date().toISOString() : null })
     .eq("id", id)
     .eq("curator_id", d.userId);
-  if (error) return { ok: false, erro: arquivar ? "Não foi possível arquivar agora." : "Não foi possível republicar agora." };
+  if (error) return { ok: false, erro: arquivar ? "Não foi possível tirar do perfil agora." : "Não foi possível republicar agora." };
   catalogoMudou();
   for (const rota of ["/", "/explorar", "/biblioteca", "/minha-radio", `/playlist/${id}`, `/perfil/${d.userId}`]) revalidatePath(rota);
   return { ok: true };

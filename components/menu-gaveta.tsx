@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google), sem otimizador (cota). */
 
-import { Cog, FileText, FolderOpen, LogOut, Menu, ShieldCheck, Star, Upload, UserRound, Users, X } from "lucide-react";
+import { Cog, LogOut, Menu, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -53,18 +53,19 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
         aria-haspopup="dialog"
         aria-expanded={aberta}
         data-testid="menu-abrir"
-        className="foco-claro flex size-11 items-center justify-center self-end rounded-full hover:bg-tinta/10"
+        className="foco-claro flex size-11 items-end justify-center self-end rounded-full pb-[3px] hover:bg-tinta/10"
       >
+        {/* Alvo de 44 px; a foto (40 px) e o traço de baixo do ☰ assentam na base do texto "radioOn" da logo (#385). */}
         {conta.logado ? (
           conta.foto ? (
-            <img src={conta.foto} alt="" width={36} height={36} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-9 rounded-full object-cover ring-2 ring-brand" />
+            <img src={conta.foto} alt="" width={40} height={40} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-10 rounded-full object-cover ring-2 ring-brand" />
           ) : (
-            <span aria-hidden="true" data-testid="menu-avatar" className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-sm font-bold text-sobre-destaque ring-2 ring-brand">
+            <span aria-hidden="true" data-testid="menu-avatar" className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-sm font-bold text-sobre-destaque ring-2 ring-brand">
               {(conta.nome ?? "?").slice(0, 1).toUpperCase()}
             </span>
           )
         ) : (
-          <Menu className="size-6" aria-hidden="true" />
+          <Menu className="size-7 translate-y-1.5" aria-hidden="true" data-testid="menu-icone" />
         )}
       </button>
 
@@ -98,7 +99,8 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
 
           {conta.logado ? (
             <>
-              <div className="flex items-center gap-3 px-1">
+              {/* Topo (#385): foto, nome e pontos; tocar abre o perfil. */}
+              <Link href="/minha-radio" data-testid="gaveta-conta" className="foco-claro flex items-center gap-3 rounded-2xl p-2 hover:bg-tinta/10">
                 {conta.foto ? (
                   <img src={conta.foto} alt="" width={56} height={56} referrerPolicy="no-referrer" className="size-14 rounded-full object-cover" />
                 ) : (
@@ -106,15 +108,17 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
                     {(conta.nome ?? "?").slice(0, 1).toUpperCase()}
                   </span>
                 )}
-                <div className="min-w-0">
-                  <p className="truncate font-bold">{conta.nome ?? "Sua conta"}</p>
-                  <Link href="/minha-radio" className="foco-claro text-sm font-semibold text-brand underline underline-offset-2">Ver perfil</Link>
-                </div>
-              </div>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate font-bold">{conta.nome ?? "Sua conta"}</span>
+                  {typeof conta.pontos === "number" && (
+                    <span data-testid="gaveta-pontos" className="text-sm font-semibold text-brand tabular-nums">
+                      {conta.pontos.toLocaleString("pt-BR")} {conta.pontos === 1 ? "ponto" : "pontos"}
+                    </span>
+                  )}
+                </span>
+              </Link>
               <nav aria-label="Conta" className="flex flex-col">
-                <Link href="/minha-radio" className={item}><Star className="size-5 text-brand" aria-hidden="true" />Seus pontos</Link>
-                <Link href="/meus-envios" className={item}><FolderOpen className="size-5 text-brand" aria-hidden="true" />Meus envios</Link>
-                <Link href="/enviar" className={item}><Upload className="size-5 text-brand" aria-hidden="true" />Enviar música</Link>
+                <Link href="/minha-radio" className={item}><UserRound className="size-5 text-brand" aria-hidden="true" />Seu perfil</Link>
                 <Link href="/seguindo" className={item}><Users className="size-5 text-brand" aria-hidden="true" />Seguindo</Link>
                 <Link href="/ajustes" className={item}><Cog className="size-5 text-brand" aria-hidden="true" />Configurações</Link>
               </nav>
@@ -143,15 +147,19 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
 
           <ItemInstalar className={item} />
 
-          <nav aria-label="Legal" className="mt-auto flex flex-col border-t border-tinta/10 pt-2">
-            <Link href="/privacidade" className={item}><ShieldCheck className="size-5 text-tinta/70" aria-hidden="true" />Privacidade</Link>
-            <Link href="/termos" className={item}><FileText className="size-5 text-tinta/70" aria-hidden="true" />Termos</Link>
+          {/* Rodapé (#385): links legais pequenos e Sair por último. */}
+          <div className="mt-auto flex flex-col gap-1 border-t border-tinta/10 pt-2">
+            <nav aria-label="Legal" className="flex items-center gap-1 px-1 text-sm text-[var(--ds-texto-2)]">
+              <Link href="/privacidade" className="foco-claro inline-flex min-h-11 items-center rounded px-2 hover:text-[var(--ds-texto)] hover:underline">Privacidade</Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/termos" className="foco-claro inline-flex min-h-11 items-center rounded px-2 hover:text-[var(--ds-texto)] hover:underline">Termos</Link>
+            </nav>
             {conta.logado && (
               <form action={sair} onSubmit={esquecerEntradaAutomatica}>
                 <button className={`${item} w-full`}><LogOut className="size-5 text-tinta/70" aria-hidden="true" />Sair</button>
               </form>
             )}
-          </nav>
+          </div>
         </aside>
       </div>,
       document.body,

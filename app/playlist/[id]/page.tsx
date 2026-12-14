@@ -1,4 +1,4 @@
-import { Archive, BadgeCheck, CalendarHeart } from "lucide-react";
+import { BadgeCheck, CalendarHeart, EyeOff } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -134,7 +134,7 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
           <h1 className="text-2xl font-semibold text-balance">{playlist.title}</h1>
           {playlist.mine && playlist.arquivada && (
             <span data-testid="chip-arquivada">
-              <ChipStatus icone={<Archive className="size-3.5" aria-hidden="true" />}>Arquivada · só você vê</ChipStatus>
+              <ChipStatus icone={<EyeOff className="size-3.5" aria-hidden="true" />}>Fora do perfil · só você vê</ChipStatus>
             </span>
           )}
           {playlist.temaSemana && (

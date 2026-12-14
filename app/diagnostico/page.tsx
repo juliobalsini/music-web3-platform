@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 
-import { DiagnosticoCliente, Lista } from "@/components/diagnostico-cliente";
+import { DiagnosticoCliente, Lista, PausasCliente } from "@/components/diagnostico-cliente";
 import { Ajuda } from "@/components/ds/interativos";
 import { Tela } from "@/components/ui";
 import { temCookieDeSessao } from "@/lib/auth/renovar";
@@ -93,6 +93,7 @@ export default function DiagnosticoPage({ searchParams }: { searchParams: Promis
         <Playlist searchParams={searchParams} />
       </Suspense>
       <DiagnosticoCliente />
+      <PausasCliente />
       <Suspense>
         <Desempenho />
       </Suspense>

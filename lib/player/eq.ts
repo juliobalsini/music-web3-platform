@@ -138,7 +138,11 @@ export function textoDb(v: number): string {
   return v > 0 ? `+${s} dB` : v < 0 ? `−${s} dB` : "0 dB";
 }
 
-/** Monta o grafo Web Audio? Só com grafo já existente, reforço (> 1) ou EQ ativo; atenuação com EQ plano usa só `volume`. */
+/**
+ * Monta o grafo Web Audio? Só com grafo já existente ou EQ ativo. Com EQ plano o som vai direto pelo `<audio>` (o
+ * volume só atenua): o AudioContext pode ser suspenso com a tela apagada e calar a rádio no meio da faixa (#385), então
+ * o reforço da normalização (> 1) deixou de justificar o grafo.
+ */
 export function montarGrafo(x: { existe: boolean; lin: number; plano: boolean }): boolean {
-  return x.existe || x.lin > 1 || !x.plano;
+  return x.existe || !x.plano;
 }
