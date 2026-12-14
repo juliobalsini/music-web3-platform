@@ -101,3 +101,19 @@ export function textoPar([m, p]: [number | null, number | null]): string {
   const s = (v: number | null) => (v === null ? "–" : `${(v / 1000).toFixed(2)} s`);
   return m === null ? "sem dados" : `${s(m)} / ${s(p)}`;
 }
+
+/** Pausa que o ouvinte não pediu (#385): só estados e motivo, para achar a causa da rádio que para com a tela apagada. */
+export type Pausa = { motivo: (typeof MOTIVOS_PAUSA)[number]; ctx: (typeof ESTADOS_CTX)[number]; vis: "visible" | "hidden" };
+export const MOTIVOS_PAUSA = ["meio", "sem-url", "play-recusado"] as const;
+export const ESTADOS_CTX = ["running", "suspended", "interrupted", "closed", "sem-grafo"] as const;
+
+/** Valida o beacon de pausa. null: não é pausa ou campo fora da lista. */
+export function lerPausa(corpo: unknown): Pausa | null {
+  if (!corpo || typeof corpo !== "object") return null;
+  const b = corpo as Record<string, unknown>;
+  if (b.tipo !== "pausa") return null;
+  const motivo = MOTIVOS_PAUSA.find((m) => m === b.motivo);
+  const ctx = ESTADOS_CTX.find((c) => c === b.ctx);
+  const vis = b.vis === "visible" || b.vis === "hidden" ? b.vis : null;
+  return motivo && ctx && vis ? { motivo, ctx, vis } : null;
+}

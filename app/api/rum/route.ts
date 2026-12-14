@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-import { lerAmostra, lerColo, lerPais, RUM_POR_MINUTO } from "@/lib/rum/rules";
+import { lerAmostra, lerColo, lerPais, lerPausa, RUM_POR_MINUTO } from "@/lib/rum/rules";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Beacon do RUM próprio (#354, fatia 5). Público de propósito (mede visitantes sem conta), mas:
@@ -49,6 +49,12 @@ export async function POST(request: Request) {
   try {
     corpo = JSON.parse(texto);
   } catch {
+    return vazio();
+  }
+  // Pausa não pedida (#385): só o log do Worker (Workers Logs), sem banco.
+  const pausa = lerPausa(corpo);
+  if (pausa) {
+    console.log(`[pausa] ${pausa.motivo} ctx=${pausa.ctx} vis=${pausa.vis} pais=${lerPais(request.headers.get("cf-ipcountry")) ?? "?"}`);
     return vazio();
   }
   const a = lerAmostra(corpo);

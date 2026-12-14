@@ -1160,3 +1160,22 @@ depois de remover cria destaque novo (não reaproveita o removido). Antes da mig
 `@opennextjs/cloudflare` 1.20.20 e 8 patches/minors) refeito sobre a `main`: `opennextjs-cloudflare build` ok e `wrangler dev`
 local com `/api/health`, `/`, `/explorar`, `/termos` e `/entrar` em 200 (Supabase falso, erros de rede esperados). 16.5.0 segue
 em `QUEBRADAS`. Se o deploy der 500, reverter o commit (como no #330) e acrescentar 16.5.1 à lista.
+
+## 166. Correções do teste de 14/12 (#385, fatia 1) — 2026-12-14
+
+**Tela apagada.** O reforço da normalização (> 1) deixou de montar o grafo Web Audio: com EQ plano o som vai direto
+pelo `<audio>` (só atenua), porque o Android pode suspender o AudioContext com a tela apagada e calar a faixa no meio. Com
+EQ ativo o grafo continua e é retomado em `statechange`/`visibilitychange`/`play`. Troca de faixa: `cache.peek()` devolve
+a URL já preparada sem rede (troca de `src` e `play()` na mesma volta do `onEnded`); com a aba oculta a próxima é preparada
+já, não só aos 70%. `mediaSession` ganhou `playbackState`, `setPositionState` e `seekto`. Pausas não pedidas (meio da faixa,
+troca que esperou rede, `play()` recusado) ficam nas últimas 10 do aparelho (`/diagnostico`, com o passo de tirar o Chrome
+da otimização de bateria) e vão por beacon ao `/api/rum`, que só loga `[pausa]` (Workers Logs; sem banco nem dado pessoal).
+**Telas.** Gaveta Compartilhar em portal no `<body>` (`SobreTudo`, z 60) e o mini player some enquanto aberta (fora do
+player cheio, que é `<dialog>` na camada superior). Criar › Playlist cria/reaproveita o rascunho ao abrir e faz `replace`
+para o editor. Topo: foto 40 px (alvo 44) com a base na base do texto "radioOn" (246/270 da imagem). "Meus envios" saiu
+da Biblioteca, do menu e do perfil (a rota fica, sem links, para o Desfazer de quem apaga pela página do item); o perfil
+mostra "Suas faixas" com capa e ⋯ (editar título, compartilhar, apagar). Sem linguagem de arquivo: "Arquivadas" → "Fora do
+perfil", "Arquivar" → "Tirar do perfil", stories "Arquivados" → "Anteriores". Menu: topo com foto, nome e pontos (mesma
+janela de 500 lançamentos do perfil), Seu perfil, Seguindo, Configurações, Instalar (só se não instalado), Privacidade ·
+Termos pequenos e Sair. Cartão por conteúdo (item 2): fica para a fatia 2 (gerar no Actions); a chave já muda com o
+conteúdo (impressão no nome do arquivo), então `?v=` é desnecessário.

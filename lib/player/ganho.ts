@@ -39,11 +39,11 @@ export const motorEq = () => motor;
 /**
  * Ganho no player, nunca no arquivo. Web Audio só com origem que responde CORS (o Worker): com `crossOrigin` numa
  * origem sem CORS o navegador recusaria a faixa. Sem Web Audio, só atenuação (ganho < 1) via `volume`.
- * O grafo só existe com EQ ativo, reforço (ganho > 1) ou painel do EQ aberto; EQ plano com atenuação usa só `volume`
- * (sem processamento, sem estalos). Grafo: fonte → 10 bandas (prateleira, 8 picos, prateleira) → pré → ganho → compressão leve (Noite) → limitador →
+ * O grafo só existe com EQ ativo ou painel do EQ aberto; EQ plano usa só `volume` (sem processamento, sem estalos;
+ * com a tela apagada o som não depende do AudioContext, #385). Grafo: fonte → 10 bandas (prateleira, 8 picos, prateleira) → pré → ganho → compressão leve (Noite) → limitador →
  * analisador → saída. O limitador impede clipping nos reforços.
  */
-export function criarGanho(el: HTMLAudioElement) {
+export function criarGanho(el: HTMLAudioElement, aoSuspender?: (estado: string) => void) {
   let g: Grafo | null = null;
   let proxy = false;
   let desligado = false;
@@ -60,6 +60,17 @@ export function criarGanho(el: HTMLAudioElement) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     const ctx = new AC({ latencyHint: "playback" });
+    // Tela apagada (#385): o Android pode suspender/interromper o contexto e calar o <audio> roteado por ele. Enquanto
+    // a faixa toca, retoma na hora e de novo quando a aba volta a ficar visível.
+    const retomar = () => {
+      if (ctx.state !== "running" && !el.paused) void ctx.resume().catch(() => {});
+    };
+    ctx.addEventListener("statechange", () => {
+      if (ctx.state !== "running" && !el.paused) aoSuspender?.(ctx.state);
+      retomar();
+    });
+    document.addEventListener("visibilitychange", retomar);
+    el.addEventListener("play", retomar);
     const fonte = ctx.createMediaElementSource(el);
     const bandas = FREQS_EQ.map((f, i) => {
       const b = ctx.createBiquadFilter();
@@ -137,6 +148,8 @@ export function criarGanho(el: HTMLAudioElement) {
   };
 
   return {
+    /** Estado do AudioContext para o registro de pausas (#385): sem grafo, o som não passa por ele. */
+    estado: (): string => g?.ctx.state ?? "sem-grafo",
     /** Chamar antes de definir `src`: prepara CORS quando a origem é o proxy. */
     preparar(url: string, ehProxy: boolean) {
       if (ehProxy) el.crossOrigin = "anonymous";

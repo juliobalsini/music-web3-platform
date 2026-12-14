@@ -1,4 +1,5 @@
-export type FaixaResumo = { id: string; title: string };
+/** `hasCover`: lista "Suas faixas" do perfil (#385) mostra a capa. */
+export type FaixaResumo = { id: string; title: string; hasCover?: boolean };
 
 export type EscutaLinha = { track_id: string; is_valid: boolean; user_id: string };
 

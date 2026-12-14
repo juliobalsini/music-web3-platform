@@ -5,6 +5,7 @@ import { Copy, Download, EyeOff, Flag, Eye, Heart, MessageCircle, MoreHorizontal
 import { salvarPreferencias } from "@/app/ajustes/actions";
 import { ICONES_REDES, type Rede } from "@/lib/stories/icones-redes";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { FIGURINHAS, MAX_COMENTARIO, REACOES } from "@/lib/stories/moderacao";
 import { linksRedes } from "@/lib/stories/viewer";
@@ -14,12 +15,33 @@ import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 import type { CartaoDados } from "@/lib/compartilhar/cartao";
 import { rasterizarCartao } from "@/lib/compartilhar/rasterizar";
 
+/**
+ * Camada por cima de tudo (#385): vai direto ao <body> (nenhum contêiner com z-index ou transform a prende abaixo do
+ * mini player) e, enquanto aberta, o mini player some. Dentro de um <dialog> aberto (player cheio) não usar: o
+ * diálogo fica na camada superior e já cobre a página.
+ */
+export function SobreTudo({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const [alvo, setAlvo] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- o <body> só existe no navegador
+    setAlvo(document.body);
+    const raiz = document.documentElement;
+    raiz.dataset.sobreposto = String(Number(raiz.dataset.sobreposto ?? 0) + 1);
+    return () => {
+      const n = Number(raiz.dataset.sobreposto ?? 1) - 1;
+      if (n > 0) raiz.dataset.sobreposto = String(n);
+      else delete raiz.dataset.sobreposto;
+    };
+  }, []);
+  return alvo ? createPortal(<div data-testid="sobre-tudo" className={`fixed inset-0 z-[60] ${className}`}>{children}</div>, alvo) : null;
+}
+
 /** Painel deslizante de baixo para cima; toque fora ou X fecham. */
 export function Folha({ titulo, onFechar, children }: { titulo: string; onFechar: () => void; children: ReactNode }) {
   return (
     <div className="absolute inset-0 z-30 flex flex-col justify-end">
       <button type="button" aria-label={`Fechar ${titulo.toLowerCase()}`} onClick={onFechar} className="absolute inset-0 bg-night-900/60" />
-      <section role="region" aria-label={titulo} className="story-folha relative flex max-h-[75%] flex-col gap-3 overflow-y-auto rounded-t-2xl bg-night-800 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <section role="region" aria-label={titulo} className="story-folha relative flex max-h-[75%] flex-col gap-3 overflow-y-auto overscroll-contain rounded-t-2xl bg-night-800 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold">{titulo}</h2>
           <button type="button" onClick={onFechar} aria-label="Fechar painel" className="flex size-11 items-center justify-center rounded-full hover:bg-white/10">

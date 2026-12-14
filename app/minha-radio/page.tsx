@@ -1,9 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- fotos de perfil (Google ou rota própria), sem otimizador (cota). */
-import { Archive, Bookmark, Flame, Headphones, ListMusic, Pencil, Play, Plus, UserRound } from "lucide-react";
+import { Bookmark, EyeOff, Flame, Headphones, ListMusic, Pencil, Play, Plus, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { AbasPerfil } from "@/components/abas-perfil";
+import { Capa } from "@/components/capa";
+import { MenuEnvio } from "@/components/envios";
 import { TrilhaArtista } from "@/components/trilha-artista";
 import { ConviteVisitante } from "@/components/convite-visitante";
 import { AneisKpi, AnelProgresso, ChipStatus, ColunasPorDia, EstadoVazio, GraficoCircular, LinhaEstatistica } from "@/components/ds";
@@ -116,23 +118,25 @@ function PainelDoArtista({ painel, emPlaylists, trilha }: { painel: PainelArtist
         <ColunasPorDia rotulo="Reproduções por dia" dados={r.dias} />
       </section>
 
-      <section aria-label="Minhas faixas" className="flex flex-col gap-2">
-        <SecaoTitulo titulo="Minhas faixas" href="/enviar" rotulo="Enviar música" />
-        <ul className="flex flex-col gap-2">
+      {/* #385: as faixas do artista ficam aqui (sem "Meus envios"); ⋯ com editar título e apagar, só para o dono. */}
+      <section aria-label="Suas faixas" data-testid="suas-faixas" className="flex flex-col gap-2">
+        <SecaoTitulo titulo="Suas faixas" href="/enviar" rotulo="Enviar música" />
+        <ul className="flex flex-col gap-1">
           {painel.faixas.map(({ faixa, metrica }) => (
-            <li key={faixa.id}>
-              <Link href={`/faixa/${faixa.id}`} className={`${linha} min-h-12 flex-wrap`}>
-                <span className="min-w-0 flex-1 basis-40 truncate font-medium">{faixa.title}</span>
-                <span className="shrink-0 text-sm text-[var(--ds-texto-2)] tabular-nums">
-                  {contagem(metrica.escutas, "reprodução", "reproduções")} · {contagem(metrica.ouvintes, "ouvinte", "ouvintes")}
+            <li key={faixa.id} className="flex items-center gap-1">
+              <Link href={`/faixa/${faixa.id}`} className={`${linha} min-h-14 min-w-0 flex-1 justify-start gap-3`}>
+                <Capa id={faixa.id} title={faixa.title} hasCover={!!faixa.hasCover} className="size-12" />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate font-medium">{faixa.title}</span>
+                  <span className="truncate text-sm text-[var(--ds-texto-2)] tabular-nums">
+                    {contagem(metrica.escutas, "reprodução", "reproduções")} · {contagem(metrica.ouvintes, "ouvinte", "ouvintes")}
+                  </span>
                 </span>
               </Link>
+              <MenuEnvio tipo="faixa" id={faixa.id} titulo={faixa.title} compartilhavel />
             </li>
           ))}
         </ul>
-        <Link href="/meus-envios" className="self-start py-2 text-sm font-semibold text-[var(--ds-destaque)] underline-offset-4 hover:underline">
-          Ver todos os envios
-        </Link>
       </section>
     </>
   );
@@ -157,25 +161,25 @@ function Convite({ titulo, texto, href, acao, testId }: { titulo: string; texto:
 
 type PlaylistDoPlaylister = { id: string; title: string; faixas: number; salvos: number; escutas: number };
 
-/** Arquivadas (#271): só o dono vê; abrir a playlist leva ao ⋯ com Republicar. */
+/** Fora do perfil (#271; nome sem "arquivo", #385): só o dono vê; abrir a playlist leva ao ⋯ com Republicar. */
 function PlaylistsArquivadas({ itens }: { itens: { id: string; title: string }[] }) {
   if (itens.length === 0) return null;
   return (
     <section aria-labelledby="playlists-arquivadas" data-testid="playlists-arquivadas" className="flex flex-col gap-2">
-      <h2 id="playlists-arquivadas" className="text-lg font-bold">Arquivadas</h2>
+      <h2 id="playlists-arquivadas" className="text-lg font-bold">Fora do perfil</h2>
       <ul className="flex flex-col gap-2">
         {itens.map((p) => (
           <li key={p.id}>
             <Link href={`/playlist/${p.id}`} className={`${linha} min-h-12`}>
               <span className="flex min-w-0 flex-1 items-center gap-2">
-                <Archive className="size-5 shrink-0 text-[var(--ds-texto-2)]" aria-hidden="true" />
+                <EyeOff className="size-5 shrink-0 text-[var(--ds-texto-2)]" aria-hidden="true" />
                 <span className="truncate font-medium">{p.title}</span>
               </span>
             </Link>
           </li>
         ))}
       </ul>
-      <Ajuda titulo="Playlists arquivadas">Só você vê. Abra a playlist e toque em ⋯ para republicar.</Ajuda>
+      <Ajuda titulo="Playlists fora do perfil">Só você vê. Abra a playlist e toque em ⋯ para republicar.</Ajuda>
     </section>
   );
 }
@@ -413,8 +417,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
               )}
               {storiesArquivados.length > 0 && (
                 <div className="mt-2 flex flex-col gap-2" data-testid="stories-arquivados">
-                  <h3 className="text-base font-bold">Arquivados</h3>
-                  <LinhaStories modo="autor" titulo="" rotulo="Stories arquivados" bios={[]} postados={storiesArquivados} seguidos={[]} faixas={faixasDosStories(radio.faixas, storiesArquivados)} agora={agoraMs} />
+                  <h3 className="text-base font-bold">Anteriores</h3>
+                  <LinhaStories modo="autor" titulo="" rotulo="Stories anteriores" bios={[]} postados={storiesArquivados} seguidos={[]} faixas={faixasDosStories(radio.faixas, storiesArquivados)} agora={agoraMs} />
                   <CriarDestaque
                     titulos={meusDestaques.map((d) => d.titulo)}
                     stories={storiesArquivados.map((st) => ({
@@ -426,7 +430,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
                   <DestaquesDoDono destaques={meusDestaques} />
                 </div>
               )}
-              <Ajuda titulo="Quanto tempo o story fica no ar">Cada story fica 24 horas no ar. Depois vai para Arquivados, que só você vê. Para mantê-lo no seu perfil, ponha num destaque.</Ajuda>
+              <Ajuda titulo="Quanto tempo o story fica no ar">Cada story fica 24 horas no ar. Depois fica em Anteriores, que só você vê. Para mantê-lo no seu perfil, ponha num destaque.</Ajuda>
               {dados.stories.some((st) => st.hidden) && <p className="text-sm text-[var(--ds-texto-2)]">Há stories ocultos por denúncias.</p>}
             </>
           )}

@@ -310,3 +310,8 @@ html[data-rolou] .topo-fixo {
 @keyframes topo-artista-nome {
   to { opacity: 0; transform: translateY(-12px); }
 }
+
+/* Gaveta de compartilhar aberta (#385): o mini player some e não cobre os ícones. */
+html[data-sobreposto] [data-mini-player] {
+  display: none;
+}

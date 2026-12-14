@@ -23,6 +23,11 @@ export async function editorDemo(id: unknown): Promise<boolean> {
   return (await cookies()).get(COOKIE_DEMO_EDITOR)?.value === "1";
 }
 
+/** Cookie de teste ligado (fora de produção): Criar › Playlist abre o rascunho vazio de demonstração (#385). */
+export async function demoEditorLigado(): Promise<boolean> {
+  return demoAtivo() && (await cookies()).get(COOKIE_DEMO_EDITOR)?.value === "1";
+}
+
 /** Rascunho com 3 faixas demo (faltam 2 para publicar); a 1ª com nota e destaque. A …0702 é o rascunho vazio. */
 export function playlistDemoEditor(id: string = PLAYLIST_DEMO_EDITOR): PlaylistPagina {
   if (id === PLAYLIST_DEMO_VAZIA) return { ...playlistDemoEditor(), id, title: "Minha playlist 1", faixas: [] };

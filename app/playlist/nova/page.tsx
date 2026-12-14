@@ -4,20 +4,15 @@ import { Suspense } from "react";
 import { NovaPlaylist } from "@/components/nova-playlist";
 import { Tela } from "@/components/ui";
 import { loginPath } from "@/lib/auth/roles";
+import { demoEditorLigado } from "@/lib/playlists/demo-editor";
 import { getSessionRole } from "@/lib/session";
 
 export const metadata = { title: "Nova playlist · radioOn" };
 
 async function Conteudo() {
-  const sessao = await getSessionRole();
-  if (!sessao) redirect(loginPath("/playlist/nova"));
-  return (
-    <>
-      <h1 className="text-2xl font-semibold text-balance">Nova playlist</h1>
-      <p className="text-tinta/70 text-pretty">Ela começa como rascunho privado. Você monta e só publica quando quiser.</p>
-      <NovaPlaylist />
-    </>
-  );
+  if (!(await demoEditorLigado()) && !(await getSessionRole())) redirect(loginPath("/playlist/nova"));
+  // Sem página intermediária (#385): o rascunho é criado (ou reaproveitado) ao chegar e o editor abre direto.
+  return <NovaPlaylist />;
 }
 
 export default function NovaPlaylistPage() {
