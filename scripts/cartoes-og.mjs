@@ -10,25 +10,34 @@ import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import sharp from "sharp";
 
 import { CARTAO, cartaoSvg } from "../lib/compartilhar/cartao.ts";
+import { resolverAudioBaseUrl } from "../lib/audio/base-url.ts";
 import { chaveOgAuto, impressaoOg } from "../lib/compartilhar/og.ts";
 import { chaveDaRota } from "../lib/perfil/foto.ts";
 import { generosDoArtista } from "../lib/perfil/identidade.ts";
+import { urlDoProxy } from "../lib/storage/rules.ts";
 import { fotoSegura } from "../lib/stories/bio.ts";
 
 const TABELA = { faixa: "tracks", playlist: "playlists", album: "albums", perfil: "profiles" };
 
+const BASE_PROXY = resolverAudioBaseUrl(process.env.NEXT_PUBLIC_AUDIO_BASE_URL);
+
+/** Bytes da capa: pelo proxy público (covers/ com cache; a chave de leitura do Actions não alcança covers/) e, se não der, direto do bucket. */
+async function baixar(s3, bucket, origem) {
+  const url = /^https:\/\//.test(origem) ? origem : urlDoProxy(origem, BASE_PROXY);
+  if (url) {
+    const r = await fetch(url).catch(() => null);
+    if (r?.ok) return Buffer.from(await r.arrayBuffer());
+    if (/^https:\/\//.test(origem)) return null;
+  }
+  const o = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: origem }));
+  return Buffer.from(await o.Body.transformToByteArray());
+}
+
 /** Capa do bucket (ou foto https do Google) → data: URL JPEG de até 640 px; falha → undefined (o cartão usa a arte). */
 async function embutir(s3, bucket, origem) {
   try {
-    let bytes;
-    if (/^https:\/\//.test(origem)) {
-      const r = await fetch(origem);
-      if (!r.ok) return undefined;
-      bytes = Buffer.from(await r.arrayBuffer());
-    } else {
-      const o = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: origem }));
-      bytes = Buffer.from(await o.Body.transformToByteArray());
-    }
+    const bytes = await baixar(s3, bucket, origem);
+    if (!bytes) return undefined;
     const jpg = await sharp(bytes).rotate().resize(640, 640, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer();
     return `data:image/jpeg;base64,${jpg.toString("base64")}`;
   } catch {
@@ -116,7 +125,8 @@ export async function gerarCartoesOg({ db, s3Leitura, s3Escrita, bucket, max = 4
   let pulados = 0;
   let falhas = 0;
   for (const it of itens) {
-    const chave = chaveOgAuto(it.alvo, it.id, impressaoOg(it.base, it.capas));
+    // `gerador` versiona este desenho: mudar o modelo ou corrigir a leitura das capas regera todos.
+    const chave = chaveOgAuto(it.alvo, it.id, impressaoOg({ ...it.base, gerador: 2 }, it.capas));
     if (it.atual === chave) {
       pulados += 1;
       continue;
@@ -125,11 +135,15 @@ export async function gerarCartoesOg({ db, s3Leitura, s3Escrita, bucket, max = 4
     try {
       const fontes = it.capas.filter(Boolean);
       const urls = (await Promise.all(fontes.map((k) => embutir(s3Leitura, bucket, k)))).filter(Boolean);
+      // Capa que não carregou: grava o cartão (melhor que a marca), mas com outra impressão, para tentar de novo depois.
+      const completo = urls.length === fontes.length;
+      const destino = completo ? chave : chaveOgAuto(it.alvo, it.id, impressaoOg({ ...it.base, gerador: 2, incompleto: true }, it.capas));
+      if (!completo) console.log(`cartão ${it.alvo} ${it.id}: ${fontes.length - urls.length} capa(s) não carregaram; tenta de novo na próxima`);
       const dados = it.lista ? { ...it.base, capas: urls } : it.foto ? { ...it.base, foto: urls[0] } : { ...it.base, capa: urls[0] };
       const jpg = await rasterizar(cartaoSvg(dados));
       if (!jpg) throw new Error("cartão acima de 300 KB");
-      await s3Escrita.send(new PutObjectCommand({ Bucket: bucket, Key: chave, Body: jpg, ContentType: "image/jpeg", CacheControl: "public, max-age=31536000, immutable" }));
-      await db.query(`update public.${TABELA[it.alvo]} set og_auto = $2 where id = $1`, [it.id, chave]);
+      await s3Escrita.send(new PutObjectCommand({ Bucket: bucket, Key: destino, Body: jpg, ContentType: "image/jpeg", CacheControl: "public, max-age=31536000, immutable" }));
+      await db.query(`update public.${TABELA[it.alvo]} set og_auto = $2 where id = $1`, [it.id, destino]);
       gerados += 1;
       console.log(`cartão ${it.alvo} ${it.id} ${Math.round(jpg.length / 1024)} KB`);
     } catch (err) {
