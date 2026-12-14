@@ -11,15 +11,6 @@ export function parseTitle(value: unknown): string | null {
   return v.length >= 1 && v.length <= 200 ? v : null;
 }
 
-export type PlaylistResumo = { id: string; title: string; createdAt: string; trackCount: number };
-
-/** Ranking: mais faixas primeiro; empate → mais recente. Ignora playlists vazias. */
-export function rankPlaylists<T extends PlaylistResumo>(lista: T[]): T[] {
-  return lista
-    .filter((p) => p.trackCount > 0)
-    .sort((a, b) => b.trackCount - a.trackCount || b.createdAt.localeCompare(a.createdAt));
-}
-
 export type ItemOrdem = { trackId: string; position: number };
 
 /**

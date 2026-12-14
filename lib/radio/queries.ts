@@ -29,7 +29,6 @@ import {
   programacao,
   rankingEmAlta,
   rankingPlaylistsPorEscutas,
-  SEMANA,
   montarAlbuns,
   type AlbumResumo,
   type FaixaListada,
@@ -75,6 +74,7 @@ export type Radio = {
   novidades: FaixaListada[];
   albuns: AlbumResumo[];
   playlisters: PlaylisterResumo[];
+  /** Todas as playlists públicas, das mais ouvidas (escutas válidas em 30 dias, no servidor) para as menos. */
   playlists: PlaylistSemana[];
   /** Todas as playlists públicas com faixas (perfis públicos). */
   todasPlaylists: PlaylistSemana[];
@@ -403,8 +403,6 @@ export const carregarRadio = cache(async (): Promise<Radio> => {
         capa: mosaico[0] ?? null, mosaico, capaPropria: urlCapaPlaylist(p.id, p.cover_path), createdAt: p.created_at,
       };
     };
-    const semana = playlists.filter((p) => agora - Date.parse(p.created_at) < SEMANA);
-    const base = semana.length > 0 ? semana : playlists;
 
     const programas: Programa[] = progs.map((p) => ({
       id: p.id, title: p.title, startHour: p.start_hour, endHour: p.end_hour,
@@ -480,9 +478,7 @@ export const carregarRadio = cache(async (): Promise<Radio> => {
       novidades: novidades(faixas),
       albuns: montarAlbuns([...albunsReais, ...(demo?.albums ?? [])], faixas, nomeDe),
       playlisters: [...porCurador.values()].sort((a, b) => b.faixas - a.faixas || b.playlists - a.playlists).slice(0, 8),
-      playlists: rankingPlaylistsPorEscutas(base, escutas, agora)
-        .slice(0, 8)
-        .map(resumo),
+      playlists: rankingPlaylistsPorEscutas(playlists, escutas, agora).map(resumo),
       todasPlaylists: playlists.map(resumo),
       programa,
       ouvindo: totalOuvindo(outros ?? 0),

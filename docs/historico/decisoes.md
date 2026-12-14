@@ -1141,3 +1141,10 @@ servidor (`server.ts`, `admin.ts` e o cliente público do catálogo), registra n
 (2) o `proxy.ts`, que responde antes do streaming, emite `Server-Timing: auth;dur=…;desc="sessao|sem sessao"` com o tempo
 da renovação da sessão (visível no DevTools e em `PerformanceNavigationTiming.serverTiming`). Sem migration; RUM não guarda
 o Server-Timing (exigiria coluna nova). Volume de log: ~1 linha por consulta, dentro do grátis dos Workers Logs no beta.
+164. **Ranking de playlists por escutas válidas em 30 dias** (Sprint 2026-51, item 4; revisa a 26). `radio.playlists`
+deixa de ser "as 8 criadas na semana" e passa a ser todas as públicas não arquivadas, ordenadas no servidor pela soma das
+escutas válidas (`listen_events.is_valid`, já lidas via service_role em `lerAgregados`) das faixas de cada uma nos
+últimos 30 dias (`JANELA_RANKING_PLAYLISTS`); empate: mais faixas, depois mais recente. Usam a ordem: carrossel
+"Playlists" do Explorar ("As mais ouvidas do mês"), a busca do Explorar (antes só achava entre as 8 da semana) e a
+vitrine de playlists do perfil. Sem migration nem consulta nova (a leitura de até 20 mil escutas já existia). Removido o
+código morto `rankPlaylists`/`listarPlaylistsPublicas` (nº de faixas). Reverter: passar `SEMANA` como janela.

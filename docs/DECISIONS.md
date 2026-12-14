@@ -167,3 +167,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 161. Cartão player álbum/perfil (#341, fatia 3): migration `20261212000000` (og_path em albums/profiles, só servidor grava); dono gera ao abrir; `imagemOg` confere dono da chave.
 162. RUM (#354, f5): beacon 50% (TTFB/FCP/LCP/som) → `/api/rum` (mesma origem, ≤1 KB, 10/min/IP) → `rum_amostras` (sem dado pessoal, só service_role); painel mediana/p75 em /diagnostico; 30 d na leitura.
 163. Tempo por consulta (#354, f6): `fetchMedido` nos 3 clientes do servidor loga `[tempo] consulta <recurso> <ms>` (sem query/ids); proxy emite `Server-Timing: auth`.
+164. Ranking de playlists (Sprint 51, item 4; revisa a 26): escutas válidas em 30 d no servidor, todas as públicas; Explorar e perfil.

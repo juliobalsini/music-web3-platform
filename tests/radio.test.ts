@@ -200,13 +200,20 @@ describe("rankingPlaylistsPorEscutas", () => {
   const agora = Date.parse("2026-11-10T12:00:00Z");
   const pl = (id: string, faixas: string[], criada = "2026-11-01T00:00:00Z") => ({ id, created_at: criada, playlist_tracks: faixas.map((track_id) => ({ track_id })) });
   const ouvida = (track_id: string, started_at = "2026-11-09T12:00:00Z") => ({ track_id, started_at });
-  it("ordena por escutas válidas da semana, não por nº de faixas", () => {
+  it("ordena por escutas válidas, não por nº de faixas", () => {
     const grande = pl("grande", ["a", "b", "c"]);
     const pequena = pl("pequena", ["d"]);
     const r = rankingPlaylistsPorEscutas([grande, pequena], [ouvida("d"), ouvida("d")], agora);
     assert.deepEqual(r.map((p) => p.id), ["pequena", "grande"]);
   });
-  it("ignora escutas com mais de 7 dias; empate cai em faixas e recência", () => {
+  it("conta os últimos 30 dias: escuta de 20 dias vale, de 40 dias e futura não", () => {
+    const a = pl("a", ["x"]);
+    const b = pl("b", ["y", "z"]);
+    assert.deepEqual(rankingPlaylistsPorEscutas([b, a], [ouvida("x", "2026-10-21T12:00:00Z")], agora).map((p) => p.id), ["a", "b"]);
+    assert.deepEqual(rankingPlaylistsPorEscutas([a, b], [ouvida("x", "2026-11-11T12:00:00Z")], agora).map((p) => p.id), ["b", "a"]);
+    assert.deepEqual(rankingPlaylistsPorEscutas([b, a], [ouvida("x", "2026-10-21T12:00:00Z")], agora, 7 * 86_400_000).map((p) => p.id), ["b", "a"]);
+  });
+  it("ignora escutas antigas; empate cai em faixas e recência", () => {
     const a = pl("a", ["x"]);
     const b = pl("b", ["y", "z"]);
     const velha = ouvida("x", "2026-10-01T00:00:00Z");
