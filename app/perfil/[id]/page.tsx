@@ -160,7 +160,8 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
   // Só os stories no ar (24 h); os vencidos ficam no Arquivo do dono (Minha rádio), #271.
   const stories = todosStories.filter((s) => s.authorId === id && ativo(s.createdAt, agora));
   const faixas = radio.faixas.filter((f) => f.artistId === id);
-  const playlists = radio.todasPlaylists.filter((p) => p.curatorId === id);
+  // Vitrine: as mais ouvidas do mês primeiro (radio.playlists já vem ranqueada no servidor).
+  const playlists = radio.playlists.filter((p) => p.curatorId === id);
   if (faixas.length === 0 && playlists.length === 0 && stories.length === 0) notFound();
   const nome = faixas[0]?.artistName ?? playlists[0]?.curator ?? stories[0]?.authorName ?? "Perfil";
   const plays = faixas.reduce((n, f) => n + f.plays, 0);

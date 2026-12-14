@@ -7,30 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { urlCapaPlaylist } from "./capa";
 import { editorDemo, playlistDemoEditor } from "./demo-editor";
-import { codigoDoErro, contarPresenca, rankPlaylists, type LinhaPresenca, type PlaylistResumo, type Presenca } from "./rules";
-
-type Linha = { id: string; title: string; created_at: string; playlist_tracks: { count: number }[] };
-
-function resumir(l: Linha): PlaylistResumo {
-  return { id: l.id, title: l.title, createdAt: l.created_at, trackCount: l.playlist_tracks[0]?.count ?? 0 };
-}
-
-/** Playlists públicas ranqueadas. Falha de banco → lista vazia (home nunca quebra). */
-export async function listarPlaylistsPublicas(limite = 12): Promise<PlaylistResumo[]> {
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("playlists")
-      .select("id,title,created_at,playlist_tracks(count)")
-      .eq("is_public", true)
-      .is("archived_at", null)
-      .order("created_at", { ascending: false })
-      .limit(100);
-    return rankPlaylists(((data ?? []) as Linha[]).map(resumir)).slice(0, limite);
-  } catch {
-    return [];
-  }
-}
+import { codigoDoErro, contarPresenca, type LinhaPresenca, type Presenca } from "./rules";
 
 export type FaixaDaPlaylist = { id: string; note: string | null; featured: boolean; hidden: boolean };
 

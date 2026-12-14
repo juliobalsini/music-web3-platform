@@ -251,18 +251,24 @@ export function buscar<T>(itens: T[], consulta: string, campos: (item: T) => (st
 
 export type PlaylistRankeavel = { id: string; created_at: string; playlist_tracks: { track_id: string }[] };
 
+/** Janela do ranking de playlists (Sprint 2026-51, item 4). */
+export const JANELA_RANKING_PLAYLISTS = 30 * DIA;
+
 /**
- * Ranking de playlists por escutas válidas da semana nas faixas que elas contêm (substitui o
- * ranking por nº de faixas). Empate → mais faixas, depois mais recente. Não altera a entrada.
+ * Ranking de playlists por escutas válidas (dos últimos 30 dias, por padrão) nas faixas que elas
+ * contêm (substitui o ranking por nº de faixas, decisão 26). Empate → mais faixas, depois mais
+ * recente. Não altera a entrada.
  */
 export function rankingPlaylistsPorEscutas<P extends PlaylistRankeavel>(
   playlists: P[],
   escutas: { track_id: string; started_at: string }[],
   agora: number,
+  janela = JANELA_RANKING_PLAYLISTS,
 ): P[] {
   const porFaixa = new Map<string, number>();
   for (const e of escutas) {
-    if (agora - Date.parse(e.started_at) >= SEMANA) continue;
+    const idade = agora - Date.parse(e.started_at);
+    if (!(idade >= 0 && idade < janela)) continue;
     porFaixa.set(e.track_id, (porFaixa.get(e.track_id) ?? 0) + 1);
   }
   const pontos = (p: P) => p.playlist_tracks.reduce((n, i) => n + (porFaixa.get(i.track_id) ?? 0), 0);

@@ -94,7 +94,7 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
       <CarrosselFaixas titulo="Novidades" dica="Acabaram de chegar" faixas={radio.novidades} />
       {/* Vitrine (#338): artistas e playlisters lado a lado, com foto; playlists em carrossel de capas. */}
       <QuemFaz lista={pessoas} fotos={fotos} />
-      <CarrosselPlaylists titulo="Playlists" lista={radio.todasPlaylists} testId="carrossel-playlists" />
+      <CarrosselPlaylists titulo="Playlists" apoio="As mais ouvidas do mês" lista={radio.playlists} testId="carrossel-playlists" />
       <HubPlaylists hub={radio.hub} />
       <CartoesColoridos titulo="Gêneros" itens={generos} />
       <CartoesColoridos titulo="Climas" itens={climas} />
