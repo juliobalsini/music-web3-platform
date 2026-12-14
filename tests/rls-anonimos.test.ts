@@ -714,6 +714,21 @@ describe("RLS — ciclo de vida: stories 24 h, destaques e playlists arquivadas 
     }
   });
 
+  it("remover destaque (20261214000000): só o servidor marca; some para todos e o story vencido volta ao Arquivo", async () => {
+    const cliente = await como("artista", `update public.story_highlights set hidden_at = now() where id = '${destaque}'`);
+    assert.ok(cliente.error || cliente.affected === 0, "cliente não remove destaque");
+    assert.equal((await como("service", `update public.story_highlights set hidden_at = now() where id = '${destaque}'`)).error, null);
+    for (const quem of ["anon", "conta", "artista"] as Quem[]) {
+      assert.equal((await como(quem, `select id from public.story_highlights where id = '${destaque}'`)).rows.length, 0, quem);
+    }
+    for (const quem of ["anon", "conta"] as Quem[]) {
+      assert.equal((await como(quem, `select id from public.stories where id = '${destacado}'`)).rows.length, 0, quem);
+    }
+    assert.equal((await como("artista", `select id from public.stories where id = '${destacado}'`)).rows.length, 1, "autor segue vendo no Arquivo");
+    assert.equal((await como("service", `update public.story_highlights set hidden_at = null where id = '${destaque}'`)).error, null);
+    assert.equal((await como("anon", `select id from public.stories where id = '${destacado}'`)).rows.length, 1);
+  });
+
   it("playlist arquivada some do público; o dono continua vendo", async () => {
     assert.equal((await como("curador", `update public.playlists set archived_at = now() where id = '${ids.playlist}'`)).affected, 1);
     for (const quem of ["anon", "conta"] as Quem[]) {

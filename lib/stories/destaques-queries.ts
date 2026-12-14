@@ -44,11 +44,13 @@ export async function carregarDestaques(autorId: string): Promise<Destaque[]> {
   }
 }
 
-/** Títulos dos destaques do dono (para "Adicionar a um destaque" no Arquivo). */
-export async function titulosDosDestaques(autorId: string): Promise<string[]> {
+export type DestaqueDoDono = { id: string; titulo: string };
+
+/** Destaques do dono (nomes para "Adicionar a um destaque" e a lista para remover). A RLS já esconde os removidos. */
+export async function destaquesDoDono(autorId: string): Promise<DestaqueDoDono[]> {
   try {
-    const { data } = await (await createClient()).from("story_highlights").select("title,position").eq("author_id", autorId).order("position").limit(20);
-    return ((data ?? []) as { title: string }[]).map((d) => d.title);
+    const { data } = await (await createClient()).from("story_highlights").select("id,title,position").eq("author_id", autorId).order("position").limit(20);
+    return ((data ?? []) as { id: string; title: string }[]).map((d) => ({ id: d.id, titulo: d.title }));
   } catch {
     return [];
   }

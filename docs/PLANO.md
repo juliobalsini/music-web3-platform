@@ -9,7 +9,7 @@ Toda segunda, a 1ª execução abre a issue **"Sprint AAAA-SS"** (label `sprint`
 com objetivo, risco (baixo/médio/alto), se toca protegidos e execuções estimadas. "aprovado" do Julio aprova o sprint
 inteiro ("aprovado exceto X" remove itens). Ao fechar o sprint, o que sobrou volta para o backlog abaixo.
 
-**Sprint 2026-51 (#379, aberto em 14/12, aguarda aprovação):** (1) fechar #341; (2) relatório #354; (3) qualidade contínua (auditoria: `NEXT_PUBLIC_SITE_URL` reconhecida como pública); (4) ranking de playlists por escutas válidas (proposto); (5) remover destaque (proposto).
+**Sprint 2026-51 (#379, aprovado em 14/12):** (1) fechar #341 (aguarda o Julio abrir playlist/perfil); (2) relatório #354 (~18/12); (3) qualidade contínua; (4) ranking de playlists por escutas válidas — concluído (#382, DECISIONS 164); (5) remover destaque — concluído (DECISIONS 165).
 
 **Sprint 2026-49 (#223, fechado em 14/12):** (1) JS do caminho crítico ✅ (DECISIONS 157, −21 KB gz por página); (2) testes/axe e (3) Dependabot sem pendência.
 
@@ -61,7 +61,7 @@ Cada item é candidato; qualidade roda direto, funcionalidade nova espera aprova
 - Busca e filtros de faixas e playlists (gênero, humor, novidade).
 - Páginas públicas de artista e de curador (perfil, faixas, playlists).
 - Curador: reordenar, ocultar e destacar faixas em playlists; seguir curadores.
-- Ranking de playlists por escutas válidas (hoje é nº de faixas; decisão 26).
+- [x] Ranking de playlists por escutas válidas em 30 dias (#382, DECISIONS 164).
 
 ### Fase 2 — Central de recompensas por perfil
 - Central única: pontos, metas diárias e histórico, com visão própria para ouvinte, artista e curador.

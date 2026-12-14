@@ -7,13 +7,13 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
 ## Estado atual
 
 - **Produção:** https://radioon.radioon.workers.dev (Cloudflare Workers, `deploy-cloudflare.yml` após cada merge de código; #276). Vercel pausada até 02/01/2027.
-- **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261209000000_og_path` (aplicada em 11/12; `migracao` destravado).
+- **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261214000000_remover_destaque` (aditiva; `migracao` roda no merge e pede a aprovação do ambiente `producao-db`).
 - **Áudio:** B2 + proxy `radioon-audio.radioon.workers.dev` (cache em KV) ligado desde 2026-11-14 (DECISIONS 93).
 - **Entregue:** ciclos 0–5, Fase UX, redesenho mobile, Fases A–C, Stories v2, Navegação v2, Configurações fatia 1,
   Login v2 (fatias 1–2), Playlists v2 (fases 1–2), Skills de qualidade + axe + Lighthouse (aviso), Aparência (destaque,
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
-- **Sprint 2026-51** (#379) aberto em 14/12, aguarda aprovação; #223 (2026-49) fechado. PR protegido semanal: nenhum pendente.
+- **Sprint 2026-51** (#379) aprovado em 14/12 13:27; itens 4 (#382) e 5 entregues; #223 (2026-49) fechado. PR protegido semanal: nenhum pendente.
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
 
@@ -48,4 +48,4 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-14 (segunda) Caixa vazia. Sprint 2026-51 aberto (#379, aguarda "aprovado"); #223 fechado. Auditoria: "alto" `NEXT_PUBLIC_SITE_URL` era falso positivo (lista de públicas em `scripts/auditoria-seguranca.mjs`, PR `auditoria-site-url`); 4 baixos de sempre. #341: og:image da playlist do Julio ainda `/og.jpg`. **Próximo:** (a) #341: `curl -sA "facebookexternalhit/1.1" <prod>/playlist/cef19e13-7588-4ea5-89ab-ccbf20407098 | grep og:image` (e o perfil `efaf8fee-…`): se for URL do proxy (`/a/covers/…/og-…jpg`, 200, image/jpeg, < 300 KB), fechar #341 e #308. (b) #354: a partir de ~18/12, tabela BR/US de `/diagnostico` + `[tempo] consulta` (Workers Logs) na #354 e decidir se fecha (meta BR TTFB p75 < 600 ms, som p75 < 1 s). (c) Com "aprovado" na #379: item 4 (ranking por escutas válidas: `listen_events` com `is_valid` nos últimos 30 dias, no servidor; ver DECISIONS 26) e item 5 (remover destaque, migration aditiva). E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright install chromium webkit`); `/api/health` falha local, normal.
+2026-12-14 (segunda, 2ª execução) Sprint 2026-51 aprovado. Item 4 em produção (#382: `radio.playlists` = todas as públicas por escutas válidas em 30 d; Explorar carrossel/busca e vitrine do perfil; DECISIONS 164). Item 5 no PR `sprint51-remover-destaque` (migration `20261214000000`, `removerDestaque`, "Seus destaques" no Arquivo; DECISIONS 165). **Próximo:** (0) conferir se a migration `20261214000000` foi aplicada (`gh run list --workflow migracao.yml -L 1`); se pendente de aprovação, está no ambiente `producao-db` (não abrir "Ação necessária" antes de 24 h). (a) #341: `curl -sA "facebookexternalhit/1.1" <prod>/playlist/cef19e13-7588-4ea5-89ab-ccbf20407098 | grep og:image` (e o perfil `efaf8fee-…`): URL do proxy (`/a/covers/…/og-…jpg`, 200, image/jpeg, < 300 KB) → fechar #341 e #308. (b) #354: a partir de ~18/12, tabela BR/US de `/diagnostico` + `[tempo] consulta` (Workers Logs) na #354; fechar se BR TTFB p75 < 600 ms e som p75 < 1 s. (c) Item 3 (qualidade contínua) sem pendência. E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright install chromium webkit`; matar `next-server` antigo antes do `start`, senão EADDRINUSE); `/api/health` falha local, normal.

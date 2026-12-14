@@ -164,7 +164,8 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 158. Rodízio (#271, 5–6): bios por visita (novo ≤14 d ×3, lançou ≤7 d ×2); hub: Recém-public…
 159. Ciclo de vida (#271, 1–3, fatia 1): migration `20261211000000` (stories vencidos só p/ autor salvo bio/plataforma/destaque…
 160. Ciclo de vida (#271, fatia 2): Destaques por server action (service_role confere autoria; mesmo nome = mesmo…
-161. Cartão player álbum/perfil (#341, fatia 3): migration `20261212000000` (og_path em albums/profiles, só servidor grava); dono gera ao abrir; `imagemOg` confere dono da chave.
-162. RUM (#354, f5): beacon 50% (TTFB/FCP/LCP/som) → `/api/rum` (mesma origem, ≤1 KB, 10/min/IP) → `rum_amostras` (sem dado pessoal, só service_role); painel mediana/p75 em /diagnostico; 30 d na leitura.
-163. Tempo por consulta (#354, f6): `fetchMedido` nos 3 clientes do servidor loga `[tempo] consulta <recurso> <ms>` (sem query/ids); proxy emite `Server-Timing: auth`.
+161. Cartão player álbum/perfil (#341, f3): migration `20261212000000` (og_path; só servidor grava); dono gera ao abrir.
+162. RUM (#354, f5): beacon 50% → `/api/rum` (≤1 KB, 10/min/IP) → `rum_amostras` (só service_role); painel p75 em /diagnostico.
+163. Tempo por consulta (#354, f6): `fetchMedido` loga `[tempo] consulta <recurso> <ms>`; proxy emite `Server-Timing: auth`.
 164. Ranking de playlists (Sprint 51, item 4; revisa a 26): escutas válidas em 30 d no servidor, todas as públicas; Explorar e perfil.
+165. Remover destaque (Sprint 51, item 5): migration `20261214000000` (`hidden_at`, só service_role marca; RLS esconde destaque e stories).

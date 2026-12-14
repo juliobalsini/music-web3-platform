@@ -47,7 +47,7 @@ test("Arquivo: criar destaque com story arquivado; playlist arquivada só em Arq
     () => arquivo.getByRole("button", { name: "Novo destaque" }).click(),
     () => expect(painel).toBeVisible({ timeout: 1_000 }),
   );
-  await painel.getByRole("textbox", { name: "Nome do destaque" }).fill("Estúdio");
+  await painel.getByLabel("Nome do destaque").fill("Estúdio");
   // Sem story escolhido: erro ao lado do formulário (o botão fica ativo).
   await painel.getByRole("button", { name: "Destacar no perfil" }).click();
   await expect(painel.getByRole("alert")).toHaveText("Escolha pelo menos um story.");
@@ -55,7 +55,20 @@ test("Arquivo: criar destaque com story arquivado; playlist arquivada só em Arq
   await foto(page, "ciclo-03-novo-destaque", testInfo);
   await painel.getByRole("button", { name: "Destacar no perfil" }).click();
   await expect(painel).toBeHidden();
-  await expect(arquivo.getByRole("status")).toHaveText("Destaque “Estúdio” salvo no seu perfil.");
+  await expect(arquivo.getByRole("status").filter({ hasText: "Estúdio" })).toHaveText("Destaque “Estúdio” salvo no seu perfil.");
+
+  // Remover destaque (Sprint 2026-51, item 5): confirma no painel e o destaque sai da lista; os stories ficam no Arquivo.
+  const seus = arquivo.getByTestId("destaques-do-dono");
+  const remover = page.getByRole("dialog", { name: "Remover destaque" });
+  await tocar(
+    () => seus.getByRole("button", { name: "Remover destaque Turnê" }).click(),
+    () => expect(remover).toBeVisible({ timeout: 1_000 }),
+  );
+  await foto(page, "ciclo-05-remover-destaque", testInfo);
+  await remover.getByRole("button", { name: "Remover do perfil" }).click();
+  await expect(remover).toBeHidden();
+  await expect(seus.getByRole("status")).toHaveText("Destaque “Turnê” removido do seu perfil.");
+  await expect(seus.getByText("Nenhum destaque no seu perfil.")).toBeVisible();
 
   // Playlister: a arquivada fica em Arquivadas (só o dono vê), fora das publicadas.
   await page.goto("/minha-radio?aba=playlister");

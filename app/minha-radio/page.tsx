@@ -23,8 +23,9 @@ import { carregarRadio } from "@/lib/radio/queries";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { resumoSemana } from "@/lib/radio/rules";
 import { CriarDestaque } from "@/components/criar-destaque";
+import { DestaquesDoDono } from "@/components/destaques-do-dono";
 import { LinhaStories } from "@/components/faixa-stories";
-import { titulosDosDestaques } from "@/lib/stories/destaques-queries";
+import { destaquesDoDono, type DestaqueDoDono } from "@/lib/stories/destaques-queries";
 import { fotosDePerfis } from "@/lib/stories/bio-queries";
 import { faixasDosStories } from "@/lib/stories/faixas";
 import { type Story, idsDaPlataforma, podePublicarStory, separarArquivo } from "@/lib/stories/rules";
@@ -259,7 +260,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   }));
   // #271: 24 h no ar; os vencidos vão para o Arquivo (só o dono vê).
   const { noAr: storiesNoAr, arquivados: storiesArquivados } = separarArquivo(meusStories, agoraMs);
-  const titulosDestaques = !demo && storiesArquivados.length > 0 ? await titulosDosDestaques(userId) : [];
+  // Demo (E2E): um destaque fictício para testar "Remover" sem gravar nada.
+  const meusDestaques: DestaqueDoDono[] = storiesArquivados.length === 0 ? [] : demo ? [{ id: "00000000-0000-4000-8000-00000000d511", titulo: "Turnê" }] : await destaquesDoDono(userId);
   const extrato = dados.pontos;
   const escutas = dados.escutas;
   const total = extrato.reduce((s, l) => s + l.amount, 0);
@@ -414,13 +416,14 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
                   <h3 className="text-base font-bold">Arquivados</h3>
                   <LinhaStories modo="autor" titulo="" rotulo="Stories arquivados" bios={[]} postados={storiesArquivados} seguidos={[]} faixas={faixasDosStories(radio.faixas, storiesArquivados)} agora={agoraMs} />
                   <CriarDestaque
-                    titulos={titulosDestaques}
+                    titulos={meusDestaques.map((d) => d.titulo)}
                     stories={storiesArquivados.map((st) => ({
                       id: st.id,
                       rotulo: st.body?.split("\n")[0] || (st.trackId ? (radio.faixas.find((f) => f.id === st.trackId)?.title ?? "Story") : "Story"),
                       data: new Date(st.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
                     }))}
                   />
+                  <DestaquesDoDono destaques={meusDestaques} />
                 </div>
               )}
               <Ajuda titulo="Quanto tempo o story fica no ar">Cada story fica 24 horas no ar. Depois vai para Arquivados, que só você vê. Para mantê-lo no seu perfil, ponha num destaque.</Ajuda>
