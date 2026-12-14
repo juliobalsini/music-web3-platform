@@ -22,6 +22,7 @@ import pg from "pg";
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 import { TENTATIVAS_MAX, chaveStream, lerLufs, planejar } from "../lib/audio/transcode.ts";
+import { gerarCartoesOg } from "./cartoes-og.mjs";
 
 const e = process.env;
 const faltam = ["SUPABASE_DB_URL", "S3_ENDPOINT", "S3_REGION", "S3_BUCKET"].filter((k) => !e[k]);
@@ -114,4 +115,12 @@ for (const t of faixas) {
   }
 }
 if (e.GITHUB_STEP_SUMMARY) writeFileSync(e.GITHUB_STEP_SUMMARY, `Transcodificadas: ${resultados.length}\n`, { flag: "a" });
+// Cartão player das prévias (#385, item 2b): mesma conexão e mesma chave de escrita (audio/stream/og/). Falha aqui
+// nunca derruba a transcodificação.
+try {
+  const og = await gerarCartoesOg({ db, s3Leitura, s3Escrita, bucket: e.S3_BUCKET, max: Number(e.CARTOES_MAX ?? 40) });
+  if (e.GITHUB_STEP_SUMMARY) writeFileSync(e.GITHUB_STEP_SUMMARY, `Cartões OG: ${og.gerados} gerados, ${og.pulados} em dia, ${og.falhas} falhas\n`, { flag: "a" });
+} catch (err) {
+  console.log(`Cartões OG: erro ${String(err?.message ?? err).replace(/\s+/g, " ").slice(0, 200)}`);
+}
 await db.end();

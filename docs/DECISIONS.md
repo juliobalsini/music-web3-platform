@@ -170,3 +170,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 164. Ranking de playlists (Sprint 51, item 4; revisa a 26): escutas válidas em 30 d no servidor, todas as públicas; Explorar e perfil.
 165. Remover destaque (Sprint 51, item 5): migration `20261214000000` (`hidden_at`, só service_role marca; RLS esconde destaque e stories).
 166. Tela apagada e atalhos (#385): grafo Web Audio só com EQ; troca de faixa síncrona; pausas não pedidas no /diagnostico.
+167. Cartão no Actions (#385, 2b): `og_auto` em audio/stream/og/ pela chave do transcodificador; og_path do dono vale mais.

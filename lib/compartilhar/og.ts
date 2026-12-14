@@ -43,3 +43,24 @@ export function chaveOgDe(chave: string, userId: string, alvo: AlvoOg, id: strin
   const m = RE_CHAVE.exec(chave);
   return !!m && m[1] === userId && m[2] === alvo && m[3] === id;
 }
+
+// Cartão gerado no Actions (#385, item 2b): audio/stream/og/<alvo>-<id>-<impressão>.jpg (único prefixo que a chave de
+// escrita do Actions alcança; o proxy já serve). A impressão no nome muda a URL quando o conteúdo muda (fura o cache do
+// WhatsApp sem `?v=`).
+const RE_AUTO = new RegExp(`^audio/stream/og/(faixa|playlist|album|perfil)-(${UUID})-([0-9a-f]{16})\\.jpg$`);
+
+export function chaveOgAuto(alvo: AlvoOg, id: string, impressao: string): string {
+  return `audio/stream/og/${alvo}-${id}-${impressao}.jpg`;
+}
+
+/** Chave automática válida e do item? */
+export function chaveOgAutoDe(v: unknown, alvo: AlvoOg, id: string): v is string {
+  const m = typeof v === "string" ? RE_AUTO.exec(v) : null;
+  return !!m && m[1] === alvo && m[2] === id;
+}
+
+/** og:image do item: a do dono (og_path) vale mais; senão a gerada no Actions (og_auto); senão nenhuma. */
+export function escolherChaveOg(linha: { og_path?: unknown; og_auto?: unknown; dono: string }, alvo: AlvoOg, id: string): string | null {
+  if (ehChaveOg(linha.og_path) && chaveOgDe(linha.og_path, linha.dono, alvo, id)) return linha.og_path;
+  return chaveOgAutoDe(linha.og_auto, alvo, id) ? linha.og_auto : null;
+}
