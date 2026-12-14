@@ -1148,3 +1148,10 @@ escutas válidas (`listen_events.is_valid`, já lidas via service_role em `lerAg
 "Playlists" do Explorar ("As mais ouvidas do mês"), a busca do Explorar (antes só achava entre as 8 da semana) e a
 vitrine de playlists do perfil. Sem migration nem consulta nova (a leitura de até 20 mil escutas já existia). Removido o
 código morto `rankPlaylists`/`listarPlaylistsPublicas` (nº de faixas). Reverter: passar `SEMANA` como janela.
+165. **Remover destaque** (Sprint 2026-51, item 5; #271). Sem DELETE (trava): migration aditiva `20261214000000` com
+`story_highlights.hidden_at`; policy restritiva esconde destaque removido de todos (anon/authenticated) e outra, também
+restritiva, só libera story vencido ao público por um destaque não removido (soma-se à de `20261211000000`, sem DROP).
+Server action `removerDestaque(id)` (service_role, confere `author_id` da sessão). UI: "Seus destaques" no Arquivo de
+Minha rádio (chip com ×, painel de confirmação "Remover do perfil"/"Manter"); os stories ficam em Arquivados. Mesmo nome
+depois de remover cria destaque novo (não reaproveita o removido). Antes da migration aplicada, `destacarStories` lê sem
+`hidden_at` (tolerante). RLS coberta em `tests/rls-anonimos.test.ts`; E2E no spec de ciclo de vida (demo "Turnê").

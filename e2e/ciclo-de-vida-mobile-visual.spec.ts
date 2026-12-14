@@ -47,7 +47,7 @@ test("Arquivo: criar destaque com story arquivado; playlist arquivada só em Arq
     () => arquivo.getByRole("button", { name: "Novo destaque" }).click(),
     () => expect(painel).toBeVisible({ timeout: 1_000 }),
   );
-  await painel.getByRole("textbox", { name: "Nome do destaque" }).fill("Estúdio");
+  await painel.getByLabel("Nome do destaque").fill("Estúdio");
   // Sem story escolhido: erro ao lado do formulário (o botão fica ativo).
   await painel.getByRole("button", { name: "Destacar no perfil" }).click();
   await expect(painel.getByRole("alert")).toHaveText("Escolha pelo menos um story.");
