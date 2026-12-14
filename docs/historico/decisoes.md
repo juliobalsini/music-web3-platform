@@ -1155,3 +1155,8 @@ Server action `removerDestaque(id)` (service_role, confere `author_id` da sessã
 Minha rádio (chip com ×, painel de confirmação "Remover do perfil"/"Manter"); os stories ficam em Arquivados. Mesmo nome
 depois de remover cria destaque novo (não reaproveita o removido). Antes da migration aplicada, `destacarStories` lê sem
 `hidden_at` (tolerante). RLS coberta em `tests/rls-anonimos.test.ts`; E2E no spec de ciclo de vida (demo "Turnê").
+
+145 (adendo, 2026-12-14). **Next 16.5.1 validado no Worker.** PR agrupado do Dependabot #381 (next/eslint-config-next 16.5.1,
+`@opennextjs/cloudflare` 1.20.20 e 8 patches/minors) refeito sobre a `main`: `opennextjs-cloudflare build` ok e `wrangler dev`
+local com `/api/health`, `/`, `/explorar`, `/termos` e `/entrar` em 200 (Supabase falso, erros de rede esperados). 16.5.0 segue
+em `QUEBRADAS`. Se o deploy der 500, reverter o commit (como no #330) e acrescentar 16.5.1 à lista.
