@@ -14,7 +14,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #385 urgente (fatias 1–2 em produção; capas no cartão em PR), #386, #387 (checkpoint de design antes de implementar), #354, #341.
+- **Fila (issues):** #385 urgente (fatias 1–2 em produção; arte sem capa em PR), #386, #387 (checkpoint de design antes de implementar), #354, #341.
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
 
@@ -51,9 +51,9 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 2026-12-14 (4ª execução) Caixa de entrada (id 7707840198): criadas #385 (urgente), #386 e #387 (fila). #385 fatias 1 (#388)
 e 2 (#389, `og_auto` + `scripts/cartoes-og.mjs` no transcodificador; DECISIONS 166–167) em produção: 6 cartões gerados e
-og:image das URLs reais = `…/a/audio/stream/og/…jpg` (200, image/jpeg). As capas não entraram (leitura direta do bucket falhou);
-PR `item-385-cartao-capas` busca pelo proxy e regera (`gerador: 2`). **Próximo:** (0) após o merge, `gh workflow run
-transcodificar.yml -f lote=5` e baixar o og:image da playlist `cef19e13-7588-4ea5-89ab-ccbf20407098` (deve mostrar as capas);
+og:image das URLs reais = `…/a/audio/stream/og/…jpg` (200, image/jpeg). Capas pelo proxy (#390); sem capa enviada, PR
+`item-385-cartao-arte` usa a arte gerada do título (como no app) em vez do quadro vazio (`gerador: 3`). **Próximo:** (0) após o merge, `gh workflow run
+transcodificar.yml -f lote=5` e baixar o og:image da playlist `cef19e13-7588-4ea5-89ab-ccbf20407098` (capa ou arte, nunca quadro vazio);
 log sem "capa(s) não carregaram"; então comentar e fechar #385, #341 e #308. (b) Julio testa a tela apagada:
 `/diagnostico` › "Pausas sem toque" e Workers Logs `[pausa]` dizem a causa. (c) #386 e #387 (checkpoint de design primeiro).
 (d) #354 a partir de ~18/12. E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
