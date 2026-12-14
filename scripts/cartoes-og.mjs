@@ -14,6 +14,7 @@ import { resolverAudioBaseUrl } from "../lib/audio/base-url.ts";
 import { chaveOgAuto, impressaoOg } from "../lib/compartilhar/og.ts";
 import { chaveDaRota } from "../lib/perfil/foto.ts";
 import { generosDoArtista } from "../lib/perfil/identidade.ts";
+import { capaSvgInterno } from "../lib/radio/capa-svg.ts";
 import { urlDoProxy } from "../lib/storage/rules.ts";
 import { fotoSegura } from "../lib/stories/bio.ts";
 
@@ -43,6 +44,13 @@ async function embutir(s3, bucket, origem) {
   } catch {
     return undefined;
   }
+}
+
+/** Sem capa enviada: a mesma arte gerada que o app mostra (capaSvgInterno, derivada do título), como data: URL. */
+async function arte(titulo) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="640" height="640">${capaSvgInterno(titulo)}</svg>`;
+  const jpg = await sharp(Buffer.from(svg)).jpeg({ quality: 85 }).toBuffer();
+  return `data:image/jpeg;base64,${jpg.toString("base64")}`;
 }
 
 /** SVG → JPEG 1200x630 ≤ 300 KB (baixa a qualidade até caber). */
@@ -126,7 +134,7 @@ export async function gerarCartoesOg({ db, s3Leitura, s3Escrita, bucket, max = 4
   let falhas = 0;
   for (const it of itens) {
     // `gerador` versiona este desenho: mudar o modelo ou corrigir a leitura das capas regera todos.
-    const chave = chaveOgAuto(it.alvo, it.id, impressaoOg({ ...it.base, gerador: 2 }, it.capas));
+    const chave = chaveOgAuto(it.alvo, it.id, impressaoOg({ ...it.base, gerador: 3 }, it.capas));
     if (it.atual === chave) {
       pulados += 1;
       continue;
@@ -137,9 +145,15 @@ export async function gerarCartoesOg({ db, s3Leitura, s3Escrita, bucket, max = 4
       const urls = (await Promise.all(fontes.map((k) => embutir(s3Leitura, bucket, k)))).filter(Boolean);
       // Capa que não carregou: grava o cartão (melhor que a marca), mas com outra impressão, para tentar de novo depois.
       const completo = urls.length === fontes.length;
-      const destino = completo ? chave : chaveOgAuto(it.alvo, it.id, impressaoOg({ ...it.base, gerador: 2, incompleto: true }, it.capas));
+      const destino = completo ? chave : chaveOgAuto(it.alvo, it.id, impressaoOg({ ...it.base, gerador: 3, incompleto: true }, it.capas));
       if (!completo) console.log(`cartão ${it.alvo} ${it.id}: ${fontes.length - urls.length} capa(s) não carregaram; tenta de novo na próxima`);
-      const dados = it.lista ? { ...it.base, capas: urls } : it.foto ? { ...it.base, foto: urls[0] } : { ...it.base, capa: urls[0] };
+      // Sem capa (nenhuma enviada ou nenhuma carregou): arte gerada do título, nunca o quadro vazio. Perfil sem foto fica como está.
+      const semCapa = !it.foto && urls.length === 0 ? await arte(it.base.titulo) : undefined;
+      const dados = it.lista
+        ? { ...it.base, capas: semCapa ? [semCapa] : urls }
+        : it.foto
+          ? { ...it.base, foto: urls[0] }
+          : { ...it.base, capa: urls[0] ?? semCapa };
       const jpg = await rasterizar(cartaoSvg(dados));
       if (!jpg) throw new Error("cartão acima de 300 KB");
       await s3Escrita.send(new PutObjectCommand({ Bucket: bucket, Key: destino, Body: jpg, ContentType: "image/jpeg", CacheControl: "public, max-age=31536000, immutable" }));
