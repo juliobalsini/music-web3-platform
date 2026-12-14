@@ -14,7 +14,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #385 urgente (fatia 1 em PR; falta item 2b), #386, #387 (checkpoint de design antes de implementar), #354, #341.
+- **Fila (issues):** #385 urgente (fatia 1 em produção; fatia 2 em PR), #386, #387 (checkpoint de design antes de implementar), #354, #341.
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
 
@@ -49,15 +49,13 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-14 (4ª execução) Caixa de entrada (id 7707840198): criadas #385 (urgente), #386 e #387 (fila). #385 fatia 1 no PR
-`item-385-correcoes` (itens 1, 3, 4, 5, 6, 7; DECISIONS 166). Deploy do Next 16.5.1 ok (`/api/health` e Home 200).
-**Próximo:** (0) conferir o deploy do PR da #385. (a) **#385 fatia 2 (item 2b)**: og:image segue `/og.jpg` nas URLs reais
-(faixa `ce43b5da-a5c4-4760-8573-9437eb8fe4d4`, playlist `cef19e13-…`) com UA de WhatsApp/facebookexternalhit. Plano: a chave
-do Actions só escreve em `audio/stream/` e `og_path` tem check `covers/…` → migration aditiva com coluna nova
-(`og_stream_path`, check `^audio/stream/og/…\.jpg$`), passo novo em `scripts/transcodificar.mjs` (não protegido; roda a cada
-30 min com `SUPABASE_DB_URL` + `S3_WRITE_KEY`): para cada faixa/playlist/álbum/perfil público com impressão diferente, monta
-`cartaoSvg` (lib/compartilhar/cartao.ts; capas pelo proxy público), `sharp` → JPEG ≤ 300 KB, grava e atualiza a coluna;
-`imagemOg` lê `og_path` ou a coluna nova. Smoke com UA de robô; fechar #385, #341 e #308. (b) Julio testa a tela apagada:
+2026-12-14 (4ª execução) Caixa de entrada (id 7707840198): criadas #385 (urgente), #386 e #387 (fila). #385 fatia 1 em
+produção (#388, itens 1, 3, 4, 5, 6, 7; DECISIONS 166). Fatia 2 (item 2b) no PR `item-385-cartao-actions`: migration aditiva
+`20261215000000_og_auto` + `scripts/cartoes-og.mjs` chamado pelo `transcodificar.mjs` (a cada 30 min; até 40 cartões por vez em
+`audio/stream/og/`; DECISIONS 167). **Próximo:** (0) após o merge e a aprovação do `producao-db`: `gh workflow run
+transcodificar.yml` e ver no log "Cartões OG: N gerado(s)"; smoke `curl -sA "WhatsApp/2.23" <prod>/playlist/cef19e13-7588-4ea5-89ab-ccbf20407098 | grep og:image`
+(e a faixa `ce43b5da-a5c4-4760-8573-9437eb8fe4d4?de=radio`) → URL `…/a/audio/stream/og/…jpg` com 200 e image/jpeg; então
+comentar e fechar #385, #341 e #308. (b) Julio testa a tela apagada:
 `/diagnostico` › "Pausas sem toque" e Workers Logs `[pausa]` dizem a causa. (c) #386 e #387 (checkpoint de design primeiro).
 (d) #354 a partir de ~18/12. E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (não usar `pkill -f next-server`

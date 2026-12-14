@@ -1179,3 +1179,15 @@ perfil", "Arquivar" → "Tirar do perfil", stories "Arquivados" → "Anteriores"
 janela de 500 lançamentos do perfil), Seu perfil, Seguindo, Configurações, Instalar (só se não instalado), Privacidade ·
 Termos pequenos e Sair. Cartão por conteúdo (item 2): fica para a fatia 2 (gerar no Actions); a chave já muda com o
 conteúdo (impressão no nome do arquivo), então `?v=` é desnecessário.
+
+## 167. Cartão player gerado no Actions (#385, item 2b) — 2026-12-14
+
+Com UA de WhatsApp e facebookexternalhit, a faixa e a playlist reais ainda serviam `/og.jpg` mesmo depois de o dono abrir as
+páginas: o caminho do navegador (decisão 150) não gravou `og_path` (causa não observável sem os logs; o caminho fica como
+está e continua valendo mais). Agora o `transcodificar.mjs` (já agendado a cada 30 min, com `SUPABASE_DB_URL` e a chave de
+escrita restrita a `audio/stream/`) chama `scripts/cartoes-og.mjs`: monta o mesmo `cartaoSvg` para toda faixa publicada,
+playlist pública (não arquivada), álbum com faixa publicada e perfil com faixa/playlist pública; capas lidas do bucket com
+a chave de leitura e embutidas como data: URL; `sharp` → JPEG ≤ 300 KB em `audio/stream/og/<alvo>-<id>-<impressão>.jpg`
+(o proxy já serve esse prefixo) e grava `og_auto` (migration aditiva, check do formato; sem grant para o app). Item sem
+mudança é pulado sem tocar no bucket; teto de 40 por execução (cota Classe B). A impressão no nome muda a URL quando o
+conteúdo muda, o que fura o cache do WhatsApp sem `?v=`. Sem secret, chave ou workflow novos (workflow protegido intocado).
