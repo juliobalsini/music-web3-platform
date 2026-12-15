@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { PauseIcon as Pause, PlayIcon as Play } from "@phosphor-icons/react";
 
 import { usePlayer } from "@/components/player-provider";
 import type { FaixaListada } from "@/lib/radio/rules";
@@ -17,7 +17,7 @@ export function BotaoAlbum({ faixas }: { faixas: FaixaListada[] }) {
       onClick={() => (noAlbum ? p.alternar() : p.tocar(faixas[0], faixas))}
       className="foco-claro inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-br from-brand to-brand-2 px-6 font-semibold text-sobre-destaque"
     >
-      {tocando ? <Pause className="size-5 fill-sobre-destaque" aria-hidden="true" /> : <Play className="size-5 fill-sobre-destaque" aria-hidden="true" />}
+      {tocando ? <Pause weight="fill" className="size-5 text-sobre-destaque" aria-hidden="true" /> : <Play weight="fill" className="size-5 text-sobre-destaque" aria-hidden="true" />}
       {tocando ? "Pausar álbum" : "Tocar álbum"}
     </button>
   );

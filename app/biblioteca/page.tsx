@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { PlusIcon as Plus } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 

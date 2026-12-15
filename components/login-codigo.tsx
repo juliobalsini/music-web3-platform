@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound, Mail } from "lucide-react";
+import { KeyIcon as KeyRound, EnvelopeSimpleIcon as Mail } from "@phosphor-icons/react";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 
 import { enviarCodigo, verificarCodigo, type CodigoState } from "@/app/login/actions";

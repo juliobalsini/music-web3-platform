@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { CheckIcon as Check } from "@phosphor-icons/react";
 import { useId } from "react";
 
 import { CLIMAS_GOSTO, GENEROS_GOSTO, MAX_CLIMAS, MAX_GOSTOS } from "@/lib/preferencias/rules";
@@ -49,7 +49,7 @@ function EscolherChips<T extends string>({
                 className="peer sr-only"
               />
               <span className="flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ds-borda)] px-4 text-sm font-semibold text-[var(--ds-texto-2)] transition-colors duration-[var(--ds-mov-rapido)] peer-checked:border-transparent peer-checked:bg-[var(--ds-destaque)] peer-checked:text-sobre-destaque peer-disabled:opacity-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--ds-texto)]">
-                {marcado && <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />}
+                {marcado && <Check weight="bold" className="size-4" aria-hidden="true" />}
                 {rotulo(g)}
               </span>
             </label>

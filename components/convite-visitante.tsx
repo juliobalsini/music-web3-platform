@@ -1,4 +1,4 @@
-import { Bookmark, Headphones, Share2, UserPlus } from "lucide-react";
+import { BookmarkSimpleIcon as Bookmark, HeadphonesIcon as Headphones, ShareNetworkIcon as Share2, UserPlusIcon as UserPlus } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
 import { entrarComGoogle } from "@/app/login/actions";
@@ -25,7 +25,7 @@ export function ConviteVisitante({ compacto = false }: { compacto?: boolean }) {
         {beneficios.map(({ Icone, titulo, texto }) => (
           <li key={titulo} className="flex items-center gap-3 rounded-xl bg-tinta/10 px-4 py-3 text-left">
             <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-sobre-destaque">
-              <Icone className="size-5" />
+              <Icone className="size-5" aria-hidden="true" />
             </span>
             <span className="flex flex-col">
               <span className="font-semibold">{titulo}</span>

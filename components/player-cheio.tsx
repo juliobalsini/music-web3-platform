@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ChevronDown, Heart, HeartHandshake, Pause, Play, Share2, SkipBack, SkipForward, ListMusic, SlidersVertical } from "lucide-react";
+import { BookmarkSimpleIcon as Bookmark, CaretDownIcon as ChevronDown, HeartIcon as Heart, HandHeartIcon as HeartHandshake, PauseIcon as Pause, PlayIcon as Play, ShareNetworkIcon as Share2, SkipBackIcon as SkipBack, SkipForwardIcon as SkipForward, PlaylistIcon as ListMusic, SlidersIcon as SlidersVertical } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 
 import { PainelCompartilharAlvo } from "@/components/story-paineis";
@@ -68,7 +68,7 @@ export function PlayerCheio() {
         aria-pressed={ligado}
         className="flex min-h-14 min-w-14 flex-col items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-white/80 hover:bg-white/10 aria-pressed:text-brand"
       >
-        <Icone className={`size-6 ${ligado ? "fill-brand" : ""}`} aria-hidden="true" />
+        <Icone className="size-6" weight={ligado ? "fill" : "regular"} aria-hidden="true" />
         {rotulo}
       </button>
     );
@@ -127,7 +127,7 @@ export function PlayerCheio() {
 
         <div className="flex items-center gap-6">
           <button type="button" onClick={anterior} aria-label="Faixa anterior" className="flex size-14 items-center justify-center rounded-full hover:bg-white/10">
-            <SkipBack className="size-7 fill-white" aria-hidden="true" />
+            <SkipBack weight="fill" className="size-7 text-white" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -136,10 +136,10 @@ export function PlayerCheio() {
             aria-label={tocando ? "Pausar" : "Tocar"}
             className="foco-claro flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-night-900 shadow-[0_8px_16px_-6px_rgba(232,154,60,0.6)] disabled:opacity-60"
           >
-            {tocando ? <Pause className="size-9 fill-night-900" aria-hidden="true" /> : <Play className="ml-1 size-9 fill-night-900" aria-hidden="true" />}
+            {tocando ? <Pause weight="fill" className="size-9 text-night-900" aria-hidden="true" /> : <Play weight="fill" className="size-9 text-night-900" aria-hidden="true" />}
           </button>
           <button type="button" onClick={proxima} aria-label="Próxima faixa" className="flex size-14 items-center justify-center rounded-full hover:bg-white/10">
-            <SkipForward className="size-7 fill-white" aria-hidden="true" />
+            <SkipForward weight="fill" className="size-7 text-white" aria-hidden="true" />
           </button>
         </div>
 

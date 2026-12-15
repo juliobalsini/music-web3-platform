@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Save } from "lucide-react";
+import { CheckIcon as Check, FloppyDiskIcon as Save } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { salvarPreferencias } from "@/app/ajustes/actions";
@@ -197,7 +197,7 @@ export function PainelEq() {
               <label key={p} className="relative shrink-0 cursor-pointer">
                 <input type="radio" name="eq-predef" className="peer sr-only" checked={prefs.eq === p} onChange={() => escolher(p)} data-testid={`eq-${p}`} />
                 <span className={`${chip(prefs.eq === p)} peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--ds-texto)]`}>
-                  {prefs.eq === p && <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />}
+                  {prefs.eq === p && <Check weight="bold" className="size-4" aria-hidden="true" />}
                   {NOME_PREDEFINICAO[p]}
                 </span>
               </label>

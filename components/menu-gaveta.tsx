@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google), sem otimizador (cota). */
 
-import { Cog, LogOut, Menu, UserRound, Users, X } from "lucide-react";
+import { GearSixIcon as Cog, SignOutIcon as LogOut, ListIcon as Menu, UserCircleIcon as UserRound, UsersIcon as Users, XIcon as X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";

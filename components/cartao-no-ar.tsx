@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- capa do bucket como fundo ambiente; sem otimizador (cota). */
 
-import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { PauseIcon as Pause, PlayIcon as Play, SkipBackIcon as SkipBack, SkipForwardIcon as SkipForward } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { BotaoCompartilhar } from "@/components/botao-compartilhar";
@@ -105,7 +105,7 @@ export function CartaoNoAr({
       {tocandoAlgo ? (
         <div className="flex items-center justify-center gap-6" role="group" aria-label="Controles">
           <button type="button" onClick={p.anterior} aria-label="Faixa anterior" className={botaoLado}>
-            <SkipBack className="size-6 fill-white" aria-hidden="true" />
+            <SkipBack weight="fill" className="size-6 text-white" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -115,10 +115,10 @@ export function CartaoNoAr({
             aria-label={tocando ? `Pausar ${faixa.title}` : `Tocar ${faixa.title}`}
             className="foco-claro flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-night-900 shadow-[0_8px_16px_-8px_rgba(232,154,60,0.8)] transition-transform duration-150 active:scale-95 disabled:opacity-70 motion-reduce:transition-none"
           >
-            {tocando ? <Pause className="size-7 fill-night-900" aria-hidden="true" /> : <Play className="ml-1 size-7 fill-night-900" aria-hidden="true" />}
+            {tocando ? <Pause weight="fill" className="size-7 text-night-900" aria-hidden="true" /> : <Play weight="fill" className="size-7 text-night-900" aria-hidden="true" />}
           </button>
           <button type="button" onClick={p.proxima} aria-label="Próxima faixa" className={botaoLado}>
-            <SkipForward className="size-6 fill-white" aria-hidden="true" />
+            <SkipForward weight="fill" className="size-6 text-white" aria-hidden="true" />
           </button>
         </div>
       ) : (
@@ -129,7 +129,7 @@ export function CartaoNoAr({
           aria-label={`Ouvir agora ${faixa.title}`}
           className="foco-claro flex h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-brand to-brand-2 font-bold text-night-900 shadow-[0_8px_16px_-8px_rgba(232,154,60,0.8)]"
         >
-          <Play className="ml-0.5 size-6 fill-night-900" aria-hidden="true" />
+          <Play weight="fill" className="size-6 text-night-900" aria-hidden="true" />
           Ouvir agora
         </button>
       )}

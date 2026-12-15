@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  AudioWaveform, Disc3, Drum, Guitar, Headphones, Heart, MicVocal, Music, Music2, Piano, Radio, Sparkles, Trash2, Type,
-  type LucideIcon,
-} from "lucide-react";
+import { WaveformIcon as AudioWaveform, VinylRecordIcon as Disc3, MetronomeIcon as Drum, GuitarIcon as Guitar, HeadphonesIcon as Headphones, HeartIcon as Heart, MicrophoneIcon as MicVocal, MusicNotesIcon as Music, MusicNoteIcon as Music2, PianoKeysIcon as Piano, RadioIcon as Radio, SparkleIcon as Sparkles, TrashIcon as Trash2, TextTIcon as Type, type Icon as LucideIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { Abas } from "@/components/ds/interativos";

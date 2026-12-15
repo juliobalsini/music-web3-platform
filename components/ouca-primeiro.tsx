@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { PauseIcon as Pause, PlayIcon as Play } from "@phosphor-icons/react";
 
 import { Capa } from "@/components/capa";
 import { usePlayer } from "@/components/player-provider";
@@ -25,7 +25,7 @@ export function OucaPrimeiro({ faixa, fila }: { faixa: FaixaListada; fila: Faixa
           <span className="text-sm tabular-nums text-[var(--ds-texto-2)]">{formatContagem(faixa.plays)} {faixa.plays === 1 ? "escuta" : "escutas"}</span>
         </span>
         <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-[var(--ds-destaque)] text-sobre-destaque transition-transform duration-[var(--ds-mov-rapido)] group-active:scale-95">
-          {tocando ? <Pause className="size-6 fill-current" /> : <Play className="ml-0.5 size-6 fill-current" />}
+          {tocando ? <Pause weight="fill" className="size-6" aria-hidden="true" /> : <Play weight="fill" className="size-6" aria-hidden="true" />}
         </span>
       </button>
     </section>

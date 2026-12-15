@@ -1,7 +1,7 @@
 "use client";
 
 import { Trilho } from "@/components/ds/interativos";
-import { Headphones, Heart, Pause, Play, Shuffle } from "lucide-react";
+import { HeadphonesIcon as Headphones, HeartIcon as Heart, PauseIcon as Pause, PlayIcon as Play, ShuffleIcon as Shuffle } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -48,7 +48,7 @@ export function CatalogoFaixas({ faixas }: { faixas: FaixaListada[] }) {
 
       <div className="flex gap-2">
         <button type="button" data-testid="tocar-tudo" onClick={() => lista[0] && tocar(lista[0], lista)} disabled={lista.length === 0} className="foco-claro flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-brand to-brand-2 font-semibold text-sobre-destaque disabled:opacity-60">
-          <Play className="size-5 fill-sobre-destaque" aria-hidden="true" /> Tocar tudo
+          <Play weight="fill" className="size-5 text-sobre-destaque" aria-hidden="true" /> Tocar tudo
         </button>
         <button
           type="button"
@@ -93,7 +93,7 @@ export function CatalogoFaixas({ faixas }: { faixas: FaixaListada[] }) {
                 <span className="relative shrink-0">
                   <Capa id={f.id} title={f.title} hasCover={f.hasCover} className="size-12" />
                   <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center rounded-md bg-fundo/50 opacity-0 hover:opacity-100">
-                    {tocando ? <Pause className="size-5 fill-tinta" /> : <Play className="size-5 fill-tinta" />}
+                    {tocando ? <Pause weight="fill" className="size-5 text-tinta" aria-hidden="true" /> : <Play weight="fill" className="size-5 text-tinta" aria-hidden="true" />}
                   </span>
                 </span>
                 <span className="min-w-0 flex-1">

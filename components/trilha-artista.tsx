@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Circle, Share2 } from "lucide-react";
+import { CheckIcon as Check, CircleIcon as Circle, ShareNetworkIcon as Share2 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 

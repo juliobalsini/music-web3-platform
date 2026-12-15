@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play, SkipForward } from "lucide-react";
+import { PauseIcon as Pause, PlayIcon as Play, SkipForwardIcon as SkipForward } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 
 import { useLoginContextual } from "@/components/login-contextual";
@@ -130,10 +130,10 @@ export function MiniPlayer() {
           aria-label={tocando ? "Pausar" : "Tocar"}
           className="foco-claro flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-sobre-destaque disabled:opacity-60"
         >
-          {tocando ? <Pause className="size-5 fill-sobre-destaque" aria-hidden="true" /> : <Play className="ml-0.5 size-5 fill-sobre-destaque" aria-hidden="true" />}
+          {tocando ? <Pause weight="fill" className="size-5 text-sobre-destaque" aria-hidden="true" /> : <Play weight="fill" className="size-5 text-sobre-destaque" aria-hidden="true" />}
         </button>
         <button type="button" onClick={proxima} aria-label="Próxima faixa" className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-tinta/10">
-          <SkipForward className="size-5 fill-tinta" aria-hidden="true" />
+          <SkipForward weight="fill" className="size-5 text-tinta" aria-hidden="true" />
         </button>
       </div>
       <div aria-hidden="true" className="h-0.5 bg-tinta/10">

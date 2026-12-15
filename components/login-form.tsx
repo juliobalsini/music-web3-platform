@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail, MailCheck } from "lucide-react";
+import { EnvelopeSimpleIcon as Mail, EnvelopeSimpleOpenIcon as MailCheck } from "@phosphor-icons/react";
 import { useActionState, useEffect, useState } from "react";
 
 import { enviarLink, type LoginState } from "@/app/login/actions";

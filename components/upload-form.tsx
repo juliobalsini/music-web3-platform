@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- capa escolhida é uma URL local (blob:), sem otimizador. */
 
-import { ArrowLeft, AudioLines, Car, ChevronDown, CloudCheck, CloudRain, Disc3, GripVertical, ImagePlus, Moon, Plus, Sun, Target, Trash2, X } from "lucide-react";
+import { ArrowLeftIcon as ArrowLeft, WaveformIcon as AudioLines, CarIcon as Car, CaretDownIcon as ChevronDown, CloudCheckIcon as CloudCheck, CloudRainIcon as CloudRain, VinylRecordIcon as Disc3, DotsSixVerticalIcon as GripVertical, ImageSquareIcon as ImagePlus, MoonIcon as Moon, PlusIcon as Plus, SunIcon as Sun, TargetIcon as Target, TrashIcon as Trash2, XIcon as X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from "react";

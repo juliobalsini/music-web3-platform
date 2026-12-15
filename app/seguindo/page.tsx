@@ -1,4 +1,4 @@
-import { Compass } from "lucide-react";
+import { CompassIcon as Compass } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";

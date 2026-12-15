@@ -1248,3 +1248,16 @@ como data URL JPEG 320 px (`capa.ts`), porque SVG como imagem não carrega ender
 visualizador; numa imagem estática fica velha), que irão como figurinhas interativas sobre a imagem; troca lucide →
 Phosphor no resto da plataforma (fatia própria; o editor já usa Phosphor). Protótipo `/prototipo/387` e sua spec removidos.
 
+## 172. #387 fatia 2: ícones Phosphor em toda a plataforma — 2026-12-15
+
+Contexto: a #387 pede Phosphor Icons (MIT) no lugar do lucide em toda a plataforma, com mapa de equivalência. Decisão: troca
+mecânica pelo mapa `lib/icones/mapa-phosphor.ts` (agora 108 nomes; novos: AudioLines/AudioWaveform → Waveform, Disc3 →
+VinylRecord, Drum → Metronome (o Phosphor não tem bateria), MicVocal → Microphone, Music2 → MusicNote, Piano → PianoKeys,
+Type → TextT, mais Car, CloudCheck, CloudRain, Moon, Sun e Target). O import mantém o nome antigo como apelido
+(`HouseIcon as Home`) para o diff ficar só no import e nos estados. Pesos: `fill` onde o lucide usava `fill-*` (botões de
+tocar, pular, destaque, salvo, curtido), na aba atual da nav inferior e nas reações ligadas do player cheio; `bold` no check
+de seleção (era `strokeWidth 2.5`). O `ml-*` que centrava o Play do lucide saiu (o triângulo do Phosphor já é centrado).
+Server component importa de `@phosphor-icons/react/ssr` (o pacote principal usa contexto React, só cliente); os dois entram
+em `optimizePackageImports` (build sem ícones não usados). O lucide punha `aria-hidden` sozinho; o Phosphor não, então todo
+ícone sem rótulo recebeu `aria-hidden="true"` explícito. `lucide-react` saiu do package.json. E2E novo
+`e2e/icones-phosphor-mobile-visual.spec.ts` (nav nos 3 temas: viewBox 256, nenhum `svg.lucide`, aba atual preenchida).

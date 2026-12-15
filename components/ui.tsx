@@ -1,4 +1,4 @@
-import { CircleAlert, Info } from "lucide-react";
+import { WarningCircleIcon as CircleAlert, InfoIcon as Info } from "@phosphor-icons/react/ssr";
 import type { ReactNode } from "react";
 
 /** Classes compartilhadas (DESIGN.md): campo, botão primário, linha de lista. */

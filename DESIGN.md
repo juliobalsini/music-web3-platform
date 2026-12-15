@@ -72,7 +72,7 @@ components:
 Uma rádio no bolso. Modo **Operate** (app) com o player em **Experience** (tela cheia):
 interface densa e escaneável nas listas, imersiva só no player cheio. Marinho profundo,
 um único destaque âmbar, grão sutil e brilho ambiente na cor da faixa que toca. Pouco
-texto, ícones lucide em traço único, o gramofone como marca.
+texto, ícones Phosphor (regular; fill no estado ativo), o gramofone como marca.
 
 ## Colors
 
@@ -161,7 +161,7 @@ pulsar do ponto "No ar", fade da abertura (1,4 s, uma vez por sessão, nunca blo
    site de 2012). Guardado em `public/brand/referencia-audius.jpeg`; serviu só de
    referência de densidade de lista (rank, capa pequena, plays, curtidas). Sem o site de
    2012 em mãos, notas do playlister e ficha técnica seguiram a descrição do pedido.
-4. **Tendência ▲▼:** ícones lucide, não glifos Unicode (regra do skill).
+4. **Tendência ▲▼:** ícones Phosphor, não glifos Unicode (regra do skill).
 5. **"Apoiar artista"** é um gesto gratuito (reação `support`), sem pagamento (regra 6).
 6. **Sem kicker, sem número gigante:** "Minha rádio" usa meta diária em barra + lista de
    dados, não um painel de métricas em destaque.
@@ -173,5 +173,5 @@ pulsar do ponto "No ar", fade da abertura (1,4 s, uma vez por sessão, nunca blo
 - Faça: respeitar `prefers-reduced-motion`; manter alvos ≥ 44px.
 - Não: gradiente em texto, cartões dentro de cartões, kicker acima de título.
 - Não: texto branco sobre âmbar; cinza sobre cor; só cor para indicar estado.
-- Não: emoji ou glifo no lugar de ícone; ícones fora do lucide.
+- Não: emoji ou glifo no lugar de ícone; ícones fora do Phosphor.
 - Não: mexer na paleta ou no logo sem o Julio.

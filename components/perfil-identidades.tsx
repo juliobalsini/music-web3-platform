@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Compass, Repeat, Sparkles } from "lucide-react";
+import { CheckIcon as Check, CompassIcon as Compass, RepeatIcon as Repeat, SparkleIcon as Sparkles } from "@phosphor-icons/react";
 import { useActionState, useState } from "react";
 
 import { salvarPerfilArtista, salvarPreferencias } from "@/app/ajustes/actions";
@@ -183,7 +183,7 @@ function CamposIdentidade({ identidade, faixas }: { identidade: Identidade; faix
                   className="peer sr-only"
                 />
                 <span className="flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ds-borda)] px-4 text-sm font-semibold text-[var(--ds-texto-2)] transition-colors duration-[var(--ds-mov-rapido)] peer-checked:border-transparent peer-checked:bg-[var(--ds-destaque)] peer-checked:text-sobre-destaque peer-disabled:opacity-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--ds-texto)]">
-                  {marcado && <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />}
+                  {marcado && <Check weight="bold" className="size-4" aria-hidden="true" />}
                   {m}
                 </span>
               </label>

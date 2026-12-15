@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google) ou redirecionado ao bucket, sem otimizador (cota). */
 
-import { Camera, Check, ChevronRight, Download, ImagePlus, SlidersVertical, Trash2, TriangleAlert } from "lucide-react";
+import { CameraIcon as Camera, CheckIcon as Check, CaretRightIcon as ChevronRight, DownloadSimpleIcon as Download, ImageSquareIcon as ImagePlus, SlidersIcon as SlidersVertical, TrashIcon as Trash2, WarningIcon as TriangleAlert } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState, type ReactNode } from "react";
@@ -74,7 +74,7 @@ function EscolherTema({ valor, aoMudar }: { valor: Tema; aoMudar: (t: Tema) => v
                 </span>
               </span>
               <span className="flex items-center justify-center gap-1 text-sm font-semibold">
-                {valor === t && <Check className="size-4 text-[var(--ds-destaque)]" strokeWidth={2.5} aria-hidden="true" />}
+                {valor === t && <Check weight="bold" className="size-4 text-[var(--ds-destaque)]" aria-hidden="true" />}
                 {NOME_TEMA[t]}
               </span>
             </span>
@@ -295,7 +295,7 @@ function FotoPerfil({ conta }: { conta: DadosConta }) {
           </span>
         )}
         <span className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full bg-brand text-sobre-destaque shadow-[0_2px_8px_rgb(0_0_0/0.35)] transition-transform duration-200 ease-out group-active:scale-90" aria-hidden="true">
-          <Camera className="size-3.5" />
+          <Camera className="size-3.5" aria-hidden="true" />
         </span>
       </button>
       <p aria-live="polite" className="min-w-0 text-sm text-[var(--ds-texto-2)] text-pretty">{legenda}</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, CircleHelp, Ellipsis, X, type LucideIcon } from "lucide-react";
+import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight, QuestionIcon as CircleHelp, DotsThreeIcon as Ellipsis, XIcon as X, type Icon as LucideIcon } from "@phosphor-icons/react";
 import { createContext, use, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from "react";
 
 /**

@@ -1,4 +1,4 @@
-import { Copy, LoaderCircle, RotateCw } from "lucide-react";
+import { CopyIcon as Copy, CircleNotchIcon as LoaderCircle, ArrowClockwiseIcon as RotateCw } from "@phosphor-icons/react/ssr";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";

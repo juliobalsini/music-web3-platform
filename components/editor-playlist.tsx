@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarHeart, Check, EyeOff, GripVertical, MoreHorizontal, Pause, Play, Plus, Search, Star, Trash2, Undo2 } from "lucide-react";
+import { CalendarHeartIcon as CalendarHeart, CheckIcon as Check, EyeSlashIcon as EyeOff, DotsSixVerticalIcon as GripVertical, DotsThreeIcon as MoreHorizontal, PauseIcon as Pause, PlayIcon as Play, PlusIcon as Plus, MagnifyingGlassIcon as Search, StarIcon as Star, TrashIcon as Trash2, ArrowUUpLeftIcon as Undo2 } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 
@@ -769,7 +769,7 @@ function ListaEditavel({
           >
             {desloc < 0 && (
               <span aria-hidden="true" className={`absolute inset-0 flex items-center justify-end gap-2 pr-4 text-sm font-semibold transition-colors ${vaiRemover ? "bg-[var(--ds-erro)] text-[var(--ds-sobre-destaque)]" : "bg-[var(--ds-surface-2)] text-[var(--ds-texto-2)]"}`}>
-                <Trash2 className="size-4" /> Remover
+                <Trash2 className="size-4" aria-hidden="true" /> Remover
               </span>
             )}
             <div
@@ -780,7 +780,7 @@ function ListaEditavel({
               <Capa id={f.id} title={f.title} hasCover={f.hasCover} className={`size-11 shrink-0 ${c.hidden ? "opacity-40" : ""}`} />
               <span className={`min-w-0 flex-1 ${c.hidden ? "opacity-60" : ""}`}>
                 <span className="flex items-center gap-1.5">
-                  {c.featured && <Star className="size-3.5 shrink-0 fill-brand text-brand" aria-label="Em destaque" />}
+                  {c.featured && <Star weight="fill" className="size-3.5 shrink-0 text-brand" aria-label="Em destaque" />}
                   {c.hidden && <EyeOff className="size-3.5 shrink-0 text-[var(--ds-texto-2)]" aria-label="Oculta para o público" />}
                   <span className="truncate font-medium" data-testid="titulo-faixa-editor">{f.title}</span>
                 </span>

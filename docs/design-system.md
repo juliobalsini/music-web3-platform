@@ -11,6 +11,9 @@ Fonte: `app/globals.css` (tokens `--ds-*`), `components/ds/index.tsx` (sem estad
   `--ds-bg`, `--ds-bg-2`, `--ds-surface`, `--ds-surface-2`, `--ds-texto`, `--ds-texto-2`, `--ds-borda`, `--ds-destaque`,
   `--ds-destaque-2`, `--ds-sobre-destaque`, `--ds-ok`, `--ds-erro`, `--ds-aviso`. O âmbar (`--ds-destaque`) é fixo em todos os
   temas. `[data-tema-previa="…"]` aplica a paleta de um tema só num trecho (cartões de prévia em Configurações).
+- **Ícones** (#387): Phosphor Icons (`@phosphor-icons/react`, MIT). Peso `regular` no geral, `fill` no estado ativo (aba atual,
+  curtido, salvo, botões de tocar), `bold` no check de seleção, `duotone` só em ilustração. Componente cliente importa de
+  `@phosphor-icons/react`; server component, de `@phosphor-icons/react/ssr`. Equivalência com os nomes antigos: `lib/icones/mapa-phosphor.ts`.
 - **Utilitários de tema** (Tailwind, seguem os tokens): `tinta` (texto/ícone base: `text-tinta/70`, `bg-tinta/10`), `fundo`
   (`--ds-bg`), `fundo-2` (`--ds-bg-2`), `sobre-destaque` (texto e ícone em botão de destaque). Não usar `text-white`,
   `bg-night-*` nem `text-night-900` em tela nova. Exceção: telas sobre capa ou foto (player cheio, stories, "No ar",

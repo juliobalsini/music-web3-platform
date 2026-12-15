@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, EllipsisVertical, Share, SquarePlus, X } from "lucide-react";
+import { CheckIcon as Check, CopyIcon as Copy, DownloadSimpleIcon as Download, DotsThreeVerticalIcon as EllipsisVertical, ExportIcon as Share, PlusSquareIcon as SquarePlus, XIcon as X } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 
 import { PainelInferior } from "@/components/ds/interativos";
@@ -69,15 +69,15 @@ function ComoInstalar({ modo }: { modo: Exclude<ModoInstalar, "nativo"> }) {
     );
   return modo === "ios" ? (
     <ol data-testid="instalar-passos" className="flex flex-col gap-2">
-      <Passo n={1} icone={<Share className="size-6" />}>Toque em <strong>Compartilhar</strong> na barra do Safari</Passo>
-      <Passo n={2} icone={<SquarePlus className="size-6" />}>Escolha <strong>Adicionar à Tela de Início</strong></Passo>
-      <Passo n={3} icone={<Check className="size-6" />}>Toque em <strong>Adicionar</strong></Passo>
+      <Passo n={1} icone={<Share className="size-6" aria-hidden="true" />}>Toque em <strong>Compartilhar</strong> na barra do Safari</Passo>
+      <Passo n={2} icone={<SquarePlus className="size-6" aria-hidden="true" />}>Escolha <strong>Adicionar à Tela de Início</strong></Passo>
+      <Passo n={3} icone={<Check className="size-6" aria-hidden="true" />}>Toque em <strong>Adicionar</strong></Passo>
     </ol>
   ) : (
     <ol data-testid="instalar-passos" className="flex flex-col gap-2">
-      <Passo n={1} icone={<EllipsisVertical className="size-6" />}>Toque no menu <strong>⋮</strong> do navegador</Passo>
-      <Passo n={2} icone={<Download className="size-6" />}>Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong></Passo>
-      <Passo n={3} icone={<Check className="size-6" />}>Toque em <strong>Instalar</strong></Passo>
+      <Passo n={1} icone={<EllipsisVertical className="size-6" aria-hidden="true" />}>Toque no menu <strong>⋮</strong> do navegador</Passo>
+      <Passo n={2} icone={<Download className="size-6" aria-hidden="true" />}>Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong></Passo>
+      <Passo n={3} icone={<Check className="size-6" aria-hidden="true" />}>Toque em <strong>Instalar</strong></Passo>
     </ol>
   );
 }

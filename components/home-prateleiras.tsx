@@ -1,7 +1,7 @@
 "use client";
 
 import { Prateleira, Trilho } from "@/components/ds/interativos";
-import { BadgeCheck } from "lucide-react";
+import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react";
 import Link from "next/link";
 
 import { CapaArte } from "@/components/capa";
