@@ -45,7 +45,7 @@ export function BarraEtapas({ atual, etapas = ETAPAS_ENVIO }: { atual: number; e
   );
 }
 
-/** Alturas da onda (0–1). No envio real vêm dos picos do arquivo (Web Audio, no aparelho); aqui, de uma semente. */
+/** Alturas da onda (0–1) desenhadas de uma semente: plano B quando o navegador não decodifica o arquivo (o normal é a onda real, Web Audio). */
 export function alturasDaOnda(semente: string, barras = 64): number[] {
   let h = 2166136261;
   for (let i = 0; i < semente.length; i++) h = Math.imul(h ^ semente.charCodeAt(i), 16777619);

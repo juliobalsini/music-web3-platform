@@ -3,7 +3,7 @@
 import { Compass, Library, ListMusic, MessageCircle, Plus, Radio, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { LinkConta } from "@/components/login-contextual";
 
@@ -21,10 +21,47 @@ const criar = [
 
 const aba = "flex h-full w-full flex-col items-center justify-center gap-1 text-xs font-semibold";
 
+/** Campo de texto focado dentro de `[data-nav-teclado]` num aparelho de toque: o teclado virtual está aberto. */
+function tecladoAberto(): boolean {
+  const el = document.activeElement;
+  if (!(el instanceof HTMLElement) || !el.closest("[data-nav-teclado]")) return false;
+  const editavel = el instanceof HTMLTextAreaElement || el.isContentEditable || (el instanceof HTMLInputElement && !["checkbox", "radio", "range", "button", "submit", "file", "color"].includes(el.type));
+  return editavel && window.matchMedia("(pointer: coarse)").matches;
+}
+/**
+ * Ao sair do campo, a navegação só volta depois de 300 ms: o toque que fechou o teclado (ex.: em "Adicionar") termina
+ * antes de o rodapé subir, senão o botão foge do dedo e o clique se perde.
+ */
+function assinarFoco(aviso: () => void) {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const mudou = () => {
+    clearTimeout(t);
+    if (tecladoAberto()) aviso();
+    else t = setTimeout(aviso, 300);
+  };
+  document.addEventListener("focusin", mudou);
+  document.addEventListener("focusout", mudou);
+  return () => {
+    clearTimeout(t);
+    document.removeEventListener("focusin", mudou);
+    document.removeEventListener("focusout", mudou);
+  };
+}
+
+/** Telas de fluxo com rodapé próprio (Voltar/Continuar): a navegação sai de cena (#386). */
+const SEM_NAV = ["/enviar"];
+
 /** Navegação inferior de 4 abas (Rádio, Explorar, Biblioteca, Criar); "Criar" abre um painel inferior. */
 export function NavInferior() {
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
+  const teclado = useSyncExternalStore(assinarFoco, tecladoAberto, () => false);
+  const oculta = teclado || SEM_NAV.some((p) => caminho === p || caminho.startsWith(`${p}/`));
+  useEffect(() => {
+    // `--nav-h` (globals.css) zera: rodapés fixos e o mini player descem até a borda.
+    document.documentElement.toggleAttribute("data-nav-oculta", oculta);
+    return () => document.documentElement.removeAttribute("data-nav-oculta");
+  }, [oculta]);
   return (
     <>
       {aberto && (
@@ -47,6 +84,8 @@ export function NavInferior() {
       )}
       <nav
         aria-label="Principal"
+        hidden={oculta}
+        data-testid="nav-inferior"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-tinta/10 bg-fundo pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="mx-auto grid h-16 max-w-md grid-cols-4">

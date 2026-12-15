@@ -70,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <LoginContextualProvider>
           <Abertura />
           <Cabecalho />
-          <div className="flex flex-1 flex-col pb-[calc(9.5rem+env(safe-area-inset-bottom))]">{children}</div>
+          <div className="flex flex-1 flex-col pb-[calc(var(--nav-h)+5.5rem+env(safe-area-inset-bottom))]">{children}</div>
           <MiniPlayer />
           <Suspense>
             <NavInferior />

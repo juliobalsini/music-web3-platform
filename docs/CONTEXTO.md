@@ -14,7 +14,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #386 e #387 (checkpoints entregues, aguardam "aprovado"), #354 (dados até ~18/12).
+- **Fila (issues):** #387 (aprovada em 15/12 13:39 UTC; próxima), #354 (dados até ~18/12). #386 em produção (PR `item-386-fluxos`).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
 
@@ -49,19 +49,15 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-15 (2ª execução, manual). Limite de uso: 14/12 15:24 BRT (run 49358699144), já retomado. **#386** e **#387 fatia 1**
-(checkpoints) entregues; ambas aguardam "aprovado" do Julio (comentários nas issues). #387: protótipos em `/prototipo/387`
-(DECISIONS 169), prints em `prints/387` (editor, texto na tela, figurinhas, story montado, arrastando para a lixeira, música
-pequeno/médio/grande, pacote, ícones; 360 px e desktop; 3 temas); `@phosphor-icons/react` 2.1.10 instalado (MIT).
-**Próximo:** (a) **#386 após o "aprovado"**: ligar `components/envio/partes.tsx` em `components/upload-form.tsx` (etapas,
-rascunho em localStorage, onda real por Web Audio, recorte com `recorte-foto.tsx`, EP com lista arrastável), topo inline +
-selo do tema + rodapé leve em `components/editor-playlist.tsx`, `CapaVinil` em `components/player-cheio.tsx`; E2E de faixa
-avulsa e EP; depois remover `app/prototipo/386`, `components/prototipo/prototipo-386.tsx` e a spec. (b) **#387 após o
-"aprovado"**: em `components/editor-story/editor.tsx` trocar `PainelTexto` pelo modo de digitação do protótipo, gestos por
-`transform` direto no nó, Desfazer; figurinhas do pacote no palco e na exportação (`exportar.ts`: SVG → Image, fontes
-embutidas); cartão de música 3 tamanhos substitui `figurinha.ts`; trocar lucide → Phosphor por `lib/icones/mapa-phosphor.ts`
-(fatia própria, todos os arquivos; tirar `lucide-react` no fim); E2E criar story com texto + figurinha + música. (c) Tela
-apagada: `/diagnostico` › "Pausas sem toque" e Workers Logs `[pausa]` quando o Julio testar. (d) #354 a partir de ~18/12.
+2026-12-15 (3ª execução, gatilho: "aprovado" da #386). **#386 implementada** (PR `item-386-fluxos`, DECISIONS 170): envio em
+4 etapas em `components/upload-form.tsx` (rascunho local, onda Web Audio, recorte de capa, EP arrastável), editor de playlist
+com topo inline + selo do tema + rodapé leve, `CapaVinil` no player; navegação some em `/enviar` e com teclado no editor
+(`--nav-h`). Protótipo `/prototipo/386` removido; prints em `prints/386-final`. **Próximo:** (a) **#387 (aprovada 15/12 13:39 UTC, executar já)**:
+em `components/editor-story/editor.tsx` trocar `PainelTexto` pelo modo de digitação do protótipo, gestos por `transform`
+direto no nó, Desfazer; figurinhas do pacote no palco e na exportação (`exportar.ts`: SVG → Image, fontes embutidas); cartão
+de música 3 tamanhos substitui `figurinha.ts`; lucide → Phosphor por `lib/icones/mapa-phosphor.ts` (fatia própria); E2E
+story com texto + figurinha + música. (b) Tela apagada: `/diagnostico` › "Pausas sem toque" e Workers Logs `[pausa]` quando
+o Julio testar. (c) #354 a partir de ~18/12. (d) Opcional #386: Desfazer ao tirar faixa do EP.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes de novo build, matar o
 servidor por PID com `for p in $(pgrep next-server); do kill $p; done`: servidor velho segura a porta e serve chunks errados;

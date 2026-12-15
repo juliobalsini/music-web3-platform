@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, EyeOff, GripVertical, MoreHorizontal, Pause, Play, Plus, Search, Star, Trash2, Undo2 } from "lucide-react";
+import { CalendarHeart, Check, EyeOff, GripVertical, MoreHorizontal, Pause, Play, Plus, Search, Star, Trash2, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 
@@ -8,7 +8,6 @@ import { adicionarFaixaA, curarFaixa, marcarTema, publicar, removerFaixaDe, reor
 import { Capa } from "@/components/capa";
 import { CapaEditor } from "@/components/capa-editor";
 import { CapaPlaylist } from "@/components/capa-playlist";
-import { BannerTema } from "@/components/tema-semana";
 import { Interruptor, PainelInferior } from "@/components/ds/interativos";
 import { usePlayer, useTempo } from "@/components/player-provider";
 import { campo, botao } from "@/components/ui";
@@ -331,40 +330,55 @@ export function EditorPlaylist({
     />
   );
 
-  // A barra do rodapé fica acima da navegação (e do mini player, quando há algo tocando).
-  const alturaRodape = player.atual ? "bottom-[calc(9.75rem+env(safe-area-inset-bottom))]" : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]";
+  // A barra do rodapé fica acima da navegação (`--nav-h`, zera com o teclado aberto) e do mini player, quando há algo tocando.
+  const alturaRodape = player.atual ? "bottom-[calc(var(--nav-h)+5.25rem+env(safe-area-inset-bottom))]" : "bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))]";
 
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:w-[min(64rem,calc(100vw-3rem))] lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-10 lg:self-center" data-testid="editor-playlist">
+    <div className="flex flex-col gap-4 lg:grid lg:w-[min(64rem,calc(100vw-3rem))] lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-10 lg:self-center" data-testid="editor-playlist" data-nav-teclado>
       <div className="flex min-w-0 flex-col gap-5">
-        <div className="flex flex-col items-center gap-3">
-          <CapaEditor id={id} capa={capa} titulo={titulo || tituloInicial} aoMudar={setCapa}>
-            <CapaPlaylist titulo={titulo || tituloInicial} faixas={faixas} capa={capa} className="aspect-square w-[min(84vw,22rem)]" />
-          </CapaEditor>
-          <div className="flex w-full min-w-0 flex-col gap-1">
+        {/* Topo inline (#386): capa com ação discreta, título e descrição sem caixas de formulário. */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:gap-6">
+          <div className="self-center md:self-auto">
+            <CapaEditor id={id} capa={capa} titulo={titulo || tituloInicial} aoMudar={setCapa}>
+              <CapaPlaylist titulo={titulo || tituloInicial} faixas={faixas} capa={capa} className="aspect-square w-[min(60vw,14rem)] md:w-48" />
+            </CapaEditor>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <input
               value={titulo}
               onChange={(e) => { setEstado("salvando"); setTitulo(e.target.value); }}
               maxLength={200}
+              name="titulo"
+              autoComplete="off"
+              placeholder="Nome da playlist…"
               aria-label="Título da playlist"
-              className="w-full rounded-lg bg-transparent px-1 text-2xl font-semibold text-balance outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="-mx-1 w-full rounded-md bg-transparent px-1 text-3xl font-bold tracking-tight outline-none transition-colors placeholder:text-tinta/45 hover:bg-[var(--ds-surface)] focus-visible:bg-[var(--ds-surface)] focus-visible:ring-2 focus-visible:ring-[var(--ds-destaque)]"
             />
-            <p role="status" data-testid="estado-salvo" className="px-1 text-xs text-[var(--ds-texto-2)]">
+            <textarea
+              value={descricao}
+              onChange={(e) => { setEstado("salvando"); setDescricao(e.target.value); }}
+              maxLength={500}
+              rows={1}
+              name="descricao"
+              autoComplete="off"
+              placeholder="Adicione uma descrição…"
+              aria-label="Descrição da playlist"
+              className="-mx-1 field-sizing-content min-h-11 w-full resize-none rounded-md bg-transparent px-1 py-2 text-[var(--ds-texto-2)] outline-none transition-colors placeholder:text-tinta/60 hover:bg-[var(--ds-surface)] focus-visible:bg-[var(--ds-surface)] focus-visible:ring-2 focus-visible:ring-[var(--ds-destaque)]"
+            />
+            <p role="status" data-testid="estado-salvo" className="text-xs text-[var(--ds-texto-2)]">
               {publicada ? "Publicada · " : "Rascunho privado · "}
               {estado === "salvando" ? "salvando…" : estado === "erro" ? "não foi possível salvar" : "salvo"}
             </p>
+            {tema && (
+              <SeloTema
+                titulo={tema.titulo}
+                ligado={noTema}
+                desabilitado={marcandoTema}
+                aoMudar={(v) => void alternarTema(v)}
+              />
+            )}
           </div>
         </div>
-        <textarea
-          value={descricao}
-          onChange={(e) => { setEstado("salvando"); setDescricao(e.target.value); }}
-          maxLength={500}
-          rows={2}
-          name="descricao"
-          placeholder="Descrição (opcional)…"
-          aria-label="Descrição da playlist"
-          className={`${campo} resize-none`}
-        />
 
         {aviso && <p role="alert" className="rounded-lg bg-tinta/10 px-3 py-2 text-sm">{aviso}</p>}
 
@@ -394,63 +408,54 @@ export function EditorPlaylist({
           )}
         </section>
 
-        {tema && (
-          <BannerTema tema={tema}>
-            <div className="-mx-4 -mb-4 border-t border-tinta/10">
-              <Interruptor
-                titulo="Tema da semana"
-                apoio={publicada ? "Sua playlist aparece no tema, no hub de playlists." : "Ao publicar, ela aparece no tema, no hub de playlists."}
-                ligado={noTema}
-                desabilitado={marcandoTema}
-                aoMudar={(v) => void alternarTema(v)}
-                testId="marcar-tema"
-              />
-            </div>
-          </BannerTema>
-        )}
 
-        {/* Rodapé fixo: desfazer, progresso para publicar, Adicionar músicas e Publicar. */}
+        {/* Rodapé leve (#386): linha fina de progresso, texto curto, Adicionar e Publicar. */}
         <div
-          className={`sticky ${alturaRodape} z-20 flex flex-col gap-3 lg:static rounded-2xl bg-[var(--ds-bg-2)] p-3 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.55)] ring-1 ring-[var(--ds-borda)] ${publicada && !desfazer ? "lg:hidden" : ""}`}
+          className={`sticky ${alturaRodape} z-20 -mx-4 flex flex-col bg-[var(--ds-bg)]/95 backdrop-blur-sm lg:static lg:mx-0 lg:bg-transparent lg:backdrop-blur-none ${publicada && !desfazer ? "lg:hidden" : ""}`}
           data-testid="rodape-editor"
         >
+          {!publicada && (
+            <div
+              role="progressbar"
+              aria-label="Faixas para publicar"
+              aria-valuemin={0}
+              aria-valuemax={MIN_FAIXAS_PUBLICAR}
+              aria-valuenow={Math.min(faixas.length, MIN_FAIXAS_PUBLICAR)}
+              className="h-0.5 bg-[var(--ds-borda)] lg:rounded-full"
+            >
+              <div className="ds-barra h-full bg-[var(--ds-destaque)] lg:rounded-full" style={{ width: `${progresso.fracao * 100}%` }} />
+            </div>
+          )}
           {desfazer && (
-            <div role="status" className="flex items-center gap-3 text-sm">
+            <div role="status" className="flex items-center gap-3 px-4 pt-2 text-sm lg:px-0">
               <span className="min-w-0 flex-1 truncate">“{desfazer.faixa.title}” removida</span>
               <button type="button" onClick={() => void desfazerRemocao()} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 font-semibold text-brand hover:bg-tinta/10" data-testid="desfazer">
                 <Undo2 className="size-4" aria-hidden="true" /> Desfazer
               </button>
             </div>
           )}
-          {!publicada && (
-            <div className="flex flex-col gap-1.5">
-              <p className="flex justify-between text-sm" data-testid="progresso-publicar">
-                <span className="font-semibold">{progresso.pronta ? "Pronta para publicar" : `${progresso.faltam === 1 ? "Falta 1 faixa" : `Faltam ${progresso.faltam} faixas`} para publicar`}</span>
-                <span className="tabular-nums text-[var(--ds-texto-2)]">{Math.min(faixas.length, MIN_FAIXAS_PUBLICAR)}/{MIN_FAIXAS_PUBLICAR}</span>
+          <div className="flex items-center gap-3 px-4 py-3 lg:px-0">
+            {!publicada && (
+              <p className="min-w-0 flex-1 text-sm text-[var(--ds-texto-2)]" data-testid="progresso-publicar">
+                {progresso.pronta ? (
+                  <span className="font-semibold text-[var(--ds-texto)]">Pronta para publicar</span>
+                ) : (
+                  <>
+                    <span className="font-semibold tabular-nums text-[var(--ds-texto)]">{progresso.faltam === 1 ? "Falta 1 faixa" : `Faltam ${progresso.faltam} faixas`}</span> para publicar
+                  </>
+                )}
               </p>
-              <div
-                role="progressbar"
-                aria-label="Faixas para publicar"
-                aria-valuemin={0}
-                aria-valuemax={MIN_FAIXAS_PUBLICAR}
-                aria-valuenow={Math.min(faixas.length, MIN_FAIXAS_PUBLICAR)}
-                className="h-1.5 overflow-hidden rounded-full bg-[var(--ds-surface-2)]"
-              >
-                <div className="ds-barra h-full rounded-full bg-[var(--ds-destaque)]" style={{ width: `${progresso.fracao * 100}%` }} />
-              </div>
-            </div>
-          )}
-          <div className={`flex gap-2 ${!publicada && progresso.pronta ? "" : "lg:hidden"}`}>
+            )}
             <button
               type="button"
               onClick={abrirPainel}
-              className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg px-4 font-semibold lg:hidden ${progresso.pronta && !publicada ? "bg-[var(--ds-surface)] text-tinta" : `${botao}`}`}
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-3 font-semibold lg:hidden ${publicada ? "flex-1" : ""} ${progresso.pronta || publicada ? "bg-[var(--ds-surface)] text-tinta hover:bg-[var(--ds-surface-2)]" : `${botao} !min-h-11 !px-4 !py-0`}`}
               data-testid="adicionar-faixas"
             >
-              <Plus className="size-5" aria-hidden="true" /> Adicionar músicas
+              <Plus className="size-5" aria-hidden="true" /> Adicionar
             </button>
             {!publicada && progresso.pronta && (
-              <button type="button" disabled={pendente} onClick={aoPublicar} className={`${botao} ds-entrar flex-1`} data-testid="publicar">
+              <button type="button" disabled={pendente} onClick={aoPublicar} className={`${botao} ds-entrar !min-h-11 !px-4`} data-testid="publicar">
                 {pendente ? "Publicando…" : "Publicar"}
               </button>
             )}
@@ -651,6 +656,29 @@ function GavetaAdicionar({
  * na alça fazem o mesmo pelo teclado); deslizar a linha para a esquerda remove (com Desfazer); ⋯ abre nota,
  * destaque, ocultar e remover.
  */
+/** "Tema da semana" como selo compacto com interruptor (#386): entra no hub do tema ao publicar. */
+function SeloTema({ titulo, ligado, desabilitado, aoMudar }: { titulo: string; ligado: boolean; desabilitado: boolean; aoMudar: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={ligado}
+      aria-label={`Entrar no Tema da semana: ${titulo}`}
+      disabled={desabilitado}
+      onClick={() => aoMudar(!ligado)}
+      data-testid="marcar-tema"
+      className="mt-2 flex min-h-11 max-w-full items-center gap-2 self-start rounded-full border border-[var(--ds-borda)] py-1.5 pl-3 pr-1.5 text-sm transition-colors hover:bg-[var(--ds-surface)] disabled:opacity-60"
+    >
+      <CalendarHeart className="size-4 shrink-0 text-[var(--ds-destaque)]" aria-hidden="true" />
+      <span className="shrink-0 font-semibold">Tema da semana</span>
+      <span className="min-w-0 truncate text-[var(--ds-texto-2)]">{titulo}</span>
+      <span aria-hidden="true" className={`ml-1 flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors duration-[var(--ds-mov-rapido)] ${ligado ? "bg-[var(--ds-destaque)]" : "bg-tinta/25"}`}>
+        <span className={`size-5 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.35)] transition-transform duration-[var(--ds-mov-rapido)] ease-[var(--ds-ease)] ${ligado ? "translate-x-4" : ""}`} />
+      </span>
+    </button>
+  );
+}
+
 function ListaEditavel({
   faixas,
   novas,

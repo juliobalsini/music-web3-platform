@@ -101,8 +101,8 @@ export function CapaEditor({
         data-testid="trocar-capa"
       >
         {children}
-        <span className="absolute -bottom-1.5 -right-1.5 grid size-9 place-items-center rounded-full bg-brand text-sobre-destaque shadow-[0_2px_8px_rgb(0_0_0/0.35)] transition-transform duration-200 ease-out group-active:scale-90" aria-hidden="true">
-          <Camera className="size-4" />
+        <span className="absolute bottom-2 right-2 grid size-10 place-items-center rounded-full bg-black/65 text-white backdrop-blur-sm transition-[transform,background-color] duration-200 ease-out group-hover:bg-black/80 group-active:scale-90" aria-hidden="true">
+          <Camera className="size-5" />
         </span>
       </button>
 
