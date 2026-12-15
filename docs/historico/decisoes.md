@@ -1191,3 +1191,13 @@ a chave de leitura e embutidas como data: URL; `sharp` → JPEG ≤ 300 KB em `a
 (o proxy já serve esse prefixo) e grava `og_auto` (migration aditiva, check do formato; sem grant para o app). Item sem
 mudança é pulado sem tocar no bucket; teto de 40 por execução (cota Classe B). A impressão no nome muda a URL quando o
 conteúdo muda, o que fura o cache do WhatsApp sem `?v=`. Sem secret, chave ou workflow novos (workflow protegido intocado).
+
+## 168. Checkpoint de design da #386 — 2026-12-15
+
+A #386 pede aprovação do Julio antes de implementar. Os protótipos vivem numa rota de app (`/prototipo/386`, `notFound()` quando
+`ehProducao()`; `robots: noindex`), com dados fictícios e sem gravar nada, para que os prints saiam do mesmo design system e
+os 3 temas do app real (spec `e2e/prototipo-386-mobile-visual.spec.ts`, 360 px e 1280 px; `PRINTS_DIR` grava em disco). As
+peças novas já nascem reaproveitáveis: `components/envio/partes.tsx` (BarraEtapas, OndaArquivo, GrupoChips, PreviaNaRadio,
+PreviaCartao com o mesmo `cartaoSvg` do compartilhamento) e `components/capa-vinil.tsx` (capa quadrada parada; disco atrás
+que desliza e gira só tocando, reflexos que giram junto para o movimento aparecer com o rótulo atrás da capa). Na
+implementação a rota e a spec de protótipo saem; a onda real vem dos picos do arquivo (Web Audio no aparelho).

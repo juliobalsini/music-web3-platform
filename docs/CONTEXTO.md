@@ -14,7 +14,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #386, #387 (checkpoint de design antes de implementar), #354 (dados até ~18/12).
+- **Fila (issues):** #386 (checkpoint entregue, aguarda "aprovado"), #387 (checkpoint de design antes de implementar), #354 (dados até ~18/12).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
 
@@ -49,14 +49,16 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-14 (4ª execução) Caixa de entrada (id 7707840198): criadas #385, #386 e #387. **#385 concluída e fechada** (#388 itens
-1, 3–7; #389–#391 cartão no Actions: `og_auto` + `scripts/cartoes-og.mjs` no transcodificador, capas pelo proxy, arte gerada
-sem capa; DECISIONS 166–167); #341 e #308 fechadas (og:image real = `…/a/audio/stream/og/…jpg`, 200). **Próximo:** (a) **#386**
-1ª fatia = checkpoint de design: telas novas de Enviar música em 4 etapas, editor de playlist inline e player com vinil atrás da
-capa (360 px e desktop, 3 temas) como protótipos (rota de demonstração fora de produção ou spec de prints), prints na branch
-`prints/386`, comentar na #386 pedindo "aprovado"; não implementar o resto antes. Arquivos: `components/upload-form.tsx`,
-`components/editor-playlist.tsx`, `components/player-cheio.tsx`. (b) **#387** idem (editor de stories, figurinhas SVG, ícones
-Phosphor só com mapa no PR; conferir licença MIT e que não pesa no bundle). (c) Tela apagada: `/diagnostico` › "Pausas sem
-toque" e Workers Logs `[pausa]` dizem a causa quando o Julio testar. (d) #354 a partir de ~18/12. E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (não usar `pkill -f next-server`
-no mesmo comando: mata o próprio shell). Worker local: `pnpm exec opennextjs-cloudflare build` + `pnpm exec wrangler dev --port 8787`.
+2026-12-15 (1ª execução, agendada). Limite de uso: 14/12 15:24 BRT (run 49358699144), retomada 19h UTC. **#386 fatia 1
+(checkpoint de design) entregue:** protótipos em `/prototipo/386` (404 em produção; DECISIONS 168), prints na branch `prints`
+pasta `386` (envio 4 etapas, EP, editor de playlist, player tocando/pausado; 360 px e desktop; 3 temas); comentário na #386
+pedindo "aprovado". **Próximo:** (a) **#386 após o "aprovado"**: ligar `components/envio/partes.tsx` em `components/upload-form.tsx`
+(etapas, rascunho em localStorage entre etapas, onda real por Web Audio, recorte de capa com `recorte-foto.tsx`, EP com lista
+arrastável), topo inline + selo do tema + rodapé leve em `components/editor-playlist.tsx`, `CapaVinil` em `components/player-cheio.tsx`;
+E2E de faixa avulsa e EP; depois remover `app/prototipo/386`, `components/prototipo/` e a spec de protótipo. Sem aprovação ainda:
+(b) **#387** 1ª fatia = checkpoint igual (rota `/prototipo/387`, editor de stories, figurinhas SVG, Phosphor só com mapa e licença MIT
+conferida). (c) Tela apagada: `/diagnostico` › "Pausas sem toque" e Workers Logs `[pausa]` quando o Julio testar. (d) #354 a partir
+de ~18/12. E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (matar o servidor antigo por PID
+antes de novo build: servidor velho serve chunks errados; `pkill -f` mata o próprio shell). Prints: `PRINTS_DIR=/tmp/x pnpm exec
+playwright test e2e/prototipo-386-mobile-visual.spec.ts --project android`. Worker local: `pnpm exec opennextjs-cloudflare build` + `pnpm exec wrangler dev --port 8787`.
