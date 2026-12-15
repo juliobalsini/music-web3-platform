@@ -171,6 +171,7 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 165. Remover destaque (Sprint 51, item 5): migration `20261214000000` (`hidden_at`, só servic…
 166. Tela apagada e atalhos (#385): grafo Web Audio só com EQ; troca de faixa síncrona; pausa…
 167. Cartão no Actions (#385, 2b): `og_auto` em audio/stream/og/ pela chave do transcodificad…
-168. Checkpoint #386 (protótipo já retirado; ver 170).
-169. Checkpoint #387: figurinhas em SVG puro (`components/figurinhas/pacote.tsx`); Phosphor pelo mapa `lib/icones/mapa-phosphor.ts`.
+168. Checkpoint #386 (ver 170).
+169. Checkpoint #387 (protótipo retirado; ver 171).
 170. #386 em produção: envio em 4 etapas (rascunho local, onda Web Audio a 3 kHz), nav some no envio e com teclado no editor (`--nav-h`).
+171. #387 f1: editor v2 (texto no palco, Desfazer), figurinhas SVG → imagem com Geist embutida.

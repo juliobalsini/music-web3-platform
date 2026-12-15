@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Capa } from "@/components/capa";
 import { usePlayer } from "@/components/player-provider";
 import type { FaixaDoEditor } from "@/lib/stories/editor";
+import { TAMANHOS_CARTAO, type TamanhoCartao } from "@/lib/stories/figurinhas";
 import { CLIP_SEGUNDOS, inicioDoTrecho } from "@/lib/stories/rules";
 import { formatDuracao } from "@/lib/radio/rules";
 
@@ -49,12 +50,13 @@ export function SeletorMusica({
   fechar,
 }: {
   faixas: readonly FaixaDoEditor[];
-  inicial: { faixa: FaixaDoEditor; inicio: number } | null;
-  escolher: (faixa: FaixaDoEditor, inicio: number) => void;
+  inicial: { faixa: FaixaDoEditor; inicio: number; tamanho: TamanhoCartao } | null;
+  escolher: (faixa: FaixaDoEditor, inicio: number, tamanho: TamanhoCartao) => void;
   fechar: () => void;
 }) {
   const [faixa, setFaixa] = useState<FaixaDoEditor | null>(inicial?.faixa ?? null);
   const [inicio, setInicio] = useState(inicial?.inicio ?? 0);
+  const [tamanho, setTamanho] = useState<TamanhoCartao>(inicial?.tamanho ?? "medio");
   const [busca, setBusca] = useState("");
   const lista = useMemo(() => {
     const q = busca.trim().toLocaleLowerCase("pt-BR");
@@ -90,7 +92,9 @@ export function SeletorMusica({
           faixa={faixa}
           inicio={inicio}
           mudar={setInicio}
-          usar={() => escolher(faixa, inicioDoTrecho(inicio, faixa.durationSec))}
+          tamanho={tamanho}
+          mudarTamanho={setTamanho}
+          usar={() => escolher(faixa, inicioDoTrecho(inicio, faixa.durationSec), tamanho)}
         />
       ) : (
         <>
@@ -135,7 +139,21 @@ export function SeletorMusica({
 }
 
 /** Onda com a janela de 15 s: deslizar move o trecho; a prévia toca só a janela, em laço. */
-function Trecho({ faixa, inicio, mudar, usar }: { faixa: FaixaDoEditor; inicio: number; mudar: (s: number) => void; usar: () => void }) {
+function Trecho({
+  faixa,
+  inicio,
+  mudar,
+  tamanho,
+  mudarTamanho,
+  usar,
+}: {
+  faixa: FaixaDoEditor;
+  inicio: number;
+  mudar: (s: number) => void;
+  tamanho: TamanhoCartao;
+  mudarTamanho: (t: TamanhoCartao) => void;
+  usar: () => void;
+}) {
   const player = usePlayer();
   const duracao = Math.max(faixa.durationSec ?? 0, CLIP_SEGUNDOS);
   const maxInicio = Math.max(0, duracao - CLIP_SEGUNDOS);
@@ -251,6 +269,26 @@ function Trecho({ faixa, inicio, mudar, usar }: { faixa: FaixaDoEditor; inicio: 
           />
         </div>
         <p className="text-center text-xs text-white/70">Deslize sobre a onda para escolher</p>
+      </div>
+      {/* #387: o cartão da música no story tem 3 tamanhos (capa, título e mini onda). */}
+      <div role="radiogroup" aria-label="Tamanho do cartão" className="flex justify-center gap-2">
+        {TAMANHOS_CARTAO.map((t) => {
+          const ativo = t.id === tamanho;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={ativo}
+              onClick={() => mudarTamanho(t.id)}
+              className={`foco-claro min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors duration-150 ${
+                ativo ? "border-white bg-white text-night-900" : "border-white/45 text-white hover:bg-white/10"
+              }`}
+            >
+              {t.nome}
+            </button>
+          );
+        })}
       </div>
       <button type="button" onClick={usar} className="foco-claro inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 font-bold text-sobre-destaque">
         <Check className="size-5" aria-hidden="true" /> Usar este trecho

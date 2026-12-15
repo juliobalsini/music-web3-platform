@@ -119,29 +119,60 @@ describe("editor de story: foto e filtros (#249, fatia 2)", () => {
   });
 });
 
-describe("editor de story: figurinha de música (#249, fatia 3)", () => {
-  it("3 estilos alternados por toque, cada um com caixa própria", async () => {
-    const { ESTILOS_FIGURINHA, proximoEstiloFigurinha, tamanhoFigurinha } = await import("../lib/stories/editor.ts");
-    assert.deepEqual([...ESTILOS_FIGURINHA], ["card", "compacto", "vinil"]);
-    assert.equal(proximoEstiloFigurinha("card"), "compacto");
-    assert.equal(proximoEstiloFigurinha("vinil"), "card");
-    for (const e of ESTILOS_FIGURINHA) assert.ok(tamanhoFigurinha(e).largura <= LARGURA);
+describe("editor de story v2: figurinhas, cartão de música e Desfazer (#387)", () => {
+  it("cartão de música em 3 tamanhos e figurinhas cabem no palco, com a proporção do desenho", async () => {
+    const { TAMANHOS_CARTAO, caixaCartao, caixaFigurinha } = await import("../lib/stories/figurinhas.ts");
+    assert.deepEqual(TAMANHOS_CARTAO.map((t) => t.id), ["pequeno", "medio", "grande"]);
+    for (const t of TAMANHOS_CARTAO) assert.ok(caixaCartao(t.id).largura <= LARGURA);
+    assert.ok(caixaCartao("grande").altura > caixaCartao("medio").altura);
+    assert.deepEqual(caixaFigurinha("objeto"), { largura: 216, altura: 216 });
+    for (const t of ["objeto", "tocando", "novo", "aovivo", "ouca"] as const) assert.ok(caixaFigurinha(t).largura <= LARGURA);
   });
 
-  it("figurinha nova: estilo cartão, centrada, trecho guardado", async () => {
-    const { figurinhaNova } = await import("../lib/stories/editor.ts");
-    const f = figurinhaNova({ id: "a", title: "T", artistName: "A", durationSec: 200, hasCover: false }, 42);
-    assert.equal(f.estilo, "card");
-    assert.equal(f.inicio, 42);
-    assert.equal(f.x, LARGURA / 2);
+  it("tocar alterna a cor (escuro → claro → âmbar); Ao vivo fica vermelho", async () => {
+    const { proximaVariante, alternaCor } = await import("../lib/stories/figurinhas.ts");
+    assert.equal(proximaVariante("escuro"), "claro");
+    assert.equal(proximaVariante("claro"), "ambar");
+    assert.equal(proximaVariante("ambar"), "escuro");
+    assert.equal(alternaCor("aovivo"), false);
+    assert.equal(alternaCor("novo"), true);
   });
 
-  it("truncar com reticências só quando passa do limite", async () => {
-    const { truncar } = await import("../lib/stories/editor.ts");
-    assert.equal(truncar("curto", 100, medir), "curto");
-    const t = truncar("um título bem comprido demais", 100, medir);
+  it("figurinha nova não empilha; música nova guarda o trecho e o tamanho", async () => {
+    const { figurinhaNova, musicaNova } = await import("../lib/stories/figurinhas.ts");
+    const a = figurinhaNova("1", "objeto", 0, { objeto: "vinil" });
+    const b = figurinhaNova("2", "novo", 1);
+    assert.equal(a.objeto, "vinil");
+    assert.equal(b.variante, "ambar");
+    assert.ok(b.y > a.y);
+    const m = musicaNova({ id: "a", title: "T", artistName: "A", durationSec: 200, hasCover: false }, 42, "grande");
+    assert.equal(m.inicio, 42);
+    assert.equal(m.tamanho, "grande");
+    assert.equal(m.x, LARGURA / 2);
+  });
+
+  it("Desfazer guarda no máximo 30 passos", async () => {
+    const { empilhar, MAX_DESFAZER } = await import("../lib/stories/figurinhas.ts");
+    let p: number[] = [];
+    for (let i = 0; i < 40; i++) p = empilhar(p, i);
+    assert.equal(p.length, MAX_DESFAZER);
+    assert.equal(p.at(-1), 39);
+    assert.equal(p[0], 10);
+  });
+
+  it("caber corta com reticências só quando passa do limite", async () => {
+    const { caber } = await import("../lib/stories/figurinhas.ts");
+    assert.equal(caber("curto", 200, 19), "curto");
+    const t = caber("um título bem comprido demais para a figurinha", 100, 19);
     assert.ok(t.endsWith("…"));
-    assert.ok(medir(t) <= 100);
+    assert.ok(t.length < 20);
+  });
+
+  it("Marca-texto é o único estilo com fundo", async () => {
+    const { temDestaque, ESTILOS } = await import("../lib/stories/editor.ts");
+    assert.deepEqual(ESTILOS.map((e) => e.nome), ["Clássica", "Forte", "Máquina", "Marca-texto"]);
+    assert.equal(temDestaque({ estilo: "marca" }), true);
+    assert.equal(temDestaque({ estilo: "forte" }), false);
   });
 
   it("cor média ignora transparentes; escurecer reduz cada canal", async () => {
@@ -149,18 +180,5 @@ describe("editor de story: figurinha de música (#249, fatia 3)", () => {
     assert.equal(corMedia(new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 255, 9, 9, 9, 0])), "#800080");
     assert.equal(corMedia(new Uint8ClampedArray([])), "#00112a");
     assert.equal(escurecer("#ff8000", 0.5), "#804000");
-  });
-});
-
-describe("editor de story: figurinhas da marca (#249, fatia 4)", () => {
-  it("selo: pílula do tamanho do texto, variante alterna, novos não empilham", async () => {
-    const { tamanhoSelo, seloNovo, outraVariante, TAMANHO_SELO, PADDING_SELO } = await import("../lib/stories/editor.ts");
-    assert.deepEqual(tamanhoSelo(200), { largura: 200 + PADDING_SELO.x * 2, altura: TAMANHO_SELO + PADDING_SELO.y * 2 });
-    assert.equal(outraVariante("contorno"), "cheio");
-    assert.equal(outraVariante("cheio"), "contorno");
-    const a = seloNovo("1", "Hino", 0);
-    const b = seloNovo("2", "Hino", 1);
-    assert.equal(a.variante, "contorno");
-    assert.ok(b.y > a.y);
   });
 });

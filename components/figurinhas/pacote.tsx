@@ -1,6 +1,9 @@
 import { useId, type ReactNode, type SVGProps } from "react";
 
 import { capaGerada } from "@/lib/radio/rules";
+import { caber, type FaixaFigurinha, type IdObjeto, type TamanhoCartao, type Variante } from "@/lib/stories/figurinhas";
+
+export { caber, type FaixaFigurinha, type IdObjeto, type TamanhoCartao, type Variante };
 
 /**
  * Pacote de figurinhas radioOn (#387): SVG próprio, traço único e geométrico (sem contorno grosso nem carinha), na
@@ -17,8 +20,6 @@ export const COR = {
   vermelho: "#e5484d",
 } as const;
 
-/** Variantes de cor: tocar na figurinha alterna (escuro → claro → âmbar). */
-export type Variante = "escuro" | "claro" | "ambar";
 const PALETA: Record<Variante, { fundo: string; traco: string; acento: string; apoio: string }> = {
   escuro: { fundo: COR.marinho, traco: COR.creme, acento: COR.ambar, apoio: "rgba(255,244,230,0.62)" },
   claro: { fundo: COR.creme, traco: COR.marinho, acento: COR.ambar, apoio: "rgba(0,17,42,0.6)" },
@@ -28,7 +29,6 @@ const PALETA: Record<Variante, { fundo: string; traco: string; acento: string; a
 const FONTE = "var(--font-geist-sans), system-ui, sans-serif";
 const MONO = "var(--font-geist-mono), ui-monospace, monospace";
 
-export type IdObjeto = "vinil" | "fone" | "cassete" | "microfone" | "onda" | "equalizador" | "nota";
 export const OBJETOS: readonly { id: IdObjeto; nome: string }[] = [
   { id: "vinil", nome: "Vinil" },
   { id: "fone", nome: "Fone" },
@@ -170,15 +170,7 @@ function MiniOnda({ x, y, w, h, semente, cor, n = 14, progresso = 0.4, apagada }
   );
 }
 
-/** Corta o texto para caber na largura (estimativa por caractere da Geist em negrito; SVG não quebra linha). */
-export function caber(texto: string, largura: number, corpo: number, fator = 0.53): string {
-  const max = Math.max(4, Math.floor(largura / (corpo * fator)));
-  return texto.length <= max ? texto : `${texto.slice(0, max - 1).trimEnd()}…`;
-}
-
-export type FaixaFigurinha = { titulo: string; artista: string };
-
-/** Capa da faixa: arte gerada do título (como no app) — no app real, a capa pelo proxy quando houver. */
+/** Capa da faixa: a imagem real quando houver; senão, a arte gerada do título (como no app). */
 function Capa({ faixa, x, y, lado, raio }: { faixa: FaixaFigurinha; x: number; y: number; lado: number; raio: number }) {
   const uid = useId().replace(/:/g, "");
   const g = capaGerada(faixa.titulo);
@@ -194,11 +186,17 @@ function Capa({ faixa, x, y, lado, raio }: { faixa: FaixaFigurinha; x: number; y
         </clipPath>
       </defs>
       <g clipPath={`url(#c${uid})`}>
-        <rect x={x} y={y} width={lado} height={lado} fill={`url(#g${uid})`} />
-        <circle cx={x + lado * 0.78} cy={y + lado * 0.22} r={lado * 0.42} fill="rgba(255,255,255,0.14)" />
-        <text x={x + lado * 0.1} y={y + lado * 0.9} fill="rgba(255,255,255,0.94)" fontFamily={FONTE} fontWeight={800} fontSize={lado * 0.5}>
-          {g.letra}
-        </text>
+        {faixa.capa ? (
+          <image href={faixa.capa} x={x} y={y} width={lado} height={lado} preserveAspectRatio="xMidYMid slice" />
+        ) : (
+          <>
+            <rect x={x} y={y} width={lado} height={lado} fill={`url(#g${uid})`} />
+            <circle cx={x + lado * 0.78} cy={y + lado * 0.22} r={lado * 0.42} fill="rgba(255,255,255,0.14)" />
+            <text x={x + lado * 0.1} y={y + lado * 0.9} fill="rgba(255,255,255,0.94)" fontFamily={FONTE} fontWeight={800} fontSize={lado * 0.5}>
+              {g.letra}
+            </text>
+          </>
+        )}
       </g>
     </g>
   );
@@ -358,7 +356,6 @@ export function FigurinhaEnquete({ pergunta, opcoes, votos, variante = "claro", 
   );
 }
 
-export type TamanhoCartao = "pequeno" | "medio" | "grande";
 
 /** Cartão de música do story: capa + título + mini onda, em 3 tamanhos. */
 export function CartaoMusica({ faixa, tamanho, variante = "escuro", progresso = 0.4, ...resto }: Base & { faixa: FaixaFigurinha; tamanho: TamanhoCartao; progresso?: number }) {

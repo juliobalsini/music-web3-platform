@@ -34,12 +34,17 @@ export function girarIndice(i: number, delta: number, n: number): number {
   return (((i + delta) % n) + n) % n;
 }
 
-export type EstiloTexto = "classica" | "forte" | "maquina";
+export type EstiloTexto = "classica" | "forte" | "maquina" | "marca";
 export const ESTILOS: readonly { id: EstiloTexto; nome: string; peso: number; mono: boolean; caixaAlta: boolean }[] = [
   { id: "classica", nome: "Clássica", peso: 600, mono: false, caixaAlta: false },
   { id: "forte", nome: "Forte", peso: 900, mono: false, caixaAlta: true },
   { id: "maquina", nome: "Máquina", peso: 500, mono: true, caixaAlta: false },
+  // Marca-texto (#387): fundo na cor escolhida e a letra que contrasta.
+  { id: "marca", nome: "Marca-texto", peso: 700, mono: false, caixaAlta: false },
 ];
+
+/** Só o Marca-texto pinta o fundo das linhas. */
+export const temDestaque = (t: Pick<TextoStory, "estilo">) => t.estilo === "marca";
 
 export const CORES_TEXTO: readonly { cor: string; nome: string }[] = [
   { cor: "#ffffff", nome: "Branco" },
@@ -66,7 +71,6 @@ export type TextoStory = {
   estilo: EstiloTexto;
   cor: string;
   alinhamento: Alinhamento;
-  destaque: boolean;
 };
 
 export const TAMANHO_BASE = 72;
@@ -237,47 +241,9 @@ export function fotoInicial(w: number, h: number): FotoStory {
 /** Fotos da galeria aceitas no editor (lidas só no aparelho; o que sobe é o WebP do palco). */
 export const MAX_FOTO_ORIGINAL_BYTES = 30_000_000;
 
-/* ---------- Fatia 3: figurinha de música ---------- */
-
-export type EstiloFigurinha = "card" | "compacto" | "vinil";
-export const ESTILOS_FIGURINHA: readonly EstiloFigurinha[] = ["card", "compacto", "vinil"];
-export const NOME_ESTILO_FIGURINHA: Record<EstiloFigurinha, string> = { card: "cartão", compacto: "barra", vinil: "vinil" };
+/* ---------- Fatia 3: música (o cartão está em ./figurinhas.ts) ---------- */
 
 export type FaixaDoEditor = { id: string; title: string; artistName: string; durationSec: number | null; hasCover: boolean };
-
-export type FigurinhaMusica = {
-  faixa: FaixaDoEditor;
-  /** Início do trecho de 15 s, em segundos inteiros. */
-  inicio: number;
-  estilo: EstiloFigurinha;
-  x: number;
-  y: number;
-  escala: number;
-  rotacao: number;
-};
-
-/** Caixa da figurinha (unidades do palco), centrada em (x, y). */
-export function tamanhoFigurinha(estilo: EstiloFigurinha): { largura: number; altura: number } {
-  if (estilo === "card") return { largura: 720, altura: 232 };
-  if (estilo === "compacto") return { largura: 680, altura: 112 };
-  return { largura: 640, altura: 600 };
-}
-
-export function figurinhaNova(faixa: FaixaDoEditor, inicio: number): FigurinhaMusica {
-  return { faixa, inicio, estilo: "card", x: LARGURA / 2, y: Math.round(ALTURA * 0.64), escala: 1, rotacao: 0 };
-}
-
-export function proximoEstiloFigurinha(e: EstiloFigurinha): EstiloFigurinha {
-  return ESTILOS_FIGURINHA[(ESTILOS_FIGURINHA.indexOf(e) + 1) % ESTILOS_FIGURINHA.length];
-}
-
-/** Corta com reticências para caber em `max` (medida da fonte real). */
-export function truncar(texto: string, max: number, medir: (s: string) => number): string {
-  if (medir(texto) <= max) return texto;
-  let s = texto;
-  while (s.length > 1 && medir(`${s.trimEnd()}…`) > max) s = s.slice(0, -1);
-  return `${s.trimEnd()}…`;
-}
 
 /** Cor média dos pixels visíveis, em #rrggbb (fundo "cor da capa"). */
 export function corMedia(px: Uint8ClampedArray): string {
@@ -308,24 +274,3 @@ export function escurecer(hex: string, fator: number): string {
 export function fundoDaCapa(cores: readonly [string, string]): Fundo {
   return { id: "capa", nome: "Cor da capa", cores };
 }
-
-/* ---------- Fatia 4: figurinhas da marca (as mesmas dos comentários) ---------- */
-
-export type VarianteSelo = "contorno" | "cheio";
-export type SeloStory = { id: string; texto: string; variante: VarianteSelo; x: number; y: number; escala: number; rotacao: number };
-
-export const TAMANHO_SELO = 64;
-export const PADDING_SELO = { x: 40, y: 22 };
-export const BORDA_SELO = 6;
-
-/** Caixa do selo (pílula) para o texto já medido na fonte do selo. */
-export function tamanhoSelo(larguraTexto: number): { largura: number; altura: number } {
-  return { largura: Math.ceil(larguraTexto) + PADDING_SELO.x * 2, altura: TAMANHO_SELO + PADDING_SELO.y * 2 };
-}
-
-export function seloNovo(id: string, texto: string, n: number): SeloStory {
-  // Cada selo novo entra um pouco abaixo do anterior, para não empilhar.
-  return { id, texto, variante: "contorno", x: LARGURA / 2, y: Math.round(ALTURA * 0.36 + (n % 5) * 150), escala: 1, rotacao: -0.06 };
-}
-
-export const outraVariante = (v: VarianteSelo): VarianteSelo => (v === "contorno" ? "cheio" : "contorno");
