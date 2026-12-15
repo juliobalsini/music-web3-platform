@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { getSessionRole } from "@/lib/session";
 import { isStorageConfigured, signUpload } from "@/lib/storage/client";
+import { parseInterativo } from "@/lib/stories/interativos";
 import { chaveImagemStory, idsDaPlataforma, parseStoryInput, podePublicarStory } from "@/lib/stories/rules";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -15,8 +16,12 @@ export async function POST(request: Request) {
   const { pode, plataforma } = podePublicarStory(sessao.role, sessao.userId, idsDaPlataforma(process.env.PLATFORM_STORY_IDS));
   if (!pode) return Response.json({ error: "apenas artistas, playlisters e a plataforma publicam stories" }, { status: 403, headers: noStore });
 
-  const parsed = parseStoryInput(await request.json().catch(() => null));
+  const corpo = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const parsed = parseStoryInput(corpo);
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400, headers: noStore });
+  // Enquete ou contagem (#387): validada aqui; só entra na linha quando existe (stories sem ela não dependem da coluna).
+  const inter = parseInterativo(corpo?.interativo, Date.now());
+  if (!inter.ok) return Response.json({ error: inter.error }, { status: 400, headers: noStore });
   const { body, image, trackId, clipStart } = parsed.value;
   if (image && !isStorageConfigured()) return Response.json({ error: "armazenamento indisponível" }, { status: 503, headers: noStore });
 
@@ -28,7 +33,7 @@ export async function POST(request: Request) {
   const id = randomUUID();
   const { error } = await admin
     .from("stories")
-    .insert({ id, author_id: sessao.userId, is_platform: plataforma, body, track_id: trackId, clip_start: clipStart });
+    .insert({ id, author_id: sessao.userId, is_platform: plataforma, body, track_id: trackId, clip_start: clipStart, ...(inter.value ? { interativo: inter.value } : {}) });
   if (error) return Response.json({ error: "falha ao publicar" }, { status: 500, headers: noStore });
   const imageUploadUrl = image ? await signUpload(chaveImagemStory(sessao.userId, id), image.contentType, image.size) : null;
   return Response.json({ storyId: id, imageUploadUrl, imageContentType: image?.contentType ?? null }, { headers: noStore });

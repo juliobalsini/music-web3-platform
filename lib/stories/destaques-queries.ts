@@ -6,9 +6,7 @@ import { dadosDemo, demoAtivo } from "@/lib/radio/demo";
 import { createClient } from "@/lib/supabase/server";
 
 import { montarDestaques, type Destaque, type LinhaDestaque } from "./destaques";
-import { nomesDe, paraStory } from "./queries";
-
-const COLUNAS = "id,author_id,is_platform,body,image_key,track_id,clip_start,hidden,created_at";
+import { comInterativo, nomesDe, paraStory } from "./queries";
 
 /**
  * Destaques do perfil (leitura pública; a RLS libera o story vencido que está num destaque). Falha → nenhum destaque
@@ -35,9 +33,9 @@ export async function carregarDestaques(autorId: string): Promise<Destaque[]> {
     const linhas = data as LinhaDestaque[];
     const ids = [...new Set(linhas.flatMap((l) => (l.story_highlight_items ?? []).map((i) => i.story_id)))];
     if (ids.length === 0) return [];
-    const { data: st } = await supabase.from("stories").select(COLUNAS).in("id", ids).eq("hidden", false);
+    const { data: st } = await comInterativo((colunas) => supabase.from("stories").select(colunas).in("id", ids).eq("hidden", false));
     const nomes = await nomesDe([autorId]);
-    const mapa = new Map((st ?? []).map((l) => [l.id as string, paraStory(l as Parameters<typeof paraStory>[0], nomes)]));
+    const mapa = new Map(((st ?? []) as unknown as { id: string }[]).map((l) => [l.id, paraStory(l as Parameters<typeof paraStory>[0], nomes)]));
     return montarDestaques(linhas, mapa);
   } catch {
     return [];

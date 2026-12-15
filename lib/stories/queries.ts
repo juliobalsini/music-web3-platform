@@ -10,14 +10,23 @@ import { createClient } from "@/lib/supabase/server";
 
 import { PLATAFORMA_ID, PLATAFORMA_NOME, STORY_BOAS_VINDAS_ID, TEXTO_BOAS_VINDAS } from "@/lib/radio/home";
 
+import { interativoDoBanco } from "./interativos";
 import { ativo, type Story } from "./rules";
 
 type Linha = {
   id: string; author_id: string; is_platform: boolean; body: string | null; image_key: string | null;
-  track_id: string | null; clip_start: number | null; hidden: boolean; created_at: string;
+  track_id: string | null; clip_start: number | null; hidden: boolean; created_at: string; interativo?: unknown;
 };
 
-const COLUNAS = "id,author_id,is_platform,body,image_key,track_id,clip_start,hidden,created_at";
+export const COLUNAS_STORY = "id,author_id,is_platform,body,image_key,track_id,clip_start,hidden,created_at";
+/** Com a enquete/contagem (#387); antes da migration 20261215010000 a coluna não existe e a leitura cai para a base. */
+export const COLUNAS_STORY_INTERATIVO = `${COLUNAS_STORY},interativo`;
+
+/** Tenta com `interativo`; se a coluna ainda não existe (ou a consulta falha), repete sem ela. */
+export async function comInterativo<T>(consulta: (colunas: string) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
+  const r = await consulta(COLUNAS_STORY_INTERATIVO);
+  return r.error ? consulta(COLUNAS_STORY) : r;
+}
 
 export function paraStory(l: Linha, nomes: Map<string, string>): Story {
   return {
@@ -30,6 +39,7 @@ export function paraStory(l: Linha, nomes: Map<string, string>): Story {
     trackId: l.track_id,
     clipStart: l.clip_start,
     createdAt: l.created_at,
+    ...(l.interativo ? { interativo: interativoDoBanco(l.interativo) } : {}),
   };
 }
 
@@ -58,9 +68,10 @@ export const carregarStories = cache(async (): Promise<Story[]> => {
   await connection();
   let linhas: Linha[] = [];
   try {
-    const { data, error } = await (await createClient()).from("stories").select(COLUNAS).eq("hidden", false).is("bio", null).order("created_at", { ascending: false }).limit(200);
+    const supabase = await createClient();
+    const { data, error } = await comInterativo((colunas) => supabase.from("stories").select(colunas).eq("hidden", false).is("bio", null).order("created_at", { ascending: false }).limit(200));
     if (error) console.error("[stories]", error.message);
-    else linhas = (data ?? []) as Linha[];
+    else linhas = (data ?? []) as unknown as Linha[];
   } catch {
     /* sem banco */
   }

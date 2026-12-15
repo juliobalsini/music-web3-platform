@@ -81,6 +81,7 @@ describe("rotas de servidor recusam anônimos", () => {
       "app/api/stories/[id]/route.ts",
       "app/api/stories/[id]/visualizar/route.ts",
       "app/api/stories/[id]/curtir/route.ts",
+      "app/api/stories/[id]/enquete/route.ts", // #387: voto 1 por sessão (conta ou anônima); o story é lido pelo cliente do usuário (RLS) antes de gravar
       "app/api/stories/[id]/comentarios/route.ts",
       "app/api/stories/comentarios/[cid]/route.ts",
       "app/api/stories/comentarios/[cid]/denunciar/route.ts",
@@ -129,6 +130,15 @@ describe("rotas de servidor recusam anônimos", () => {
     assert.match(src, /s\.role !== "artist"/);
     assert.match(src, /fotoSegura\(/);
     assert.match(src, /confirmouExclusao\(form\.get\("confirmacao"\)\)/);
+  });
+
+  it("enquete do story: sessão própria, story visível pela RLS de quem vota, opção 0/1 e 1 voto por pessoa", () => {
+    const src = ler("app/api/stories/[id]/enquete/route.ts");
+    assert.match(src, /const s = await sessaoOuAnonima\(\);/);
+    assert.match(src, /storyComEnquete\(s\.supabase, id\)/);
+    assert.match(src, /opcaoValida\(corpo\?\.opcao\)/);
+    assert.match(src, /user_id: s\.userId/);
+    assert.match(src, /ignoreDuplicates: true/);
   });
 
   it("stories v2: comentar, apagar e denunciar exigem conta; visualizar/curtir usam o cliente do usuário (RLS)", () => {

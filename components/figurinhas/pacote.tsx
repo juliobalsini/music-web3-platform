@@ -1,6 +1,7 @@
 import { useId, type ReactNode, type SVGProps } from "react";
 
 import { capaGerada } from "@/lib/radio/rules";
+import { percentuais } from "@/lib/stories/interativos";
 import { caber, type FaixaFigurinha, type IdObjeto, type TamanhoCartao, type Variante } from "@/lib/stories/figurinhas";
 
 export { caber, type FaixaFigurinha, type IdObjeto, type TamanhoCartao, type Variante };
@@ -328,7 +329,7 @@ export function FigurinhaContagem({ titulo, restante, variante = "escuro", ...re
 /** Enquete de 2 opções; com `votos`, mostra o resultado em barras. */
 export function FigurinhaEnquete({ pergunta, opcoes, votos, variante = "claro", ...resto }: Base & { pergunta: string; opcoes: [string, string]; votos?: [number, number] }) {
   const p = PALETA[variante];
-  const total = votos ? votos[0] + votos[1] || 1 : 0;
+  const pcts = votos ? percentuais(votos) : null;
   return (
     <Svg w={296} h={176} rotulo={`Enquete: ${pergunta} ${opcoes.join(" ou ")}`} {...resto}>
       <rect width="296" height="176" rx="26" fill={p.fundo} />
@@ -336,9 +337,9 @@ export function FigurinhaEnquete({ pergunta, opcoes, votos, variante = "claro", 
         {caber(pergunta, 262, 19)}
       </text>
       {opcoes.map((o, i) => {
-        const pct = votos ? Math.round((votos[i] / total) * 100) : 0;
+        const pct = pcts ? pcts[i] : 0;
         return (
-          <g key={o} transform={`translate(20 ${64 + i * 52})`}>
+          <g key={i} transform={`translate(20 ${64 + i * 52})`}>
             <rect width="256" height="42" rx="21" fill={variante === "escuro" ? COR.marinho2 : "rgba(0,17,42,0.08)"} />
             {votos ? <rect width={Math.max(42, 256 * (pct / 100))} height="42" rx="21" fill={p.acento} opacity={i === 0 ? 1 : 0.55} /> : null}
             <text x={20} y={27} fill={p.traco} fontFamily={FONTE} fontWeight={700} fontSize={16}>
