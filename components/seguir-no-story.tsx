@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, UserPlus } from "lucide-react";
+import { CheckIcon as Check, UserPlusIcon as UserPlus } from "@phosphor-icons/react";
 import { useState, useTransition } from "react";
 
 import { alternarSeguir } from "@/app/seguindo/actions";

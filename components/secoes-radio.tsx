@@ -1,4 +1,4 @@
-import { Play } from "lucide-react";
+import { PlayIcon as Play } from "@phosphor-icons/react/ssr";
 import { Prateleira, Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 
@@ -14,7 +14,7 @@ export function PlayVazio() {
       data-testid="play-vazio"
       className="flex size-24 select-none items-center justify-center rounded-full bg-tinta/10 ring-1 ring-tinta/15"
     >
-      <Play className="ml-1 size-10 fill-tinta/30 text-tinta/30" strokeWidth={0} />
+      <Play weight="fill" className="size-10 text-tinta/30" aria-hidden="true" />
     </div>
   );
 }

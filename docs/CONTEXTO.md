@@ -14,7 +14,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #387 (fatia 1 em produção, PR `item-387-editor-v2`; faltam fatias 2–3), #354 (dados até ~18/12). #386 em produção.
+- **Fila (issues):** #387 (fatias 1–2 em produção, PRs `item-387-editor-v2` e `item-387-phosphor`; falta a fatia 3), #354 (dados até ~18/12). #386 em produção.
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
 
@@ -49,15 +49,14 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-15 (4ª execução, manual). **#387 fatia 1 implementada** (PR `item-387-editor-v2`, DECISIONS 171): editor com cena
-única + Desfazer, texto direto no palco (`ModoTexto`), gestos no nó, figurinhas do pacote (SVG → imagem com Geist embutida,
-`exportar.ts`), cartão de música em 3 tamanhos (escolha no trecho), capa em data URL (`capa.ts`); protótipo removido; prints
-em `prints/387-final`. **Próximo:** (a) **#387 fatia 2**: lucide → Phosphor em toda a plataforma pelo mapa
-`lib/icones/mapa-phosphor.ts` (regular; fill no ativo; nav inferior primeiro; depois remover `lucide-react` do package.json);
-conferir prints da nav nos 3 temas. (b) **#387 fatia 3**: enquete (migration aditiva `story_enquete_votos` + API de voto,
-votos só no servidor) e contagem regressiva (data escolhida, conta ao vivo no visualizador) como figurinhas interativas
-sobre a imagem; fechar a #387 ao fim. (c) Tela apagada: `/diagnostico` › "Pausas sem toque" quando o Julio testar.
-(d) #354 a partir de ~18/12.
+2026-12-15 (5ª execução, manual). **#387 fatia 2 implementada** (PR `item-387-phosphor`, DECISIONS 172): lucide → Phosphor
+em 60 arquivos pelo mapa `lib/icones/mapa-phosphor.ts` (apelido com o nome antigo no import), fill na aba ativa/curtido/salvo/
+tocar, `@phosphor-icons/react/ssr` em server component, `aria-hidden` explícito, `lucide-react` removido; E2E
+`e2e/icones-phosphor-mobile-visual.spec.ts`; prints em `prints/387-f2`. **Próximo:** (a) **#387 fatia 3**: enquete (migration
+aditiva `story_enquete_votos` com RLS + `POST /api/stories/[id]/enquete`, voto só no servidor, 1 por usuário) e contagem
+regressiva (data escolhida, conta ao vivo no visualizador) como figurinhas interativas sobre a imagem (`components/editor-story/`,
+`components/visualizador-stories.tsx`); fechar a #387 ao fim. (b) Tela apagada: `/diagnostico` › "Pausas sem toque" quando o
+Julio testar. (c) #354 a partir de ~18/12.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes de novo build, matar o
 servidor por PID com `for p in $(pgrep next-server); do kill $p; done`: servidor velho segura a porta e serve chunks errados;

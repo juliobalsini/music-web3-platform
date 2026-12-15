@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCw } from "lucide-react";
+import { ArrowClockwiseIcon as RotateCw } from "@phosphor-icons/react";
 
 import { botao, Mensagem, Tela } from "@/components/ui";
 

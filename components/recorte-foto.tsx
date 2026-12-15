@@ -1,6 +1,6 @@
 "use client";
 
-import { Move, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowsOutCardinalIcon as Move, MagnifyingGlassPlusIcon as ZoomIn, MagnifyingGlassMinusIcon as ZoomOut } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { Mensagem, botao } from "@/components/ui";

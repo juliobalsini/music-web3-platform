@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { SparkleIcon as Sparkles } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 

@@ -1,4 +1,4 @@
-import { Headphones, ListMusic, Mic2 } from "lucide-react";
+import { HeadphonesIcon as Headphones, PlaylistIcon as ListMusic, MicrophoneStageIcon as Mic2 } from "@phosphor-icons/react/ssr";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, ImagePlus, LayoutGrid, Palette } from "lucide-react";
+import { CameraIcon as Camera, ImageSquareIcon as ImagePlus, SquaresFourIcon as LayoutGrid, PaletteIcon as Palette } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
 import { definirCapa } from "@/app/playlist/actions";
@@ -102,7 +102,7 @@ export function CapaEditor({
       >
         {children}
         <span className="absolute bottom-2 right-2 grid size-10 place-items-center rounded-full bg-black/65 text-white backdrop-blur-sm transition-[transform,background-color] duration-200 ease-out group-hover:bg-black/80 group-active:scale-90" aria-hidden="true">
-          <Camera className="size-5" />
+          <Camera className="size-5" aria-hidden="true" />
         </span>
       </button>
 

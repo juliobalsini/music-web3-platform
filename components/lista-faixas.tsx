@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronUp, Headphones, Heart, Minus } from "lucide-react";
+import { CaretDownIcon as ChevronDown, CaretUpIcon as ChevronUp, HeadphonesIcon as Headphones, HeartIcon as Heart, MinusIcon as Minus } from "@phosphor-icons/react";
 
 import { Capa } from "@/components/capa";
 import { Equalizador } from "@/components/equalizador";

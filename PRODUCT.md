@@ -51,7 +51,7 @@ faixa em segundos, volta, e eventualmente envia música ou cura uma playlist.
 - Idioma: português do Brasil, com público global no horizonte *(inferido: textos em
   pt-BR por ora; i18n não decidido)*.
 - Sem dependência ou serviço pago. Tokens on-chain/NFTs (ciclo 6) fora do escopo.
-- Next.js App Router, Tailwind, lucide-react como biblioteca de ícones.
+- Next.js App Router, Tailwind, Phosphor Icons (@phosphor-icons/react, MIT) como biblioteca de ícones.
 
 ## Brand Commitments
 

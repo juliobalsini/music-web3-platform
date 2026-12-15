@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- imagens do bucket por URL assinada; sem otimizador (cota). */
 
-import { Heart, MessageCircle, MoreHorizontal, Send, Volume2, VolumeX, X } from "lucide-react";
+import { HeartIcon as Heart, ChatCircleIcon as MessageCircle, DotsThreeIcon as MoreHorizontal, PaperPlaneTiltIcon as Send, SpeakerHighIcon as Volume2, SpeakerXIcon as VolumeX, XIcon as X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -505,7 +505,7 @@ export function VisualizadorStories({
               <MessageCircle className="size-5" aria-hidden="true" />
             </button>
             <button type="button" onClick={() => void curtir()} aria-label={curtiu ? "Descurtir" : "Curtir"} aria-pressed={curtiu} className={botaoTopo}>
-              <Heart className={`size-5 ${curtiu ? "fill-brand text-brand" : ""}`} aria-hidden="true" />
+              <Heart className={`size-5 ${curtiu ? "text-brand" : ""}`} weight={curtiu ? "fill" : "regular"} aria-hidden="true" />
             </button>
             <button type="button" onClick={() => setPainel("compartilhar")} aria-label="Compartilhar" aria-haspopup="dialog" className={botaoTopo}>
               <Send className="size-5 -rotate-12" aria-hidden="true" />

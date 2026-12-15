@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, UserPlus } from "lucide-react";
+import { CheckIcon as Check, UserPlusIcon as UserPlus } from "@phosphor-icons/react";
 import { useRef } from "react";
 import { useFormStatus } from "react-dom";
 

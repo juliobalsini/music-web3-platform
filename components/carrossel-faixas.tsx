@@ -1,7 +1,7 @@
 "use client";
 
 import { Prateleira, Trilho } from "@/components/ds/interativos";
-import { Pause, Play } from "lucide-react";
+import { PauseIcon as Pause, PlayIcon as Play } from "@phosphor-icons/react";
 
 import { Capa } from "@/components/capa";
 import { usePlayer } from "@/components/player-provider";
@@ -27,7 +27,7 @@ export function CarrosselFaixas({ titulo, dica, faixas }: { titulo: string; dica
                 <span className="relative block">
                   <Capa id={f.id} title={f.title} hasCover={f.hasCover} className="aspect-square w-full !rounded-xl" />
                   <span aria-hidden="true" className="absolute bottom-2 right-2 flex size-10 items-center justify-center rounded-full bg-brand text-sobre-destaque shadow-lg">
-                    {tocando ? <Pause className="size-5 fill-sobre-destaque" /> : <Play className="ml-0.5 size-5 fill-sobre-destaque" />}
+                    {tocando ? <Pause weight="fill" className="size-5 text-sobre-destaque" aria-hidden="true" /> : <Play weight="fill" className="size-5 text-sobre-destaque" aria-hidden="true" />}
                   </span>
                 </span>
                 <span className="line-clamp-2 text-sm font-semibold leading-tight">{f.title}</span>{" "}

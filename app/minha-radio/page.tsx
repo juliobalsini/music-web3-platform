@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- fotos de perfil (Google ou rota própria), sem otimizador (cota). */
-import { Bookmark, EyeOff, Flame, Headphones, ListMusic, Pencil, Play, Plus, UserRound } from "lucide-react";
+import { BookmarkSimpleIcon as Bookmark, EyeSlashIcon as EyeOff, FireIcon as Flame, HeadphonesIcon as Headphones, PlaylistIcon as ListMusic, PencilSimpleIcon as Pencil, PlayIcon as Play, PlusIcon as Plus, UserCircleIcon as UserRound } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 

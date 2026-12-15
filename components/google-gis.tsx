@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { entrarComGoogle, entrarComGoogleToken } from "@/app/login/actions";
 import { botao, Mensagem } from "@/components/ui";
-import { Copy } from "lucide-react";
+import { CopyIcon as Copy } from "@phosphor-icons/react";
 import {
   configGis,
   COOKIE_TESTE_GIS,

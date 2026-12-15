@@ -49,7 +49,7 @@ explanation can come later.
 | Audio delivery | Cloudflare Workers + KV (cache proxy, `workers/audio-proxy`)          |
 | Hosting        | Vercel (`pdx1`, next to Supabase `us-west-2`)                         |
 | CI / agent     | GitHub Actions · Playwright E2E                                       |
-| Icons          | lucide-react                                                          |
+| Icons          | @phosphor-icons/react                                                 |
 
 No dependency or service that requires a paid plan is allowed in the project.
 

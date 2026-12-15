@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, Pause, Play, Search, X } from "lucide-react";
+import { ArrowLeftIcon as ArrowLeft, CheckIcon as Check, PauseIcon as Pause, PlayIcon as Play, MagnifyingGlassIcon as Search, XIcon as X } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Capa } from "@/components/capa";
@@ -222,7 +222,7 @@ function Trecho({
           aria-label={tocando ? "Pausar prévia" : "Ouvir o trecho"}
           className="foco-claro flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-night-900"
         >
-          {tocando ? <Pause className="size-5 fill-night-900" aria-hidden="true" /> : <Play className="ml-0.5 size-5 fill-night-900" aria-hidden="true" />}
+          {tocando ? <Pause weight="fill" className="size-5 text-night-900" aria-hidden="true" /> : <Play weight="fill" className="size-5 text-night-900" aria-hidden="true" />}
         </button>
       </div>
       {erro && <p className="text-sm text-white/85">A prévia não tocou agora. O trecho escolhido vale do mesmo jeito.</p>}

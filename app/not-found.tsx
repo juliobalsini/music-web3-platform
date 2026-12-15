@@ -1,4 +1,4 @@
-import { Home } from "lucide-react";
+import { HouseIcon as Home } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
 import { botao, Tela } from "@/components/ui";

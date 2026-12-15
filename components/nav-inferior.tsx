@@ -1,6 +1,6 @@
 "use client";
 
-import { Compass, Library, ListMusic, MessageCircle, Plus, Radio, Upload, X } from "lucide-react";
+import { CompassIcon as Compass, BooksIcon as Library, PlaylistIcon as ListMusic, ChatCircleIcon as MessageCircle, PlusIcon as Plus, RadioIcon as Radio, UploadSimpleIcon as Upload, XIcon as X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -98,7 +98,7 @@ export function NavInferior() {
                   aria-current={ativa ? "page" : undefined}
                   className={`${aba} ${ativa ? "text-brand" : "text-tinta/70 hover:text-tinta"}`}
                 >
-                  <Icone className="size-6" aria-hidden="true" />
+                  <Icone className="size-6" weight={ativa ? "fill" : "regular"} aria-hidden="true" />
                   {label}
                 </Link>
               </li>

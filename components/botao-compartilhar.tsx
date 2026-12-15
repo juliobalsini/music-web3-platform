@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2 } from "lucide-react";
+import { ShareNetworkIcon as Share2 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
 import { PainelCompartilharAlvo, SobreTudo } from "@/components/story-paineis";

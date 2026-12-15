@@ -1,4 +1,4 @@
-import { MapPin } from "lucide-react";
+import { MapPinIcon as MapPin } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
 import { ChipStatus } from "@/components/ds";

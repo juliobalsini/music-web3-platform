@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, MoreHorizontal, Pencil, Play, Eye, EyeOff, Share2, Shuffle, Trash2 } from "lucide-react";
+import { BookmarkSimpleIcon as Bookmark, BookmarkSimpleIcon as BookmarkCheck, DotsThreeIcon as MoreHorizontal, PencilSimpleIcon as Pencil, PlayIcon as Play, EyeIcon as Eye, EyeSlashIcon as EyeOff, ShareNetworkIcon as Share2, ShuffleIcon as Shuffle, TrashIcon as Trash2 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -71,7 +71,7 @@ export function AcoesPlaylist({
         </button>
         {!dono && (
           <button type="button" onClick={salvar} disabled={pendente} aria-pressed={salvaAgora} className={`${btn} bg-tinta/10 hover:bg-tinta/15`}>
-            {salvaAgora ? <BookmarkCheck className="size-4 text-brand" aria-hidden="true" /> : <Bookmark className="size-4" aria-hidden="true" />}
+            {salvaAgora ? <BookmarkCheck weight="fill" className="size-4 text-brand" aria-hidden="true" /> : <Bookmark className="size-4" aria-hidden="true" />}
             {salvaAgora ? "Salva" : "Salvar"}
           </button>
         )}

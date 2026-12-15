@@ -1,4 +1,4 @@
-import { ExternalLink, MapPin } from "lucide-react";
+import { ArrowSquareOutIcon as ExternalLink, MapPinIcon as MapPin } from "@phosphor-icons/react/ssr";
 
 import { localDe, REDES, sobreVazio, type Sobre } from "@/lib/perfil/sobre";
 

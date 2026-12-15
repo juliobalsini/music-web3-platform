@@ -1,4 +1,4 @@
-import { Bookmark } from "lucide-react";
+import { BookmarkSimpleIcon as Bookmark } from "@phosphor-icons/react/ssr";
 import { Prateleira, Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 

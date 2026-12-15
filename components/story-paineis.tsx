@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Download, EyeOff, Flag, Eye, Heart, MessageCircle, MoreHorizontal, Share2, Trash2, X } from "lucide-react";
+import { CopyIcon as Copy, DownloadSimpleIcon as Download, EyeSlashIcon as EyeOff, FlagIcon as Flag, EyeIcon as Eye, HeartIcon as Heart, ChatCircleIcon as MessageCircle, DotsThreeIcon as MoreHorizontal, ShareNetworkIcon as Share2, TrashIcon as Trash2, XIcon as X } from "@phosphor-icons/react";
 
 import { salvarPreferencias } from "@/app/ajustes/actions";
 import { ICONES_REDES, type Rede } from "@/lib/stories/icones-redes";

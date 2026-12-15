@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- foto de perfil (Google ou rota própria), sem otimizador (cota). */
-import { BadgeCheck, ListMusic, Lock } from "lucide-react";
+import { SealCheckIcon as BadgeCheck, PlaylistIcon as ListMusic, LockSimpleIcon as Lock } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -172,7 +172,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
     return (
       <div className="flex items-center gap-4">
         <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-tinta/10 text-tinta/70">
-          <Lock className="size-7" />
+          <Lock className="size-7" aria-hidden="true" />
         </span>
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold">{nome}</h1>

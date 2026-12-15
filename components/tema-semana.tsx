@@ -1,4 +1,4 @@
-import { Bookmark, CalendarHeart, Trophy } from "lucide-react";
+import { BookmarkSimpleIcon as Bookmark, CalendarHeartIcon as CalendarHeart, TrophyIcon as Trophy } from "@phosphor-icons/react/ssr";
 import { Trilho } from "@/components/ds/interativos";
 import Link from "next/link";
 

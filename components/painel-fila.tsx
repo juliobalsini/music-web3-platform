@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
+import { ArrowDownIcon as ArrowDown, ArrowUpIcon as ArrowUp, DotsSixVerticalIcon as GripVertical, XIcon as X } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
 import { Capa } from "@/components/capa";
@@ -89,7 +89,7 @@ export function PainelFila({ aberto, aoFechar }: { aberto: boolean; aoFechar: ()
                 onPointerCancel={() => setArrasto(null)}
                 className="grid size-9 cursor-grab touch-none place-items-center opacity-60"
               >
-                <GripVertical className="size-4" />
+                <GripVertical className="size-4" aria-hidden="true" />
               </span>
               {!tocando && (
                 <button type="button" onClick={() => p.removerDaFila(f.id)} aria-label={`Remover ${f.title} da fila`} className="grid size-9 place-items-center rounded-full">

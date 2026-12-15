@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarHeart, EyeOff } from "lucide-react";
+import { SealCheckIcon as BadgeCheck, CalendarHeartIcon as CalendarHeart, EyeSlashIcon as EyeOff } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";

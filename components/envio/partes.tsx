@@ -1,8 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- prévia do cartão é um SVG local (data URL), sem otimizador. */
 
-import { Check } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { CheckIcon as Check } from "@phosphor-icons/react";
+import { type Icon as LucideIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 
 import { CapaArte } from "@/components/capa";
