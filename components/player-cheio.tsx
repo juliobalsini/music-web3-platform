@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { PainelCompartilharAlvo } from "@/components/story-paineis";
 import { PainelFila } from "@/components/painel-fila";
 import { Capa } from "@/components/capa";
+import { CapaVinil } from "@/components/capa-vinil";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 import { Onda } from "@/components/onda";
 import { abrirEq } from "@/lib/player/painel-eq";
@@ -20,7 +21,7 @@ const MOTIVO_REACAO: Record<TipoReacao, string> = {
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-/** Player em tela cheia: <dialog> modal (foco preso, Esc fecha), vinil girando enquanto toca. */
+/** Player em tela cheia: <dialog> modal (foco preso, Esc fecha); capa parada com o vinil girando atrás enquanto toca. */
 export function PlayerCheio() {
   const { atual, estado, aberto, abrir, alternar, proxima, anterior, reacoes, reagir } = usePlayer();
   const { atual: t, duracao } = useTempo();
@@ -101,30 +102,22 @@ export function PlayerCheio() {
           </button>
         </div>
 
-        {/* Vinil: borda escura com sulcos, capa grande ao centro; gira só tocando. */}
-        <div
-          aria-hidden="true"
-          data-testid="vinil"
-          data-tocando={tocando}
-          className="relative aspect-square w-[min(78vw,22rem)] shrink-0 rounded-full shadow-[0_24px_40px_-16px_rgba(0,0,0,0.7)]"
-          style={{
-            background: "repeating-radial-gradient(circle at center, #0a0f1c 0 2px, #141b2e 2px 4px)",
-            animation: "girar 9s linear infinite",
-            animationPlayState: tocando ? "running" : "paused",
-          }}
-        >
-          <Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} redonda className="absolute inset-[11%] size-[78%] ring-2 ring-black/40" />
-          <span className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-night-900 ring-2 ring-black/50" />
-        </div>
+        {/* Capa quadrada e parada; o vinil sai por trás e gira só tocando (#386). */}
+        <CapaVinil
+          capa={<Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-full" />}
+          rotulo={<Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-full" />}
+          tocando={tocando}
+          className="w-[min(86vw,24rem)] md:mt-4"
+        />
 
-        <div className="flex w-full max-w-md flex-col gap-1 text-center">
+        <div className="flex w-[min(86vw,24rem)] flex-col gap-1">
           <h2 className="text-balance text-2xl font-bold">{atual.title}</h2>
           <p className="text-white/70">{atual.artistName}</p>
           {estado === "limite" && <p role="status" className="text-sm text-brand-2">Limite diário atingido. Volte amanhã.</p>}
           {estado === "erro" && <p role="status" className="text-sm text-brand-2">Não foi possível tocar. Tente de novo.</p>}
         </div>
 
-        <div className="flex w-full max-w-md flex-col gap-1">
+        <div className="flex w-[min(86vw,24rem)] flex-col gap-1">
           <Onda id={atual.id} />
           <div className="flex justify-between text-sm text-white/70 tabular-nums">
             <span>{mmss(t)}</span>

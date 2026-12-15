@@ -1214,3 +1214,19 @@ gestos escrevem o `transform` direto no nó e o estado só muda ao soltar (60 fp
 inferior (86%), Desfazer com pilha de 30; teclado como alternativa ao gesto. Ícones: Phosphor 2.1.10 (MIT, conferido no
 LICENSE do pacote), exports `*Icon`, `optimizePackageImports` no `next.config.ts` (não está na lista padrão do Next); mapa de
 93 ícones lucide em `lib/icones/mapa-phosphor.ts` (regular no geral, fill no estado ativo, duotone só em ilustração).
+
+## 170. #386 em produção: envio em etapas, editor inline e player com vinil — 2026-12-15
+
+Aprovado pelo Julio em 15/12 13:39 UTC, com ajuste: esconder a navegação inferior no envio e no editor de playlist com o
+teclado aberto. Leitura adotada (mais segura e reversível): em `/enviar` a navegação some sempre (o fluxo tem X e
+Voltar/Continuar fixos); em qualquer tela com `[data-nav-teclado]` (hoje o editor de playlist) ela some enquanto um campo
+de texto está focado num aparelho de toque (`pointer: coarse`). A altura vira a variável `--nav-h` (globals.css), usada pelo
+mini player, pelo rodapé do editor, pelo rodapé do envio e pelo `padding-bottom` do layout. A volta da navegação espera
+300 ms: sem isso o toque que fecha o teclado (ex.: "Adicionar") perdia o clique porque o rodapé subia no meio do gesto.
+Envio: `components/upload-form.tsx` reescrito sobre `components/envio/partes.tsx`, mesmas rotas de antes. Rascunho (textos e
+escolhas; arquivos não) em `localStorage` `radioon:rascunho-envio:v1`, lido com validação (`lib/storage/envio-etapas.ts`) e
+apagado ao publicar. Onda e duração reais: `OfflineAudioContext` a 3 kHz (25 MB de MP3 cabem em ~40 MB), plano B com a onda
+da semente e a duração pelo `<audio>`. Capa: `RecorteFoto` (JPEG quadrado), prévia do cartão por data URL (SVG em `<img>`
+não carrega `blob:`). EP: formato EP/Álbum escolhido pelo artista, lista com alça (arraste e setas), título na linha, tirar.
+E2E: cookie de teste `radioon_demo_envio=1` (só fora de produção) abre /enviar como artista; as rotas são simuladas no
+Playwright (`e2e/envio-etapas-mobile-visual.spec.ts`). Protótipo `/prototipo/386` e sua spec removidos.

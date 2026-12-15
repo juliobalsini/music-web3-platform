@@ -133,6 +133,9 @@ body::after {
 
 /* Configurações > Aparência: texto maior (rem escala tudo junto). */
 :root[data-texto="maior"] { font-size: 112.5%; }
+/* Altura da navegação inferior (#386): zera no envio e com o teclado aberto no editor de playlist. */
+:root { --nav-h: 4rem; }
+:root[data-nav-oculta] { --nav-h: 0px; }
 
 /* Amostras da escolha de destaque (mostram a cor da opção, não a atual). */
 .ds-amostra[data-cor="ambar"] { background: #e89a3c; }

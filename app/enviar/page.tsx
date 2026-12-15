@@ -7,19 +7,21 @@ import { UploadForm } from "@/components/upload-form";
 import { botao, Mensagem, Tela } from "@/components/ui";
 import { loginPath, papelNoEnvio } from "@/lib/auth/roles";
 import { getSessionRole } from "@/lib/session";
+import { envioDemo } from "@/lib/storage/demo-envio";
 
 import { confirmarArtista } from "./actions";
 
-export const metadata = { title: "Enviar faixa · radioOn" };
+export const metadata = { title: "Enviar música · radioOn" };
 
 async function Conteudo({ searchParams }: Pick<PageProps<"/enviar">, "searchParams">) {
+  if (await envioDemo()) return <UploadForm artista="Artista de teste" />;
   const sessao = await getSessionRole();
   if (!sessao) redirect(loginPath("/enviar"));
   const { erro } = await searchParams;
   const papel = papelNoEnvio(sessao.role);
   if (papel === "confirma") {
     return (
-      <>
+      <Tela centro>
         <h1 className="text-2xl font-semibold text-balance">Enviar faixa</h1>
         {erro && <Mensagem tipo="erro">Não deu certo. Tente de novo.</Mensagem>}
         <EstadoVazio
@@ -34,24 +36,17 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/enviar">, "searchPara
         <Ajuda titulo="O que muda?">
           Suas playlists continuam suas. Criar ou mudar a programação por horário fica só para playlisters.
         </Ajuda>
-      </>
+      </Tela>
     );
   }
-  return (
-    <>
-      <h1 className="text-2xl font-semibold text-balance">Enviar faixa</h1>
-      {papel === "ativa" && <p className="text-sm text-[var(--ds-texto-2)]">Seu perfil de artista é ativado no primeiro envio.</p>}
-      <UploadForm />
-    </>
-  );
+  const { data: perfil } = await sessao.supabase.from("profiles").select("display_name").eq("id", sessao.userId).maybeSingle();
+  return <UploadForm artista={perfil?.display_name || "Você"} ativaArtista={papel === "ativa"} />;
 }
 
 export default function EnviarPage({ searchParams }: PageProps<"/enviar">) {
   return (
-    <Tela centro>
-      <Suspense>
-        <Conteudo searchParams={searchParams} />
-      </Suspense>
-    </Tela>
+    <Suspense>
+      <Conteudo searchParams={searchParams} />
+    </Suspense>
   );
 }
