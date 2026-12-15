@@ -20,7 +20,6 @@ const SO_CONTA = [
   "app/playlist/actions.ts",
   "app/playlist/nova/page.tsx",
   "app/enviar/page.tsx",
-  "app/onboarding/page.tsx",
   "app/seguindo/actions.ts",
   "app/seguindo/page.tsx",
   "app/meus-envios/actions.ts",
@@ -45,10 +44,10 @@ describe("rotas de servidor recusam anônimos", () => {
     assert.match(src, /anonimo: data\.user\.is_anonymous === true/);
   });
 
-  it("onboarding (troca de papel) recusa anônimo no servidor", () => {
-    const src = ler("app/onboarding/actions.ts");
-    assert.match(src, /data\.user\.is_anonymous/);
-    assert.match(src, /redirect\("\/login\?next=\/onboarding"\)/);
+  it("tela de escolher perfil aposentada (#398): /onboarding redireciona à Rádio e não há troca de papel livre", () => {
+    assert.match(ler("next.config.ts"), /source: "\/onboarding", destination: "\/"/);
+    assert.throws(() => ler("app/onboarding/page.tsx"));
+    assert.throws(() => ler("app/onboarding/actions.ts"));
   });
 
   it("upload e publicação exigem papel artist; curador exige curator", () => {
@@ -92,7 +91,6 @@ describe("rotas de servidor recusam anônimos", () => {
       "app/api/listen/beat/route.ts",
       "app/curador/actions.ts",
       "app/playlist/actions.ts",
-      "app/onboarding/actions.ts",
       "lib/auth/ativar-artista.ts", // só chamada das rotas de envio e de app/enviar/actions.ts, depois de getSessionRole; id da sessão
       "app/seguindo/actions.ts", // getSessionRole (anônimo = null) + RLS restritiva de follows
       "app/ajustes/actions.ts", // cada ação começa com getSessionRole (anônimo = null); o dono vem da sessão

@@ -11,6 +11,7 @@ import { entrarComGoogle, sair } from "@/app/login/actions";
 import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
 import { ItemInstalar } from "@/components/instalar-app";
 import { loginPorCodigoLigado } from "@/lib/auth/codigo";
+import { ROTULO_PAPEL } from "@/lib/identidade/papeis";
 import { gravarPreferencias } from "@/lib/preferencias/cliente";
 import type { ResumoConta } from "@/lib/session";
 
@@ -99,7 +100,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
 
           {conta.logado ? (
             <>
-              {/* Topo (#385): foto, nome e pontos; tocar abre o perfil. */}
+              {/* Topo (#385, #398): foto, nome e o papel mais alto (sem pontos); tocar abre o perfil. */}
               <Link href="/minha-radio" data-testid="gaveta-conta" className="foco-claro flex items-center gap-3 rounded-2xl p-2 hover:bg-tinta/10">
                 {conta.foto ? (
                   <img src={conta.foto} alt="" width={56} height={56} referrerPolicy="no-referrer" className="size-14 rounded-full object-cover" />
@@ -110,11 +111,9 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
                 )}
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate font-bold">{conta.nome ?? "Sua conta"}</span>
-                  {typeof conta.pontos === "number" && (
-                    <span data-testid="gaveta-pontos" className="text-sm font-semibold text-brand tabular-nums">
-                      {conta.pontos.toLocaleString("pt-BR")} {conta.pontos === 1 ? "ponto" : "pontos"}
-                    </span>
-                  )}
+                  <span data-testid="gaveta-papel" className="text-sm font-semibold text-brand">
+                    {ROTULO_PAPEL[conta.papel ?? "ouvinte"]}
+                  </span>
                 </span>
               </Link>
               <nav aria-label="Conta" className="flex flex-col">

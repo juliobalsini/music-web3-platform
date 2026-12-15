@@ -80,7 +80,7 @@ for (const t of TEMAS) {
     // 6. Biblioteca sem "Meus envios" (nem ícone de pasta).
     await expect(page.getByRole("link", { name: "Meus envios" })).toHaveCount(0);
 
-    // 7. Gaveta: topo com foto, nome e pontos (abre o perfil); 3 itens; legais pequenos; Sair por último.
+    // 7. Gaveta: topo com foto, nome e o papel mais alto, sem pontos (#398; abre o perfil); 3 itens; legais pequenos; Sair por último.
     const gaveta = page.getByTestId("gaveta");
     await tocar(
       () => page.getByTestId("menu-abrir").click(),
@@ -88,7 +88,8 @@ for (const t of TEMAS) {
     );
     await expect(gaveta.getByTestId("gaveta-conta")).toHaveAttribute("href", "/minha-radio");
     await expect(gaveta.getByTestId("gaveta-conta")).toContainText("Lia Norte");
-    await expect(gaveta.getByTestId("gaveta-pontos")).toHaveText("1.280 pontos");
+    await expect(gaveta.getByTestId("gaveta-papel")).toHaveText("Artista");
+    await expect(gaveta.getByText(/pontos?$/)).toHaveCount(0);
     await expect(gaveta.getByRole("navigation", { name: "Conta" }).getByRole("link")).toHaveText(["Seu perfil", "Seguindo", "Configurações"]);
     for (const fora of ["Seus pontos", "Meus envios", "Enviar música"]) await expect(gaveta.getByText(fora)).toHaveCount(0);
     await expect(gaveta.getByRole("navigation", { name: "Legal" }).getByRole("link")).toHaveText(["Privacidade", "Termos"]);

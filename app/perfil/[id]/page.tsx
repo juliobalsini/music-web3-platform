@@ -9,11 +9,13 @@ import { BotaoSeguir } from "@/components/botao-seguir";
 import { BotaoTocarArtista } from "@/components/botao-tocar-artista";
 import { TopoArtista } from "@/components/topo-artista";
 import { CapaArte } from "@/components/capa";
+import { SelosPapel } from "@/components/selos-papel";
 import { ChipStatus } from "@/components/ds";
 import { ListaFaixas } from "@/components/lista-faixas";
 import { PlaylistsDaSemana } from "@/components/secoes-radio";
 import { RegistrarVisita } from "@/components/registrar-visita";
 import { Tela } from "@/components/ui";
+import { derivarPapeis } from "@/lib/identidade/papeis";
 import { presencaEmPlaylists } from "@/lib/playlists/queries";
 import { isUuid, textoPresenca } from "@/lib/playlists/rules";
 import Link from "next/link";
@@ -95,7 +97,7 @@ async function PerfilCurador({ id }: { id: string }) {
   if (lista.length === 0) notFound();
   return (
     <>
-      <RegistrarVisita tipo="perfil" id={id} titulo={curador.nome} sub="Curador oficial" />
+      <RegistrarVisita tipo="perfil" id={id} titulo={curador.nome} sub="Playlister oficial" />
       <div className="flex items-center gap-4">
         <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-2xl font-bold text-sobre-destaque">
           {curador.nome.split(" ").at(-1)?.charAt(0).toUpperCase()}
@@ -103,7 +105,7 @@ async function PerfilCurador({ id }: { id: string }) {
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold">{curador.nome}</h1>
           <p data-testid="selo-curador-oficial" className="flex items-center gap-1 text-sm font-semibold text-brand">
-            <BadgeCheck aria-hidden="true" className="size-4" /> Curador oficial
+            <BadgeCheck aria-hidden="true" className="size-4" /> Playlister oficial
           </p>
           <p className="text-sm text-tinta/70">{curador.bio}</p>
         </div>
@@ -123,8 +125,8 @@ function OficialSelecao({ lista }: { lista: Selecao[] }) {
     <>
       <ListaSelecao titulo="Seleção radioOn" lista={lista} />
       {curadores.length > 0 && (
-        <section aria-label="Curadores oficiais" className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold">Curadores oficiais</h2>
+        <section aria-label="Playlisters oficiais" className="flex flex-col gap-2">
+          <h2 className="text-lg font-bold">Playlisters oficiais</h2>
           <ul className="flex flex-col gap-2">
             {curadores.map((c) => (
               <li key={c.id}>
@@ -269,10 +271,8 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
           {!comHero && <h1 translate="no" className="truncate text-2xl font-semibold">{nome}</h1>}
           {id === PLATAFORMA_ID && <p className="text-sm font-semibold text-brand">Perfil oficial</p>}
           {id !== PLATAFORMA_ID && (faixas.length > 0 || playlistsVisiveis.length > 0) && (
-            <ul aria-label="Selos" className="my-1 flex flex-wrap gap-1.5">
-              {faixas.length > 0 && <li data-testid="selo-artista"><ChipStatus tom="destaque">Artista</ChipStatus></li>}
-              {playlistsVisiveis.length > 0 && <li data-testid="selo-playlister"><ChipStatus tom="destaque">Playlister</ChipStatus></li>}
-            </ul>
+            // #398: selos das conquistas visíveis ao público (Ouvinte é a base e não aparece aqui).
+            <SelosPapel className="my-1 flex flex-wrap gap-1.5" papeis={derivarPapeis({ role: null, faixasPublicadas: faixas.length, playlistsPublicas: playlistsVisiveis.length }).filter((p) => p !== "ouvinte")} />
           )}
           <p className="text-sm text-tinta/70 tabular-nums">
             <span data-testid="seguidores">{seguidores.toLocaleString("pt-BR")} {seguidores === 1 ? "seguidor" : "seguidores"}</span>

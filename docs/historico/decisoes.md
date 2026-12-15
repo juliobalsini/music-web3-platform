@@ -1275,3 +1275,19 @@ story é lido com o cliente de quem pede (a RLS decide se ele o vê), voto e con
 (anônimo vota, como curtir), primeiro voto vale (`ignoreDuplicates`). Resultado só depois de votar (ou para o dono). Contagem
 conta ao vivo (`useAgora`, 1 s). Antes da migration, as leituras caem para as colunas antigas (`comInterativo`); publicar com
 interativo falha até ela ser aplicada. Demo: enquete no story "Bem-vindo à rádio" e contagem no destaque "Bastidores".
+
+## 174. #398 fatias 1–2: identidade intuitiva (papéis como conquistas, sem barreira) — 2026-12-15
+
+`lib/identidade/papeis.ts` (puro): todo mundo é Ouvinte; Playlister = playlist pública não arquivada **ou** `role = curator`;
+Artista = faixa publicada (sem `deleted_at`) **ou** `role = artist`. O `role` conta como conquista por compatibilidade (o 1º
+envio já troca para `artist` no servidor; quem escolheu papel na tela antiga não perde o selo). `lib/identidade/queries.ts`
+faz duas contagens `head` com o cliente do usuário (RLS). Gaveta: papel mais alto sob o nome, sem pontos (o saldo segue na
+aba Ouvinte do perfil); `getResumoConta` deixou de ler o `points_ledger` (uma consulta a menos por página). Selos com ícone
+(`components/selos-papel.tsx`, `ChipStatus`) no perfil próprio (com Ouvinte) e no público (só conquistas). Stories:
+`podePublicarStory` aceita as conquistas; a API e `/stories/novo` só consultam as contagens quando o `role` não basta; sem
+permissão, `/stories/novo` mostra frase + "Criar playlist"/"Enviar música" (antes: redirect a `/onboarding`). Tela de escolher
+perfil e sua ação (troca livre de papel com service_role) removidas; `/onboarding` → `/` em `next.config.ts` (`/onboarding/gostos`
+fica, sem link). Programação por horário segue exclusiva de `curator` (ação sem papel volta a `/biblioteca`). "Curador
+oficial/Curadores oficiais" → "Playlister(s) oficial(is)"; "curadoria" (o ato) fica. Fatia 3 pendente: aviso único "Agora
+você é Playlister/Artista" (sincronizar `role` = papel mais alto no momento da conquista e usar a transição como gatilho) e a
+confirmação do nome artístico no 1º envio.

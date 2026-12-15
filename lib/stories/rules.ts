@@ -115,9 +115,11 @@ export function inicioDoTrecho(clipStart: number | null, duracao: number | null)
 export const deveOcultar = (denunciantesDistintos: number) => denunciantesDistintos >= LIMITE_DENUNCIAS;
 
 /** Quem publica: artistas, playlisters (curator) e contas da plataforma (lista em PLATFORM_STORY_IDS). */
-export function podePublicarStory(role: string | null, userId: string, plataformaIds: string[]): { pode: boolean; plataforma: boolean } {
+/** `papeis`: conquistas derivadas no servidor (#398): playlist pública ou faixa publicada também liberam stories. */
+export function podePublicarStory(role: string | null, userId: string, plataformaIds: string[], papeis: readonly string[] = []): { pode: boolean; plataforma: boolean } {
   const plataforma = plataformaIds.includes(userId);
-  return { pode: plataforma || role === "artist" || role === "curator", plataforma };
+  const conquistou = papeis.includes("artista") || papeis.includes("playlister");
+  return { pode: plataforma || conquistou || role === "artist" || role === "curator", plataforma };
 }
 
 export const idsDaPlataforma = (env: string | undefined) => (env ?? "").split(",").map((s) => s.trim()).filter((s) => UUID.test(s));

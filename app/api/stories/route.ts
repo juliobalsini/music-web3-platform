@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { papeisDaConta } from "@/lib/identidade/queries";
 import { getSessionRole } from "@/lib/session";
 import { isStorageConfigured, signUpload } from "@/lib/storage/client";
 import { parseInterativo } from "@/lib/stories/interativos";
@@ -13,7 +14,10 @@ const noStore = { "Cache-Control": "no-store" };
 export async function POST(request: Request) {
   const sessao = await getSessionRole();
   if (!sessao) return Response.json({ error: "login necessário" }, { status: 401, headers: noStore });
-  const { pode, plataforma } = podePublicarStory(sessao.role, sessao.userId, idsDaPlataforma(process.env.PLATFORM_STORY_IDS));
+  const ids = idsDaPlataforma(process.env.PLATFORM_STORY_IDS);
+  let { pode, plataforma } = podePublicarStory(sessao.role, sessao.userId, ids);
+  // #398: playlist pública ou faixa publicada também liberam (derivado no servidor; só consulta se o papel não basta).
+  if (!pode) ({ pode, plataforma } = podePublicarStory(sessao.role, sessao.userId, ids, await papeisDaConta(sessao.supabase, sessao.userId, sessao.role)));
   if (!pode) return Response.json({ error: "apenas artistas, playlisters e a plataforma publicam stories" }, { status: 403, headers: noStore });
 
   const corpo = (await request.json().catch(() => null)) as Record<string, unknown> | null;

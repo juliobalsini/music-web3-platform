@@ -177,10 +177,16 @@ test("Perfil de visitante mostra o convite; Métricas/Pontos levam a ele", async
   await expect(page).toHaveURL(/\/minha-radio/);
 });
 
-test("login e onboarding mostram a frase da marca", async ({ page }) => {
+test("login mostra a frase da marca", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByText("Música para os melhores ouvintes.")).toBeVisible();
   await expect(page.getByRole("img", { name: "radioOn" }).first()).toBeVisible();
+});
+
+test("tela de escolher perfil aposentada (#398): /onboarding cai na Rádio", async ({ page }) => {
+  await page.goto("/onboarding");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByText("Como você vai usar a radioOn?")).toHaveCount(0);
 });
 
 test("primeiro acesso (gostos) pede conta antes", async ({ page }) => {
@@ -458,15 +464,15 @@ test("Filtros são visões próprias e lembram a rolagem", async ({ page }) => {
 
 // Hub de playlists (#122, fase 2; #271): com a demonstração, cada seção tem o mínimo de 3 itens. As playlists da
 // demonstração são recentes: todas vão para Recém-publicadas e o rodízio ("Da comunidade") fica sem o mínimo.
-test("hub de playlists: Seleção, Curadores oficiais, Recém-publicadas, Tema da semana, Playlists em alta, Playlisters em destaque e Mais playlistados", async ({ page }) => {
+test("hub de playlists: Seleção, Playlisters oficiais, Recém-publicadas, Tema da semana, Playlists em alta, Playlisters em destaque e Mais playlistados", async ({ page }) => {
   await page.goto("/?f=playlists");
   const hub = page.getByTestId("hub-playlists").first();
   await expect(hub).toBeVisible({ timeout: 20_000 });
-  const secoes = ["Seleção radioOn", "Curadores oficiais", "Playlists em alta", "Playlisters em destaque", "Mais playlistados"];
+  const secoes = ["Seleção radioOn", "Playlisters oficiais", "Playlists em alta", "Playlisters em destaque", "Mais playlistados"];
   for (const nome of secoes) await expect(hub.getByRole("region", { name: nome })).toBeVisible();
   await expect(hub.getByRole("region", { name: /^Tema da semana: / })).toBeVisible();
   const titulos = await hub.getByRole("heading", { level: 2 }).allTextContents();
-  expect(titulos.map((t) => t.replace(/^Tema da semana: .*/, "Tema da semana"))).toEqual(["Seleção radioOn", "Curadores oficiais", "Recém-publicadas", "Tema da semana", ...secoes.slice(2)]);
+  expect(titulos.map((t) => t.replace(/^Tema da semana: .*/, "Tema da semana"))).toEqual(["Seleção radioOn", "Playlisters oficiais", "Recém-publicadas", "Tema da semana", ...secoes.slice(2)]);
   await expect(hub.getByTestId("hub-recentes").getByTestId("cartao-playlist").first()).toBeVisible();
   await expect(hub.getByText(/Monte a sua|Monte sua playlist/)).toHaveCount(0);
   const alta = hub.getByRole("region", { name: "Playlists em alta" });
