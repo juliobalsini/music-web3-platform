@@ -14,7 +14,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #387 (checkpoint entregue, aguarda "aprovado"), #354 (dados até ~18/12). #386 em produção (PR `item-386-fluxos`).
+- **Fila (issues):** #387 (aprovada em 15/12 13:39 UTC; próxima), #354 (dados até ~18/12). #386 em produção (PR `item-386-fluxos`).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
 
@@ -52,7 +52,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 2026-12-15 (3ª execução, gatilho: "aprovado" da #386). **#386 implementada** (PR `item-386-fluxos`, DECISIONS 170): envio em
 4 etapas em `components/upload-form.tsx` (rascunho local, onda Web Audio, recorte de capa, EP arrastável), editor de playlist
 com topo inline + selo do tema + rodapé leve, `CapaVinil` no player; navegação some em `/enviar` e com teclado no editor
-(`--nav-h`). Protótipo `/prototipo/386` removido; prints em `prints/386-final`. **Próximo:** (a) **#387 após o "aprovado"**:
+(`--nav-h`). Protótipo `/prototipo/386` removido; prints em `prints/386-final`. **Próximo:** (a) **#387 (aprovada 15/12 13:39 UTC, executar já)**:
 em `components/editor-story/editor.tsx` trocar `PainelTexto` pelo modo de digitação do protótipo, gestos por `transform`
 direto no nó, Desfazer; figurinhas do pacote no palco e na exportação (`exportar.ts`: SVG → Image, fontes embutidas); cartão
 de música 3 tamanhos substitui `figurinha.ts`; lucide → Phosphor por `lib/icones/mapa-phosphor.ts` (fatia própria); E2E
