@@ -20,7 +20,7 @@ export default function PrivacidadePage() {
       <h2 className={h2}>Dados que coletamos</h2>
       <ul className="list-disc space-y-1 pl-5 text-tinta/80">
         <li><strong>Visitante:</strong> ao dar play, criamos uma sessão anônima (um identificador aleatório, sem nome nem e-mail) para registrar escutas e pontos.</li>
-        <li><strong>Conta:</strong> e-mail e, se você entrar com Google, nome e foto públicos da conta Google. Nome de exibição e perfil (ouvinte, artista ou curador) que você escolher.</li>
+        <li><strong>Conta:</strong> e-mail e, se você entrar com Google, nome e foto públicos da conta Google. Nome de exibição e papéis na radioOn (ouvinte; playlister ao publicar uma playlist; artista ao publicar uma música).</li>
         <li><strong>Uso:</strong> faixas ouvidas, tempo de escuta, pontos, curtidas, salvos e playlists.</li>
         <li><strong>Conteúdo enviado:</strong> áudio, capa e informações das faixas que artistas publicam.</li>
         <li><strong>Técnicos:</strong> cookies de sessão necessários para manter você conectado. Não usamos cookies de publicidade nem vendemos dados.</li>

@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/metricas", destination: "/minha-radio", permanent: true },
       { source: "/pontos", destination: "/minha-radio", permanent: true },
+      // Tela de escolher perfil aposentada (#398): todo mundo é Ouvinte e conquista Playlister/Artista publicando.
+      { source: "/onboarding", destination: "/", permanent: false },
       // Cartões de compartilhamento: sem geração de imagem no Worker (limite de tamanho); imagem estática da marca.
       { source: "/api/tracks/:id/og", destination: "/og.jpg", permanent: false },
       { source: "/og.png", destination: "/og.jpg", permanent: false },

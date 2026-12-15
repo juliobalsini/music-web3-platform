@@ -1,8 +1,12 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { EstadoVazio } from "@/components/ds";
 import { EditorStory } from "@/components/editor-story/editor";
+import { botao, Tela } from "@/components/ui";
 import { loginPath } from "@/lib/auth/roles";
+import { papeisDaConta } from "@/lib/identidade/queries";
 import { perfilDemoAtivo } from "@/lib/perfil/dados";
 import { carregarRadio } from "@/lib/radio/queries";
 import { getSessionRole } from "@/lib/session";
@@ -21,8 +25,33 @@ async function Conteudo() {
   if (await perfilDemoAtivo()) return <EditorStory teste faixas={await faixasDoStory()} />;
   const sessao = await getSessionRole();
   if (!sessao) redirect(loginPath("/stories/novo"));
-  if (!podePublicarStory(sessao.role, sessao.userId, idsDaPlataforma(process.env.PLATFORM_STORY_IDS)).pode) redirect("/onboarding");
+  const ids = idsDaPlataforma(process.env.PLATFORM_STORY_IDS);
+  const pode =
+    podePublicarStory(sessao.role, sessao.userId, ids).pode ||
+    podePublicarStory(sessao.role, sessao.userId, ids, await papeisDaConta(sessao.supabase, sessao.userId, sessao.role)).pode;
+  // #398: sem barreira nem tela de escolher perfil; uma frase e o atalho para o que libera stories.
+  if (!pode) return <SemStory />;
   return <EditorStory faixas={await faixasDoStory()} />;
+}
+
+function SemStory() {
+  return (
+    <Tela centro>
+      <div data-testid="story-sem-papel">
+        <h1 className="sr-only">Novo story</h1>
+        <EstadoVazio
+          titulo="Stories são de quem publica"
+          texto="Publique uma playlist ou uma música e poste o seu."
+          acao={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href="/playlist/nova" className={botao}>Criar playlist</Link>
+              <Link href="/enviar" className="foco-claro inline-flex min-h-12 items-center rounded-lg px-5 font-semibold text-[var(--ds-destaque)] hover:bg-[var(--ds-surface-2)]">Enviar música</Link>
+            </div>
+          }
+        />
+      </div>
+    </Tela>
+  );
 }
 
 /** Criar > Story abre direto o editor em tela cheia (#249): fundos, foto com filtros, texto, música e figurinhas. */

@@ -14,8 +14,8 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #398 Identidade intuitiva (criada pela Caixa em 15/12, pacote 7748292302), #354 (dados até ~18/12). #387 concluída
-  (fatia 3 no PR `item-387-interativos`). #399 Pontos v2 criada com `pausado` (não iniciar).
+- **Fila (issues):** #398 Identidade intuitiva (fatias 1–2 no PR `item-398-identidade`; falta fatia 3), #354 (dados até ~18/12).
+  #387 fechada (migration `20261215010000` aplicada). #399 Pontos v2 criada com `pausado` (não iniciar).
 - **Limite de uso:** 15/12 11:57 BRT (5 h; retomada 18:30 UTC).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
@@ -51,17 +51,17 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-15 (6ª execução, Caixa #128). **#387 fatia 3** (PR `item-387-interativos`, DECISIONS 173): enquete e contagem como
-figurinhas interativas (`lib/stories/interativos.ts`, `components/story-interativo.tsx`, `components/editor-story/interativo.tsx`,
-API `app/api/stories/[id]/enquete`, migration `20261215010000`; E2E `e2e/stories-interativos-mobile-visual.spec.ts`).
-Depois do merge: aprovar `migracao` (ambiente `producao-db`) e fechar a #387. **Próximo:** (a) **#398 Identidade intuitiva**:
-papéis derivados no servidor (faixa publicada → Artista; playlist pública → Playlister), papel mais alto sob o nome na gaveta
-(`components/menu-gaveta.tsx`, `lib/session.ts` › `getResumoConta`), selos no perfil, aviso único de conquista, trocar os
-redirects para `/onboarding` (stories, curador) por frase + atalho, `/onboarding` → `/`, "Curador" → "Playlister" na UI;
-fatiar (1: derivação + gaveta + selos; 2: sem barreira + nomenclatura; 3: celebração). (b) Tela apagada: `/diagnostico` quando
-o Julio testar. (c) #354 a partir de ~18/12.
+2026-12-15 (7ª execução). **#398 fatias 1–2** (PR `item-398-identidade`, DECISIONS 174): `lib/identidade/papeis.ts` +
+`queries.ts`, gaveta com papel (`gaveta-papel`), `components/selos-papel.tsx`, stories sem barreira, `/onboarding` → `/`,
+"Playlister oficial". **Próximo: #398 fatia 3** (celebração): (1) ao publicar a 1ª playlist pública (`app/playlist/actions.ts`
+› publicar; `app/curador/actions.ts` › criarPlaylist) gravar `role = curator` se `listener` (admin, `.eq("role","listener")`,
+como `lib/auth/ativar-artista.ts`) e devolver `conquista=playlister`; no envio, `ativarArtista` já faz `artist` → devolver
+`conquista=artista`; (2) aviso curto "Agora você é Playlister/Artista" com o selo (`SelosPapel`), uma vez só (o gatilho é a
+transição do `role`; marcar visto em localStorage); (3) confirmação simples do nome artístico no 1º envio
+(`components/upload-form.tsx`, prop `ativaArtista`, gravar `display_name` na rota de upload); (4) E2E da celebração com o demo
+e fechar a #398. Depois: (b) Tela apagada: `/diagnostico` quando o Julio testar. (c) #354 a partir de ~18/12.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes de novo build, matar o
-servidor por PID com `for p in $(pgrep next-server); do kill $p; done`: servidor velho segura a porta e serve chunks errados;
-`pkill -f` mata o próprio shell). Prints: `PRINTS_DIR=/tmp/x pnpm exec playwright test e2e/prototipo-387-mobile-visual.spec.ts
---project android`. Worker local: `pnpm exec opennextjs-cloudflare build` + `pnpm exec wrangler dev --port 8787`.
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright
+install chromium`; antes de novo build, matar o servidor por PID com `for p in $(pgrep next-server); do kill $p; done`;
+`pkill -f` mata o próprio shell). `/api/health` falha local (sem SHA): esperado. Worker local: `pnpm exec opennextjs-cloudflare
+build` + `pnpm exec wrangler dev --port 8787`.

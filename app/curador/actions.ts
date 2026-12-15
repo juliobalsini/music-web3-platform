@@ -20,7 +20,7 @@ async function conta() {
 async function curador() {
   const s = await getSessionRole();
   if (!s) redirect("/login");
-  if (s.role !== "curator") redirect("/onboarding");
+  if (s.role !== "curator") redirect("/biblioteca");
   return s;
 }
 

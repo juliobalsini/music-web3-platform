@@ -1,5 +1,7 @@
 import "server-only";
 
+import { derivarPapeis, papelMaisAlto, type Papel } from "@/lib/identidade/papeis";
+import { conquistasDaConta } from "@/lib/identidade/queries";
 import { fotoDaConta } from "@/lib/perfil/foto";
 import { lerPreferenciasConta } from "@/lib/preferencias/conta";
 import type { Preferencias } from "@/lib/preferencias/rules";
@@ -33,8 +35,8 @@ export async function getSessionRole() {
 }
 
 /** `prefs`: preferências salvas na conta (aplicadas no aparelho ao abrir o app). */
-/** `pontos`: saldo para o topo da gaveta (#385); null = indisponível. */
-export type ResumoConta = { logado: boolean; nome: string | null; foto: string | null; prefs?: Partial<Preferencias>; pontos?: number | null };
+/** `papel`: papel mais alto sob o nome na gaveta (#398; os pontos ficam discretos no perfil). */
+export type ResumoConta = { logado: boolean; nome: string | null; foto: string | null; prefs?: Partial<Preferencias>; papel?: Papel };
 
 /** Dados para a gaveta do menu: só conta de verdade (visitante anônimo = não logado). */
 export async function getResumoConta(): Promise<ResumoConta> {
@@ -42,15 +44,14 @@ export async function getResumoConta(): Promise<ResumoConta> {
   const { data } = await supabase.auth.getUser();
   const u = data.user;
   if (!u || u.is_anonymous) return { logado: false, nome: null, foto: null };
-  const [{ data: perfil }, prefs, { data: ledger, error: erroPontos }] = await Promise.all([
-    supabase.from("profiles").select("display_name").eq("id", u.id).maybeSingle(),
+  const [{ data: perfil }, prefs, conquistas] = await Promise.all([
+    supabase.from("profiles").select("display_name,role").eq("id", u.id).maybeSingle(),
     lerPreferenciasConta(supabase, u.id).catch(() => ({})),
-    // Mesma janela do perfil (últimos 500 lançamentos, lib/perfil/dados.ts); o servidor é a fonte dos pontos.
-    supabase.from("points_ledger").select("amount").eq("user_id", u.id).order("created_at", { ascending: false }).limit(500),
+    conquistasDaConta(supabase, u.id),
   ]);
-  const pontos = erroPontos ? null : (ledger ?? []).reduce((t, l) => t + ((l as { amount: number }).amount ?? 0), 0);
+  const papel = papelMaisAlto(derivarPapeis({ role: perfil?.role ?? null, ...conquistas }));
   const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
   const nome = perfil?.display_name || (typeof meta.full_name === "string" ? meta.full_name : null) || u.email?.split("@")[0] || null;
   const foto = fotoDaConta(meta, u.id);
-  return { logado: true, nome, foto, prefs, pontos };
+  return { logado: true, nome, foto, prefs, papel };
 }

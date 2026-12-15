@@ -12,7 +12,7 @@ import { getResumoConta, type ResumoConta } from "@/lib/session";
 
 const VISITANTE: ResumoConta = { logado: false, nome: null, foto: null };
 /** E2E (#385): a prévia não tem conta; fora de produção, o cookie `radioon_demo_menu=1` mostra a gaveta logada. */
-const DEMO: ResumoConta = { logado: true, nome: "Lia Norte", foto: "/demo/artista-lia.svg", pontos: 1280 };
+const DEMO: ResumoConta = { logado: true, nome: "Lia Norte", foto: "/demo/artista-lia.svg", papel: "artista" };
 
 async function Menu() {
   let conta = VISITANTE;

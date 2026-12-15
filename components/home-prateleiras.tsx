@@ -41,7 +41,7 @@ export function CuradoresOficiais({ lista }: { lista: Selecao[] }) {
   const curadores = curadoresAtivos(lista);
   if (curadores.length < 3) return null;
   return (
-    <Prateleira titulo="Curadores oficiais" apoio="A curadoria da radioOn por gênero" total={curadores.length} data-testid="curadores-oficiais">
+    <Prateleira titulo="Playlisters oficiais" apoio="A curadoria da radioOn por gênero" total={curadores.length} data-testid="curadores-oficiais">
       <Trilho visiveis={3}>
         {curadores.map((c) => (
           <li key={c.id}>

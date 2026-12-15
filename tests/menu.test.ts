@@ -7,11 +7,11 @@ describe("acoesMinhaRadio", () => {
   it("artista envia música", () => {
     assert.deepEqual(acoesMinhaRadio("artist").map((i) => i.href), ["/enviar"]);
   });
-  it("curador vai às playlists", () => {
+  it("playlister vai às playlists", () => {
     assert.deepEqual(acoesMinhaRadio("curator").map((i) => i.href), ["/curador"]);
   });
-  it("sem perfil escolhe perfil; ouvinte não tem atalho", () => {
-    assert.deepEqual(acoesMinhaRadio(null).map((i) => i.href), ["/onboarding"]);
+  it("sem tela de escolher perfil (#398): sem papel ou ouvinte não têm atalho", () => {
+    assert.deepEqual(acoesMinhaRadio(null), []);
     assert.deepEqual(acoesMinhaRadio("listener"), []);
   });
 });

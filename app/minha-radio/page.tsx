@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- fotos de perfil (Google ou rota própria), sem otimizador (cota). */
-import { BookmarkSimpleIcon as Bookmark, EyeSlashIcon as EyeOff, FireIcon as Flame, HeadphonesIcon as Headphones, PlaylistIcon as ListMusic, PencilSimpleIcon as Pencil, PlayIcon as Play, PlusIcon as Plus, UserCircleIcon as UserRound } from "@phosphor-icons/react/ssr";
+import { BookmarkSimpleIcon as Bookmark, EyeSlashIcon as EyeOff, FireIcon as Flame, HeadphonesIcon as Headphones, PlaylistIcon as ListMusic, PencilSimpleIcon as Pencil, PlayIcon as Play, PlusIcon as Plus } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -8,14 +8,15 @@ import { Capa } from "@/components/capa";
 import { MenuEnvio } from "@/components/envios";
 import { TrilhaArtista } from "@/components/trilha-artista";
 import { ConviteVisitante } from "@/components/convite-visitante";
-import { AneisKpi, AnelProgresso, ChipStatus, ColunasPorDia, EstadoVazio, GraficoCircular, LinhaEstatistica } from "@/components/ds";
+import { AneisKpi, AnelProgresso, ColunasPorDia, EstadoVazio, GraficoCircular, LinhaEstatistica } from "@/components/ds";
 import { Ajuda } from "@/components/ds/interativos";
 import { PerfilDeArtista, PerfilDeOuvinte } from "@/components/perfil-identidades";
 import { botao, linha, Mensagem, Tela } from "@/components/ui";
+import { SelosPapel } from "@/components/selos-papel";
 import { passosDaTrilha, type Passo } from "@/lib/artista/trilha";
+import { derivarPapeis, type Papel } from "@/lib/identidade/papeis";
 import { contagem } from "@/lib/envios/rules";
 import { listenConfig } from "@/lib/listen/config";
-import { acoesMinhaRadio } from "@/lib/menu";
 import { ABAS_PERFIL, escutasDaPlaylist, lerAba } from "@/lib/perfil/abas";
 import { carregarDadosPerfil, dadosDemo, perfilDemoAtivo, type DadosPerfil } from "@/lib/perfil/dados";
 import { resumirMinhaRadio } from "@/lib/radio/minha";
@@ -63,17 +64,13 @@ function Avatar({ foto, nome, tamanho }: { foto: string | null; nome: string; ta
 }
 
 /** Cabeçalho do próprio perfil: foto, nome, selos, seguidores/seguindo e editar. */
-function Cabecalho({ nome, foto, selos, seguidores, seguindo }: { nome: string; foto: string | null; selos: string[]; seguidores: number; seguindo: number }) {
+function Cabecalho({ nome, foto, papeis, seguidores, seguindo }: { nome: string; foto: string | null; papeis: Papel[]; seguidores: number; seguindo: number }) {
   return (
     <header className="flex items-center gap-4">
       <Avatar foto={foto} nome={nome} tamanho="g" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h1 translate="no" className="truncate text-2xl font-semibold">{nome}</h1>
-        {selos.length > 0 && (
-          <ul aria-label="Selos" className="flex flex-wrap gap-1.5">
-            {selos.map((s) => <li key={s}><ChipStatus tom="destaque">{s}</ChipStatus></li>)}
-          </ul>
-        )}
+        <SelosPapel papeis={papeis} />
         <p className="text-sm text-[var(--ds-texto-2)] tabular-nums" data-testid="seguidores">
           {contagem(seguidores, "seguidor", "seguidores")} · {seguindo.toLocaleString("pt-BR")} seguindo
         </p>
@@ -300,8 +297,9 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
     emPlaylists: dados.emPlaylists,
     compartilhou: false, // fica no aparelho: o componente lê do localStorage
   });
-  const publicaStory = podePublicarStory(role, userId, idsDaPlataforma(process.env.PLATFORM_STORY_IDS)).pode;
-  const selos = [...(ehArtista ? ["Artista"] : []), ...(ehPlaylister ? ["Playlister"] : [])];
+  // #398: todo mundo é Ouvinte; Artista e Playlister são conquistas (faixa publicada, playlist pública) ou o papel salvo.
+  const papeis = derivarPapeis({ role, faixasPublicadas: ehArtista ? 1 : 0, playlistsPublicas: ehPlaylister ? 1 : 0 });
+  const publicaStory = podePublicarStory(role, userId, idsDaPlataforma(process.env.PLATFORM_STORY_IDS), papeis).pode;
 
   const ouvinte = (
     <>
@@ -397,17 +395,11 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
 
       {anonimo && <ConviteVisitante compacto />}
 
-      {!anonimo && acoesMinhaRadio(role).filter((a) => a.icone === "perfil").map(({ href, label }) => (
-        <Link key={href} href={href} className={botao}>
-          <UserRound className="size-5" aria-hidden="true" /> {label}
-        </Link>
-      ))}
-
       {!anonimo && (
         <section aria-label="Meus stories" className="flex flex-col gap-2">
-          <SecaoTitulo titulo="Meus stories" href={publicaStory ? "/stories/novo" : "/onboarding"} rotulo={publicaStory ? "Novo story" : "Escolher perfil para publicar"} />
+          <SecaoTitulo titulo="Meus stories" href={publicaStory ? "/stories/novo" : "/playlist/nova"} rotulo={publicaStory ? "Novo story" : "Criar playlist"} />
           {dados.stories.length === 0 ? (
-            <p className="text-[var(--ds-texto-2)] text-pretty">{publicaStory ? "Nenhum story ainda. Toque em + para publicar o primeiro." : "Artistas e playlisters publicam stories. Escolha um perfil para começar."}</p>
+            <p className="text-[var(--ds-texto-2)] text-pretty">{publicaStory ? "Nenhum story ainda. Toque em + para publicar o primeiro." : "Publique uma playlist ou uma música para postar stories."}</p>
           ) : (
             <>
               {storiesNoAr.length > 0 ? (
@@ -492,7 +484,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
 
   return (
     <>
-      <Cabecalho nome={conta.nome} foto={conta.foto} selos={selos} seguidores={dados.seguidores} seguindo={dados.seguindo} />
+      <Cabecalho nome={conta.nome} foto={conta.foto} papeis={papeis} seguidores={dados.seguidores} seguindo={dados.seguindo} />
       <AbasPerfil
         abas={ABAS_PERFIL}
         inicial={pedida ?? "ouvinte"}

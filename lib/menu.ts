@@ -1,11 +1,10 @@
-export type AcaoMinhaRadio = { href: string; label: string; icone: "enviar" | "playlists" | "perfil"; destaque?: boolean };
+export type AcaoMinhaRadio = { href: string; label: string; icone: "enviar" | "playlists"; destaque?: boolean };
 
 /** Atalhos de papel dentro de "Minha rádio" (a navegação inferior só tem 3 abas). */
 export function acoesMinhaRadio(role: string | null): AcaoMinhaRadio[] {
   if (role === "artist") return [{ href: "/enviar", label: "Enviar música", icone: "enviar", destaque: true }];
   if (role === "curator") return [{ href: "/curador", label: "Minhas playlists", icone: "playlists", destaque: true }];
-  if (!role) return [{ href: "/onboarding", label: "Escolher perfil", icone: "perfil", destaque: true }];
-  // Qualquer conta cria playlists (Perfil → Minhas playlists, botão +).
+  // Sem tela de escolher perfil (#398): todo mundo é Ouvinte; qualquer conta cria playlists (Perfil → Minhas playlists, botão +).
   return [];
 }
 

@@ -25,7 +25,8 @@ test("perfil: Ouvinte, Artista e Playlister com a última aba lembrada", async (
   const seletor = main.getByRole("radiogroup", { name: "Identidades do perfil" });
   await expect(seletor.getByRole("radio")).toHaveText(["Ouvinte", "Artista", "Playlister"]);
   await expect(seletor.getByRole("radio", { name: "Ouvinte" })).toHaveAttribute("aria-checked", "true");
-  await expect(main.locator("[aria-label=Selos] li")).toHaveText(["Artista", "Playlister"]);
+  // #398: Ouvinte é a base de todos; Artista e Playlister são conquistas.
+  await expect(main.locator("[aria-label=Selos] li")).toHaveText(["Ouvinte", "Artista", "Playlister"]);
 
   // Ouvinte: estatísticas e, ao final, o perfil de ouvinte editável.
   const ouvinte = main.getByTestId("painel-ouvinte");
