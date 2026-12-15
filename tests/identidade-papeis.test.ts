@@ -15,14 +15,15 @@ describe("derivarPapeis", () => {
   it("1ª playlist pública faz Playlister; 1ª faixa publicada faz Artista (acumula)", () => {
     assert.deepEqual(derivarPapeis({ role: "listener", faixasPublicadas: 0, playlistsPublicas: 1 }), ["ouvinte", "playlister"]);
     const ambos = derivarPapeis({ role: null, faixasPublicadas: 2, playlistsPublicas: 1 });
-    assert.deepEqual(ambos, ["ouvinte", "playlister", "artista"]);
+    assert.deepEqual(ambos, ["ouvinte", "artista", "playlister"]);
     assert.equal(papelMaisAlto(ambos), "artista");
   });
   it("papel salvo (compatibilidade) conta como conquista", () => {
     assert.equal(papelMaisAlto(derivarPapeis({ role: "artist", faixasPublicadas: 0, playlistsPublicas: 0 })), "artista");
     assert.equal(papelMaisAlto(derivarPapeis({ role: "curator", faixasPublicadas: 0, playlistsPublicas: 0 })), "playlister");
   });
-  it("papelMaisAlto sem lista cai em Ouvinte", () => {
+  it("Artista vence Playlister em qualquer ordem; sem lista cai em Ouvinte", () => {
+    assert.equal(papelMaisAlto(["playlister", "artista"]), "artista");
     assert.equal(papelMaisAlto([]), "ouvinte");
   });
 });
