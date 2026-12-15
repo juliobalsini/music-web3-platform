@@ -1,5 +1,7 @@
 // Regras puras de Stories (sem servidor; testáveis).
 
+import type { Interativo } from "./interativos.ts";
+
 export const DIA_MS = 24 * 3600 * 1000;
 /** Quanto tempo o story fica no ar (#271); depois vai para o Arquivo do dono (só ele vê, salvo em Destaque). */
 export const ATIVO_MS = DIA_MS;
@@ -27,6 +29,8 @@ export type Story = {
    * menu. Sem `ref` (demo, prévia sem banco), o story de bio fica sem essas interações.
    */
   bio?: { foto: string; genero: string | null; ref?: string; /** Cadastro do artista (rodízio: artista novo sobe; #271). */ desde?: string | null };
+  /** Enquete ou contagem regressiva por cima da imagem (#387); ausente nos stories sem figurinha interativa. */
+  interativo?: Interativo | null;
   /** Story automático "Nova playlist" (#338): usa o visual do bio (capa no lugar da foto), sem interações no servidor. */
   playlist?: { id: string; titulo: string; faixas: number };
 };

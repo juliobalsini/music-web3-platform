@@ -3,9 +3,12 @@
 import { XIcon } from "@phosphor-icons/react";
 import type { CSSProperties, ReactNode } from "react";
 
+import { DesenhoInterativo } from "@/components/figurinhas/interativas";
 import {
   CartaoMusica,
   FigurinhaAoVivo,
+  FigurinhaContagem,
+  FigurinhaEnquete,
   FigurinhaNovoSingle,
   FigurinhaObjeto,
   FigurinhaOucaNaRadioOn,
@@ -22,6 +25,7 @@ import {
   type MusicaStory,
   type TipoFigurinha,
 } from "@/lib/stories/figurinhas";
+import { caixaInterativo, type Interativo, type TipoInterativo } from "@/lib/stories/interativos";
 
 import { SOMBRA_FIGURINHA } from "./exportar";
 
@@ -106,6 +110,16 @@ export function FigurinhaNoPalco({ f, alvo, onKeyDown }: { f: FigurinhaStory; al
   );
 }
 
+/** Enquete ou contagem no palco (#387): não vira pixels; tocar reabre o formulário. */
+export function InterativoNoPalco({ i, agora, alvo, onKeyDown }: { i: Interativo; agora: number; alvo: string; onKeyDown: (e: React.KeyboardEvent) => void }) {
+  const nome = i.tipo === "enquete" ? `Enquete: ${i.pergunta ? `${i.pergunta} ` : ""}${i.opcoes.join(" ou ")}` : `Contagem regressiva: ${i.titulo}`;
+  return (
+    <ItemPalco alvo={alvo} pos={i} caixa={caixaInterativo(i.tipo)} rotulo={`${nome}. Enter edita. ${DICA}`} onKeyDown={onKeyDown}>
+      <DesenhoInterativo i={i} agora={agora} style={svgNoPalco} />
+    </ItemPalco>
+  );
+}
+
 export function MusicaNoPalco({ m, capa, alvo, onKeyDown }: { m: MusicaStory; capa: string | null; alvo: string; onKeyDown: (e: React.KeyboardEvent) => void }) {
   const faixa: FaixaFigurinha = { titulo: m.faixa.title, artista: m.faixa.artistName, capa };
   return (
@@ -123,7 +137,7 @@ export function MusicaNoPalco({ m, capa, alvo, onKeyDown }: { m: MusicaStory; ca
 
 /* ---------------------------------------------------------------- gaveta ---------------------------------------------------------------- */
 
-export type EscolhaGaveta = { tipo: TipoFigurinha; objeto?: IdObjeto } | { tipo: "musica" };
+export type EscolhaGaveta = { tipo: TipoFigurinha; objeto?: IdObjeto } | { tipo: "musica" } | { tipo: TipoInterativo };
 
 function ItemGaveta({ nome, children, aoTocar, larga }: { nome: string; children: ReactNode; aoTocar: () => void; larga?: boolean }) {
   return (
@@ -202,6 +216,14 @@ export function GavetaFigurinhas({
               ) : null}
             </Grupo>
           ) : null}
+          <Grupo titulo="Para responder">
+            <ItemGaveta larga nome="Enquete" aoTocar={() => escolher({ tipo: "enquete" })}>
+              <FigurinhaEnquete pergunta="Qual a próxima?" opcoes={["Esta", "Aquela"]} style={cheio} />
+            </ItemGaveta>
+            <ItemGaveta larga nome="Contagem regressiva" aoTocar={() => escolher({ tipo: "contagem" })}>
+              <FigurinhaContagem titulo="Seu lançamento" restante={{ dias: 3, horas: 12, min: 30 }} style={cheio} />
+            </ItemGaveta>
+          </Grupo>
           <Grupo titulo="Lançamento">
             <ItemGaveta larga nome="Novo single" aoTocar={() => escolher({ tipo: "novo" })}>
               <FigurinhaNovoSingle style={cheio} />

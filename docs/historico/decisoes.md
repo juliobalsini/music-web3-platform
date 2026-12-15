@@ -1261,3 +1261,17 @@ Server component importa de `@phosphor-icons/react/ssr` (o pacote principal usa 
 em `optimizePackageImports` (build sem ícones não usados). O lucide punha `aria-hidden` sozinho; o Phosphor não, então todo
 ícone sem rótulo recebeu `aria-hidden="true"` explícito. `lucide-react` saiu do package.json. E2E novo
 `e2e/icones-phosphor-mobile-visual.spec.ts` (nav nos 3 temas: viewBox 256, nenhum `svg.lucide`, aba atual preenchida).
+
+## 173. #387 fatia 3: enquete e contagem regressiva como figurinhas interativas — 2026-12-15
+
+Contexto: desenhadas na imagem, a enquete não receberia votos e a contagem ficaria parada (171). Decisão: migration aditiva
+`20261215010000` com `stories.interativo` (jsonb, check de objeto) e `story_enquete_votos` (PK story+pessoa, `opcao` 0/1,
+RLS: cada um lê só o próprio voto; sem policy de escrita). Uma figurinha interativa por story, com a posição do palco
+(1080 × 1920) e a cor; o editor manda o objeto no `POST /api/stories`, validado por `parseInterativo` (só campos conhecidos;
+enquete com 2 opções de até 24 caracteres e pergunta opcional de até 60; contagem com nome de até 32 e data no futuro, em até
+1 ano). Não vira pixels: o visualizador desenha o mesmo SVG do pacote (`FigurinhaEnquete`/`FigurinhaContagem`) num retângulo
+9:16 igual ao da imagem `object-contain`, com botões transparentes sobre as opções. `GET/POST /api/stories/[id]/enquete`: o
+story é lido com o cliente de quem pede (a RLS decide se ele o vê), voto e contagens pelo service_role, `sessaoOuAnonima`
+(anônimo vota, como curtir), primeiro voto vale (`ignoreDuplicates`). Resultado só depois de votar (ou para o dono). Contagem
+conta ao vivo (`useAgora`, 1 s). Antes da migration, as leituras caem para as colunas antigas (`comInterativo`); publicar com
+interativo falha até ela ser aplicada. Demo: enquete no story "Bem-vindo à rádio" e contagem no destaque "Bastidores".

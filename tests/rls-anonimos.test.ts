@@ -739,3 +739,38 @@ describe("RLS — ciclo de vida: stories 24 h, destaques e playlists arquivadas 
     assert.equal((await como("anon", `select id from public.playlists where id = '${ids.playlist}'`)).rows.length, 1);
   });
 });
+
+describe("RLS — figurinhas interativas do story (migration 20261215010000)", () => {
+  const s = "00000000-0000-4000-8000-0000000000ca";
+  before(async () => {
+    await db.exec(`
+      insert into public.stories (id, author_id, body, interativo) values
+        ('${s}', '${ids.artista}', 'enquete', '{"tipo":"enquete","pergunta":"Qual?","opcoes":["A","B"]}');
+    `);
+  });
+
+  it("interativo só aceita objeto json", async () => {
+    const ruim = await como("service", `insert into public.stories (author_id, body, interativo) values ('${ids.artista}', 'x', '[1,2]')`);
+    assert.match(ruim.error ?? "", /check/);
+    const pub = await como("anon", `select interativo->>'tipo' as tipo from public.stories where id = '${s}'`);
+    assert.equal(pub.rows[0]?.tipo, "enquete");
+  });
+
+  it("votos: nenhum cliente grava; o servidor grava 1 por pessoa; cada um lê só o próprio", async () => {
+    for (const quem of ["anon", "conta", "artista"] as const) {
+      const ins = await como(quem, `insert into public.story_enquete_votos (story_id, user_id, opcao) values ('${s}', '${ids[quem]}', 0)`);
+      assert.match(ins.error ?? "", /row-level security|permission denied/, quem);
+    }
+    assert.equal((await como("service", `insert into public.story_enquete_votos (story_id, user_id, opcao) values ('${s}', '${ids.anon}', 0)`)).error, null);
+    assert.equal((await como("service", `insert into public.story_enquete_votos (story_id, user_id, opcao) values ('${s}', '${ids.conta}', 1)`)).error, null);
+    const dup = await como("service", `insert into public.story_enquete_votos (story_id, user_id, opcao) values ('${s}', '${ids.conta}', 0)`);
+    assert.match(dup.error ?? "", /duplicate key/);
+    const fora = await como("service", `insert into public.story_enquete_votos (story_id, user_id, opcao) values ('${s}', '${ids.curador}', 2)`);
+    assert.match(fora.error ?? "", /check/);
+    assert.equal((await como("anon", `select * from public.story_enquete_votos`)).rows.length, 1);
+    assert.equal((await como("conta", `select opcao from public.story_enquete_votos`)).rows[0]?.opcao, 1);
+    assert.equal((await como("artista", `select * from public.story_enquete_votos`)).rows.length, 0, "nem o autor lê votos pelo cliente");
+    const upd = await como("conta", `update public.story_enquete_votos set opcao = 0`);
+    assert.ok(upd.error || upd.affected === 0);
+  });
+});

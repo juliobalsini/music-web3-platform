@@ -18,6 +18,7 @@ import { ehImagemDoEditor } from "@/lib/stories/editor";
 import { anterior, classificarGesto, duracaoDoStory, proxima, tempoRelativo, trocarPerfil, zonaDoToque, type FaixaDoStory, type Posicao } from "@/lib/stories/viewer";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 import { SeguirNoStory } from "@/components/seguir-no-story";
+import { CamadaInterativa } from "@/components/story-interativo";
 import { STORY_BOAS_VINDAS_ID } from "@/lib/radio/home";
 
 type Painel = null | "compartilhar" | "comentarios" | "menu";
@@ -347,6 +348,9 @@ export function VisualizadorStories({
           onPointerUp={aoSoltar}
           onPointerCancel={aoCancelar}
         />
+
+        {/* Enquete ou contagem (#387): por cima da imagem, na posição do editor; só ela recebe toques. */}
+        {story.interativo && !apagado && !bio && <CamadaInterativa key={story.id} storyId={story.id} interativo={story.interativo} />}
 
         {/* Conteúdo (não captura toques; só o cartão da faixa). */}
         <div className="pointer-events-none absolute inset-x-0 top-24 bottom-24 flex flex-col items-center justify-center gap-5 px-6">

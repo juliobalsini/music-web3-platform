@@ -7,14 +7,16 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
 ## Estado atual
 
 - **Produção:** https://radioon.radioon.workers.dev (Cloudflare Workers, `deploy-cloudflare.yml` após cada merge de código; #276). Vercel pausada até 02/01/2027.
-- **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261214000000_remover_destaque` (aditiva; `migracao` roda no merge e pede a aprovação do ambiente `producao-db`).
+- **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261215010000_story_interativos` (aditiva; `migracao` roda no merge e pede a aprovação do ambiente `producao-db`).
 - **Áudio:** B2 + proxy `radioon-audio.radioon.workers.dev` (cache em KV) ligado desde 2026-11-14 (DECISIONS 93).
 - **Entregue:** ciclos 0–5, Fase UX, redesenho mobile, Fases A–C, Stories v2, Navegação v2, Configurações fatia 1,
   Login v2 (fatias 1–2), Playlists v2 (fases 1–2), Skills de qualidade + axe + Lighthouse (aviso), Aparência (destaque,
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #387 (fatias 1–2 em produção, PRs `item-387-editor-v2` e `item-387-phosphor`; falta a fatia 3), #354 (dados até ~18/12). #386 em produção.
+- **Fila (issues):** #398 Identidade intuitiva (criada pela Caixa em 15/12, pacote 7748292302), #354 (dados até ~18/12). #387 concluída
+  (fatia 3 no PR `item-387-interativos`). #399 Pontos v2 criada com `pausado` (não iniciar).
+- **Limite de uso:** 15/12 11:57 BRT (5 h; retomada 18:30 UTC).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
 
@@ -49,14 +51,15 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-15 (5ª execução, manual). **#387 fatia 2 implementada** (PR `item-387-phosphor`, DECISIONS 172): lucide → Phosphor
-em 60 arquivos pelo mapa `lib/icones/mapa-phosphor.ts` (apelido com o nome antigo no import), fill na aba ativa/curtido/salvo/
-tocar, `@phosphor-icons/react/ssr` em server component, `aria-hidden` explícito, `lucide-react` removido; E2E
-`e2e/icones-phosphor-mobile-visual.spec.ts`; prints em `prints/387-f2`. **Próximo:** (a) **#387 fatia 3**: enquete (migration
-aditiva `story_enquete_votos` com RLS + `POST /api/stories/[id]/enquete`, voto só no servidor, 1 por usuário) e contagem
-regressiva (data escolhida, conta ao vivo no visualizador) como figurinhas interativas sobre a imagem (`components/editor-story/`,
-`components/visualizador-stories.tsx`); fechar a #387 ao fim. (b) Tela apagada: `/diagnostico` › "Pausas sem toque" quando o
-Julio testar. (c) #354 a partir de ~18/12.
+2026-12-15 (6ª execução, Caixa #128). **#387 fatia 3** (PR `item-387-interativos`, DECISIONS 173): enquete e contagem como
+figurinhas interativas (`lib/stories/interativos.ts`, `components/story-interativo.tsx`, `components/editor-story/interativo.tsx`,
+API `app/api/stories/[id]/enquete`, migration `20261215010000`; E2E `e2e/stories-interativos-mobile-visual.spec.ts`).
+Depois do merge: aprovar `migracao` (ambiente `producao-db`) e fechar a #387. **Próximo:** (a) **#398 Identidade intuitiva**:
+papéis derivados no servidor (faixa publicada → Artista; playlist pública → Playlister), papel mais alto sob o nome na gaveta
+(`components/menu-gaveta.tsx`, `lib/session.ts` › `getResumoConta`), selos no perfil, aviso único de conquista, trocar os
+redirects para `/onboarding` (stories, curador) por frase + atalho, `/onboarding` → `/`, "Curador" → "Playlister" na UI;
+fatiar (1: derivação + gaveta + selos; 2: sem barreira + nomenclatura; 3: celebração). (b) Tela apagada: `/diagnostico` quando
+o Julio testar. (c) #354 a partir de ~18/12.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes de novo build, matar o
 servidor por PID com `for p in $(pgrep next-server); do kill $p; done`: servidor velho segura a porta e serve chunks errados;

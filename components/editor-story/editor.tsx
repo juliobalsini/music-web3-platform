@@ -67,11 +67,14 @@ import {
   type Posicao,
   type TamanhoCartao,
 } from "@/lib/stories/figurinhas";
+import type { Interativo, TipoInterativo } from "@/lib/stories/interativos";
 import { MAX_TEXTO } from "@/lib/stories/rules";
+import { useAgora } from "@/components/use-agora";
 
 import { carregarCapa, type CapaCarregada } from "./capa";
 import { carregarFontes, exportarWebp, familias, medirCom, type CamadaSvg } from "./exportar";
-import { FigurinhaNoPalco, GavetaFigurinhas, MusicaNoPalco, type EscolhaGaveta } from "./figurinhas-palco";
+import { FigurinhaNoPalco, GavetaFigurinhas, InterativoNoPalco, MusicaNoPalco, type EscolhaGaveta } from "./figurinhas-palco";
+import { PainelInterativo } from "./interativo";
 import { SeletorMusica } from "./seletor-musica";
 
 type Ponto = { x: number; y: number };
@@ -79,11 +82,13 @@ type Ponto = { x: number; y: number };
 const FOTO = "foto";
 const MUSICA = "musica";
 const FIG = "fig:";
+/** Enquete ou contagem (#387): uma por story, desenhada por cima da imagem no visualizador. */
+const INTER = "interativo";
 type FotoNoEditor = FotoStory & { imagem: HTMLImageElement };
 
 /** Tudo o que o Desfazer volta (o fundo fica de fora: deslizar já é reversível). */
-type Cena = { textos: TextoStory[]; foto: FotoNoEditor | null; musica: MusicaStory | null; figurinhas: FigurinhaStory[] };
-const CENA_VAZIA: Cena = { textos: [], foto: null, musica: null, figurinhas: [] };
+type Cena = { textos: TextoStory[]; foto: FotoNoEditor | null; musica: MusicaStory | null; figurinhas: FigurinhaStory[]; interativo: Interativo | null };
+const CENA_VAZIA: Cena = { textos: [], foto: null, musica: null, figurinhas: [], interativo: null };
 
 type Gesto = {
   alvo: string | null;
@@ -186,7 +191,10 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
   const [fundoIdx, setFundoIdx] = useState(0);
   const [cena, setCena] = useState<Cena>(CENA_VAZIA);
   const [pilha, setPilha] = useState<Cena[]>([]);
-  const { textos, foto, musica, figurinhas } = cena;
+  const { textos, foto, musica, figurinhas, interativo } = cena;
+  const [painelInter, setPainelInter] = useState<TipoInterativo | null>(null);
+  // Contagem no palco: o relógio só anda quando há uma (a cada 30 s basta para minutos).
+  const agora = useAgora(30_000, interativo?.tipo === "contagem" || painelInter === "contagem");
   const seletor = useRef<HTMLInputElement>(null);
   /** Texto em digitação e a cena de antes (um só passo do Desfazer por edição). */
   const [editando, setEditando] = useState<{ id: string; antes: Cena } | null>(null);
@@ -306,13 +314,20 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
   async function escolherNaGaveta(e: EscolhaGaveta) {
     setGavetaAberta(false);
     if (e.tipo === "musica") return setSeletorAberto(true);
+    if (e.tipo === "enquete" || e.tipo === "contagem") return setPainelInter(e.tipo);
     const extra: Parameters<typeof figurinhaNova>[3] = { objeto: e.tipo === "objeto" ? e.objeto : undefined };
     if (e.tipo === "tocando" && player.atual && tocando) extra.faixa = { ...tocando, capa: (await carregarCapa(player.atual)).dataUrl };
     mudarCena({ ...cena, figurinhas: [...figurinhas, figurinhaNova(crypto.randomUUID(), e.tipo, figurinhas.length, extra)] });
   }
 
+  function concluirInterativo(i: Interativo) {
+    setPainelInter(null);
+    mudarCena({ ...cena, interativo: i });
+  }
+
   function itemDo(c: Cena, alvo: string | null): Posicao | null {
     if (!alvo) return null;
+    if (alvo === INTER) return c.interativo;
     if (alvo === FOTO) return c.foto;
     if (alvo === MUSICA) return c.musica;
     if (alvo.startsWith(FIG)) return c.figurinhas.find((x) => x.id === alvo.slice(FIG.length)) ?? null;
@@ -321,6 +336,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
 
   function comPosicao(c: Cena, alvo: string, p: Partial<Posicao>): Cena {
     if (alvo === FOTO) return c.foto ? { ...c, foto: { ...c.foto, ...p } } : c;
+    if (alvo === INTER) return c.interativo ? { ...c, interativo: { ...c.interativo, ...p } } : c;
     if (alvo === MUSICA) return c.musica ? { ...c, musica: { ...c.musica, ...p } } : c;
     if (alvo.startsWith(FIG)) return { ...c, figurinhas: c.figurinhas.map((x) => (x.id === alvo.slice(FIG.length) ? { ...x, ...p } : x)) };
     return { ...c, textos: c.textos.map((x) => (x.id === alvo ? { ...x, ...p } : x)) };
@@ -328,6 +344,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
 
   function semItem(c: Cena, alvo: string): Cena {
     if (alvo === FOTO) return { ...c, foto: null };
+    if (alvo === INTER) return { ...c, interativo: null };
     if (alvo === MUSICA) return semMusica(c);
     if (alvo.startsWith(FIG)) return { ...c, figurinhas: c.figurinhas.filter((x) => x.id !== alvo.slice(FIG.length)) };
     return { ...c, textos: c.textos.filter((x) => x.id !== alvo) };
@@ -352,6 +369,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
       else if (e.key === "-") mudarCena(comPosicao(cena, alvo, { escala: limitarEscala(item.escala / 1.1) }));
       else if (e.key === "[" || e.key === "]") mudarCena(comPosicao(cena, alvo, { rotacao: item.rotacao + (e.key === "[" ? -0.08 : 0.08) }));
       else if (e.key === "Delete" || e.key === "Backspace") mudarCena(semItem(cena, alvo));
+      else if (alvo === INTER && interativo && (e.key === "Enter" || e.key === " ")) setPainelInter(interativo.tipo);
       else if ((alvo === MUSICA || alvo.startsWith(FIG)) && (e.key === "Enter" || e.key === " ")) mudarCena(trocarCor(cena, alvo));
       else return;
       e.preventDefault();
@@ -364,7 +382,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
   }
 
   function aoPressionar(e: React.PointerEvent<HTMLDivElement>) {
-    if (editando || publicado || seletorAberto || gavetaAberta) return;
+    if (editando || publicado || seletorAberto || gavetaAberta || painelInter) return;
     const p = noPalco(e);
     const g = gesto.current;
     if (g) {
@@ -441,6 +459,8 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
       mudarCena(naLixeira(p.y) ? semItem(cena, alvo) : comPosicao(cena, alvo, g.atual));
       return;
     }
+    // Tocar na enquete/contagem reabre o formulário.
+    if (alvo === INTER && cena.interativo) return setPainelInter(cena.interativo.tipo);
     if (alvo === MUSICA || alvo?.startsWith(FIG)) return mudarCena(trocarCor(cena, alvo));
     // Tocar na foto escreve por cima (como no palco vazio).
     if (alvo === FOTO) return novoTexto(p.x, Math.min(p.y, ALTURA * 0.8));
@@ -507,6 +527,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
           body: resumoDosTextos(textos, MAX_TEXTO),
           trackId: musica?.faixa.id ?? null,
           clipStart: musica ? musica.inicio : null,
+          interativo,
           image: { contentType: arquivo.type, size: arquivo.size },
         }),
       });
@@ -530,7 +551,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
     }
   }
 
-  const livre = !editando && !publicado && !seletorAberto && !gavetaAberta && lixeira === "oculta";
+  const livre = !editando && !publicado && !seletorAberto && !gavetaAberta && !painelInter && lixeira === "oculta";
 
   return (
     <div className="tema-escuro fixed inset-0 z-[60] flex items-center justify-center bg-night-900 text-white" data-testid="editor-story" data-pronto={fam && k > 0 ? "1" : undefined}>
@@ -571,6 +592,7 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
           {figurinhas.map((f) => (
             <FigurinhaNoPalco key={f.id} f={f} alvo={FIG + f.id} onKeyDown={teclaNoItem(FIG + f.id)} />
           ))}
+          {interativo && <InterativoNoPalco i={interativo} agora={agora} alvo={INTER} onKeyDown={teclaNoItem(INTER)} />}
           {textos.map((t) => {
             const b = blocos.get(t.id);
             if (!b || t.id === editando?.id) return null;
@@ -729,6 +751,8 @@ export function EditorStory({ teste = false, faixas = [] }: { teste?: boolean; f
         )}
 
         {gavetaAberta && <GavetaFigurinhas tocando={tocando} temMusicas={faixas.length > 0} fechar={() => setGavetaAberta(false)} escolher={escolherNaGaveta} />}
+
+        {painelInter && <PainelInterativo tipo={painelInter} atual={interativo} agora={agora} concluir={concluirInterativo} fechar={() => setPainelInter(null)} />}
 
         {publicado && compartilhar && (
           <PainelCompartilharAlvo
