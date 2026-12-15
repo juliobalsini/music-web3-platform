@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     // Voltar à Home (toque na logo, aba Rádio) em até 30 s reaproveita a página já carregada no
     // cliente, sem nova ida ao servidor. Ações (curtir, publicar) limpam esse cache na hora.
     staleTimes: { dynamic: 30 },
+    // Phosphor (#387) não está na lista padrão do Next: importa só os ícones usados (bundle e tamanho do Worker).
+    optimizePackageImports: ["@phosphor-icons/react"],
   },
   // "Minha rádio" substitui Métricas e Pontos.
   async redirects() {

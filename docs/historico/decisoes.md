@@ -1201,3 +1201,16 @@ peças novas já nascem reaproveitáveis: `components/envio/partes.tsx` (BarraEt
 PreviaCartao com o mesmo `cartaoSvg` do compartilhamento) e `components/capa-vinil.tsx` (capa quadrada parada; disco atrás
 que desliza e gira só tocando, reflexos que giram junto para o movimento aparecer com o rótulo atrás da capa). Na
 implementação a rota e a spec de protótipo saem; a onda real vem dos picos do arquivo (Web Audio no aparelho).
+
+## 169. Checkpoint de design da #387 — 2026-12-15
+
+Mesmo formato da 168: `/prototipo/387` (404 em produção, noindex), dados fictícios, prints a 360 px e desktop nos 3 temas
+(`prints/387`). Figurinhas do pacote radioOn são **SVG puro** (`components/figurinhas/pacote.tsx`): o mesmo desenho aparece na
+tela e, na implementação, vira pixels da publicação (serializar → Image → `drawImage`, com as fontes embutidas), sem segunda
+versão em canvas; cores são constantes que espelham a marca porque o story é igual para quem vê em qualquer tema. Títulos
+cortam por estimativa de largura (`caber`), já que SVG não quebra linha. Editor: Aa abre digitação direto no palco (textarea
+transparente com `field-sizing: content`, sem modal), estilos e cores em barras deslizantes, tamanho em controle vertical;
+gestos escrevem o `transform` direto no nó e o estado só muda ao soltar (60 fps sem re-render por quadro); lixeira na faixa
+inferior (86%), Desfazer com pilha de 30; teclado como alternativa ao gesto. Ícones: Phosphor 2.1.10 (MIT, conferido no
+LICENSE do pacote), exports `*Icon`, `optimizePackageImports` no `next.config.ts` (não está na lista padrão do Next); mapa de
+93 ícones lucide em `lib/icones/mapa-phosphor.ts` (regular no geral, fill no estado ativo, duotone só em ilustração).
