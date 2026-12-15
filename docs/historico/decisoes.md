@@ -1230,3 +1230,21 @@ da semente e a duração pelo `<audio>`. Capa: `RecorteFoto` (JPEG quadrado), pr
 não carrega `blob:`). EP: formato EP/Álbum escolhido pelo artista, lista com alça (arraste e setas), título na linha, tirar.
 E2E: cookie de teste `radioon_demo_envio=1` (só fora de produção) abre /enviar como artista; as rotas são simuladas no
 Playwright (`e2e/envio-etapas-mobile-visual.spec.ts`). Protótipo `/prototipo/386` e sua spec removidos.
+
+## 171. #387 fatia 1: editor de stories v2 em produção — 2026-12-15
+
+Aprovado pelo Julio em 15/12 13:39 UTC. `components/editor-story/editor.tsx` passa a ter uma **cena** única (textos, foto,
+música, figurinhas) com Desfazer de até 30 passos (`empilhar` em `lib/stories/figurinhas.ts`; o fundo fica fora, deslizar já
+é reversível; a digitação conta como um passo). Gestos escrevem `left/top/transform` direto no invólucro `[data-alvo]` e o
+estado só muda ao soltar; a lixeira só re-renderiza quando muda de estado. Texto: `PainelTexto` (modal com "Escreva…") deu
+lugar ao `ModoTexto` sobre o palco (textarea transparente na medida real, estilos Clássica/Forte/Máquina/Marca-texto e cores
+em barras, alinhamento no topo, tamanho vertical = `escala`); o campo `destaque` virou o estilo "marca" (`temDestaque`).
+Figurinhas: o pacote radioOn (SVG) substitui as pílulas de texto e `figurinha.ts` (canvas). Ao publicar, o SVG que está no
+palco é serializado, recebe `@font-face` da Geist/Geist Mono em data URL (lidos das regras do next/font; sem elas, fonte do
+sistema) e `var(--font-*)` trocado pela família real, vira `Image` e é desenhado no canvas com a mesma sombra. A capa entra
+como data URL JPEG 320 px (`capa.ts`), porque SVG como imagem não carrega endereço externo. Cartão de música em 3 tamanhos
+(escolha no passo do trecho); tocar troca a cor. "Tocando agora" usa a faixa do player (só aparece com uma tocando).
+**Fora desta fatia:** enquete (exige votos: migration + API) e contagem regressiva (precisa de data e contar ao vivo no
+visualizador; numa imagem estática fica velha), que irão como figurinhas interativas sobre a imagem; troca lucide →
+Phosphor no resto da plataforma (fatia própria; o editor já usa Phosphor). Protótipo `/prototipo/387` e sua spec removidos.
+
