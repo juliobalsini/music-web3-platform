@@ -14,6 +14,8 @@ async function foto(page: Page, nome: string, testInfo: TestInfo) {
 }
 
 test.beforeEach(async ({ page }) => {
+  // Sem o deslize do indicador das abas: o axe mediria o contraste no meio da transição.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => sessionStorage.setItem("radioon_abertura", "1"));
 });
 

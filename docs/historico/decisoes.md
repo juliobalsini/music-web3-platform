@@ -1344,3 +1344,14 @@ TikTok, SoundCloud, Bandcamp ou site (só https, sem credenciais, até 6, sem re
 (Bandcamp em SVG da marca, CC0); reordenar arrastando ou com as setas no puxador. Implementação real (migration aditiva dos
 links atuais de `sobre`, autosave no servidor, Fãs só com perfil de ouvinte público, formulários das outras telas) só depois
 do "aprovado" na #405. No toque, arrastar precisa de pointer events na implementação real (o drag HTML5 não funciona no toque).
+
+## 180. #406 fatia 1 — checkpoint de design dos painéis do dono v2 (2026-12-16)
+Telas antes dos dados: `/prototipo/painel-v2` (`notFound()` em produção, `noindex`; `?aba=`) com demonstração. Leitura
+estatística sem metas, pontos nem caixas de explicação. Ouvinte: horas da semana com ▲%, colunas de minutos por dia, rosca
+de gêneros, fotos dos artistas mais ouvidos com % do tempo, barra única "de onde vem" (Rádio/Playlists/Busca/Stories) com
+legenda em texto, capas da semana com "N×", stories só em números. Artista: anel "perfil N%" com ícones (feito = ✓; falta =
+borda tracejada que leva à ação), anéis de ouvintes e reproduções, faixa top em capa grande, origem dos ouvintes, Fãs,
+evolução por dia. Playlister: escutas geradas e salvamentos, playlist em alta, crescimento por dia, artistas que ajudou a
+descobrir (+N), faixas que seguram o ouvinte (% até o fim) e "Nova" no fim do trilho de playlists (Perfil do dono pode
+convidar a criar, #404). Cores da barra de origem: destaque, ok, erro, texto-2 (o destaque-2 é âmbar demais para distinguir).
+E2E com axe usa reduzir movimento (o indicador das abas deslizando dava contraste falso no meio da transição).
