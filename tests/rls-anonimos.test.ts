@@ -774,3 +774,26 @@ describe("RLS — figurinhas interativas do story (migration 20261215010000)", (
     assert.ok(upd.error || upd.affected === 0);
   });
 });
+
+describe("RLS — interesse em Recompensas (migration 20261216000000)", () => {
+  it("conta registra só o próprio interesse, uma vez; anônimo não registra; cada um lê só o seu", async () => {
+    const outro = await como("conta", `insert into public.recompensas_interesse (user_id) values ('${ids.artista}')`);
+    assert.match(outro.error ?? "", /row-level security/);
+    const anon = await como("anon", `insert into public.recompensas_interesse (user_id) values ('${ids.anon}')`);
+    assert.match(anon.error ?? "", /row-level security/);
+    const ok = await como("conta", `insert into public.recompensas_interesse (user_id) values ('${ids.conta}')`);
+    assert.equal(ok.error, null);
+    const dup = await como("conta", `insert into public.recompensas_interesse (user_id) values ('${ids.conta}')`);
+    assert.match(dup.error ?? "", /duplicate key/);
+    const meu = await como("conta", `select user_id from public.recompensas_interesse`);
+    assert.equal(meu.rows.length, 1);
+    const alheio = await como("artista", `select user_id from public.recompensas_interesse`);
+    assert.equal(alheio.rows.length, 0);
+    for (const sql of [`update public.recompensas_interesse set created_at = now()`, `delete from public.recompensas_interesse`]) {
+      const r = await como("conta", sql);
+      assert.ok(r.error || r.affected === 0, `deveria bloquear: ${sql}`);
+    }
+    const total = await como("service", `select count(*)::int as n from public.recompensas_interesse`);
+    assert.equal(total.rows[0].n, 1);
+  });
+});

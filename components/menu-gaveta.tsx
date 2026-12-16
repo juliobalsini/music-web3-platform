@@ -11,6 +11,7 @@ import { entrarComGoogle, sair } from "@/app/login/actions";
 import { AvisoConquista } from "@/components/aviso-conquista";
 import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
 import { ItemInstalar } from "@/components/instalar-app";
+import { ItemRecompensas } from "@/components/recompensas";
 import { loginPorCodigoLigado } from "@/lib/auth/codigo";
 import { ROTULO_PAPEL } from "@/lib/identidade/papeis";
 import { gravarPreferencias } from "@/lib/preferencias/cliente";
@@ -185,6 +186,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
               <CarrosselConexoes conexoes={conexoes} />
               <nav aria-label="Conta" className="flex flex-col">
                 <Link href="/minha-radio" className={item}><UserRound className="size-5 text-brand" aria-hidden="true" />Seu perfil</Link>
+                <ItemRecompensas className={item} />
                 <Link href="/ajustes" className={item}><Cog className="size-5 text-brand" aria-hidden="true" />Configurações</Link>
               </nav>
             </>
