@@ -1317,3 +1317,11 @@ liberada não toca mais (corrige o áudio solto quando a URL chegava depois de f
 follows), carregado só na 1ª abertura. Player cheio: vinil central com a capa como selo, 10 s por volta, sem giro com
 reduzir movimento (`.vinil-giro`); player congelado até haver dados de uso. Topo: avatar 30 px e ☰ 22 px na base do texto
 "radioOn" (246/270 da logo). Fatia 2: "Recompensas" (tabela de interesse com RLS = migration aditiva).
+
+## 177. #404 fatia 2 — Recompensas sem promessa (2026-12-16)
+Menu ganha "Recompensas" (selo "Novo" até a 1ª abertura, por aparelho em `radioon:recompensas-visto`), que abre folha curta
+("Em breve: apoie os artistas que você descobriu" + "Quero participar"); sem dinheiro nem pontos. Interesse em
+`recompensas_interesse` (migration aditiva `20261216000000`, 1 linha por conta; RLS: insert/select só o próprio, anônimo não
+grava; sem update/delete). Rota `/api/recompensas` (GET/POST, sessão; 23505 = já na lista). Total só no `/diagnostico`
+(service_role). Até a migration ser aplicada, o POST responde 503 e a folha mostra "Tente de novo". A #399 (Pontos v2) segue
+pausada e passa a partir desta decisão: pontos fora da interface; o ledger continua registrando.

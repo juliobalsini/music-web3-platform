@@ -9,6 +9,7 @@ import { temCookieDeSessao } from "@/lib/auth/renovar";
 import { diagnosticarPlaylist } from "@/lib/playlists/diagnostico";
 import { textoPar, type LinhaResumo } from "@/lib/rum/rules";
 import { lerResumoRum } from "@/lib/rum/queries";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Diagnóstico · radioOn", robots: { index: false } };
@@ -81,6 +82,18 @@ async function Desempenho() {
   );
 }
 
+/** Interesse em Recompensas (#404): só o total (service_role; ninguém lê a lista pelo app). */
+async function Recompensas() {
+  let total = "indisponível";
+  try {
+    const { count, error } = await createAdminClient().from("recompensas_interesse").select("user_id", { count: "exact", head: true });
+    if (!error && count !== null) total = count.toLocaleString("pt-BR");
+  } catch {
+    /* sem service_role (prévias/testes) */
+  }
+  return <Lista titulo="Recompensas" linhas={[["Querem participar", total]]} />;
+}
+
 export default function DiagnosticoPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
     <Tela>
@@ -96,6 +109,9 @@ export default function DiagnosticoPage({ searchParams }: { searchParams: Promis
       <PausasCliente />
       <Suspense>
         <Desempenho />
+      </Suspense>
+      <Suspense>
+        <Recompensas />
       </Suspense>
     </Tela>
   );

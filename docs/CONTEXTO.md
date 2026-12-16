@@ -14,9 +14,9 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #404 Navegação limpa (urgente): fatia 1 (itens 1–3, 4 sem Recompensas, 5–7) no PR `item-404-navegacao-limpa`
-  (DECISIONS 176); falta a fatia 2 "Recompensas" (migration). Depois: #405 e #406 (fila, complexa; 1ª fatia = só telas e
-  pedir aprovação de design), #354 (dados até ~18/12). Pausadas: #399, #407–#410. Pacote da Caixa 7783193865 tratado (16/12).
+- **Fila (issues):** #404 Navegação limpa (urgente) concluída: fatia 1 #411, fatia 2 "Recompensas" (PR `item-404-recompensas`,
+  migration `20261216000000_recompensas_interesse`; DECISIONS 176–177). Próximas: #405 e #406 (fila, complexa; 1ª fatia = só
+  telas e pedir aprovação de design), #354 (dados até ~18/12). Pausadas: #399, #407–#410. Caixa 7783193865 tratada (16/12).
 - **Limite de uso:** 15/12 11:57 BRT (5 h; retomada 18:30 UTC).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
@@ -52,12 +52,11 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-16 (3ª execução). **#404 fatia 2 (Recompensas):** migration aditiva `supabase/migrations/<data>_interesse_recompensas.sql`
-(tabela `reward_interest(user_id pk → auth.users, created_at)`, RLS: insert/select só o próprio); rota `POST /api/recompensas`
-(sessão); item "Recompensas" com selo "Novo" (some após abrir, localStorage) em `components/menu-gaveta.tsx` abrindo folha
-curta ("Em breve: apoie os artistas que você descobriu" + "Quero participar"); contador no `/diagnostico` (service_role);
-comentar a decisão na #399; E2E; fechar a #404. Depois: #405 (fatia 1 = prints de design e pedir aprovação), #406 idem;
-(a) #354 a partir de ~18/12: tabela BR/US do painel RUM na #354. (b) Fila vazia: propor do `docs/PLANO.md`.
+2026-12-16 (3ª execução). **#405 fatia 1 (checkpoint de design):** só telas, sem banco: protótipo do perfil público por aba
+(Ouvinte/Artista/Playlister em carrosséis de fotos/capas, `app/perfil/[id]/page.tsx`, `components/abas-perfil.tsx`) e da
+edição inline com "Adicionar link" (reconhece Instagram/YouTube/Spotify/TikTok/SoundCloud/Bandcamp/site); prints 360 px e
+desktop nos 3 temas no branch `prints` (pasta 405-f1) e pedir "aprovado" na #405. Depois #406 no mesmo formato.
+(a) #354 a partir de ~18/12: tabela BR/US do painel RUM na #354. (b) Conferir no `/diagnostico` o total de Recompensas.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright
 install chromium`; antes de novo build, matar o servidor por PID com `for p in $(pgrep next-server); do kill $p; done`;
