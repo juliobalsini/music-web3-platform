@@ -175,8 +175,11 @@ test("4b. Recompensas no menu: selo Novo some após abrir; folha curta com Quero
   await expect(item.getByTestId("selo-novo")).toBeVisible({ timeout: 10_000 });
   await item.click();
   const folha = page.getByRole("dialog", { name: "Recompensas" });
-  await expect(folha.getByText("Em breve: apoie os artistas que você descobriu")).toBeVisible();
-  await expect(folha.getByText(/pontos|R\$|dinheiro/i)).toHaveCount(0);
+  const vitrine = folha.getByTestId("recompensas-vitrine");
+  await expect(vitrine.getByRole("listitem")).toHaveCount(3);
+  for (const t of ["Descubra primeiro", "Apoie quem você curte", "Acesse extras"]) await expect(vitrine.getByText(t)).toBeVisible();
+  await expect(folha.getByText("em breve")).toBeVisible();
+  await expect(folha.getByText(/pontos|R\$|dinheiro|taxa|pix|intermedi|como funciona/i)).toHaveCount(0);
   await foto(page, "04-recompensas", testInfo);
   await folha.getByRole("button", { name: "Quero participar" }).click();
   await expect(folha.getByTestId("recompensas-dentro")).toHaveText("Você está na lista");

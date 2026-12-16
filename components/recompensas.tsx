@@ -1,6 +1,13 @@
 "use client";
 
-import { CheckCircleIcon as Check, GiftIcon as Gift } from "@phosphor-icons/react";
+import {
+  CheckCircleIcon as Check,
+  GiftIcon as Gift,
+  HandHeartIcon as HandHeart,
+  SealCheckIcon as SealCheck,
+  SparkleIcon as Sparkle,
+  type Icon,
+} from "@phosphor-icons/react";
 import { useState, useSyncExternalStore } from "react";
 
 import { PainelInferior } from "@/components/ds/interativos";
@@ -21,6 +28,13 @@ const lerVisto = () => {
     return true;
   }
 };
+
+/** Vitrine (ajuste do Julio na #404, #413): sem logística; quando o apoio lançar, vira o painel do fã. */
+const VITRINE: { Icone: Icon; titulo: string; linha: string }[] = [
+  { Icone: SealCheck, titulo: "Descubra primeiro", linha: "Seja um dos 100 primeiros ouvintes e ganhe o selo Descobridor." },
+  { Icone: HandHeart, titulo: "Apoie quem você curte", linha: "Um toque, direto para o artista." },
+  { Icone: Sparkle, titulo: "Acesse extras", linha: "Versões e bastidores para quem apoia." },
+];
 
 type Estado = "livre" | "enviando" | "dentro" | "erro";
 
@@ -67,11 +81,27 @@ export function ItemRecompensas({ className }: { className: string }) {
         )}
       </button>
       <PainelInferior aberto={aberto} aoFechar={() => setAberto(false)} titulo="Recompensas">
-        <div className="flex flex-col items-center gap-4 text-center">
+        <div className="flex flex-col items-center gap-5 text-center">
           <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-sobre-destaque">
             <Gift weight="fill" className="size-8" />
           </span>
-          <p className="text-xl font-bold text-balance">Em breve: apoie os artistas que você descobriu</p>
+          <p className="flex items-center gap-2 text-xl font-bold text-balance">
+            Vem aí
+            <span className="rounded-full border border-[var(--ds-borda)] px-2 py-0.5 text-xs font-semibold text-brand">em breve</span>
+          </p>
+          <ul data-testid="recompensas-vitrine" className="flex w-full flex-col gap-4 text-left">
+            {VITRINE.map(({ Icone, titulo, linha }) => (
+              <li key={titulo} className="flex items-start gap-3">
+                <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-2)] text-brand">
+                  <Icone weight="duotone" className="size-6" />
+                </span>
+                <span className="flex flex-col">
+                  <span className="font-semibold">{titulo}</span>
+                  <span className="text-sm text-[var(--ds-texto-2)]">{linha}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
           {estado === "dentro" ? (
             <p role="status" data-testid="recompensas-dentro" className="flex min-h-12 items-center gap-2 font-semibold text-brand">
               <Check weight="fill" className="size-6" aria-hidden="true" />
