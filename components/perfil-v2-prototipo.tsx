@@ -50,11 +50,11 @@ function IconeRede({ rede, className }: { rede: RedeLink; className: string }) {
   return <I aria-hidden="true" className={className} />;
 }
 
-type Pessoa = { nome: string; foto?: string };
+export type Pessoa = { nome: string; foto?: string; apoio?: string };
 type Capa = { titulo: string; apoio?: string };
 
-const FOTO_LIA = "/demo/artista-lia.svg";
-const FOTO_MARE = "/demo/artista-mare.svg";
+export const FOTO_LIA = "/demo/artista-lia.svg";
+export const FOTO_MARE = "/demo/artista-mare.svg";
 const ARTISTAS: Pessoa[] = [{ nome: "Maré Alta", foto: FOTO_MARE }, { nome: "Duo Vitrola" }, { nome: "Nina Farol" }, { nome: "Quarto Azul" }, { nome: "Seu Bento" }, { nome: "Lume" }];
 const PESSOAS: Pessoa[] = [{ nome: "Clara Sintonia" }, { nome: "Rafa M." }, { nome: "Jô Prates" }, { nome: "Ana Lu" }, { nome: "Téo" }, { nome: "Bia Costa" }];
 const TOP5: Capa[] = [
@@ -92,7 +92,7 @@ const ABAS: { id: Aba; rotulo: string }[] = [
   { id: "playlister", rotulo: "Playlister" },
 ];
 
-function Rosto({ p, tamanho = "size-20" }: { p: Pessoa; tamanho?: string }) {
+export function Rosto({ p, tamanho = "size-20" }: { p: Pessoa; tamanho?: string }) {
   return p.foto ? (
     <img src={p.foto} alt="" width={80} height={80} className={`${tamanho} rounded-full bg-[var(--ds-surface-2)] object-cover`} />
   ) : (
@@ -101,7 +101,7 @@ function Rosto({ p, tamanho = "size-20" }: { p: Pessoa; tamanho?: string }) {
 }
 
 /** Linha de fotos redondas com o nome embaixo. */
-function LinhaPessoas({ titulo, pessoas }: { titulo: string; pessoas: Pessoa[] }) {
+export function LinhaPessoas({ titulo, pessoas }: { titulo: string; pessoas: Pessoa[] }) {
   return (
     <Prateleira titulo={titulo} total={pessoas.length}>
       <Trilho>
@@ -110,6 +110,7 @@ function LinhaPessoas({ titulo, pessoas }: { titulo: string; pessoas: Pessoa[] }
             <a href="#perfil" className="foco-claro flex flex-col items-center gap-1.5 rounded-xl text-center">
               <Rosto p={p} />
               <span className="w-full truncate text-xs font-semibold">{p.nome}</span>
+              {p.apoio && <span className="-mt-1 text-xs font-bold text-brand tabular-nums">{p.apoio}</span>}
             </a>
           </li>
         ))}
