@@ -1333,3 +1333,14 @@ Conteúdo: título curto ("Vem aí" + selo "em breve") e 3 linhas com ícone Pho
 artista) e "Acesse extras" (versões e bastidores para quem apoia). "Quero participar", selo "Novo" e contador no
 `/diagnostico` seguem da decisão 177. Quando o apoio/moeda v2 lançarem (#414, pausada), esta mesma tela vira o painel do fã:
 selos, apoios feitos e extras liberados.
+
+## 179. #405 fatia 1 — checkpoint de design do Perfil v2 (2026-12-16)
+Telas antes do banco: `/prototipo/perfil-v2` (`notFound()` em produção, `noindex`; `?ver=dono`, `?aba=`) com dados de
+demonstração, nada grava. Perfil por aba (Ouvinte, Artista, Playlister) só em linhas de fotos redondas e capas (Prateleira +
+Trilho); Top 5 com o número sobre a capa; gêneros em chips. Dono: toca no nome, cidade ou frase para editar no lugar
+(Enter/sair salva, Esc desfaz), aviso discreto "Salvando… / Salvo" que some; interruptor "Mostrar meu perfil de ouvinte"
+(padrão ligado). Links: um campo "Adicionar link ou @…"; `lib/perfil/links.ts` reconhece Instagram, YouTube, Spotify,
+TikTok, SoundCloud, Bandcamp ou site (só https, sem credenciais, até 6, sem repetir), @ sozinho = Instagram; ícones Phosphor
+(Bandcamp em SVG da marca, CC0); reordenar arrastando ou com as setas no puxador. Implementação real (migration aditiva dos
+links atuais de `sobre`, autosave no servidor, Fãs só com perfil de ouvinte público, formulários das outras telas) só depois
+do "aprovado" na #405. No toque, arrastar precisa de pointer events na implementação real (o drag HTML5 não funciona no toque).

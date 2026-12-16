@@ -15,8 +15,9 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
 - **Fila (issues):** #404 Navegação limpa (urgente) concluída: fatia 1 #411, fatia 2 "Recompensas" (PR `item-404-recompensas`,
-  migration `20261216000000_recompensas_interesse`; DECISIONS 176–177). #413 (folha Recompensas vitrine, DECISIONS 178) em PR `item-413-recompensas-vitrine`.
-  Próximas: #405 e #406 (fila, complexa; 1ª fatia = só telas e pedir aprovação de design), #354 (dados até ~18/12).
+  migration `20261216000000_recompensas_interesse`; DECISIONS 176–177). #413 Recompensas vitrine em produção (#415, DECISIONS 178). #405 fatia 1 (protótipo
+  `/prototipo/perfil-v2`, prints `prints/405-f1`, DECISIONS 179): aguarda "aprovado" na #405. Próximas: #406 (mesmo formato),
+  #354 (dados até ~18/12).
   Pausadas: #399, #407–#410, #414 (apoio Pix). Caixas 7783193865 e 7784034228 tratadas (16/12).
 - **Limite de uso:** 15/12 11:57 BRT (5 h; retomada 18:30 UTC).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
@@ -53,10 +54,12 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-16 (4ª execução). **#405 fatia 1 (checkpoint de design):** só telas, sem banco: protótipo do perfil público por aba
-(Ouvinte/Artista/Playlister em carrosséis de fotos/capas, `app/perfil/[id]/page.tsx`, `components/abas-perfil.tsx`) e da
-edição inline com "Adicionar link" (reconhece Instagram/YouTube/Spotify/TikTok/SoundCloud/Bandcamp/site); prints 360 px e
-desktop nos 3 temas no branch `prints` (pasta 405-f1) e pedir "aprovado" na #405. Depois #406 no mesmo formato.
+2026-12-16 (4ª execução). **#406 fatia 1 (checkpoint de design):** mesmo formato da #405: protótipo `/prototipo/painel-v2`
+(`notFound()` em produção, dados demo, `components/ds` AneisKpi/GraficoCircular/ColunasPorDia), infográficos do dono por
+papel (ouvinte, artista, playlister), sem metas nem textos de ajuda; prints 360 px e 1280 nos 3 temas (original, grafite,
+azul) em `prints/406-f1` (script de captura: viewport da altura da página, `?ver=` e `?aba=`) e pedir "aprovado" na #406.
+**#405 aprovada:** migration aditiva de links (`perfil_links` ou jsonb em `sobre`, migrar os 4 campos), autosave por server
+action, mover peças de `components/perfil-v2-prototipo.tsx` para `app/perfil/[id]`; arrastar no toque com pointer events.
 (a) #354 a partir de ~18/12: tabela BR/US do painel RUM na #354. (b) Conferir no `/diagnostico` o total de Recompensas.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright
