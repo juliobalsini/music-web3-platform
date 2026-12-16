@@ -14,7 +14,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #398 Identidade intuitiva (fatias 1–2 no PR `item-398-identidade`; falta fatia 3), #354 (dados até ~18/12).
+- **Fila (issues):** #398 Identidade intuitiva concluída (fatias 1–2 #401; fatia 3 PR `item-398-celebracao`, DECISIONS 175), #354 (dados até ~18/12).
   #387 fechada (migration `20261215010000` aplicada). #399 Pontos v2 criada com `pausado` (não iniciar).
 - **Limite de uso:** 15/12 11:57 BRT (5 h; retomada 18:30 UTC).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
@@ -51,15 +51,11 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-15 (7ª execução). **#398 fatias 1–2** (PR `item-398-identidade`, DECISIONS 174): `lib/identidade/papeis.ts` +
-`queries.ts`, gaveta com papel (`gaveta-papel`), `components/selos-papel.tsx`, stories sem barreira, `/onboarding` → `/`,
-"Playlister oficial". **Próximo: #398 fatia 3** (celebração): (1) ao publicar a 1ª playlist pública (`app/playlist/actions.ts`
-› publicar; `app/curador/actions.ts` › criarPlaylist) gravar `role = curator` se `listener` (admin, `.eq("role","listener")`,
-como `lib/auth/ativar-artista.ts`) e devolver `conquista=playlister`; no envio, `ativarArtista` já faz `artist` → devolver
-`conquista=artista`; (2) aviso curto "Agora você é Playlister/Artista" com o selo (`SelosPapel`), uma vez só (o gatilho é a
-transição do `role`; marcar visto em localStorage); (3) confirmação simples do nome artístico no 1º envio
-(`components/upload-form.tsx`, prop `ativaArtista`, gravar `display_name` na rota de upload); (4) E2E da celebração com o demo
-e fechar a #398. Depois: (b) Tela apagada: `/diagnostico` quando o Julio testar. (c) #354 a partir de ~18/12.
+2026-12-16 (1ª execução). **#398 fatia 3** (PR `item-398-celebracao`, DECISIONS 175): aviso "Agora você é Playlister/Artista"
+(`components/aviso-conquista.tsx`, uma vez por aparelho), nome artístico no 1º envio (`upload-form.tsx` → `artistName` →
+`ativarArtista(..., nome)`), E2E `e2e/conquista-398-mobile-visual.spec.ts`; #398 fechada. **Próximo:** (a) #354 a partir de
+~18/12: postar na #354 a tabela BR/US (TTFB e som, mediana/p75) do painel RUM e o resumo dos `[tempo] consulta` (Workers Logs).
+(b) Tela apagada: `/diagnostico` quando o Julio testar. (c) Fila vazia até lá: propor itens do `docs/PLANO.md`.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright
 install chromium`; antes de novo build, matar o servidor por PID com `for p in $(pgrep next-server); do kill $p; done`;

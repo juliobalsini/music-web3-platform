@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { ativarArtista } from "@/lib/auth/ativar-artista";
 import { papelNoEnvio } from "@/lib/auth/roles";
+import { nomeArtisticoValido } from "@/lib/identidade/papeis";
 import { getSessionRole } from "@/lib/session";
 import { isStorageConfigured, signUpload } from "@/lib/storage/client";
 import { coverKey, parseUploadInput, trackKey } from "@/lib/storage/rules";
@@ -17,13 +18,15 @@ export async function POST(request: Request) {
   }
   const sessao = await getSessionRole();
   if (!sessao) return Response.json({ error: "login necessário" }, { status: 401, headers: noStore });
-  // Ouvinte vira artista no 1º envio (no servidor); playlister confirma antes em /enviar.
+  const body: unknown = await request.json().catch(() => null);
+  // Ouvinte vira artista no 1º envio (no servidor), com o nome artístico confirmado no formulário (#398);
+  // playlister confirma antes em /enviar.
   if (sessao.role !== "artist") {
-    const ativou = papelNoEnvio(sessao.role) === "ativa" && (await ativarArtista(sessao.userId));
+    const nome = nomeArtisticoValido((body as { artistName?: unknown } | null)?.artistName);
+    const ativou = papelNoEnvio(sessao.role) === "ativa" && (await ativarArtista(sessao.userId, ["listener"], nome));
     if (!ativou) return Response.json({ error: "apenas artistas enviam faixas" }, { status: 403, headers: noStore });
   }
 
-  const body: unknown = await request.json().catch(() => null);
   const parsed = parseUploadInput(body);
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400, headers: noStore });
   const { title, contentType, size, durationSec, cover, credits, genre, mood, uploadKey } = parsed.value;

@@ -27,3 +27,19 @@ export function papelMaisAlto(papeis: readonly Papel[]): Papel {
 
 /** Quem publica stories: artista ou playlister (conquistados), além das contas da plataforma. */
 export const publicaConteudo = (papeis: readonly Papel[]) => papeis.some((p) => p !== "ouvinte");
+
+/**
+ * Celebração (#398): papel conquistado que este aparelho ainda não viu. `vistos` null = 1ª leitura no aparelho (só
+ * registra, sem aviso: quem já era artista ao chegar a versão nova não recebe parabéns atrasado). Ouvinte não celebra.
+ */
+export function novaConquista(vistos: readonly string[] | null, atuais: readonly Papel[]): Papel | null {
+  if (!vistos) return null;
+  return HIERARQUIA.find((p) => p !== "ouvinte" && atuais.includes(p) && !vistos.includes(p)) ?? null;
+}
+
+/** Nome artístico confirmado no 1º envio: o mesmo limite de `profiles.display_name` (1 a 80). Inválido → null. */
+export function nomeArtisticoValido(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const nome = v.replace(/\s+/g, " ").trim();
+  return nome.length >= 1 && nome.length <= 80 ? nome : null;
+}

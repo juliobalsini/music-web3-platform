@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import { entrarComGoogle, sair } from "@/app/login/actions";
+import { AvisoConquista } from "@/components/aviso-conquista";
 import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
 import { ItemInstalar } from "@/components/instalar-app";
 import { loginPorCodigoLigado } from "@/lib/auth/codigo";
@@ -47,6 +48,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
 
   return (
     <>
+      {conta.logado && <AvisoConquista id={conta.id} papeis={conta.papeis} />}
       <button
         type="button"
         onClick={() => setAberta(true)}

@@ -59,7 +59,7 @@ describe("rotas de servidor recusam anônimos", () => {
 
   it("artista é ativado no 1º envio só no servidor: ouvinte direto, playlister com confirmação", () => {
     for (const f of ["app/api/tracks/upload/route.ts", "app/api/albums/upload/route.ts"]) {
-      assert.match(ler(f), /papelNoEnvio\(sessao\.role\) === "ativa" && \(await ativarArtista\(sessao\.userId\)\)/, f);
+      assert.match(ler(f), /papelNoEnvio\(sessao\.role\) === "ativa" && \(await ativarArtista\(sessao\.userId, \["listener"\], nome\)\)/, f);
     }
     const acao = ler("app/enviar/actions.ts");
     assert.match(acao, /const s = await getSessionRole\(\);\s+if \(!s\) redirect/);

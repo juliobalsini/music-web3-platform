@@ -14,7 +14,8 @@ import { confirmarArtista } from "./actions";
 export const metadata = { title: "Enviar música · radioOn" };
 
 async function Conteudo({ searchParams }: Pick<PageProps<"/enviar">, "searchParams">) {
-  if (await envioDemo()) return <UploadForm artista="Artista de teste" />;
+  const demo = await envioDemo();
+  if (demo) return demo === "ouvinte" ? <UploadForm artista="Teo Sul" ativaArtista /> : <UploadForm artista="Artista de teste" />;
   const sessao = await getSessionRole();
   if (!sessao) redirect(loginPath("/enviar"));
   const { erro } = await searchParams;

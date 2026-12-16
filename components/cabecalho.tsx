@@ -11,13 +11,22 @@ import { demoAtivo } from "@/lib/radio/demo";
 import { getResumoConta, type ResumoConta } from "@/lib/session";
 
 const VISITANTE: ResumoConta = { logado: false, nome: null, foto: null };
-/** E2E (#385): a prévia não tem conta; fora de produção, o cookie `radioon_demo_menu=1` mostra a gaveta logada. */
-const DEMO: ResumoConta = { logado: true, nome: "Lia Norte", foto: "/demo/artista-lia.svg", papel: "artista" };
+/**
+ * E2E (#385, #398): a prévia não tem conta; fora de produção, o cookie `radioon_demo_menu` mostra a gaveta logada:
+ * `1` = artista; `ouvinte` e `playlister` simulam a conquista (aviso "Agora você é Playlister").
+ */
+const DEMO: Record<string, ResumoConta> = {
+  "1": { logado: true, nome: "Lia Norte", foto: "/demo/artista-lia.svg", papel: "artista", papeis: ["ouvinte", "artista"], id: "demo-lia" },
+  ouvinte: { logado: true, nome: "Teo Sul", foto: null, papel: "ouvinte", papeis: ["ouvinte"], id: "demo-teo" },
+  playlister: { logado: true, nome: "Teo Sul", foto: null, papel: "playlister", papeis: ["ouvinte", "playlister"], id: "demo-teo" },
+};
 
 async function Menu() {
   let conta = VISITANTE;
   try {
-    conta = demoAtivo() && (await cookies()).get("radioon_demo_menu")?.value === "1" ? DEMO : await getResumoConta();
+    const v = demoAtivo() ? ((await cookies()).get("radioon_demo_menu")?.value ?? "") : "";
+    const demo = Object.hasOwn(DEMO, v) ? DEMO[v] : undefined;
+    conta = demo ?? (await getResumoConta());
   } catch {
     // Sem Supabase (testes/prévias): trata como visitante.
   }

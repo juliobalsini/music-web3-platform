@@ -1291,3 +1291,16 @@ fica, sem link). Programação por horário segue exclusiva de `curator` (ação
 oficial/Curadores oficiais" → "Playlister(s) oficial(is)"; "curadoria" (o ato) fica. Fatia 3 pendente: aviso único "Agora
 você é Playlister/Artista" (sincronizar `role` = papel mais alto no momento da conquista e usar a transição como gatilho) e a
 confirmação do nome artístico no 1º envio.
+
+## 175. #398 fatia 3 — celebração e nome artístico (2026-12-16)
+Aviso "Agora você é Playlister/Artista" com o selo (`components/aviso-conquista.tsx`, montado pela gaveta): os papéis vêm
+derivados do servidor (`getResumoConta` → `papeis`, `id`); o aparelho guarda os já vistos em `radioon:papeis:<id>` e
+`novaConquista` (pura, testada) só avisa papel novo. 1ª leitura no aparelho só registra (quem já era artista não recebe
+parabéns atrasado). Por aparelho, não por conta: sem migration nem escrita no banco; trocar de aparelho não repete porque a
+1ª leitura não avisa. **Não** sincronizamos `role = curator` ao publicar playlist (o previsto na f1–2): a derivação já basta para
+selos e stories e evita escrita com service_role; o `role` segue só para compatibilidade e a programação por horário.
+Nome artístico: no 1º envio (ouvinte), campo "Nome artístico" na etapa Áudio (preenchido com o nome atual, obrigatório);
+as rotas de envio validam (`nomeArtisticoValido`, 1–80 como o check da coluna) e gravam `display_name` na mesma escrita que
+troca o `role` para `artist` (`ativarArtista(..., nome)`), só se a troca ocorrer. Ao concluir o 1º envio o formulário chama
+`router.refresh()` para o topo reler os papéis e mostrar o aviso. E2E: cookies de teste `radioon_demo_menu=ouvinte|playlister`
+e `radioon_demo_envio=ouvinte` (só fora de produção).
