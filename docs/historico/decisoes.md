@@ -1325,3 +1325,11 @@ Menu ganha "Recompensas" (selo "Novo" até a 1ª abertura, por aparelho em `radi
 grava; sem update/delete). Rota `/api/recompensas` (GET/POST, sessão; 23505 = já na lista). Total só no `/diagnostico`
 (service_role). Até a migration ser aplicada, o POST responde 503 e a folha mostra "Tente de novo". A #399 (Pontos v2) segue
 pausada e passa a partir desta decisão: pontos fora da interface; o ledger continua registrando.
+
+## 178. #413 — Recompensas como vitrine; futuro painel do fã (2026-12-16)
+Ajuste do Julio na #404 (16/12 20:02 UTC): a folha não explica logística (sem taxa, Pix, intermediário nem "como funciona").
+Conteúdo: título curto ("Vem aí" + selo "em breve") e 3 linhas com ícone Phosphor (SealCheck, HandHeart, Sparkle):
+"Descubra primeiro" (100 primeiros ouvintes ganham o selo Descobridor), "Apoie quem você curte" (um toque, direto para o
+artista) e "Acesse extras" (versões e bastidores para quem apoia). "Quero participar", selo "Novo" e contador no
+`/diagnostico` seguem da decisão 177. Quando o apoio/moeda v2 lançarem (#414, pausada), esta mesma tela vira o painel do fã:
+selos, apoios feitos e extras liberados.
