@@ -36,7 +36,7 @@ test("Home: Player On primeiro, sem círculos; Artistas para conhecer com cards 
     expect(caixa!.y).toBeGreaterThan(ultimo);
     ultimo = caixa!.y;
   }
-  const linha = page.getByTestId("linha-artistas");
+  const linha = page.getByTestId("linha-artistas").filter({ visible: true });
   // Visitante novo: boas-vindas da radioOn primeiro; depois só bios (nenhum story postado de artista na Home).
   await expect(linha.getByRole("button").first()).toHaveAccessibleName("Ver stories de radioOn");
   await expect(linha.getByRole("button", { name: "Conhecer Lia Norte" })).toBeVisible();
@@ -75,7 +75,7 @@ test("Home: Player On primeiro, sem círculos; Artistas para conhecer com cards 
 test("Story de bio: Conhecer artista abre o perfil e a música segue no mini player", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await home(page);
-  const linha = page.getByTestId("linha-artistas");
+  const linha = page.getByTestId("linha-artistas").filter({ visible: true });
   await linha.scrollIntoViewIfNeeded();
   await linha.getByRole("button", { name: "Conhecer Lia Norte" }).click();
   const visor = page.getByRole("dialog", { name: "Stories de Lia Norte" });
@@ -98,7 +98,7 @@ test("Home: artista seguido com story novo vem primeiro, com selo, e abre os sto
   // Já viu as boas-vindas: não é mais visitante novo.
   await page.addInitScript(() => localStorage.setItem("radioon_stories_vistos", JSON.stringify(["00000000-0000-4000-8000-0000000000a2", "00000000-0000-4000-8000-000000000502"])));
   await home(page);
-  const linha = page.getByTestId("linha-artistas");
+  const linha = page.getByTestId("linha-artistas").filter({ visible: true });
   const primeiro = linha.getByRole("button").first();
   await expect(primeiro).toHaveAccessibleName("Ver stories de Lia Norte");
   await expect(primeiro).toHaveAttribute("data-tipo", "novidade");

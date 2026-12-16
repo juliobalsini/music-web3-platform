@@ -51,11 +51,11 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-16 (1ª execução). **#398 fatia 3** (PR `item-398-celebracao`, DECISIONS 175): aviso "Agora você é Playlister/Artista"
-(`components/aviso-conquista.tsx`, uma vez por aparelho), nome artístico no 1º envio (`upload-form.tsx` → `artistName` →
-`ativarArtista(..., nome)`), E2E `e2e/conquista-398-mobile-visual.spec.ts`; #398 fechada. **Próximo:** (a) #354 a partir de
-~18/12: postar na #354 a tabela BR/US (TTFB e som, mediana/p75) do painel RUM e o resumo dos `[tempo] consulta` (Workers Logs).
-(b) Tela apagada: `/diagnostico` quando o Julio testar. (c) Fila vazia até lá: propor itens do `docs/PLANO.md`.
+2026-12-16 (2ª execução). Fila sem item livre; Sprint item 3 (qualidade): e2e instáveis por cópia oculta do streaming
+(`linha-artistas` em `stories-bio`/`radio`, `marcar-tema` em `envio-etapas`/`playlist-editor`) passam a usar
+`.filter({ visible: true })` (PR `qualidade-flaky-streaming`). **Próximo:** (a) #354 a partir de ~18/12: postar na #354 a tabela
+BR/US (TTFB e som, mediana/p75) do painel RUM e o resumo dos `[tempo] consulta` (Workers Logs). (b) Tela apagada: `/diagnostico`
+quando o Julio testar. (c) Novo flaky: procurar "N flaky" no log do gate e aplicar o mesmo filtro. (d) Fila vazia: propor do `docs/PLANO.md`.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright
 install chromium`; antes de novo build, matar o servidor por PID com `for p in $(pgrep next-server); do kill $p; done`;

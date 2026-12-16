@@ -127,7 +127,7 @@ test("editor logado: curadoria e Tema da semana", async ({ page, baseURL }, test
   await expect(linha.getByLabel("Em destaque")).toBeVisible();
 
   // Tema da semana.
-  const tema = page.getByTestId("marcar-tema");
+  const tema = page.getByTestId("marcar-tema").filter({ visible: true });
   await tema.scrollIntoViewIfNeeded();
   await expect(tema).toHaveAttribute("aria-checked", "false");
   await tema.click();
