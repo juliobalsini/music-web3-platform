@@ -35,8 +35,8 @@ export async function getSessionRole() {
 }
 
 /** `prefs`: preferências salvas na conta (aplicadas no aparelho ao abrir o app). */
-/** `papel`: papel mais alto sob o nome na gaveta (#398; os pontos ficam discretos no perfil). */
-export type ResumoConta = { logado: boolean; nome: string | null; foto: string | null; prefs?: Partial<Preferencias>; papel?: Papel };
+/** `papel`: papel mais alto sob o nome na gaveta (#398; os pontos ficam discretos no perfil). `papeis` e `id`: aviso de conquista. */
+export type ResumoConta = { logado: boolean; nome: string | null; foto: string | null; prefs?: Partial<Preferencias>; papel?: Papel; papeis?: Papel[]; id?: string };
 
 /** Dados para a gaveta do menu: só conta de verdade (visitante anônimo = não logado). */
 export async function getResumoConta(): Promise<ResumoConta> {
@@ -49,9 +49,10 @@ export async function getResumoConta(): Promise<ResumoConta> {
     lerPreferenciasConta(supabase, u.id).catch(() => ({})),
     conquistasDaConta(supabase, u.id),
   ]);
-  const papel = papelMaisAlto(derivarPapeis({ role: perfil?.role ?? null, ...conquistas }));
+  const papeis = derivarPapeis({ role: perfil?.role ?? null, ...conquistas });
+  const papel = papelMaisAlto(papeis);
   const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
   const nome = perfil?.display_name || (typeof meta.full_name === "string" ? meta.full_name : null) || u.email?.split("@")[0] || null;
   const foto = fotoDaConta(meta, u.id);
-  return { logado: true, nome, foto, prefs, papel };
+  return { logado: true, nome, foto, prefs, papel, papeis, id: u.id };
 }

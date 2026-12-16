@@ -112,6 +112,9 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
   const router = useRouter();
   const player = usePlayer();
   const [etapa, setEtapa] = useState(0);
+  // 1º envio (#398): confirmação simples do nome artístico, gravado no servidor junto com a ativação do perfil.
+  const [nomeArtistico, setNomeArtistico] = useState(artista === "Você" ? "" : artista);
+  const nomeExibido = ativaArtista ? nomeArtistico.trim() || artista : artista;
   const [r, setR] = useState<RascunhoEnvio>({ modo: "single", titulo: "", tituloAlbum: "", tipoAlbum: "ep", genero: null, clima: null, ficha: FICHA_VAZIA });
   const [restaurado, setRestaurado] = useState(false);
   const [arquivo, setArquivo] = useState<File | null>(null);
@@ -247,6 +250,7 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
 
   function continuar() {
     if (etapa === 0) {
+      if (ativaArtista && !nomeArtistico.trim()) return falha("Escreva seu nome artístico.");
       const falta = faltaNoAudio(r.modo, { temArquivo: !!arquivo, titulo: r.titulo, tituloAlbum: r.tituloAlbum, faixas });
       if (falta) return falha(falta);
     }
@@ -276,6 +280,8 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
   function concluir(texto: string) {
     localStorage.removeItem(CHAVE_RASCUNHO);
     setPublicado(texto);
+    // 1º envio: o topo relê os papéis no servidor e mostra "Agora você é Artista" (#398).
+    if (ativaArtista) router.refresh();
     requestAnimationFrame(() => titulo.current?.focus());
   }
 
@@ -304,6 +310,7 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
         cover: corpoCapa,
         genre: r.genero ?? "",
         mood: r.clima ?? "",
+        ...(ativaArtista ? { artistName: nomeArtistico } : {}),
         uploadKey: chaveDoEnvio(chaveEnvio, `${arquivo.name}|${arquivo.size}|${arquivo.lastModified}|${r.titulo}`),
         credits: r.ficha,
       }),
@@ -336,6 +343,7 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
       body: JSON.stringify({
         title: r.tituloAlbum,
         kind: r.tipoAlbum,
+        ...(ativaArtista ? { artistName: nomeArtistico } : {}),
         rightsConfirmed: direitos,
         genre: r.genero ?? "",
         mood: r.clima ?? "",
@@ -438,8 +446,11 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
 
       <div className="flex flex-col gap-1">
         <h1 ref={titulo} tabIndex={-1} className="text-2xl font-semibold text-balance outline-none">{TITULOS[etapa]}</h1>
-        {etapa === 0 && ativaArtista && <p className="text-sm text-[var(--ds-texto-2)]">Seu perfil de artista é ativado no primeiro envio.</p>}
       </div>
+
+      {etapa === 0 && ativaArtista && (
+        <CampoTitulo rotulo="Nome artístico" nome="nome-artistico" valor={nomeArtistico} aoMudar={setNomeArtistico} dica="Aparece nas suas faixas. Dá para mudar depois." max={80} />
+      )}
 
       {etapa === 0 && (
         <div className="flex flex-col gap-6">
@@ -515,11 +526,11 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
             <h2 id="titulo-previa" className="text-lg font-bold">Prévia</h2>
             <div className="flex flex-col gap-2">
               <p className="text-sm font-semibold text-[var(--ds-texto-2)]">Na Rádio</p>
-              <PreviaNaRadio titulo={album ? (faixas[0]?.titulo ?? nome) : nome} artista={artista} duracao={duracao} capa={capa?.url} />
+              <PreviaNaRadio titulo={album ? (faixas[0]?.titulo ?? nome) : nome} artista={nomeExibido} duracao={duracao} capa={capa?.url} />
             </div>
             <div className="flex flex-col gap-2">
               <p className="text-sm font-semibold text-[var(--ds-texto-2)]">Ao compartilhar</p>
-              <PreviaCartao titulo={nome} artista={artista} capa={capa?.dados || null} />
+              <PreviaCartao titulo={nome} artista={nomeExibido} capa={capa?.dados || null} />
             </div>
           </section>
         </div>
@@ -566,7 +577,7 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
 
       {etapa === 3 && (
         <div className="flex flex-col gap-6">
-          <PreviaNaRadio titulo={album ? (faixas[0]?.titulo ?? nome) : nome} artista={artista} duracao={duracao} capa={capa?.url} />
+          <PreviaNaRadio titulo={album ? (faixas[0]?.titulo ?? nome) : nome} artista={nomeExibido} duracao={duracao} capa={capa?.url} />
           {album && <p className="text-sm text-[var(--ds-texto-2)]">{nome} · {faixas.length} faixas</p>}
           <p className="text-pretty">Publique só música sua ou com autorização de quem tem os direitos.</p>
           <label className="flex min-h-14 cursor-pointer items-center gap-4 rounded-2xl bg-[var(--ds-surface)] px-4 py-3">
@@ -651,7 +662,7 @@ function ZonaArquivo({ aoEscolher, multiplo = false, compacta = false }: { aoEsc
   );
 }
 
-function CampoTitulo({ rotulo, valor, aoMudar, dica, max }: { rotulo: string; valor: string; aoMudar: (v: string) => void; dica?: string; max: number }) {
+function CampoTitulo({ rotulo, valor, aoMudar, dica, max, nome = "titulo" }: { rotulo: string; valor: string; aoMudar: (v: string) => void; dica?: string; max: number; nome?: string }) {
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-sm font-semibold text-[var(--ds-texto-2)]">{rotulo}</span>
@@ -659,7 +670,7 @@ function CampoTitulo({ rotulo, valor, aoMudar, dica, max }: { rotulo: string; va
         value={valor}
         onChange={(e) => aoMudar(e.target.value)}
         maxLength={max}
-        name="titulo"
+        name={nome}
         autoComplete="off"
         className="min-h-12 w-full border-b-2 border-[var(--ds-borda)] bg-transparent pb-1 text-xl font-semibold outline-none transition-colors focus-visible:border-[var(--ds-destaque)]"
       />
