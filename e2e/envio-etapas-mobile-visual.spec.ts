@@ -215,7 +215,7 @@ for (const tema of ["original", "grafite", "azul"] as const) {
       await expect(page.getByTestId("envio-etapas")).toBeVisible({ timeout: 20_000 });
       await foto(page, `envio-${tema}-${l.nome}`, testInfo);
       await page.goto("/playlist/00000000-0000-4000-8000-000000000701");
-      await expect(page.getByTestId("marcar-tema")).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("marcar-tema").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
       await expect(page.getByTestId("nav-inferior")).toBeVisible();
       await foto(page, `playlist-${tema}-${l.nome}`, testInfo);
     });
