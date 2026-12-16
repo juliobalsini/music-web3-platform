@@ -127,6 +127,20 @@ export async function fotosDePerfis(ids: string[]): Promise<Map<string, string>>
   return r;
 }
 
+/** Nome e foto de perfis (demo ou banco), sem contas excluídas (#404, carrossel do menu). Falha → mapa vazio. */
+export async function perfisResumidos(ids: string[], nomesDemo: Record<string, string> = {}): Promise<Map<string, { nome: string; foto: string | null }>> {
+  const r = new Map<string, { nome: string; foto: string | null }>();
+  for (const id of ids) if (id in nomesDemo) r.set(id, { nome: nomesDemo[id], foto: PERFIS_DEMO[id]?.foto ?? null });
+  const reais = ids.filter((id) => !r.has(id));
+  if (reais.length > 0) {
+    for (const l of await lerPerfis(reais).catch(() => [])) {
+      if (l.deleted_at) continue;
+      r.set(l.id, { nome: l.display_name?.trim() || "Perfil", foto: fotoSegura(l.avatar_url) });
+    }
+  }
+  return r;
+}
+
 /** Frase da bio pública de um perfil (demo ou banco). Falha → null. */
 export async function bioDePerfil(id: string): Promise<string | null> {
   if (id in PERFIS_DEMO) return PERFIS_DEMO[id].bio;

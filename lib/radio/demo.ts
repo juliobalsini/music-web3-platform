@@ -139,3 +139,13 @@ export function dadosDemo(agora: number): DemoDados {
   const seguidores: DemoDados["seguidores"] = [[CURADORES[0].id, 3], [CURADORES[1].id, 2], [CURADORES[2].id, 1]];
   return { tracks, albums, stories, playlists, programs, nomes, escutas, curtidas: [{ track_id: id(2) }, { track_id: id(2) }, { track_id: id(3) }], salvamentos, seguidores, destaques };
 }
+
+/** Conexões de demonstração do menu lateral (#404, E2E sem login): artistas seguidos e playlisters que seguem. */
+export function conexoesDemo(): { seguindo: { id: string; desde: string }[]; seguidores: { id: string; desde: string }[]; nomes: Record<string, string> } {
+  const nomes = Object.fromEntries([...ARTISTAS, ...CURADORES].map((p) => [p.id, p.nome]));
+  return {
+    seguindo: ARTISTAS.slice(1).map((a, i) => ({ id: a.id, desde: `2026-12-0${i + 1}` })),
+    seguidores: CURADORES.map((c, i) => ({ id: c.id, desde: `2026-12-0${i + 1}` })),
+    nomes,
+  };
+}

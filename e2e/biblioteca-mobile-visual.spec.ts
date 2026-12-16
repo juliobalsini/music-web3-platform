@@ -26,7 +26,8 @@ test("Biblioteca: som da semana, seus gêneros com %, sugestões e suas playlist
   await expect(page.getByRole("region", { name: "Sugestões para você" })).toHaveCount(0);
   const playlists = page.getByRole("region", { name: "Playlists" });
   await expect(playlists.getByRole("heading", { name: "Suas playlists" })).toBeVisible();
-  await expect(playlists.getByRole("link", { name: "Criar playlist" })).toBeVisible();
+  // #404: sem "+" nem "Criar playlist" na Biblioteca (criar fica só na aba Criar).
+  await expect(page.getByRole("link", { name: "Criar playlist" })).toHaveCount(0);
   // Ordem: som da semana → gêneros → playlists.
   let ultimo = -1;
   for (const loc of [som, page.getByTestId("seus-generos"), playlists]) {

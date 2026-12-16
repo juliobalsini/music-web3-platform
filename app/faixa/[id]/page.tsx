@@ -46,7 +46,7 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/faixa/[id]">,
       <div data-testid={destaque ? "play-destaque" : undefined} className={destaque ? "rounded-full p-2 ring-2 ring-brand/60" : undefined}>
         <BotaoFaixa faixa={faixa} />
       </div>
-      <p className="text-sm text-tinta/70">{destaque ? "Tocando agora na radioOn. Toque para ouvir." : "Ouça 30s e ganhe pontos."}</p>
+      {destaque && <p className="text-sm text-tinta/70">Tocando agora na radioOn. Toque para ouvir.</p>}
     </div>
   );
 }

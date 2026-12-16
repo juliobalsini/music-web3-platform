@@ -74,7 +74,7 @@ test("Rádio cheia: cartão No ar, grade, abas e Seleção radioOn", async ({ pa
   await radioCarregada(page);
   const noAr = page.getByRole("region", { name: "No ar" });
   await expect(noAr).toBeVisible();
-  await expect(noAr.getByText("Ouça 30s e ganhe pontos")).toBeVisible();
+  await expect(noAr.getByText(/pontos/)).toHaveCount(0); // #404: sem pontos na interface
   // Sem histórico, "Continue ouvindo" fica oculto; Playlisters saiu da Rádio.
   await expect(page.getByRole("region", { name: "Continue ouvindo" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Playlisters em alta" })).toHaveCount(0);
@@ -165,7 +165,7 @@ test("Perfil de visitante mostra o convite; Métricas/Pontos levam a ele", async
   await page.goto("/minha-radio");
   await expect(page.getByRole("heading", { name: "Perfil" })).toBeVisible({ timeout: 20_000 });
   const convite = page.getByRole("region", { name: "Entre na radioOn" });
-  await expect(convite.getByText("Ouvir e ganhar pontos")).toBeVisible();
+  await expect(convite.getByText("Seu som guardado")).toBeVisible();
   await expect(convite.getByText("Seguir artistas")).toBeVisible();
   await expect(convite.getByText("Salvar playlists")).toBeVisible();
   await expect(convite.getByText("Compartilhar", { exact: true })).toBeVisible();
@@ -246,10 +246,14 @@ test("Playlisters (no Explorar) levam ao perfil público", async ({ page }) => {
 // Faixa de demonstração (fora de produção): pré-visualização para WhatsApp e redes.
 const FAIXA_DEMO = "00000000-0000-4000-8000-000000000001";
 
-test("compartilhar: ?de=radio destaca o play e o og:url aponta para a faixa", async ({ page }) => {
+test("compartilhar: ?de=radio abre a Rádio com o play em destaque; o og:url (robôs) aponta para a faixa", async ({ page, request }) => {
+  // #404: pessoas vão direto para a Rádio, com a faixa no topo do Player On.
   await page.goto(`/faixa/${FAIXA_DEMO}?de=radio`);
-  await expect(page.getByTestId("play-destaque")).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", new RegExp(`/faixa/${FAIXA_DEMO}$`));
+  await expect(page).toHaveURL(`/?tocar=${FAIXA_DEMO}`);
+  await expect(page.getByRole("region", { name: "No ar" }).getByTestId("play")).toHaveAttribute("data-destaque", "true", { timeout: 20_000 });
+  // Robôs de prévia recebem a página da faixa com a meta.
+  const html = await (await request.get(`/faixa/${FAIXA_DEMO}?de=radio`, { headers: { "user-agent": "facebookexternalhit/1.1" }, maxRedirects: 0 })).text();
+  expect(html).toMatch(new RegExp(`<meta property="og:url" content="[^"]*/faixa/${FAIXA_DEMO}"`));
   await page.goto(`/faixa/${FAIXA_DEMO}`);
   await expect(page.getByTestId("play")).toBeVisible();
   await expect(page.getByTestId("play-destaque")).toHaveCount(0);

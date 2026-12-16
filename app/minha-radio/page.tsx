@@ -8,7 +8,7 @@ import { Capa } from "@/components/capa";
 import { MenuEnvio } from "@/components/envios";
 import { TrilhaArtista } from "@/components/trilha-artista";
 import { ConviteVisitante } from "@/components/convite-visitante";
-import { AneisKpi, AnelProgresso, ColunasPorDia, EstadoVazio, GraficoCircular, LinhaEstatistica } from "@/components/ds";
+import { AneisKpi, ColunasPorDia, EstadoVazio, GraficoCircular, LinhaEstatistica } from "@/components/ds";
 import { Ajuda } from "@/components/ds/interativos";
 import { PerfilDeArtista, PerfilDeOuvinte } from "@/components/perfil-identidades";
 import { botao, linha, Mensagem, Tela } from "@/components/ui";
@@ -16,11 +16,10 @@ import { SelosPapel } from "@/components/selos-papel";
 import { passosDaTrilha, type Passo } from "@/lib/artista/trilha";
 import { derivarPapeis, type Papel } from "@/lib/identidade/papeis";
 import { contagem } from "@/lib/envios/rules";
-import { listenConfig } from "@/lib/listen/config";
 import { ABAS_PERFIL, escutasDaPlaylist, lerAba } from "@/lib/perfil/abas";
 import { carregarDadosPerfil, dadosDemo, perfilDemoAtivo, type DadosPerfil } from "@/lib/perfil/dados";
 import { resumirMinhaRadio } from "@/lib/radio/minha";
-import { descobertasDaSemana, diasSeguidos, escutasProprias, fatiasDeGeneros, minutosPorDia, perfilSonoro } from "@/lib/radio/perfil";
+import { descobertasDaSemana, diasSeguidos, fatiasDeGeneros, minutosPorDia, perfilSonoro } from "@/lib/radio/perfil";
 import { kpisArtista, kpisOuvinte } from "@/lib/radio/kpis";
 import { carregarRadio } from "@/lib/radio/queries";
 import { rotuloGenero } from "@/lib/radio/generos";
@@ -49,7 +48,6 @@ function SecaoTitulo({ titulo, href, rotulo }: { titulo: string; href: string; r
   );
 }
 
-const motivos: Record<string, string> = { listen: "Escuta" };
 
 /** Foto redonda do perfil (ou a inicial do nome, sem foto). */
 function Avatar({ foto, nome, tamanho }: { foto: string | null; nome: string; tamanho: "g" | "p" }) {
@@ -252,9 +250,6 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   }
   const { userId, role, anonimo, conta, painel } = dados;
   const pedida = lerAba((await searchParams).aba);
-  const cfg = listenConfig();
-  const inicioDoDia = new Date();
-  inicioDoDia.setUTCHours(0, 0, 0, 0); // dia de pontos em UTC (igual ao banco)
 
   const meusStories: Story[] = dados.stories.filter((st) => !st.hidden).map((st) => ({
     id: st.id, authorId: userId, authorName: "Você", isPlatform: false, body: st.body, hasImage: false, trackId: st.track_id, clipStart: null, createdAt: st.created_at,
@@ -263,12 +258,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   const { noAr: storiesNoAr, arquivados: storiesArquivados } = separarArquivo(meusStories, agoraMs);
   // Demo (E2E): um destaque fictício para testar "Remover" sem gravar nada.
   const meusDestaques: DestaqueDoDono[] = storiesArquivados.length === 0 ? [] : demo ? [{ id: "00000000-0000-4000-8000-00000000d511", titulo: "Turnê" }] : await destaquesDoDono(userId);
-  const extrato = dados.pontos;
   const escutas = dados.escutas;
-  const total = extrato.reduce((s, l) => s + l.amount, 0);
-  const hoje = extrato
-    .filter((l) => l.reason === "listen" && new Date(l.created_at) >= inicioDoDia)
-    .reduce((s, l) => s + l.amount, 0);
   const plays = new Map(radio.faixas.map((f) => [f.id, f.plays]));
   const resumo = resumirMinhaRadio(escutas, plays);
   // Estatísticas privadas da aba Ouvinte (só o dono lê as próprias escutas).
@@ -279,7 +269,6 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   const sonoro = perfilSonoro(generos, semana.escutas, descobertas);
   const sequencia = diasSeguidos(escutas, agoraMs);
   const minutosDia = minutosPorDia(escutas, agoraMs);
-  const proprias = escutasProprias(escutas, radio.faixas, userId);
   const fotos = topArtistas.length > 0 ? await fotosDePerfis(topArtistas.map((a) => a.id)).catch(() => new Map<string, string>()) : new Map<string, string>();
 
   // Identidades: Artista = tem faixa publicada; Playlister = tem playlist publicada.
@@ -303,46 +292,15 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
 
   const ouvinte = (
     <>
-      <section aria-label="Meta de hoje" className="flex flex-col gap-3 rounded-[var(--ds-raio)] bg-[var(--ds-surface)] p-4">
-        <div className="flex items-center gap-4">
-          <AnelProgresso valor={cfg.dailyLimit > 0 ? hoje / cfg.dailyLimit : 0} tamanho={88} espessura={8} rotulo="Pontos de hoje">
-            <span className="flex flex-col items-center leading-tight">
-              <span className="text-lg">{hoje}</span>
-              <span className="text-xs font-medium text-[var(--ds-texto-2)]">de {cfg.dailyLimit}</span>
-            </span>
-          </AnelProgresso>
-          <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="font-semibold">Meta de hoje</h2>
-            <p className="text-sm text-[var(--ds-texto-2)] tabular-nums" data-testid="meta">
-              {hoje} de {cfg.dailyLimit} pontos
-            </p>
-            <p className="flex items-center gap-1.5 text-sm font-semibold tabular-nums" data-testid="sequencia">
-              <Flame className="size-4 text-[var(--ds-destaque)]" aria-hidden="true" />
-              {sequencia === 0 ? "Ouça hoje para começar uma sequência" : sequencia === 1 ? "1 dia ouvindo" : `${sequencia} dias seguidos ouvindo`}
-            </p>
-          </div>
-        </div>
-        {dados.erroPontos ? (
-          <Mensagem>Pontos indisponíveis agora. Tente de novo em instantes.</Mensagem>
-        ) : extrato.length === 0 ? (
-          <p className="text-sm text-[var(--ds-texto-2)] text-pretty">Sem pontos ainda. Ouça uma faixa por 30 segundos e ganhe os primeiros.</p>
-        ) : hoje >= cfg.dailyLimit ? (
-          <p className="text-sm text-[var(--ds-texto-2)]">Meta batida. Os pontos voltam amanhã.</p>
-        ) : null}
-        {proprias > 0 && (
-          <p data-testid="regra-sem-pontos" className="text-sm text-[var(--ds-texto-2)]">Faixas suas não contam pontos.</p>
-        )}
-      </section>
-
-      <Ajuda titulo="Como ganhar pontos">
-        Ouça 30 segundos seguidos de uma faixa de outro artista. Cada faixa pontua até 3 vezes por dia, dentro da meta diária
-        de {cfg.dailyLimit} pontos. Faixas suas não contam. A meta recomeça à meia-noite (UTC).
-      </Ajuda>
+      {/* #404: sem pontos nem metas na interface (o servidor segue registrando escutas válidas e o ledger). */}
+      <p className="flex items-center gap-1.5 text-sm font-semibold tabular-nums" data-testid="sequencia">
+        <Flame className="size-4 text-[var(--ds-destaque)]" aria-hidden="true" />
+        {sequencia === 0 ? "Ouça hoje para começar uma sequência" : sequencia === 1 ? "1 dia ouvindo" : `${sequencia} dias seguidos ouvindo`}
+      </p>
 
       <section aria-label="Seus números" className="flex flex-col rounded-[var(--ds-raio)] bg-[var(--ds-surface)] px-4 py-1">
         <LinhaEstatistica rotulo="Escutas válidas" valor={resumo.escutas.toLocaleString("pt-BR")} />
         <LinhaEstatistica rotulo="Minutos ouvidos" valor={resumo.minutos.toLocaleString("pt-BR")} />
-        <LinhaEstatistica rotulo="Pontos no total" valor={total.toLocaleString("pt-BR")} />
       </section>
 
       <section aria-labelledby="som-da-semana" className="flex flex-col gap-4">
@@ -387,7 +345,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
         </div>
       </section>
 
-      {extrato.length === 0 && (
+      {resumo.escutas === 0 && (
         <Link href="/" className={botao}>
           <Play className="size-5" aria-hidden="true" /> Ouvir agora
         </Link>
@@ -429,24 +387,6 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
         </section>
       )}
 
-      {extrato.length > 0 && (
-        <section aria-label="Últimos pontos" className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold">Últimos pontos</h2>
-          <ul className="flex flex-col gap-2">
-            {extrato.slice(0, 5).map((l) => (
-              <li key={l.id} className={linha}>
-                <span className="flex flex-col">
-                  <span>{motivos[l.reason] ?? l.reason}</span>
-                  <time dateTime={l.created_at} className="text-sm text-[var(--ds-texto-2)]">
-                    {new Date(l.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
-                  </time>
-                </span>
-                <span className="font-semibold text-brand tabular-nums">+{l.amount}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <PerfilDeOuvinte sonoro={sonoro} comConta={dados.comConta} />
     </>

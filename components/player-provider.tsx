@@ -8,6 +8,7 @@ import { capaGerada, type FaixaListada } from "@/lib/radio/rules";
 import { salvarPosicao } from "@/lib/radio/continuar-local";
 import { createUrlCache } from "@/lib/player/url-cache";
 import { lerPreferencias } from "@/lib/preferencias/cliente";
+import { camadaAudio } from "@/lib/player/camada-audio";
 import { criarGanho } from "@/lib/player/ganho";
 import { usePainelEq } from "@/lib/player/painel-eq";
 import { resolverAudioBaseUrl } from "@/lib/audio/base-url";
@@ -167,10 +168,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         const r = await post("/api/listen/beat", { eventId: evento.current });
         if (r.status === 401) logado.current = false;
         if (r.status === 404) evento.current = null;
-        if (r.ok) {
-          const j = (await r.json()) as { points?: number };
-          if ((j.points ?? 0) > 0) window.dispatchEvent(new CustomEvent("radioon:pontos"));
-        }
       } catch {
         /* escuta não pontua, o áudio segue */
       }
@@ -247,6 +244,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const tocar = useCallback(
     (faixa: FaixaTocavel, novaFila?: FaixaTocavel[], seguido = false, desde = 0) => {
       const el = audio.current;
+      camadaAudio.principalTocou(); // pedido explícito: prévias param e nada é devolvido depois (#404)
       if (refs.current.atual?.id === faixa.id && el && carregada.current === faixa.id) {
         if (desde > 0) el.currentTime = desde;
         if (el.paused) void el.play().catch(() => setEstado("erro"));
@@ -282,6 +280,22 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       void carregarETocar(a.id);
     }
   }, [carregarETocar]);
+
+  // Uma camada de áudio (#404): prévias pausam a principal e a devolvem ao fim; outra aba tocando pausa esta.
+  useEffect(() => {
+    const el = audio.current;
+    if (!el) return;
+    return camadaAudio.registrarPrincipal({
+      el,
+      pausar: () => {
+        pedida.current = true;
+        el.pause();
+      },
+      retomar: () => {
+        if (el.paused && refs.current.atual) alternar();
+      },
+    });
+  }, [alternar]);
 
   const vizinha = useCallback(
     (passo: 1 | -1) => {
@@ -413,6 +427,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         preload="none"
         onPlay={(e) => {
           pedida.current = false;
+          camadaAudio.principalTocou();
           sessao(e.currentTarget, true);
           setEstado("tocando");
         }}

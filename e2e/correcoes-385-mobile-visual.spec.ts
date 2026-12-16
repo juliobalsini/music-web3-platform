@@ -70,17 +70,17 @@ for (const t of TEMAS) {
     const avatar = page.getByTestId("menu-avatar");
     await expect(avatar).toBeVisible({ timeout: 20_000 });
 
-    // 5. Foto (40 px, alvo de 44 px) com a base na base do texto "radioOn" (246/270 da altura da imagem da logo).
+    // 5. Foto (30 px desde a #404, alvo de 44 px) com a base na base do texto "radioOn" (246/270 da altura da imagem da logo).
     const logo = page.locator("header img:visible").first();
     const [l, a, b] = await Promise.all([logo.boundingBox(), avatar.boundingBox(), page.getByTestId("menu-abrir").boundingBox()]);
-    expect(Math.round(a!.width)).toBe(40);
+    expect(Math.round(a!.width)).toBe(30);
     expect(Math.round(b!.width)).toBeGreaterThanOrEqual(44);
     expect(Math.abs(a!.y + a!.height - (l!.y + (l!.height * 246) / 270))).toBeLessThanOrEqual(2);
 
     // 6. Biblioteca sem "Meus envios" (nem ícone de pasta).
     await expect(page.getByRole("link", { name: "Meus envios" })).toHaveCount(0);
 
-    // 7. Gaveta: topo com foto, nome e o papel mais alto, sem pontos (#398; abre o perfil); 3 itens; legais pequenos; Sair por último.
+    // 7. Gaveta: topo com foto, nome e o papel mais alto, sem pontos (#398; abre o perfil); 2 itens; legais pequenos; Sair por último.
     const gaveta = page.getByTestId("gaveta");
     await tocar(
       () => page.getByTestId("menu-abrir").click(),
@@ -90,7 +90,7 @@ for (const t of TEMAS) {
     await expect(gaveta.getByTestId("gaveta-conta")).toContainText("Lia Norte");
     await expect(gaveta.getByTestId("gaveta-papel")).toHaveText("Artista");
     await expect(gaveta.getByText(/pontos?$/)).toHaveCount(0);
-    await expect(gaveta.getByRole("navigation", { name: "Conta" }).getByRole("link")).toHaveText(["Seu perfil", "Seguindo", "Configurações"]);
+    await expect(gaveta.getByRole("navigation", { name: "Conta" }).getByRole("link")).toHaveText(["Seu perfil", "Configurações"]); // #404: "Seguindo" virou o carrossel de conexões
     for (const fora of ["Seus pontos", "Meus envios", "Enviar música"]) await expect(gaveta.getByText(fora)).toHaveCount(0);
     await expect(gaveta.getByRole("navigation", { name: "Legal" }).getByRole("link")).toHaveText(["Privacidade", "Termos"]);
     const sair = gaveta.getByRole("button", { name: "Sair" });

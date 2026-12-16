@@ -11,6 +11,7 @@ import { Logo } from "@/components/logo";
 import { PainelCompartilhar, PainelComentarios, PainelMenu } from "@/components/story-paineis";
 import { marcarVistoLocal } from "@/components/stories-vistos";
 import { usePlayer } from "@/components/player-provider";
+import { camadaAudio } from "@/lib/player/camada-audio";
 import { lerPreferencias, usePreferencias } from "@/lib/preferencias/cliente";
 import { capaGerada } from "@/lib/radio/rules";
 import { CLIP_SEGUNDOS, inicioDoTrecho, type GrupoStories } from "@/lib/stories/rules";
@@ -158,7 +159,14 @@ export function VisualizadorStories({
     };
   }, [idStory, pausado, duracao]);
 
-  // Áudio do trecho: um <audio> reaproveitado; URLs assinadas guardadas (uma por faixa; sem HEAD/LIST).
+  // Áudio do trecho: um <audio> reaproveitado, registrado na camada única de áudio (#404: pausa o Player On ao
+  // tocar e o devolve ao fechar); URLs assinadas guardadas (uma por faixa; sem HEAD/LIST).
+  const liberarPrevia = useRef<(() => void) | null>(null);
+  const novaPrevia = () => {
+    const el = new Audio();
+    liberarPrevia.current = camadaAudio.registrarPrevia(el);
+    return el;
+  };
   const urls = useRef(new Map<string, string>());
   const urlDe = useCallback(async (id: string) => {
     const guardada = urls.current.get(id);
@@ -176,7 +184,7 @@ export function VisualizadorStories({
   useEffect(() => {
     const chave = `${idStory}:${faixaId}`;
     if (carregado.current === chave) return;
-    const el = audio.current ?? (audio.current = new Audio());
+    const el = audio.current ?? (audio.current = novaPrevia());
     el.pause();
     carregado.current = null;
     if (!faixaId) return;
@@ -185,7 +193,6 @@ export function VisualizadorStories({
     urlDe(faixaId)
       .then((url) => {
         if (carregado.current !== chave) return;
-        if (player.estado === "tocando") player.alternar();
         el.src = url;
         el.preload = "auto";
         el.currentTime = comeco;
@@ -198,7 +205,6 @@ export function VisualizadorStories({
       .catch(() => {
         if (carregado.current === chave) carregado.current = null;
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- ao trocar de story ou ao ligar o som
   }, [idStory, faixaId, comeco, urlDe, mudo]);
   useEffect(() => {
     const el = audio.current;
@@ -209,7 +215,10 @@ export function VisualizadorStories({
   }, [pausado, mudo, faixaId, comeco]);
   useEffect(
     () => () => {
-      audio.current?.pause();
+      // Libera a prévia (#404): pausa, impede tocar solta se a URL chegar depois e devolve o Player On.
+      liberarPrevia.current?.();
+      liberarPrevia.current = null;
+      carregado.current = null;
       audio.current = null;
     },
     [],
