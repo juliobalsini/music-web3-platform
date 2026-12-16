@@ -30,7 +30,10 @@ test("perfil: Ouvinte, Artista e Playlister com a última aba lembrada", async (
 
   // Ouvinte: estatísticas e, ao final, o perfil de ouvinte editável.
   const ouvinte = main.getByTestId("painel-ouvinte");
-  await expect(ouvinte.getByTestId("meta")).toBeVisible();
+  // #404: sem meta nem pontos; a sequência de dias fica.
+  await expect(ouvinte.getByTestId("meta")).toHaveCount(0);
+  await expect(ouvinte.getByText(/pontos/i)).toHaveCount(0);
+  await expect(ouvinte.getByTestId("sequencia")).toBeVisible();
   await expect(ouvinte.getByRole("heading", { name: "Seu perfil de ouvinte" })).toBeVisible();
   await tocar(
     () => ouvinte.getByText("Rock", { exact: true }).click(),

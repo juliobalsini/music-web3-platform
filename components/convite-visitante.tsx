@@ -6,7 +6,7 @@ import { BotaoGoogle } from "@/components/google-gis";
 import { Logo } from "@/components/logo";
 
 const beneficios = [
-  { Icone: Headphones, titulo: "Ouvir e ganhar pontos", texto: "O que você ouve vira pontos na sua conta." },
+  { Icone: Headphones, titulo: "Seu som guardado", texto: "Curtidas e histórico salvos na sua conta." },
   { Icone: UserPlus, titulo: "Seguir artistas", texto: "Acompanhe quem você descobriu." },
   { Icone: Bookmark, titulo: "Salvar playlists", texto: "Guarde as seleções que você gosta." },
   { Icone: Share2, titulo: "Compartilhar", texto: "Mande uma faixa ou playlist para um amigo." },
@@ -18,7 +18,7 @@ export function ConviteVisitante({ compacto = false }: { compacto?: boolean }) {
     <section aria-label="Entre na radioOn" className="flex flex-col items-center gap-5 text-center">
       {!compacto && <Logo className="h-28 w-auto" />}
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-bold text-balance">{compacto ? "Seus pontos estão só neste aparelho" : "Entre para fazer parte"}</h2>
+        <h2 className="text-xl font-bold text-balance">{compacto ? "Sua escuta está só neste aparelho" : "Entre para fazer parte"}</h2>
         <p className="text-tinta/70 text-pretty">Ouvir é livre. Com uma conta, nada se perde.</p>
       </div>
       <ul className="grid w-full gap-2">

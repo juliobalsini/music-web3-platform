@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google), sem otimizador (cota). */
 
-import { GearSixIcon as Cog, SignOutIcon as LogOut, ListIcon as Menu, UserCircleIcon as UserRound, UsersIcon as Users, XIcon as X } from "@phosphor-icons/react";
+import { CaretRightIcon as CaretRight, GearSixIcon as Cog, SignOutIcon as LogOut, ListIcon as Menu, UserCircleIcon as UserRound, XIcon as X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -14,11 +14,62 @@ import { ItemInstalar } from "@/components/instalar-app";
 import { loginPorCodigoLigado } from "@/lib/auth/codigo";
 import { ROTULO_PAPEL } from "@/lib/identidade/papeis";
 import { gravarPreferencias } from "@/lib/preferencias/cliente";
+import type { Conexao } from "@/lib/seguir/rules";
 import type { ResumoConta } from "@/lib/session";
 
 const item = "foco-claro flex min-h-12 items-center gap-3 rounded-lg px-3 text-base font-semibold hover:bg-tinta/10";
 
 const semInscricao = () => () => {};
+
+type Conexoes = { itens: Conexao[]; total: number };
+
+function Inicial({ nome, className }: { nome: string; className: string }) {
+  return (
+    <span aria-hidden="true" className={`flex items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 font-bold text-sobre-destaque ${className}`}>
+      {(nome || "?").slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
+/** Carrossel de conexões (#404): fotos de quem você segue e de quem te segue; tocar abre o perfil. */
+function CarrosselConexoes({ conexoes }: { conexoes: Conexoes | null }) {
+  if (conexoes && conexoes.itens.length === 0) return null;
+  return (
+    <section aria-label="Suas conexões" data-testid="gaveta-conexoes" aria-busy={conexoes === null} className="-mx-4">
+      <ul className="trilho flex gap-3 overflow-x-auto px-4 pb-1">
+        {conexoes === null
+          ? [0, 1, 2, 3].map((i) => (
+              <li key={i} aria-hidden="true" className="flex w-14 shrink-0 flex-col items-center gap-1">
+                <span className="size-14 animate-pulse rounded-full bg-tinta/10 motion-reduce:animate-none" />
+                <span className="h-3 w-10 rounded bg-tinta/10" />
+              </li>
+            ))
+          : conexoes.itens.map((c) => (
+              <li key={c.id} className="shrink-0">
+                <Link href={`/perfil/${c.id}`} className="foco-claro flex w-14 flex-col items-center gap-1 rounded-lg hover:opacity-80">
+                  {c.foto ? (
+                    <img src={c.foto} alt="" width={56} height={56} loading="lazy" referrerPolicy="no-referrer" className="size-14 rounded-full object-cover" />
+                  ) : (
+                    <Inicial nome={c.nome} className="size-14 text-lg" />
+                  )}
+                  <span translate="no" className="w-full truncate text-center text-xs font-medium">{c.nome}</span>
+                </Link>
+              </li>
+            ))}
+        {conexoes !== null && (
+          <li className="shrink-0">
+            <Link href="/seguindo" className="foco-claro flex w-14 flex-col items-center gap-1 rounded-lg text-brand hover:opacity-80">
+              <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-tinta/10 text-sm font-bold tabular-nums">
+                {conexoes.total > conexoes.itens.length ? `+${conexoes.total - conexoes.itens.length}` : <CaretRight className="size-5" aria-hidden="true" />}
+              </span>
+              <span className="w-full truncate text-center text-xs font-semibold">Ver todos</span>
+            </Link>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}
 
 /** Menu ☰ e gaveta lateral (desliza da direita; fecha com toque fora, deslize para a direita, Esc ou ao navegar). */
 export function MenuGaveta({ conta }: { conta: ResumoConta }) {
@@ -27,6 +78,17 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
   const noCliente = useSyncExternalStore(semInscricao, () => true, () => false);
   const caminho = usePathname();
   const inicioX = useRef<number | null>(null);
+  const [conexoes, setConexoes] = useState<Conexoes | null>(null);
+  const pediuConexoes = useRef(false);
+  // Conexões só na 1ª abertura da gaveta (nada de rede em toda página).
+  useEffect(() => {
+    if (!aberta || !conta.logado || pediuConexoes.current) return;
+    pediuConexoes.current = true;
+    fetch("/api/conexoes")
+      .then((r) => (r.ok ? (r.json() as Promise<Conexoes>) : { itens: [], total: 0 }))
+      .then((c) => setConexoes(c))
+      .catch(() => setConexoes({ itens: [], total: 0 }));
+  }, [aberta, conta.logado]);
   const [anterior, setAnterior] = useState(caminho);
   if (anterior !== caminho) {
     setAnterior(caminho);
@@ -56,19 +118,21 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
         aria-haspopup="dialog"
         aria-expanded={aberta}
         data-testid="menu-abrir"
-        className="foco-claro flex size-11 items-end justify-center self-end rounded-full pb-[3px] hover:bg-tinta/10"
+        className={`foco-claro flex size-11 items-end justify-center self-end rounded-full hover:bg-tinta/10 ${conta.logado ? "pb-[3px]" : ""}`}
       >
-        {/* Alvo de 44 px; a foto (40 px) e o traço de baixo do ☰ assentam na base do texto "radioOn" da logo (#385). */}
+        {/* Alvo de 44 px (#404): foto de 30 px e ☰ de 22 px com a base na linha de base do texto "radioOn" (246/270 da
+            altura da logo, não a base do gramofone). O traço de baixo do ☰ fica a 56/256 do pé do ícone, daí a margem
+            negativa: base = 0 − 1,5 + 4,8 ≈ 3,3 px acima do pé do botão, igual à foto. */}
         {conta.logado ? (
           conta.foto ? (
-            <img src={conta.foto} alt="" width={40} height={40} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-10 rounded-full object-cover ring-2 ring-brand" />
+            <img src={conta.foto} alt="" width={30} height={30} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-[30px] rounded-full object-cover ring-2 ring-brand" />
           ) : (
-            <span aria-hidden="true" data-testid="menu-avatar" className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-sm font-bold text-sobre-destaque ring-2 ring-brand">
+            <span aria-hidden="true" data-testid="menu-avatar" className="flex size-[30px] items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-xs font-bold text-sobre-destaque ring-2 ring-brand">
               {(conta.nome ?? "?").slice(0, 1).toUpperCase()}
             </span>
           )
         ) : (
-          <Menu className="size-7 translate-y-1.5" aria-hidden="true" data-testid="menu-icone" />
+          <Menu className="-mb-[1.5px] size-[22px]" aria-hidden="true" data-testid="menu-icone" />
         )}
       </button>
 
@@ -118,9 +182,9 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
                   </span>
                 </span>
               </Link>
+              <CarrosselConexoes conexoes={conexoes} />
               <nav aria-label="Conta" className="flex flex-col">
                 <Link href="/minha-radio" className={item}><UserRound className="size-5 text-brand" aria-hidden="true" />Seu perfil</Link>
-                <Link href="/seguindo" className={item}><Users className="size-5 text-brand" aria-hidden="true" />Seguindo</Link>
                 <Link href="/ajustes" className={item}><Cog className="size-5 text-brand" aria-hidden="true" />Configurações</Link>
               </nav>
             </>
@@ -130,7 +194,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
                 <UserRound className="size-6 text-brand" aria-hidden="true" />
                 <h2 className="text-lg font-bold">Crie sua conta</h2>
               </div>
-              <p className="text-sm text-tinta/80 text-pretty">Salve seus pontos, crie playlists e envie música.</p>
+              <p className="text-sm text-tinta/80 text-pretty">Guarde suas curtidas, siga artistas e crie playlists.</p>
               <form action={entrarComGoogle} className="flex flex-col gap-2">
                 <input type="hidden" name="next" value={caminho} />
                 {/* Só com a gaveta aberta: o GIS é global e um botão escondido roubaria o retorno do da tela. */}

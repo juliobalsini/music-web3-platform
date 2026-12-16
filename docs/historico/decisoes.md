@@ -1304,3 +1304,16 @@ as rotas de envio validam (`nomeArtisticoValido`, 1–80 como o check da coluna)
 troca o `role` para `artist` (`ativarArtista(..., nome)`), só se a troca ocorrer. Ao concluir o 1º envio o formulário chama
 `router.refresh()` para o topo reler os papéis e mostrar o aviso. E2E: cookies de teste `radioon_demo_menu=ouvinte|playlister`
 e `radioon_demo_envio=ouvinte` (só fora de produção).
+
+## 176. #404 fatia 1 — navegação limpa (2026-12-16)
+Link do Player On (`/faixa/<id>?de=radio`): o `proxy.ts` redireciona pessoas (307) para `/?tocar=<id>`; robôs de prévia
+(UA de WhatsApp, redes, buscadores, UA vazio; `lib/compartilhar/link-radio.ts`, testado) recebem a página com a meta OG.
+Na Rádio, a faixa vai ao topo do Player On com o play em destaque (sem autoplay: 1 toque toca). Camada única de áudio
+(`lib/player/camada-audio.ts`): o player principal e as prévias (trecho do story, gaveta de música do editor) se registram;
+prévia que toca pausa a principal e a devolve só ao ser liberada (fechar), não ao pausar (segurar o story); prévia
+liberada não toca mais (corrige o áudio solto quando a URL chegava depois de fechar o story); entre abas, BroadcastChannel
+`radioon-audio` pausa as outras sem devolver. Pontos saem da interface (servidor e ledger intactos). Biblioteca sem "+"
+(regra "Telas de consumo" do CLAUDE.md atualizada). Menu: carrossel de conexões via `/api/conexoes` (sessão; RLS de
+follows), carregado só na 1ª abertura. Player cheio: vinil central com a capa como selo, 10 s por volta, sem giro com
+reduzir movimento (`.vinil-giro`); player congelado até haver dados de uso. Topo: avatar 30 px e ☰ 22 px na base do texto
+"radioOn" (246/270 da logo). Fatia 2: "Recompensas" (tabela de interesse com RLS = migration aditiva).

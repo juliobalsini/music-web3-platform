@@ -1,11 +1,10 @@
-import { PlusIcon as Plus } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { CarrosselFaixas } from "@/components/carrossel-faixas";
 import { ContinueOuvindo } from "@/components/continue-ouvindo";
 import { ConviteVisitante } from "@/components/convite-visitante";
-import { AneisKpi, EstadoVazio } from "@/components/ds";
+import { AneisKpi } from "@/components/ds";
 import { ListaFaixas } from "@/components/lista-faixas";
 import { ListaPlaylists, type ItemPlaylist } from "@/components/lista-playlists";
 import { Tela } from "@/components/ui";
@@ -142,27 +141,13 @@ async function Conteudo() {
       {logado && (
         <>
           {curtidas.length > 0 && <ListaFaixas faixas={curtidas} rotulo="Curtidas" />}
-          <section aria-label="Playlists" className="flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-3">
+          {/* #404: Biblioteca é tela de consumo; criar playlist fica só na aba Criar (sem "+" nem convite no vazio). */}
+          {lista.length > 0 && (
+            <section aria-label="Playlists" className="flex flex-col gap-2">
               <h2 className="text-lg font-bold text-balance">Suas playlists</h2>
-              <Link href="/playlist/nova" aria-label="Criar playlist" className="foco-claro flex size-11 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-sobre-destaque">
-                <Plus className="size-5" aria-hidden="true" />
-              </Link>
-            </div>
-            {lista.length === 0 ? (
-              <EstadoVazio
-                titulo="Nenhuma playlist ainda"
-                texto="Junte suas faixas favoritas e ouça na ordem que quiser."
-                acao={
-                  <Link href="/playlist/nova" className="foco-claro flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-br from-brand to-brand-2 px-5 font-bold text-sobre-destaque">
-                    <Plus className="size-5" aria-hidden="true" /> Criar playlist
-                  </Link>
-                }
-              />
-            ) : (
               <ListaPlaylists itens={lista} />
-            )}
-          </section>
+            </section>
+          )}
         </>
       )}
     </>

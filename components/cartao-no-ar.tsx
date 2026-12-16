@@ -50,6 +50,7 @@ export function CartaoNoAr({
   atual,
   proximo,
   ouvindo = 0,
+  destaque = false,
 }: {
   faixa: FaixaListada;
   fila: FaixaListada[];
@@ -57,6 +58,8 @@ export function CartaoNoAr({
   atual: Programa | null;
   proximo: Programa | null;
   ouvindo?: number;
+  /** Faixa recebida por link (#404): o navegador bloqueia autoplay, então o play fica em destaque (1 toque toca). */
+  destaque?: boolean;
 }) {
   const p = usePlayer();
   const [filaAberta, setFilaAberta] = useState(false);
@@ -64,7 +67,6 @@ export function CartaoNoAr({
   const faixa = p.atual ?? sugerida;
   const tocandoAlgo = p.atual !== null;
   const tocando = tocandoAlgo && p.estado === "tocando";
-  const propria = p.usuarioId !== null && p.usuarioId === faixa.artistId;
   const aSeguir = tocandoAlgo ? proximasDaFila(p.fila, faixa.id, 3) : fila.filter((f) => f.id !== faixa.id).slice(0, 3);
   const filaDeToque = tocandoAlgo ? p.fila : fila;
   return (
@@ -125,9 +127,10 @@ export function CartaoNoAr({
         <button
           type="button"
           data-testid="play"
+          data-destaque={destaque || undefined}
           onClick={() => p.tocar(faixa, fila, continuo)}
           aria-label={`Ouvir agora ${faixa.title}`}
-          className="foco-claro flex h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-brand to-brand-2 font-bold text-night-900 shadow-[0_8px_16px_-8px_rgba(232,154,60,0.8)]"
+          className={`foco-claro flex h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-brand to-brand-2 font-bold text-night-900 shadow-[0_8px_16px_-8px_rgba(232,154,60,0.8)] ${destaque ? "ring-4 ring-white/80 ring-offset-2 ring-offset-transparent" : ""}`}
         >
           <Play weight="fill" className="size-6 text-night-900" aria-hidden="true" />
           Ouvir agora
@@ -171,7 +174,6 @@ export function CartaoNoAr({
         </div>
       )}
       <div className="flex items-center justify-between gap-3 text-xs text-white/80">
-        <span data-testid="regra-pontos">{propria ? "Suas faixas não geram pontos para você" : "Ouça 30s e ganhe pontos"}</span>
         {proximo && (
           <span className="truncate">
             Próximo programa: {proximo.title} · {hora(proximo.startHour)}

@@ -41,6 +41,7 @@ export function RadioCliente({
   agora,
   filtroInicial,
   abaInicial,
+  compartilhada = null,
 }: {
   radio: Radio;
   /** Escutas da conta (servidor), para completar o histórico local do Continue ouvindo. */
@@ -59,6 +60,8 @@ export function RadioCliente({
   agora: number;
   filtroInicial: Filtro;
   abaInicial: Aba | null;
+  /** Faixa de um link do Player On (`/?tocar=`, #404): vai para o topo do Player On com o play em destaque. */
+  compartilhada?: string | null;
 }) {
   // Stories saíram da Home (issue #156): ficam no Explorar e, na Home, só em "Artistas para conhecer".
   const filtros = filtrosVisiveis({ albuns: radio.albuns.length > 0, stories: false });
@@ -108,6 +111,7 @@ export function RadioCliente({
     [radio.hub.tema.marcadas, radio.todasPlaylists, radio.hub.emAlta],
   );
   const alta = radio.emAlta;
+  const recebida = compartilhada ? radio.faixas.find((f) => f.id === compartilhada) : undefined;
   const vazio = radio.faixas.length === 0 || !radio.noAr;
   const visao = (f: Filtro) => (filtro === f ? "flex flex-col gap-5" : "hidden");
   const aberta = (f: Filtro) => abertos.has(f);
@@ -134,7 +138,15 @@ export function RadioCliente({
           <EstadoVazio />
         ) : (
           <>
-            <CartaoNoAr faixa={radio.noAr!.faixa} fila={radio.noAr!.fila} continuo={radio.noAr!.continuo} atual={radio.programa.atual} proximo={radio.programa.proximo} ouvindo={radio.ouvindo} />
+            <CartaoNoAr
+              faixa={recebida ?? radio.noAr!.faixa}
+              fila={recebida ? [recebida, ...radio.noAr!.fila.filter((f) => f.id !== recebida.id)] : radio.noAr!.fila}
+              destaque={!!recebida}
+              continuo={radio.noAr!.continuo}
+              atual={radio.programa.atual}
+              proximo={radio.programa.proximo}
+              ouvindo={radio.ouvindo}
+            />
             <AvisoInstalar />
             <CarrosselFaixas
               titulo={`Agora combina com ${rotuloClima(clima.clima)}`}

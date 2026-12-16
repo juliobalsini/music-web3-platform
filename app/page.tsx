@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { EsqueletoRadio } from "@/components/esqueleto-radio";
 import { RadioCliente } from "@/components/radio-cliente";
+import { lerFaixaCompartilhada } from "@/lib/compartilhar/link-radio";
 import { lerAba, lerFiltro } from "@/lib/menu";
 import { PLATAFORMA_ID, selecaoRadioOn } from "@/lib/radio/home";
 import { carregarRadio, continuarOuvindo } from "@/lib/radio/queries";
@@ -48,7 +49,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
 
   return (
     <>
-      <RadioCliente radio={radio} continuarServidor={continuar} validos={validos} stories={stories} bios={bios} seguidos={seguidos} visitante={visitante} faixasDosStories={faixasDosStories} agora={agora} filtroInicial={lerFiltro(sp.f)} abaInicial={lerAba(sp.aba)} />
+      <RadioCliente radio={radio} continuarServidor={continuar} validos={validos} stories={stories} bios={bios} seguidos={seguidos} visitante={visitante} faixasDosStories={faixasDosStories} agora={agora} filtroInicial={lerFiltro(sp.f)} abaInicial={lerAba(sp.aba)} compartilhada={lerFaixaCompartilhada(sp.tocar)} />
     </>
   );
 }

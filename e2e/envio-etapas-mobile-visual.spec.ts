@@ -222,7 +222,7 @@ for (const tema of ["original", "grafite", "azul"] as const) {
   }
 }
 
-test("player cheio: capa parada e vinil atrás, girando só tocando", async ({ page }, testInfo) => {
+test("player cheio: vinil central com a capa como selo, girando só tocando (#404)", async ({ page }, testInfo) => {
   await preparar(page);
   await page.goto("/");
   await page.getByRole("region", { name: "No ar" }).getByTestId("play").click();
@@ -232,8 +232,13 @@ test("player cheio: capa parada e vinil atrás, girando só tocando", async ({ p
   const cheio = page.getByRole("dialog", { name: /^Tocando:/ });
   const vinil = cheio.getByTestId("vinil");
   await expect(vinil).toHaveAttribute("data-tocando", "true");
+  // Disco redondo e central (não mais capa quadrada na frente), 1 volta a cada 10 s.
+  const giro = vinil.locator(".vinil-giro");
+  await expect(giro).toHaveCSS("animation-duration", "10s");
+  await expect(giro).toHaveCSS("animation-play-state", "running");
   await foto(page, "player-tocando", testInfo);
   await cheio.getByRole("button", { name: "Pausar" }).click();
   await expect(vinil).toHaveAttribute("data-tocando", "false");
+  await expect(giro).toHaveCSS("animation-play-state", "paused");
   await foto(page, "player-pausado", testInfo);
 });

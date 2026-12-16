@@ -21,7 +21,7 @@ const MOTIVO_REACAO: Record<TipoReacao, string> = {
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-/** Player em tela cheia: <dialog> modal (foco preso, Esc fecha); capa parada com o vinil girando atrás enquanto toca. */
+/** Player em tela cheia: <dialog> modal (foco preso, Esc fecha); vinil central com a capa como selo, girando só enquanto toca. */
 export function PlayerCheio() {
   const { atual, estado, aberto, abrir, alternar, proxima, anterior, reacoes, reagir } = usePlayer();
   const { atual: t, duracao } = useTempo();
@@ -102,12 +102,11 @@ export function PlayerCheio() {
           </button>
         </div>
 
-        {/* Capa quadrada e parada; o vinil sai por trás e gira só tocando (#386). */}
+        {/* Vinil central com a capa como selo; gira devagar só tocando (#404). */}
         <CapaVinil
-          capa={<Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-full" />}
           rotulo={<Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-full" />}
           tocando={tocando}
-          className="w-[min(86vw,24rem)] md:mt-4"
+          className="w-[min(78vw,20rem)] md:mt-4"
         />
 
         <div className="flex w-[min(86vw,24rem)] flex-col gap-1">

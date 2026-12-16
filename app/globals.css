@@ -60,6 +60,14 @@ body::after {
     transform: rotate(360deg);
   }
 }
+/* Vinil do player cheio (#404): 1 volta a cada 10 s; sem giro com "reduzir movimento" (sistema ou Configurações). */
+.vinil-giro {
+  animation: girar 10s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vinil-giro { animation: none !important; }
+}
+:root[data-movimento="reduzido"] .vinil-giro { animation: none !important; }
 
 @keyframes eq {
   0%, 100% {

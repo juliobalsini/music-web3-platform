@@ -4,7 +4,7 @@ import { ArrowLeftIcon as ArrowLeft, CheckIcon as Check, PauseIcon as Pause, Pla
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Capa } from "@/components/capa";
-import { usePlayer } from "@/components/player-provider";
+import { camadaAudio } from "@/lib/player/camada-audio";
 import type { FaixaDoEditor } from "@/lib/stories/editor";
 import { TAMANHOS_CARTAO, type TamanhoCartao } from "@/lib/stories/figurinhas";
 import { CLIP_SEGUNDOS, inicioDoTrecho } from "@/lib/stories/rules";
@@ -154,7 +154,6 @@ function Trecho({
   mudarTamanho: (t: TamanhoCartao) => void;
   usar: () => void;
 }) {
-  const player = usePlayer();
   const duracao = Math.max(faixa.durationSec ?? 0, CLIP_SEGUNDOS);
   const maxInicio = Math.max(0, duracao - CLIP_SEGUNDOS);
   const barras = useMemo(() => alturas(faixa.id), [faixa.id]);
@@ -167,16 +166,23 @@ function Trecho({
     inicioRef.current = inicio;
   }, [inicio]);
 
+  // Camada única de áudio (#404): a prévia pausa o Player On e o devolve ao fechar a gaveta.
+  const liberar = useRef<(() => void) | null>(null);
   useEffect(
     () => () => {
-      audio.current?.pause();
+      liberar.current?.();
+      liberar.current = null;
       audio.current = null;
     },
     [],
   );
 
   async function alternar() {
-    const el = audio.current ?? (audio.current = new Audio());
+    let el = audio.current;
+    if (!el) {
+      el = audio.current = new Audio();
+      liberar.current = camadaAudio.registrarPrevia(el);
+    }
     if (tocando) {
       el.pause();
       setTocando(false);
@@ -188,7 +194,6 @@ function Trecho({
         if (!r.ok) throw new Error("play");
         prepararPrevia(el, ((await r.json()) as { url: string }).url, inicioRef);
       }
-      if (player.estado === "tocando") player.alternar();
       await tocarDe(el, inicioRef.current);
       setErro(false);
       setTocando(true);
