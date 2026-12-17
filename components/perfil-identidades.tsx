@@ -137,11 +137,6 @@ export function PerfilDeArtista({
           <Interruptor titulo="Story de bio" apoio="Seu card em Artistas para conhecer." ligado={prefs.storyBio} aoMudar={(v) => mudar("storyBio", v)} testId="pref-story-bio" />
         </div>
         {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
-        <Ajuda titulo="Como funciona o story de bio">
-          Com foto, nome e ao menos uma faixa publicada, seu story de bio aparece em Artistas para conhecer e no Explorar: foto,
-          gênero principal, esta frase e 15 s da sua faixa mais ouvida, com Ouvir e Seguir. Ele se atualiza sozinho e não expira.
-          Para tirar do ar, desligue Story de bio aqui.
-        </Ajuda>
       </Secao>
     </div>
   );

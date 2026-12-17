@@ -72,8 +72,9 @@ test("Arquivo: criar destaque com story arquivado; playlist arquivada só em Arq
 
   // Playlister: a arquivada fica em Arquivadas (só o dono vê), fora das publicadas.
   await page.goto("/minha-radio?aba=playlister");
-  const playlister = main.getByTestId("painel-playlister");
-  await expect(playlister).toBeVisible({ timeout: 20_000 });
+  // #406: as listas ficam abaixo das abas de estatística, em "seus conteúdos".
+  const playlister = main.getByTestId("seus-conteudos");
+  await expect(main.getByTestId("painel-playlister")).toBeVisible({ timeout: 20_000 });
   await expect(playlister.getByTestId("playlists-arquivadas").getByRole("link", { name: /Verão que passou/ })).toBeVisible();
   await expect(playlister.getByRole("region", { name: "Playlists publicadas" }).getByText("Verão que passou")).toHaveCount(0);
   await foto(page, "ciclo-04-playlists-arquivadas", testInfo);

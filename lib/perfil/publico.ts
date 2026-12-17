@@ -9,7 +9,7 @@ export const DIAS_PUBLICO = 90;
 export const MAX_LINHA = 10;
 export const MAX_TOP = 5;
 
-export type PessoaLinha = { id: string; nome: string; foto: string | null };
+export type PessoaLinha = { id: string; nome: string; foto: string | null; /** Valor sob o nome (painel do dono: "34%"). */ apoio?: string };
 
 /** Ids na ordem de quem mais aparece (empate: quem apareceu primeiro), sem os excluídos. */
 export function rankear(ids: readonly (string | null | undefined)[], excluir: ReadonlySet<string> = new Set(), max = MAX_LINHA): string[] {

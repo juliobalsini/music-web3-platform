@@ -14,10 +14,9 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #405 fatia 3 (edição no lugar + links, PR `item-405-edicao`, migration `20261217000000_perfil_links`,
-  DECISIONS 182). #406 aprovada (17/12: só estatística, abas dos papéis conquistados, sem linhas zeradas, sem anel).
-  #419/#420/#421 (Caixa 17/12, sobrepostas: #421 cobre as três) — Recompensas fora do menu, avatar 40 px na base da
-  marca, envio em revelação progressiva. #354 espera dados (~18/12). Pausadas: #399, #407–#410, #414.
+- **Fila (issues):** #405 concluída e fechada (#422; migration `20261217000000_perfil_links` aplicada). #406 fatia 2
+  (PR `item-406-paineis`, DECISIONS 183). #419/#420/#421 (Caixa 17/12, sobrepostas: #421 cobre as três). #354 espera
+  dados (~18/12). Pausadas: #399, #407–#410, #414.
 - **Limite de uso:** 15/12 11:57 BRT (5 h; retomada 18:30 UTC).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
@@ -37,11 +36,9 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-17. **#406 fatia 2:** consultas reais por papel em `/minha-radio` com os blocos de
-`components/painel-v2-prototipo.tsx`; abas só dos papéis conquistados (um papel: sem barra); linha sem dado some; só
-números/gráficos/fotos/capas (sem metas, pontos, ajuda, botões nem anel de perfil); apagar `app/prototipo/painel-v2`,
-`components/perfil-v2-prototipo.tsx` e o e2e do protótipo. Reaproveitar `lib/perfil/publico-queries.ts`.
-Depois **#421** (fecha #419/#420): (1) tirar Recompensas do menu (`components/menu*`, selo Novo, folha; manter tabela),
+2026-12-17. **#406:** conferir em produção e fechar (comentar com prints `prints/406-f2`). Pendências sem dado no banco
+(origem da escuta, retenção por faixa, números dos stories) viram proposta, não código.
+**#421** (fecha #419/#420): (1) tirar Recompensas do menu (`components/menu*`, selo Novo, folha; manter tabela),
 DECISIONS + comentário em #399/#407/#414; (2) topo: avatar 40 px e ícone de menu com a base na linha de base do texto
 "radioOn" (print 360 px com linha guia, 3 temas, logado/deslogado); (3) envio em revelação progressiva (substitui as 4
 etapas da #386, `app/enviar`). #405 resta só conferir em produção a edição (migration aplicada pelo `migracao`).
