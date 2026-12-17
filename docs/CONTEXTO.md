@@ -14,9 +14,9 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #405 concluída e fechada (#422; migration `20261217000000_perfil_links` aplicada). #406 fatia 2
-  (PR `item-406-paineis`, DECISIONS 183). #419/#420/#421 (Caixa 17/12, sobrepostas: #421 cobre as três). #354 espera
-  dados (~18/12). Pausadas: #399, #407–#410, #414.
+- **Fila (issues):** #405 e #406 concluídas (#422, #423). #421 itens 1–2 (PR `item-421-menu-topo`, DECISIONS 184;
+  #419 e #420 fechadas como cobertas); falta o item 3 (envio em revelação progressiva). #354 espera dados (~18/12).
+  Pausadas: #399, #407–#410, #414.
 - **Limite de uso:** 15/12 11:57 BRT (5 h; retomada 18:30 UTC).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
@@ -36,12 +36,13 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-17. **#406:** conferir em produção e fechar (comentar com prints `prints/406-f2`). Pendências sem dado no banco
-(origem da escuta, retenção por faixa, números dos stories) viram proposta, não código.
-**#421** (fecha #419/#420): (1) tirar Recompensas do menu (`components/menu*`, selo Novo, folha; manter tabela),
-DECISIONS + comentário em #399/#407/#414; (2) topo: avatar 40 px e ícone de menu com a base na linha de base do texto
-"radioOn" (print 360 px com linha guia, 3 temas, logado/deslogado); (3) envio em revelação progressiva (substitui as 4
-etapas da #386, `app/enviar`). #405 resta só conferir em produção a edição (migration aplicada pelo `migracao`).
+2026-12-17. **#421 item 3 — envio em revelação progressiva** (substitui as 4 etapas da #386; ler DECISIONS 170 e
+`app/enviar` + `components/upload-form.tsx` + `lib/envios/etapas*`): página única que cresce para baixo (áudio → onda e
+duração → capa → detalhes com título do nome do arquivo, gênero/clima em chips, ficha recolhida → direitos em 1 linha →
+Publicar só no fim); seção concluída vira linha-resumo que reabre ao tocar; cartão da faixa se montando no topo; sem
+"Continuar" nem barra de etapas; nav inferior escondida; álbum/EP com a lista de faixas se montando; animações ≤ 250 ms
+com reduzir movimento; rascunho a cada seção. E2E: faixa avulsa e EP do início ao Publicar (adaptar
+`e2e/envio-etapas-mobile-visual.spec.ts`). Prints 360 px nos 3 temas. Depois: #406 pendências sem dado viram proposta.
 Prints: script em `$RUNNER_TEMP` (copiar para a raiz antes de rodar, por causa do `@playwright/test`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte. (a) #354 a partir de ~18/12: tabela BR/US do RUM na #354.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
