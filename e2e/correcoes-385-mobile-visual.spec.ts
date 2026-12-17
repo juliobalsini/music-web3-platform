@@ -70,12 +70,12 @@ for (const t of TEMAS) {
     const avatar = page.getByTestId("menu-avatar");
     await expect(avatar).toBeVisible({ timeout: 20_000 });
 
-    // 5. Foto (30 px desde a #404, alvo de 44 px) com a base na base do texto "radioOn" (246/270 da altura da imagem da logo).
+    // 5. Foto (40 px de novo desde a #421, alvo de 44 px) com a base na base do texto "radioOn" (246/270 da altura da imagem da logo).
     const logo = page.locator("header img:visible").first();
     const [l, a, b] = await Promise.all([logo.boundingBox(), avatar.boundingBox(), page.getByTestId("menu-abrir").boundingBox()]);
-    expect(Math.round(a!.width)).toBe(30);
+    expect(Math.round(a!.width)).toBe(40);
     expect(Math.round(b!.width)).toBeGreaterThanOrEqual(44);
-    expect(Math.abs(a!.y + a!.height - (l!.y + (l!.height * 246) / 270))).toBeLessThanOrEqual(2);
+    expect(Math.abs(a!.y + a!.height + 2 - (l!.y + (l!.height * 246) / 270))).toBeLessThanOrEqual(2); // + anel de 2 px
 
     // 6. Biblioteca sem "Meus envios" (nem ícone de pasta).
     await expect(page.getByRole("link", { name: "Meus envios" })).toHaveCount(0);
@@ -103,7 +103,8 @@ for (const t of TEMAS) {
 
     // 6. Perfil › Artista: "Suas faixas" com capa, título e ⋯ (editar/apagar), só para o dono.
     await page.goto("/minha-radio?aba=artista");
-    const suas = page.getByTestId("suas-faixas");
+    // Com o streaming, o React deixa por instantes uma cópia oculta do trecho: só a visível.
+    const suas = page.locator("[data-testid=suas-faixas]:visible");
     await expect(suas.getByRole("heading", { name: "Suas faixas" })).toBeVisible({ timeout: 20_000 });
     const primeira = suas.getByRole("listitem").first();
     await expect(primeira.getByRole("button", { name: /^Mais ações: / })).toBeVisible();

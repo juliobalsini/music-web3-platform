@@ -11,7 +11,6 @@ import { entrarComGoogle, sair } from "@/app/login/actions";
 import { AvisoConquista } from "@/components/aviso-conquista";
 import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
 import { ItemInstalar } from "@/components/instalar-app";
-import { ItemRecompensas } from "@/components/recompensas";
 import { loginPorCodigoLigado } from "@/lib/auth/codigo";
 import { ROTULO_PAPEL } from "@/lib/identidade/papeis";
 import { gravarPreferencias } from "@/lib/preferencias/cliente";
@@ -119,21 +118,22 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
         aria-haspopup="dialog"
         aria-expanded={aberta}
         data-testid="menu-abrir"
-        className={`foco-claro flex size-11 items-end justify-center self-end rounded-full hover:bg-tinta/10 ${conta.logado ? "pb-[3px]" : ""}`}
+        className={`foco-claro flex min-h-11 min-w-11 items-end justify-center self-end rounded-full hover:bg-tinta/10 ${conta.logado ? "pb-[5px]" : ""}`}
       >
-        {/* Alvo de 44 px (#404): foto de 30 px e ☰ de 22 px com a base na linha de base do texto "radioOn" (246/270 da
-            altura da logo, não a base do gramofone). O traço de baixo do ☰ fica a 56/256 do pé do ícone, daí a margem
-            negativa: base = 0 − 1,5 + 4,8 ≈ 3,3 px acima do pé do botão, igual à foto. */}
+        {/* #421: foto de 40 px e ☰ de 28 px (tamanhos de antes da #404) com a BASE na linha de base do texto "radioOn"
+            (246/270 da altura da logo ≈ 3,3 px acima do pé do botão, não a base do gramofone). Foto: o anel de 2 px (a
+            borda visível) fica fora da caixa, então pb 5 px põe o pé do anel na base do texto. ☰: o traço de baixo fica a 56/256 do pé do ícone
+            (6,1 px em 28 px), daí a margem negativa: −2,8 + 6,1 ≈ 3,3 px. Alvo ≥ 44 px. */}
         {conta.logado ? (
           conta.foto ? (
-            <img src={conta.foto} alt="" width={30} height={30} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-[30px] rounded-full object-cover ring-2 ring-brand" />
+            <img src={conta.foto} alt="" width={40} height={40} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-10 rounded-full object-cover ring-2 ring-brand" />
           ) : (
-            <span aria-hidden="true" data-testid="menu-avatar" className="flex size-[30px] items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-xs font-bold text-sobre-destaque ring-2 ring-brand">
+            <span aria-hidden="true" data-testid="menu-avatar" className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-sm font-bold text-sobre-destaque ring-2 ring-brand">
               {(conta.nome ?? "?").slice(0, 1).toUpperCase()}
             </span>
           )
         ) : (
-          <Menu className="-mb-[1.5px] size-[22px]" aria-hidden="true" data-testid="menu-icone" />
+          <Menu className="-mb-[2.8px] size-7" aria-hidden="true" data-testid="menu-icone" />
         )}
       </button>
 
@@ -186,7 +186,6 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
               <CarrosselConexoes conexoes={conexoes} />
               <nav aria-label="Conta" className="flex flex-col">
                 <Link href="/minha-radio" className={item}><UserRound className="size-5 text-brand" aria-hidden="true" />Seu perfil</Link>
-                <ItemRecompensas className={item} />
                 <Link href="/ajustes" className={item}><Cog className="size-5 text-brand" aria-hidden="true" />Configurações</Link>
               </nav>
             </>

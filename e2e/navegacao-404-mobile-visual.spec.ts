@@ -133,8 +133,20 @@ test("3–5. Biblioteca sem +, sem pontos e menu com carrossel de conexões", as
   await expect(page).toHaveURL(destino!);
 });
 
+/** Print de verificação: uma linha guia de 1 px na base do texto "radioOn", só no recorte do topo. */
+async function guia(page: Page, y: number, nome: string, testInfo: TestInfo) {
+  await page.evaluate((y) => {
+    const l = document.createElement("div");
+    l.id = "guia-base";
+    l.style.cssText = `position:fixed;left:0;right:0;top:${y}px;height:1px;background:#ff2bd6;z-index:99999;pointer-events:none`;
+    document.body.append(l);
+  }, y);
+  await testInfo.attach(`${testInfo.project.name}-404-${nome}`, { body: await page.screenshot({ clip: { x: 0, y: 0, width: page.viewportSize()!.width, height: 72 } }), contentType: "image/png" });
+  await page.evaluate(() => document.getElementById("guia-base")?.remove());
+}
+
 for (const tema of ["original", "grafite", "azul"] as const) {
-  test(`7. topo: avatar 30 px e ☰ 22 px na linha de base do texto "radioOn" (${tema})`, async ({ page, baseURL }, testInfo) => {
+  test(`7. topo (#421): avatar 40 px e ☰ 28 px na linha de base do texto "radioOn" (${tema})`, async ({ page, baseURL }, testInfo) => {
     await page.addInitScript((t) => {
       sessionStorage.setItem("radioon_abertura", "1");
       localStorage.setItem("radioon:prefs", JSON.stringify({ tema: t }));
@@ -149,45 +161,35 @@ for (const tema of ["original", "grafite", "azul"] as const) {
     const icone = page.getByTestId("menu-icone");
     await expect(icone).toBeVisible({ timeout: 20_000 });
     const i = (await icone.boundingBox())!;
-    expect(Math.round(i.width)).toBe(22);
+    expect(Math.round(i.width)).toBe(28);
     expect(Math.abs(i.y + i.height - (i.height * 56) / 256 - (await base()))).toBeLessThanOrEqual(1.5);
     expect(Math.round((await page.getByTestId("menu-abrir").boundingBox())!.width)).toBeGreaterThanOrEqual(44);
     await foto(page, `07-topo-deslogado-${tema}`, testInfo);
+    await guia(page, await base(), `07-topo-deslogado-guia-${tema}`, testInfo);
     // Logado: a base da foto na base do texto.
     await page.context().addCookies([{ name: "radioon_demo_menu", value: "1", url: baseURL! }]);
     await page.reload();
     const avatar = page.getByTestId("menu-avatar");
     await expect(avatar).toBeVisible({ timeout: 20_000 });
     const a = (await avatar.boundingBox())!;
-    expect(Math.round(a.width)).toBe(30);
-    expect(Math.abs(a.y + a.height - (await base()))).toBeLessThanOrEqual(1.5);
+    expect(Math.round(a.width)).toBe(40);
+    // A borda visível é o anel de 2 px por fora da foto.
+    expect(Math.abs(a.y + a.height + 2 - (await base()))).toBeLessThanOrEqual(1.5);
+    expect(Math.round((await page.getByTestId("menu-abrir").boundingBox())!.height)).toBeGreaterThanOrEqual(44);
     await foto(page, `07-topo-logado-${tema}`, testInfo);
+    await guia(page, await base(), `07-topo-logado-guia-${tema}`, testInfo);
   });
 }
 
-test("4b. Recompensas no menu: selo Novo some após abrir; folha curta com Quero participar", async ({ page, baseURL }, testInfo) => {
+test("4b. menu sem Recompensas (#421): recompensa aparece no momento, não numa central", async ({ page, baseURL }, testInfo) => {
   await page.addInitScript(() => sessionStorage.setItem("radioon_abertura", "1"));
   await page.context().addCookies([{ name: "radioon_demo_menu", value: "1", url: baseURL! }]);
   await page.goto("/biblioteca");
   await page.getByTestId("menu-abrir").click();
   const gaveta = page.getByTestId("gaveta");
-  const item = gaveta.getByTestId("item-recompensas");
-  await expect(item.getByTestId("selo-novo")).toBeVisible({ timeout: 10_000 });
-  await item.click();
-  const folha = page.getByRole("dialog", { name: "Recompensas" });
-  const vitrine = folha.getByTestId("recompensas-vitrine");
-  await expect(vitrine.getByRole("listitem")).toHaveCount(3);
-  for (const t of ["Descubra primeiro", "Apoie quem você curte", "Acesse extras"]) await expect(vitrine.getByText(t)).toBeVisible();
-  await expect(folha.getByText("em breve")).toBeVisible();
-  await expect(folha.getByText(/pontos|R\$|dinheiro|taxa|pix|intermedi|como funciona/i)).toHaveCount(0);
-  await foto(page, "04-recompensas", testInfo);
-  await folha.getByRole("button", { name: "Quero participar" }).click();
-  await expect(folha.getByTestId("recompensas-dentro")).toHaveText("Você está na lista");
-  await folha.getByRole("button", { name: "Fechar" }).click();
-  await expect(item.getByTestId("selo-novo")).toHaveCount(0);
-  // Depois de recarregar, o selo continua fora.
-  await page.reload();
-  await page.getByTestId("menu-abrir").click();
-  await expect(page.getByTestId("item-recompensas")).toBeVisible();
+  await expect(gaveta.getByRole("link", { name: "Seu perfil" })).toBeVisible({ timeout: 10_000 });
+  await expect(gaveta.getByText("Recompensas")).toHaveCount(0);
+  await expect(page.getByTestId("item-recompensas")).toHaveCount(0);
   await expect(page.getByTestId("selo-novo")).toHaveCount(0);
+  await foto(page, "04-menu-sem-recompensas", testInfo);
 });

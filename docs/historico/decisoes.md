@@ -1399,3 +1399,14 @@ Fora do perfil, Meus stories com Anteriores e destaques, formulários de perfil 
 fica abaixo delas (`seus-conteudos`), sem caixas de ajuda; o anel "perfil N%" virou os ícones do modo Editar (#405).
 Removidos: "Primeiros passos" (`TrilhaArtista`), convites das abas não conquistadas, protótipos `/prototipo/painel-v2`
 e `perfil-v2`. O lápis do cabeçalho leva ao próprio perfil público (edição no lugar).
+
+## 184. #421 itens 1–2 — sem central de Recompensas; topo com avatar 40 px na base da marca (2026-12-17)
+
+Decisão do Julio (17/12, #419/#420/#421): não haverá central de recompensas. Recompensas aparecem no momento e no
+lugar: animação curta ao conquistar (ex.: "Você é Descobridor de <artista>"), selos no perfil do fã e destaque dos
+primeiros ouvintes/apoiadores no perfil do artista; o "painel do fã" é o próprio perfil. Saem o item "Recompensas" do
+menu, o selo "Novo", a folha (`components/recompensas.tsx`) e a rota `/api/recompensas` (sem novos registros pela
+interface); a tabela `recompensas_interesse` fica, sem apagar dados, e o total segue no `/diagnostico`. Topo: desfeita
+a redução do item 7 da #404 — foto de 40 px e ☰ de 28 px; a base (pé do anel de 2 px da foto; traço de baixo do ☰)
+alinhada à linha de base do texto "radioOn" (246/270 da altura da logo), alvo ≥ 44 px. Conferido a 360 px nos 3 temas,
+logado e deslogado, com linha guia (diferença ≤ 0,3 px). O item 3 (envio em revelação progressiva) vem em PR próprio.
