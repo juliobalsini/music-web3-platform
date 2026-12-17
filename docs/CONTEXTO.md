@@ -14,7 +14,8 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #405, #406 e #421 concluídas (#422–#424 e PR `item-421-envio-progressivo`, DECISIONS 184–185);
+- **Fila (issues):** #428 (urgente) fatia 1 = checkpoint de design entregue (PR `item-428-prototipo`, DECISIONS 186), espera o "aprovado" do Julio na #428; #427 (origem da escuta + gráficos que faltaram) livre.
+  #405, #406 e #421 concluídas (#422–#424 e PR `item-421-envio-progressivo`, DECISIONS 184–185);
   #419/#420 fechadas como duplicadas (pacote 7812679757 → #425). #354 espera dados (~18/12).
   Pausadas: #399, #407–#410, #414.
 - **Limite de uso:** 17/12 13:27 BRT (5 h; retomada 19:50 UTC).
@@ -36,10 +37,13 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-18. **(a) #354:** juntar as amostras do RUM e postar na #354 a tabela BR/US (TTFB e som, mediana/p75) e o
-resumo dos `[tempo] consulta`. **(b) #406 pendências sem dado** viram proposta no PLANO.md. Envio (#421 item 3) agora é
-revelação progressiva em `components/upload-form.tsx` + `components/envio/partes.tsx` (`CartaoMontagem`, `LinhaResumo`);
-E2E em `e2e/envio-etapas-mobile-visual.spec.ts` (testids `publicar-envio`, `usar-arte`, `resumo-audio`, `resumo-capa`).
+2026-12-18. **(a) #428:** ler o comentário do Julio na #428; com "aprovado", implementar a partir dos protótipos
+`components/perfil-v3-prototipo.tsx` e `components/numeros-prototipo.tsx` (rotas `/prototipo/perfil-v3` e `/prototipo/numeros`):
+`app/perfil/[id]/page.tsx` sem `AbasPerfil` (seções em ordem; gestão só no `EdicaoPerfil`), nova rota de números a partir de
+`app/minha-radio/page.tsx` (abas de `lib/perfil/painel.ts`, sem `seus-conteudos`), menu em `components/menu-gaveta.tsx`;
+apagar os protótipos ao fim. **(b) #427:** migration aditiva `listen_events.origem` (texto com check) e `fracao_ouvida`
+(numeric 0–1, nulas), gravadas no servidor nos heartbeats; gráficos de origem e "faixas que seguram" (já desenhados nos
+protótipos). **(c) #354:** tabela BR/US do RUM na #354.
 Prints: script em `$RUNNER_TEMP` (copiar para a raiz antes de rodar, por causa do `@playwright/test`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte. (a) #354 a partir de ~18/12: tabela BR/US do RUM na #354.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
