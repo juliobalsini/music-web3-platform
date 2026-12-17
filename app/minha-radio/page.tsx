@@ -1,26 +1,27 @@
 /* eslint-disable @next/next/no-img-element -- fotos de perfil (Google ou rota própria), sem otimizador (cota). */
-import { BookmarkSimpleIcon as Bookmark, EyeSlashIcon as EyeOff, FireIcon as Flame, HeadphonesIcon as Headphones, PlaylistIcon as ListMusic, PencilSimpleIcon as Pencil, PlayIcon as Play, PlusIcon as Plus } from "@phosphor-icons/react/ssr";
+import { BookmarkSimpleIcon as Bookmark, EyeSlashIcon as EyeOff, HeadphonesIcon as Headphones, PlaylistIcon as ListMusic, PencilSimpleIcon as Pencil, PlusIcon as Plus } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { AbasPerfil } from "@/components/abas-perfil";
 import { Capa } from "@/components/capa";
 import { MenuEnvio } from "@/components/envios";
-import { TrilhaArtista } from "@/components/trilha-artista";
 import { ConviteVisitante } from "@/components/convite-visitante";
-import { AneisKpi, ColunasPorDia, EstadoVazio, GraficoCircular, LinhaEstatistica } from "@/components/ds";
-import { Ajuda } from "@/components/ds/interativos";
+import { AneisKpi, ColunasPorDia, GraficoCircular } from "@/components/ds";
+import { Bloco, CapasComNumero, Destaque, Numero, Numeros } from "@/components/painel-dono";
+import { LinhaPessoas } from "@/components/perfil-linhas";
 import { PerfilDeArtista, PerfilDeOuvinte } from "@/components/perfil-identidades";
-import { botao, linha, Mensagem, Tela } from "@/components/ui";
+import { linha, Mensagem, Tela } from "@/components/ui";
 import { SelosPapel } from "@/components/selos-papel";
-import { passosDaTrilha, type Passo } from "@/lib/artista/trilha";
 import { derivarPapeis, type Papel } from "@/lib/identidade/papeis";
 import { contagem } from "@/lib/envios/rules";
-import { ABAS_PERFIL, escutasDaPlaylist, lerAba } from "@/lib/perfil/abas";
+import { escutasDaPlaylist, lerAba } from "@/lib/perfil/abas";
+import { abasDoDono, faixasDaSemana, numeroCurto, playlistEmAlta, porcentagens, semanaDoOuvinte, textoHoras } from "@/lib/perfil/painel";
+import { artistasDasPlaylists, type PessoaLinha } from "@/lib/perfil/publico";
+import { ladoPublicoV2 } from "@/lib/perfil/publico-queries";
 import { carregarDadosPerfil, dadosDemo, perfilDemoAtivo, type DadosPerfil } from "@/lib/perfil/dados";
-import { resumirMinhaRadio } from "@/lib/radio/minha";
 import { descobertasDaSemana, diasSeguidos, fatiasDeGeneros, minutosPorDia, perfilSonoro } from "@/lib/radio/perfil";
-import { kpisArtista, kpisOuvinte } from "@/lib/radio/kpis";
+import { kpisArtista } from "@/lib/radio/kpis";
 import { carregarRadio } from "@/lib/radio/queries";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { resumoSemana } from "@/lib/radio/rules";
@@ -28,10 +29,9 @@ import { CriarDestaque } from "@/components/criar-destaque";
 import { DestaquesDoDono } from "@/components/destaques-do-dono";
 import { LinhaStories } from "@/components/faixa-stories";
 import { destaquesDoDono, type DestaqueDoDono } from "@/lib/stories/destaques-queries";
-import { fotosDePerfis } from "@/lib/stories/bio-queries";
+import { perfisResumidos } from "@/lib/stories/bio-queries";
 import { faixasDosStories } from "@/lib/stories/faixas";
 import { type Story, idsDaPlataforma, podePublicarStory, separarArquivo } from "@/lib/stories/rules";
-import { variacaoSemana } from "@/lib/tracks/rules";
 import type { PainelArtista } from "@/lib/tracks/queries";
 
 export const metadata = { title: "Perfil · radioOn" };
@@ -62,7 +62,7 @@ function Avatar({ foto, nome, tamanho }: { foto: string | null; nome: string; ta
 }
 
 /** Cabeçalho do próprio perfil: foto, nome, selos, seguidores/seguindo e editar. */
-function Cabecalho({ nome, foto, papeis, seguidores, seguindo }: { nome: string; foto: string | null; papeis: Papel[]; seguidores: number; seguindo: number }) {
+function Cabecalho({ id, nome, foto, papeis, seguidores, seguindo }: { id: string; nome: string; foto: string | null; papeis: Papel[]; seguidores: number; seguindo: number }) {
   return (
     <header className="flex items-center gap-4">
       <Avatar foto={foto} nome={nome} tamanho="g" />
@@ -73,47 +73,17 @@ function Cabecalho({ nome, foto, papeis, seguidores, seguindo }: { nome: string;
           {contagem(seguidores, "seguidor", "seguidores")} · {seguindo.toLocaleString("pt-BR")} seguindo
         </p>
       </div>
-      <Link href="/ajustes" aria-label="Editar perfil" className="foco-claro flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface)] text-[var(--ds-texto)] hover:bg-[var(--ds-surface-2)]">
+      <Link href={`/perfil/${id}`} aria-label="Ver e editar seu perfil" data-testid="ver-perfil" className="foco-claro flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface)] text-[var(--ds-texto)] hover:bg-[var(--ds-surface-2)]">
         <Pencil className="size-5" aria-hidden="true" />
       </Link>
     </header>
   );
 }
 
-/** Aba Artista: ouvintes, reproduções, faixa mais tocada, presença em playlists, 7 dias e faixas. Privada. */
-function PainelDoArtista({ painel, emPlaylists, trilha }: { painel: PainelArtista; emPlaylists: number; trilha: Passo[] }) {
-  const r = painel.resumo;
-  const variacao = variacaoSemana(r.semana, r.semanaAnterior);
-  const paraCompartilhar = r.maisTocada ?? painel.faixas[0]?.faixa ?? null;
+/** Suas faixas (#385), fora das abas de estatística (#406): ⋯ com editar título e apagar, só para o dono. */
+function SuasFaixas({ painel }: { painel: PainelArtista }) {
   return (
     <>
-      <TrilhaArtista passos={trilha} faixa={paraCompartilhar && { id: paraCompartilhar.id, title: paraCompartilhar.title }} />
-      <section aria-label="Seus números" className="flex flex-col rounded-[var(--ds-raio)] bg-[var(--ds-surface)] px-4 py-1">
-        <LinhaEstatistica rotulo="Ouvintes" valor={r.ouvintes.toLocaleString("pt-BR")} apoio="Pessoas diferentes que ouviram" />
-        <LinhaEstatistica rotulo="Reproduções" valor={r.reproducoes.toLocaleString("pt-BR")} apoio="Escutas válidas, de 30 s ou mais" />
-        <LinhaEstatistica rotulo="Em playlists" valor={emPlaylists.toLocaleString("pt-BR")} apoio="Playlists públicas de outras pessoas" />
-        {r.maisTocada && (
-          <LinhaEstatistica
-            rotulo="Mais tocada"
-            apoio={r.maisTocada.title}
-            valor={<Link href={`/faixa/${r.maisTocada.id}`} className="underline-offset-4 hover:underline">{contagem(r.maisTocada.reproducoes, "vez", "vezes")}</Link>}
-          />
-        )}
-      </section>
-
-      <section aria-label="Últimos 7 dias" className="flex flex-col gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h2 className="text-lg font-bold">Últimos 7 dias</h2>
-          <p className="text-sm text-[var(--ds-texto-2)] tabular-nums">
-            {contagem(r.semana, "reprodução", "reproduções")}
-            {variacao ? ` · ${variacao}` : ""}
-          </p>
-        </div>
-        <AneisKpi rotulo="Resumo da semana" itens={kpisArtista(r)} />
-        <ColunasPorDia rotulo="Reproduções por dia" dados={r.dias} />
-      </section>
-
-      {/* #385: as faixas do artista ficam aqui (sem "Meus envios"); ⋯ com editar título e apagar, só para o dono. */}
       <section aria-label="Suas faixas" data-testid="suas-faixas" className="flex flex-col gap-2">
         <SecaoTitulo titulo="Suas faixas" href="/enviar" rotulo="Enviar música" />
         <ul className="flex flex-col gap-1">
@@ -137,23 +107,6 @@ function PainelDoArtista({ painel, emPlaylists, trilha }: { painel: PainelArtist
   );
 }
 
-/** Aba sem identidade ainda: convite curto em vez de aba vazia. */
-function Convite({ titulo, texto, href, acao, testId }: { titulo: string; texto: string; href: string; acao: string; testId: string }) {
-  return (
-    <div data-testid={testId}>
-      <EstadoVazio
-        titulo={titulo}
-        texto={texto}
-        acao={
-          <Link href={href} className={botao}>
-            <Plus className="size-5" aria-hidden="true" /> {acao}
-          </Link>
-        }
-      />
-    </div>
-  );
-}
-
 type PlaylistDoPlaylister = { id: string; title: string; faixas: number; salvos: number; escutas: number };
 
 /** Fora do perfil (#271; nome sem "arquivo", #385): só o dono vê; abrir a playlist leva ao ⋯ com Republicar. */
@@ -174,28 +127,15 @@ function PlaylistsArquivadas({ itens }: { itens: { id: string; title: string }[]
           </li>
         ))}
       </ul>
-      <Ajuda titulo="Playlists fora do perfil">Só você vê. Abra a playlist e toque em ⋯ para republicar.</Ajuda>
     </section>
   );
 }
 
-/** Aba Playlister: publicadas (salvamentos e escutas das faixas), arquivadas e o atalho Nova playlist. */
-function PainelDoPlaylister({ publicadas, arquivadas }: { publicadas: PlaylistDoPlaylister[]; arquivadas: { id: string; title: string }[] }) {
-  if (publicadas.length === 0) {
-    return (
-      <>
-        <Convite testId="convite-playlister" titulo="Monte sua primeira playlist" texto="Publique uma playlist e ganhe o selo de Playlister." href="/playlist/nova" acao="Nova playlist" />
-        <PlaylistsArquivadas itens={arquivadas} />
-      </>
-    );
-  }
-  const salvos = publicadas.reduce((n, p) => n + p.salvos, 0);
+/** Suas playlists publicadas (gestão, fora das abas de estatística, #406) e as que estão fora do perfil. */
+function SuasPlaylists({ publicadas, arquivadas }: { publicadas: PlaylistDoPlaylister[]; arquivadas: { id: string; title: string }[] }) {
+  if (publicadas.length === 0) return <PlaylistsArquivadas itens={arquivadas} />;
   return (
     <>
-      <section aria-label="Seus números de playlister" className="flex flex-col rounded-[var(--ds-raio)] bg-[var(--ds-surface)] px-4 py-1">
-        <LinhaEstatistica rotulo="Publicadas" valor={publicadas.length.toLocaleString("pt-BR")} />
-        <LinhaEstatistica rotulo="Salvamentos" valor={salvos.toLocaleString("pt-BR")} apoio="Pessoas que salvaram suas playlists" />
-      </section>
       <section aria-label="Playlists publicadas" className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold">Suas playlists</h2>
@@ -227,9 +167,6 @@ function PainelDoPlaylister({ publicadas, arquivadas }: { publicadas: PlaylistDo
             </li>
           ))}
         </ul>
-        <Ajuda titulo="De onde vêm os números">
-          Salvamentos contam quem guardou a playlist. Escutas somam as escutas válidas (30 s ou mais) das faixas dela em toda a radioOn.
-        </Ajuda>
       </section>
       <PlaylistsArquivadas itens={arquivadas} />
     </>
@@ -260,16 +197,18 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   const meusDestaques: DestaqueDoDono[] = storiesArquivados.length === 0 ? [] : demo ? [{ id: "00000000-0000-4000-8000-00000000d511", titulo: "Turnê" }] : await destaquesDoDono(userId);
   const escutas = dados.escutas;
   const plays = new Map(radio.faixas.map((f) => [f.id, f.plays]));
-  const resumo = resumirMinhaRadio(escutas, plays);
-  // Estatísticas privadas da aba Ouvinte (só o dono lê as próprias escutas).
+  const faixaPorId = new Map(radio.faixas.map((f) => [f.id, f]));
+  const artistaDe = new Map(radio.faixas.map((f) => [f.id, f.artistId]));
+  // Estatísticas privadas (só o dono lê as próprias escutas).
   const semana = resumoSemana(escutas, radio.faixas, agoraMs, 50);
-  const topArtistas = semana.artistas.slice(0, 3);
   const generos = fatiasDeGeneros(semana.generos, (id) => rotuloGenero(id) ?? id);
   const descobertas = descobertasDaSemana(escutas, radio.faixas, agoraMs);
   const sonoro = perfilSonoro(generos, semana.escutas, descobertas);
   const sequencia = diasSeguidos(escutas, agoraMs);
   const minutosDia = minutosPorDia(escutas, agoraMs);
-  const fotos = topArtistas.length > 0 ? await fotosDePerfis(topArtistas.map((a) => a.id)).catch(() => new Map<string, string>()) : new Map<string, string>();
+  const numerosSemana = semanaDoOuvinte(escutas, agoraMs);
+  const topArtistas = porcentagens(semana.artistas.slice(0, 5).map((a) => ({ ...a, valor: a.escutas })));
+  const faixasSemana = faixasDaSemana(escutas, new Set(faixaPorId.keys()), agoraMs);
 
   // Identidades: Artista = tem faixa publicada; Playlister = tem playlist publicada.
   const ehArtista = !anonimo && !!painel && painel.faixas.length > 0;
@@ -278,164 +217,178 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   const arquivadas = dados.playlists.filter((p) => p.arquivada);
   const ehPlaylister = publicadas.length > 0;
   const resumoPl = (p: DadosPerfil["playlists"][number]) => ({ id: p.id, title: p.title, faixas: p.faixas.length, salvos: radio.salvos[p.id] ?? 0, escutas: escutasDaPlaylist(p.faixas, plays) });
-  const trilha = passosDaTrilha({
-    bio: dados.perfilArtista?.bio ?? null,
-    foto: dados.perfilArtista?.avatar_url ?? null,
-    faixas: painel?.faixas.length ?? 0,
-    storiesComTrecho: dados.stories.filter((st) => !!st.track_id).length,
-    emPlaylists: dados.emPlaylists,
-    compartilhou: false, // fica no aparelho: o componente lê do localStorage
-  });
+  const minhasPlaylists = publicadas.map(resumoPl);
   // #398: todo mundo é Ouvinte; Artista e Playlister são conquistas (faixa publicada, playlist pública) ou o papel salvo.
   const papeis = derivarPapeis({ role, faixasPublicadas: ehArtista ? 1 : 0, playlistsPublicas: ehPlaylister ? 1 : 0 });
   const publicaStory = podePublicarStory(role, userId, idsDaPlataforma(process.env.PLATFORM_STORY_IDS), papeis).pode;
 
-  const ouvinte = (
+  // Fãs (artista) e artistas que o playlister ajudou a descobrir: as mesmas consultas do perfil público (#405).
+  const v2 = ehArtista || ehPlaylister ? await ladoPublicoV2(userId, radio, { trackIds: ehArtista ? painel!.faixas.map((f) => f.faixa.id) : [], playlistIds: publicadas.map((p) => p.id) }).catch(() => null) : null;
+  const idsFas = ehArtista ? (v2?.fas ?? []) : [];
+  const idsDescobertos = ehPlaylister && v2 ? artistasDasPlaylists(v2.faixasDasPlaylists, artistaDe, userId) : [];
+  const nomesRadio: Record<string, string> = {};
+  for (const f of radio.faixas) nomesRadio[f.artistId] ??= f.artistName;
+  const ids = [...new Set([...topArtistas.map((a) => a.id), ...idsFas, ...idsDescobertos])];
+  const pessoas = ids.length > 0 ? await perfisResumidos(ids, nomesRadio).catch(() => new Map<string, { nome: string; foto: string | null }>()) : new Map<string, { nome: string; foto: string | null }>();
+  const linhaPessoas = (lista: { id: string; apoio?: string }[]): PessoaLinha[] =>
+    lista.flatMap((p) => {
+      const r = pessoas.get(p.id);
+      return r ? [{ id: p.id, ...r, apoio: p.apoio }] : [];
+    });
+
+  // Aba Ouvinte (#406): só números, gráficos, fotos e capas; bloco sem dado some.
+  const temMinutos = minutosDia.some((d) => d.valor > 0);
+  const ouvinteStats = (
     <>
-      {/* #404: sem pontos nem metas na interface (o servidor segue registrando escutas válidas e o ledger). */}
-      <p className="flex items-center gap-1.5 text-sm font-semibold tabular-nums" data-testid="sequencia">
-        <Flame className="size-4 text-[var(--ds-destaque)]" aria-hidden="true" />
-        {sequencia === 0 ? "Ouça hoje para começar uma sequência" : sequencia === 1 ? "1 dia ouvindo" : `${sequencia} dias seguidos ouvindo`}
-      </p>
-
-      <section aria-label="Seus números" className="flex flex-col rounded-[var(--ds-raio)] bg-[var(--ds-surface)] px-4 py-1">
-        <LinhaEstatistica rotulo="Escutas válidas" valor={resumo.escutas.toLocaleString("pt-BR")} />
-        <LinhaEstatistica rotulo="Minutos ouvidos" valor={resumo.minutos.toLocaleString("pt-BR")} />
-      </section>
-
-      <section aria-labelledby="som-da-semana" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <h2 id="som-da-semana" className="text-lg font-bold">Seu som da semana</h2>
-          {sonoro && (
-            <p className="text-sm text-[var(--ds-texto-2)]" data-testid="perfil-sonoro">
-              Seu perfil sonoro: <span className="font-semibold text-[var(--ds-destaque)]">{sonoro}</span>
-            </p>
-          )}
-        </div>
-        {semana.escutas === 0 && resumo.minutos === 0 && minutosDia.every((d) => d.valor === 0) ? (
-          <p className="text-sm text-[var(--ds-texto-2)] text-pretty">Ouça algumas faixas e veja aqui seus gêneros, artistas e minutos da semana.</p>
-        ) : (
-          <>
-            <AneisKpi rotulo="Resumo da semana" itens={kpisOuvinte(escutas, radio.faixas, agoraMs, (id) => rotuloGenero(id) ?? id)} />
-            {generos.length > 0 && <GraficoCircular rotulo="Gêneros da semana" dados={generos} tamanho={112} />}
-            <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold text-[var(--ds-texto-2)]">Artistas mais ouvidos</h3>
-              <ol className="flex flex-col gap-1">
-                {topArtistas.map((a) => (
-                  <li key={a.id}>
-                    <Link href={`/perfil/${a.id}`} className="foco-claro flex min-h-12 items-center gap-3 rounded-lg px-1 hover:bg-[var(--ds-surface)]">
-                      <Avatar foto={fotos.get(a.id) ?? null} nome={a.nome} tamanho="p" />
-                      <span translate="no" className="min-w-0 flex-1 truncate font-medium">{a.nome}</span>
-                      <span className="shrink-0 text-sm text-[var(--ds-texto-2)] tabular-nums">{contagem(a.escutas, "escuta", "escutas")}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            {descobertas !== null && (
-              <p className="text-sm text-[var(--ds-texto-2)] text-pretty" data-testid="descobertas">
-                <span className="font-semibold text-[var(--ds-texto)] tabular-nums">Descobertas: {descobertas}%</span> da sua escuta foi em artistas novos para você.
-              </p>
-            )}
-          </>
-        )}
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-[var(--ds-texto-2)]">Minutos por dia</h3>
+      {(numerosSemana.minutos > 0 || sequencia > 0) && (
+        <Numeros>
+          {numerosSemana.minutos > 0 && <Numero valor={textoHoras(numerosSemana.minutos)} rotulo="ouvidas na semana" variacao={numerosSemana.variacao} testId="horas-semana" />}
+          {numerosSemana.faixas > 0 && <Numero valor={numerosSemana.faixas.toLocaleString("pt-BR")} rotulo={numerosSemana.faixas === 1 ? "faixa" : "faixas"} />}
+          {sequencia > 0 && <Numero valor={sequencia.toLocaleString("pt-BR")} rotulo={sequencia === 1 ? "dia ouvindo" : "dias seguidos"} testId="sequencia" />}
+        </Numeros>
+      )}
+      {temMinutos && (
+        <Bloco titulo="Minutos por dia">
           <ColunasPorDia rotulo="Minutos ouvidos por dia" dados={minutosDia} />
-        </div>
-      </section>
-
-      {resumo.escutas === 0 && (
-        <Link href="/" className={botao}>
-          <Play className="size-5" aria-hidden="true" /> Ouvir agora
-        </Link>
+        </Bloco>
       )}
-
-      {anonimo && <ConviteVisitante compacto />}
-
-      {!anonimo && (
-        <section aria-label="Meus stories" className="flex flex-col gap-2">
-          <SecaoTitulo titulo="Meus stories" href={publicaStory ? "/stories/novo" : "/playlist/nova"} rotulo={publicaStory ? "Novo story" : "Criar playlist"} />
-          {dados.stories.length === 0 ? (
-            <p className="text-[var(--ds-texto-2)] text-pretty">{publicaStory ? "Nenhum story ainda. Toque em + para publicar o primeiro." : "Publique uma playlist ou uma música para postar stories."}</p>
-          ) : (
-            <>
-              {storiesNoAr.length > 0 ? (
-                <LinhaStories modo="autor" titulo="" rotulo="Stories no ar" bios={[]} postados={storiesNoAr} seguidos={[]} faixas={faixasDosStories(radio.faixas, storiesNoAr)} agora={agoraMs} />
-              ) : (
-                <p className="text-[var(--ds-texto-2)] text-pretty">Nenhum story no ar agora.</p>
-              )}
-              {storiesArquivados.length > 0 && (
-                <div className="mt-2 flex flex-col gap-2" data-testid="stories-arquivados">
-                  <h3 className="text-base font-bold">Anteriores</h3>
-                  <LinhaStories modo="autor" titulo="" rotulo="Stories anteriores" bios={[]} postados={storiesArquivados} seguidos={[]} faixas={faixasDosStories(radio.faixas, storiesArquivados)} agora={agoraMs} />
-                  <CriarDestaque
-                    titulos={meusDestaques.map((d) => d.titulo)}
-                    stories={storiesArquivados.map((st) => ({
-                      id: st.id,
-                      rotulo: st.body?.split("\n")[0] || (st.trackId ? (radio.faixas.find((f) => f.id === st.trackId)?.title ?? "Story") : "Story"),
-                      data: new Date(st.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
-                    }))}
-                  />
-                  <DestaquesDoDono destaques={meusDestaques} />
-                </div>
-              )}
-              <Ajuda titulo="Quanto tempo o story fica no ar">Cada story fica 24 horas no ar. Depois fica em Anteriores, que só você vê. Para mantê-lo no seu perfil, ponha num destaque.</Ajuda>
-              {dados.stories.some((st) => st.hidden) && <p className="text-sm text-[var(--ds-texto-2)]">Há stories ocultos por denúncias.</p>}
-            </>
-          )}
-        </section>
+      {generos.length > 0 && (
+        <Bloco titulo="Gêneros">
+          <GraficoCircular rotulo="Gêneros da semana" dados={generos} tamanho={112} />
+        </Bloco>
       )}
-
-
-      <PerfilDeOuvinte sonoro={sonoro} comConta={dados.comConta} />
+      <LinhaPessoas titulo="Artistas mais ouvidos" pessoas={linhaPessoas(topArtistas.map((a) => ({ id: a.id, apoio: `${a.pct}%` })))} testId="artistas-mais-ouvidos" />
+      <CapasComNumero
+        titulo="Faixas da semana"
+        testId="faixas-semana"
+        itens={faixasSemana.map(({ id, vezes }) => {
+          const f = faixaPorId.get(id)!;
+          return { id, titulo: f.title, numero: `${vezes}×`, href: `/faixa/${id}`, faixa: { hasCover: !!f.hasCover } };
+        })}
+      />
     </>
   );
 
-  // Visitante anônimo: só a aba Ouvinte (sem conta não há identidade de artista nem playlister).
+  // Aba Artista: ouvintes e reproduções da semana, faixa top, presença em playlists, Fãs e a evolução.
+  const r = painel?.resumo;
+  const artistaStats = r ? (
+    <>
+      {(r.semana > 0 || r.semanaAnterior > 0) && <AneisKpi rotulo="Números da semana" itens={kpisArtista(r)} />}
+      {/* Os anéis já trazem ouvintes e reproduções; sem anéis (semana vazia), os totais em número grande. */}
+      {((r.semana === 0 && r.semanaAnterior === 0 && r.reproducoes > 0) || dados.emPlaylists > 0) && (
+        <Numeros>
+          {r.semana === 0 && r.semanaAnterior === 0 && r.ouvintes > 0 && <Numero valor={numeroCurto(r.ouvintes)} rotulo={r.ouvintes === 1 ? "ouvinte" : "ouvintes"} />}
+          {r.semana === 0 && r.semanaAnterior === 0 && r.reproducoes > 0 && <Numero valor={numeroCurto(r.reproducoes)} rotulo={r.reproducoes === 1 ? "reprodução" : "reproduções"} />}
+          {dados.emPlaylists > 0 && <Numero valor={numeroCurto(dados.emPlaylists)} rotulo={dados.emPlaylists === 1 ? "em playlist" : "em playlists"} testId="em-playlists" />}
+        </Numeros>
+      )}
+      {r.maisTocada && r.maisTocada.reproducoes > 0 && (
+        <Destaque
+          testId="faixa-top"
+          id={r.maisTocada.id}
+          titulo={r.maisTocada.title}
+          rotulo="Faixa top"
+          numero={numeroCurto(r.maisTocada.reproducoes)}
+          apoio={r.maisTocada.reproducoes === 1 ? "reprodução" : "reproduções"}
+          href={`/faixa/${r.maisTocada.id}`}
+          faixa={{ hasCover: !!faixaPorId.get(r.maisTocada.id)?.hasCover }}
+        />
+      )}
+      <LinhaPessoas titulo="Fãs" pessoas={linhaPessoas(idsFas.map((id) => ({ id })))} testId="fas" />
+      {r.dias.some((d) => d.valor > 0) && (
+        <Bloco titulo="Evolução da semana">
+          <ColunasPorDia rotulo="Reproduções por dia" dados={r.dias} />
+        </Bloco>
+      )}
+    </>
+  ) : role === "artist" && painel === null ? (
+    <Mensagem>Seus números estão indisponíveis agora. Tente de novo em instantes.</Mensagem>
+  ) : null;
+
+  // Aba Playlister: escutas geradas, salvamentos, playlist em alta, capas com escutas e artistas que ajudou a descobrir.
+  const escutasGeradas = minhasPlaylists.reduce((n, p) => n + p.escutas, 0);
+  const salvamentos = minhasPlaylists.reduce((n, p) => n + p.salvos, 0);
+  const emAlta = playlistEmAlta(minhasPlaylists);
+  const playlisterStats = (
+    <>
+      {(escutasGeradas > 0 || salvamentos > 0) && (
+        <Numeros>
+          {escutasGeradas > 0 && <Numero valor={numeroCurto(escutasGeradas)} rotulo="escutas geradas" testId="escutas-geradas" />}
+          {salvamentos > 0 && <Numero valor={numeroCurto(salvamentos)} rotulo={salvamentos === 1 ? "salvamento" : "salvamentos"} />}
+        </Numeros>
+      )}
+      {emAlta && <Destaque testId="playlist-em-alta" id={emAlta.id} titulo={emAlta.title} rotulo="Em alta" numero={numeroCurto(emAlta.escutas)} apoio="escutas das faixas" href={`/playlist/${emAlta.id}`} />}
+      <CapasComNumero
+        titulo="Escutas por playlist"
+        testId="capas-playlists"
+        itens={minhasPlaylists.filter((p) => p.escutas > 0).length < 2 ? [] : minhasPlaylists.filter((p) => p.escutas > 0).sort((a, b) => b.escutas - a.escutas).map((p) => ({ id: p.id, titulo: p.title, numero: numeroCurto(p.escutas), href: `/playlist/${p.id}` }))}
+      />
+      <LinhaPessoas titulo="Artistas que você ajudou a descobrir" pessoas={linhaPessoas(idsDescobertos.map((id) => ({ id })))} testId="artistas-descobertos" />
+    </>
+  );
+
+  // Fora das abas (que são só estatística): stories, faixas, playlists e os ajustes do perfil.
+  const stories = !anonimo && (
+    <section aria-label="Meus stories" className="flex flex-col gap-2">
+      <SecaoTitulo titulo="Meus stories" href={publicaStory ? "/stories/novo" : "/playlist/nova"} rotulo={publicaStory ? "Novo story" : "Criar playlist"} />
+      {storiesNoAr.length > 0 && (
+        <LinhaStories modo="autor" titulo="" rotulo="Stories no ar" bios={[]} postados={storiesNoAr} seguidos={[]} faixas={faixasDosStories(radio.faixas, storiesNoAr)} agora={agoraMs} />
+      )}
+      {storiesArquivados.length > 0 && (
+        <div className="mt-2 flex flex-col gap-2" data-testid="stories-arquivados">
+          <h3 className="text-base font-bold">Anteriores</h3>
+          <LinhaStories modo="autor" titulo="" rotulo="Stories anteriores" bios={[]} postados={storiesArquivados} seguidos={[]} faixas={faixasDosStories(radio.faixas, storiesArquivados)} agora={agoraMs} />
+          <CriarDestaque
+            titulos={meusDestaques.map((d) => d.titulo)}
+            stories={storiesArquivados.map((st) => ({
+              id: st.id,
+              rotulo: st.body?.split("\n")[0] || (st.trackId ? (radio.faixas.find((f) => f.id === st.trackId)?.title ?? "Story") : "Story"),
+              data: new Date(st.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+            }))}
+          />
+          <DestaquesDoDono destaques={meusDestaques} />
+        </div>
+      )}
+    </section>
+  );
+
+  // Visitante anônimo: só a estatística de ouvinte (sem conta não há identidade de artista nem playlister).
   if (anonimo || !conta) {
     return (
       <>
         <h1 className="text-2xl font-semibold text-balance">Perfil</h1>
-        <div className="flex flex-col gap-6">{ouvinte}</div>
+        <div className="flex flex-col gap-6" data-testid="painel-ouvinte">{ouvinteStats}</div>
+        <ConviteVisitante compacto />
+        <PerfilDeOuvinte sonoro={sonoro} comConta={dados.comConta} />
       </>
     );
   }
 
-  const artista = ehArtista && painel ? (
-    <>
-      <PainelDoArtista painel={painel} emPlaylists={dados.emPlaylists} trilha={trilha} />
-      <PerfilDeArtista
-        bio={dados.perfilArtista?.bio ?? null}
-        foto={conta.foto}
-        fotoPropria={conta.fotoPropria}
-        fotoNoPerfil={!!dados.perfilArtista?.avatar_url}
-        comConta={dados.comConta}
-        sobre={dados.sobre}
-        identidade={dados.identidade}
-        faixas={painel.faixas.map((f) => ({ id: f.faixa.id, title: f.faixa.title }))}
-      />
-    </>
-  ) : role === "artist" && painel === null ? (
-    <Mensagem>Suas faixas estão indisponíveis agora. Tente de novo em instantes.</Mensagem>
-  ) : (
-    <Convite testId="convite-artista" titulo="Envie sua primeira música" texto="Com uma faixa publicada, seu perfil de artista abre aqui." href="/enviar" acao="Enviar música" />
-  );
-
+  const abas = abasDoDono({ artista: ehArtista || (role === "artist" && painel === null), playlister: ehPlaylister });
+  const inicial = pedida && abas.includes(pedida) ? pedida : "ouvinte";
   return (
     <>
-      <Cabecalho nome={conta.nome} foto={conta.foto} papeis={papeis} seguidores={dados.seguidores} seguindo={dados.seguindo} />
-      <AbasPerfil
-        abas={ABAS_PERFIL}
-        inicial={pedida ?? "ouvinte"}
-        pedida={pedida !== null}
-        lembrar
-        paineis={{
-          ouvinte,
-          artista,
-          playlister: <PainelDoPlaylister publicadas={publicadas.map(resumoPl)} arquivadas={arquivadas.map((p) => ({ id: p.id, title: p.title }))} />,
-        }}
-      />
+      <Cabecalho id={userId} nome={conta.nome} foto={conta.foto} papeis={papeis} seguidores={dados.seguidores} seguindo={dados.seguindo} />
+      <AbasPerfil abas={abas} inicial={inicial} pedida={pedida !== null && abas.includes(pedida)} lembrar paineis={{ ouvinte: ouvinteStats, artista: artistaStats, playlister: playlisterStats }} />
+      <div className="flex flex-col gap-8" data-testid="seus-conteudos">
+        {ehArtista && painel && <SuasFaixas painel={painel} />}
+        <SuasPlaylists publicadas={minhasPlaylists} arquivadas={arquivadas.map((p) => ({ id: p.id, title: p.title }))} />
+        {stories}
+        {dados.stories.some((st) => st.hidden) && <p className="text-sm text-[var(--ds-texto-2)]">Há stories ocultos por denúncias.</p>}
+        {ehArtista && painel && (
+          <PerfilDeArtista
+            bio={dados.perfilArtista?.bio ?? null}
+            foto={conta.foto}
+            fotoPropria={conta.fotoPropria}
+            fotoNoPerfil={!!dados.perfilArtista?.avatar_url}
+            comConta={dados.comConta}
+            sobre={dados.sobre}
+            identidade={dados.identidade}
+            faixas={painel.faixas.map((f) => ({ id: f.faixa.id, title: f.faixa.title }))}
+          />
+        )}
+        <PerfilDeOuvinte sonoro={sonoro} comConta={dados.comConta} />
+      </div>
     </>
   );
 }

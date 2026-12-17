@@ -70,6 +70,7 @@ export function LinhaPessoas({ titulo, pessoas, testId }: { titulo: string; pess
                 <CapaArte title={p.nome} redonda className="size-20" />
               )}
               <span translate="no" className="w-full truncate text-xs font-semibold">{p.nome}</span>
+              {p.apoio && <span className="-mt-1 text-xs font-bold text-[var(--ds-destaque)] tabular-nums">{p.apoio}</span>}
             </Link>
           </li>
         ))}

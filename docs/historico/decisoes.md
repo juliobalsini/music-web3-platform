@@ -1384,3 +1384,18 @@ validador de migrations não aceita UPDATE nem NOT NULL, então não há backfil
 e a primeira edição grava a lista. O formulário antigo de /minha-radio deixa de editar links. Rota `/prototipo/perfil-v2`
 apagada (o componente fica até a #406 fatia 2, que ainda o importa). Dono só ouvinte vê o próprio perfil mesmo sem
 linhas. E2E: cookie `radioon_demo_perfil` faz da Lia Norte a dona em /perfil (só fora de produção; nada grava).
+
+## 183. #406 fatia 2 — painéis do dono só com estatística (2026-12-17)
+
+Ajustes do Julio (17/12 15:17 e 15:19): abas Ouvinte/Artista/Playlister de `/minha-radio` são só estatística (números,
+gráficos, fotos e capas com valor); sem metas, frases, ajuda nem botões; abas só dos papéis conquistados (Ouvinte é a
+base; um papel só = sem barra, `AbasPerfil`); bloco sem dado some (`lib/perfil/painel.ts`). Ouvinte: horas da semana
+(▲▼ contra a anterior), faixas diferentes, dias seguidos, minutos por dia, rosca de gêneros, artistas mais ouvidos com %
+e faixas da semana (N×). Artista: anéis da semana, "em playlists", faixa top, Fãs (mesma consulta do perfil público,
+`ladoPublicoV2`) e evolução da semana. Playlister: escutas geradas, salvamentos, playlist em alta, capas com escutas
+(com 2+ playlists) e artistas que ajudou a descobrir. Sem dado no banco hoje, ficam de fora: "de onde vem/vêm"
+(origem da escuta), "faixas que seguram o ouvinte" e números dos stories. A gestão (Suas faixas com ⋯, Suas playlists,
+Fora do perfil, Meus stories com Anteriores e destaques, formulários de perfil de artista e de ouvinte) saiu das abas e
+fica abaixo delas (`seus-conteudos`), sem caixas de ajuda; o anel "perfil N%" virou os ícones do modo Editar (#405).
+Removidos: "Primeiros passos" (`TrilhaArtista`), convites das abas não conquistadas, protótipos `/prototipo/painel-v2`
+e `perfil-v2`. O lápis do cabeçalho leva ao próprio perfil público (edição no lugar).
