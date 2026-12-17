@@ -86,3 +86,32 @@ export function Destaque({ id, titulo, rotulo, numero, apoio, href, faixa, testI
     </section>
   );
 }
+
+const CORES_ORIGEM = ["var(--ds-destaque)", "var(--ds-ok)", "var(--ds-erro)", "var(--ds-texto-2)"];
+
+/** Barra única dividida em % (origem das escutas, #427), com legenda em texto (nunca só cor). Sem fatias, some. */
+export function BarraOrigem({ titulo, dados, testId }: { titulo: string; dados: { rotulo: string; pct: number }[]; testId?: string }) {
+  if (dados.length === 0) return null;
+  return (
+    <Bloco titulo={titulo}>
+      <figure aria-label={titulo} className="flex flex-col gap-3" data-testid={testId}>
+        <div aria-hidden="true" className="flex h-4 gap-0.5 overflow-hidden rounded-full">
+          {dados.map((d, i) => (
+            <span key={d.rotulo} className="ds-barra h-full" style={{ width: `${d.pct}%`, background: CORES_ORIGEM[i % CORES_ORIGEM.length] }} />
+          ))}
+        </div>
+        <figcaption>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+            {dados.map((d, i) => (
+              <li key={d.rotulo} className="flex items-center gap-2">
+                <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: CORES_ORIGEM[i % CORES_ORIGEM.length] }} />
+                <span className="truncate text-[var(--ds-texto-2)]">{d.rotulo}</span>
+                <span className="ml-auto font-bold tabular-nums">{d.pct}%</span>
+              </li>
+            ))}
+          </ul>
+        </figcaption>
+      </figure>
+    </Bloco>
+  );
+}
