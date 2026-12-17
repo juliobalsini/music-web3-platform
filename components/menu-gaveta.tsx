@@ -31,11 +31,37 @@ function Inicial({ nome, className }: { nome: string; className: string }) {
   );
 }
 
-/** Carrossel de conexões (#404): fotos de quem você segue e de quem te segue; tocar abre o perfil. */
-function CarrosselConexoes({ conexoes }: { conexoes: Conexoes | null }) {
-  if (conexoes && conexoes.itens.length === 0) return null;
+// Conexões em memória na sessão (#433): a 1ª busca sai no toque do botão (antes de a gaveta abrir) e serve às próximas
+// aberturas, inclusive depois de navegar. Erro → linha vazia (o servidor já registrou o motivo no log do Worker).
+let pedidoConexoes: Promise<Conexoes> | null = null;
+const SEM_CONEXOES: Conexoes = { itens: [], total: 0 };
+function buscarConexoes(): Promise<Conexoes> {
+  pedidoConexoes ??= fetch("/api/conexoes")
+    .then((r) => {
+      if (!r.ok) console.warn("[conexoes] resposta", r.status);
+      return r.ok ? (r.json() as Promise<Conexoes>) : SEM_CONEXOES;
+    })
+    .catch((e: unknown) => {
+      console.warn("[conexoes] falha de rede", e);
+      pedidoConexoes = null; // tenta de novo na próxima abertura
+      return SEM_CONEXOES;
+    });
+  return pedidoConexoes;
+}
+
+/**
+ * Carrossel de conexões (#404): fotos de quem você segue e de quem te segue; tocar abre o perfil. Com poucas conexões,
+ * completa com sugestões reais "Para conhecer" (#433), sempre no fim. Sem nada para mostrar, a linha não existe; o
+ * esqueleto só aparece se a busca passar de 300 ms.
+ */
+function CarrosselConexoes({ conexoes, carregando }: { conexoes: Conexoes | null; carregando: boolean }) {
+  if (conexoes ? conexoes.itens.length === 0 : !carregando) return null;
+  const proprias = conexoes ? conexoes.itens.filter((c) => !c.sugestao).length : 0;
+  const temConexoes = proprias > 0;
+  const soSugestoes = !!conexoes && !temConexoes;
   return (
-    <section aria-label="Suas conexões" data-testid="gaveta-conexoes" aria-busy={conexoes === null} className="-mx-4">
+    <section aria-label={soSugestoes ? "Para conhecer" : "Suas conexões"} data-testid="gaveta-conexoes" aria-busy={conexoes === null} className="-mx-4 flex flex-col gap-2">
+      {soSugestoes && <h2 className="px-4 text-xs font-semibold text-tinta/70">Para conhecer</h2>}
       <ul className="trilho flex gap-3 overflow-x-auto px-4 pb-1">
         {conexoes === null
           ? [0, 1, 2, 3].map((i) => (
@@ -45,7 +71,7 @@ function CarrosselConexoes({ conexoes }: { conexoes: Conexoes | null }) {
               </li>
             ))
           : conexoes.itens.map((c) => (
-              <li key={c.id} className="shrink-0">
+              <li key={c.id} className="shrink-0" data-sugestao={c.sugestao ? "" : undefined}>
                 <Link href={`/perfil/${c.id}`} className="foco-claro flex w-14 flex-col items-center gap-1 rounded-lg hover:opacity-80">
                   {c.foto ? (
                     <img src={c.foto} alt="" width={56} height={56} loading="lazy" referrerPolicy="no-referrer" className="size-14 rounded-full object-cover" />
@@ -56,11 +82,11 @@ function CarrosselConexoes({ conexoes }: { conexoes: Conexoes | null }) {
                 </Link>
               </li>
             ))}
-        {conexoes !== null && (
+        {temConexoes && (
           <li className="shrink-0">
             <Link href="/seguindo" className="foco-claro flex w-14 flex-col items-center gap-1 rounded-lg text-brand hover:opacity-80">
               <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-tinta/10 text-sm font-bold tabular-nums">
-                {conexoes.total > conexoes.itens.length ? `+${conexoes.total - conexoes.itens.length}` : <CaretRight className="size-5" aria-hidden="true" />}
+                {conexoes!.total > proprias ? `+${conexoes!.total - proprias}` : <CaretRight className="size-5" aria-hidden="true" />}
               </span>
               <span className="w-full truncate text-center text-xs font-semibold">Ver todos</span>
             </Link>
@@ -79,15 +105,21 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
   const caminho = usePathname();
   const inicioX = useRef<number | null>(null);
   const [conexoes, setConexoes] = useState<Conexoes | null>(null);
+  const [carregando, setCarregando] = useState(false);
   const pediuConexoes = useRef(false);
-  // Conexões só na 1ª abertura da gaveta (nada de rede em toda página).
+  const preBuscar = () => {
+    if (conta.logado) void buscarConexoes();
+  };
+  // Conexões só ao abrir a gaveta (nada de rede em toda página); a busca já pode ter saído no toque do botão.
   useEffect(() => {
     if (!aberta || !conta.logado || pediuConexoes.current) return;
     pediuConexoes.current = true;
-    fetch("/api/conexoes")
-      .then((r) => (r.ok ? (r.json() as Promise<Conexoes>) : { itens: [], total: 0 }))
-      .then((c) => setConexoes(c))
-      .catch(() => setConexoes({ itens: [], total: 0 }));
+    const t = setTimeout(() => setCarregando(true), 300);
+    void buscarConexoes().then((c) => {
+      clearTimeout(t);
+      setConexoes(c);
+    });
+    return () => clearTimeout(t);
   }, [aberta, conta.logado]);
   const [anterior, setAnterior] = useState(caminho);
   if (anterior !== caminho) {
@@ -113,6 +145,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
       {conta.logado && <AvisoConquista id={conta.id} papeis={conta.papeis} />}
       <button
         type="button"
+        onPointerDown={preBuscar}
         onClick={() => setAberta(true)}
         aria-label={conta.logado ? "Menu da conta" : "Abrir menu"}
         aria-haspopup="dialog"
@@ -185,7 +218,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
                   </span>
                 </span>
               </Link>
-              <CarrosselConexoes conexoes={conexoes} />
+              <CarrosselConexoes conexoes={conexoes} carregando={carregando} />
               <nav aria-label="Conta" className="flex flex-col">
                 <Link href="/minha-radio" className={item}><UserRound className="size-5 text-brand" aria-hidden="true" />Seu perfil</Link>
                 <Link href="/ajustes" className={item}><Cog className="size-5 text-brand" aria-hidden="true" />Configurações</Link>

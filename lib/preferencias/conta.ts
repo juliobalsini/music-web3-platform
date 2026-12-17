@@ -48,6 +48,23 @@ export async function perfilEhPublico(userId: string): Promise<boolean> {
   }
 }
 
+/**
+ * Quais destes perfis são públicos (#433, sugestões do menu)? Uma consulta só. Sem linha em `user_settings` vale o
+ * padrão das preferências. Falha (ou prévia sem service_role) → conjunto vazio: na dúvida, não sugere ninguém.
+ */
+export async function perfisPublicos(ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  try {
+    const { data, error } = await createAdminClient().from("user_settings").select("user_id, prefs").in("user_id", ids);
+    if (error) throw error;
+    const privados = new Set(((data ?? []) as { user_id: string; prefs: unknown }[]).filter((l) => !mesclar(l.prefs).perfilPublico).map((l) => l.user_id));
+    return new Set(ids.filter((id) => !privados.has(id)));
+  } catch (e) {
+    console.error("[conexoes] privacidade das sugestões:", e instanceof Error ? e.message : e);
+    return new Set();
+  }
+}
+
 export type ResultadoConta = { ok: true } | { ok: false; erro: string };
 
 /**
