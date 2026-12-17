@@ -1475,3 +1475,16 @@ recentes" e "A–Z", lista corrida sem rolagem interna, âncora `#todas-as-faixa
 `?f=playlists`/`stories` → `/explorar` (307 na página, antes do streaming; `destinoFiltroAntigo` em `lib/menu.ts`).
 Saem `CatalogoFaixas` (Últimas adicionadas, Tocar tudo/Aleatório, gêneros) e `GradePlaylists` (o hub do Explorar
 cobre as playlists, sem repetir a Seleção, que segue na Rádio).
+
+## 190. #433 — carrossel de conexões com "Para conhecer" e sem piscar (2026-12-17)
+
+`/api/conexoes` devolvia vazio para conta sem vínculos e o carrossel sumia. Agora, com menos de 6 conexões
+(`MINIMO_CONEXOES`), a linha completa até 10 itens com sugestões em rodízio (`misturarSugestoes`): artistas que a
+pessoa ouviu (escutas próprias, RLS) e não segue, artistas em alta e playlisters das playlists mais ouvidas; sem repetir,
+sem a própria pessoa. Só perfis reais do banco (`perfisResumidos` sem nomes de demonstração; excluídos fora) e públicos
+(`perfisPublicos`, uma consulta a `user_settings`; falha → ninguém é sugerido). Conexões primeiro, sugestões no fim
+(somem quando as conexões crescem); título discreto "Para conhecer" só quando não há conexões; "Ver todos" só com
+conexões. Sem piscar: a busca sai no `pointerdown` do botão, fica em memória na sessão (módulo), e o esqueleto só
+aparece depois de 300 ms. Erros de cada consulta vão ao log do Worker (`[conexoes] …`) e a linha cai para as
+sugestões; sem nada a mostrar, a linha não existe. E2E com os perfis de demonstração (só fora de produção; cookie
+`radioon_demo_sem_perfis` simula banco sem outros perfis).
