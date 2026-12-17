@@ -47,12 +47,6 @@ test("axe: Home, stories e player", async ({ page }, testInfo) => {
   await expect(page.getByTestId("visao-tudo").first()).toBeVisible({ timeout: 20_000 });
   await auditar(page, "home", testInfo);
 
-  // Rádio: filtro de faixas.
-  const filtros = page.getByRole("navigation", { name: "Filtros" });
-  await filtros.getByRole("button", { name: "Faixas" }).evaluate((el: HTMLElement) => el.click());
-  await page.waitForTimeout(300);
-  await auditar(page, "radio-faixas", testInfo);
-  await filtros.getByRole("button", { name: "Tudo" }).evaluate((el: HTMLElement) => el.click());
 
   // Stories (diálogo).
   await page.getByRole("button", { name: "Ver stories de radioOn" }).click();

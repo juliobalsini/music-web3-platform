@@ -8,19 +8,16 @@ export function acoesMinhaRadio(role: string | null): AcaoMinhaRadio[] {
   return [];
 }
 
-/** Filtros da Rádio e abas de listas (estado no cliente; a URL só guarda o ponto de partida). */
-export const FILTROS = [
-  { id: "tudo", label: "Tudo" },
-  { id: "faixas", label: "Faixas" },
-  { id: "albuns", label: "Álbuns" },
-  { id: "playlists", label: "Playlists" },
-  { id: "stories", label: "Stories" },
-] as const;
-export type Filtro = (typeof FILTROS)[number]["id"];
-
-/** Álbuns e Stories só aparecem quando há conteúdo. */
-export function filtrosVisiveis(tem: { albuns: boolean; stories: boolean }) {
-  return FILTROS.filter((f) => (f.id === "albuns" ? tem.albuns : f.id === "stories" ? tem.stories : true));
+/**
+ * Links antigos dos chips da Rádio (`/?f=`), que saíram na #432: o conteúdo de cada um vive no Explorar.
+ * Devolve o destino do redirecionamento ou null (sem filtro: fica na Rádio).
+ */
+export function destinoFiltroAntigo(v: string | string[] | undefined): string | null {
+  const x = Array.isArray(v) ? v[0] : v;
+  if (x === "faixas") return "/explorar#todas-as-faixas";
+  if (x === "albuns") return "/explorar#albuns";
+  if (x === "playlists" || x === "stories") return "/explorar";
+  return null;
 }
 
 export const ABAS = [
@@ -42,10 +39,6 @@ export function direcaoDoGesto(dx: number, dy: number, minimo = 50): 1 | -1 | 0 
   return dx < 0 ? 1 : -1;
 }
 
-export function lerFiltro(v: string | string[] | undefined): Filtro {
-  const x = Array.isArray(v) ? v[0] : v;
-  return FILTROS.find((f) => f.id === x)?.id ?? "tudo";
-}
 export function lerAba(v: string | string[] | undefined): Aba | null {
   const x = Array.isArray(v) ? v[0] : v;
   return ABAS.find((a) => a.id === x)?.id ?? null;

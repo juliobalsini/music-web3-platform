@@ -42,9 +42,9 @@ test("Home segue a ordem: No ar, Agora combina, Seleção radioOn, Artistas para
   }
   await expect(page.getByRole("region", { name: "A seguir" })).toHaveCount(0);
   await expect(page.getByRole("group", { name: "A seguir" }).getByRole("button")).toHaveCount(3);
-  // Sem busca na Home (é do Explorar); os filtros são visões próprias.
+  // Sem busca na Home (é do Explorar) e sem chips de filtro (#432).
   await expect(page.getByRole("search")).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Filtros" }).getByRole("button")).toHaveText(["Tudo", "Faixas", "Álbuns", "Playlists"]);
+  await expect(page.getByRole("navigation", { name: "Filtros" })).toHaveCount(0);
 });
 
 test("story de boas-vindas abre e a Seleção radioOn tem página", async ({ page }) => {
@@ -320,9 +320,9 @@ test("Explorar: recomendações, carrosséis, artistas, gêneros e climas naveg�
   await expect(page.getByRole("heading", { name: /^Clima:/ })).toBeVisible({ timeout: 20_000 });
 });
 
-test("Álbuns: na Rádio, página do álbum e tocar álbum", async ({ page }) => {
-  await radioCarregada(page);
-  await page.getByRole("navigation", { name: "Filtros" }).getByRole("button", { name: "Álbuns" }).click();
+test("Álbuns: no Explorar (#432), página do álbum e tocar álbum", async ({ page }) => {
+  await page.goto("/?f=albuns"); // link antigo do chip vai para o Explorar
+  await expect(page).toHaveURL(/\/explorar#albuns$/, { timeout: 20_000 });
   const link = page.getByRole("region", { name: "Álbuns e EPs" }).getByRole("link", { name: /Sinais/ });
   await link.click();
   await expect(page).toHaveURL(/\/album\//);
@@ -442,41 +442,41 @@ test("Continue ouvindo: grade de atalhos, progresso e retomada do ponto exato", 
   await expect.poll(() => page.evaluate(() => document.querySelector("audio")!.currentTime), { timeout: 10_000 }).toBeGreaterThan(1.5);
 });
 
-test("Filtros são visões próprias e lembram a rolagem", async ({ page }) => {
+test("Rádio sem chips (#432): Player On → abas → Playlists em destaque; Todas as faixas ordenável no Explorar", async ({ page }) => {
   await radioCarregada(page);
-  const filtros = page.getByRole("navigation", { name: "Filtros" });
-  await filtros.getByRole("button", { name: "Faixas" }).click();
-  await expect(page.getByRole("region", { name: "Últimas adicionadas" })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Ordenar" }).getByRole("button")).toHaveText(["Recentes", "Mais ouvidas", "Mais curtidas", "A–Z"]);
-  await expect(page.getByTestId("tocar-tudo")).toBeVisible();
-  await expect(page.getByTestId("aleatorio")).toBeVisible();
-  await page.getByRole("group", { name: "Ordenar" }).getByRole("button", { name: "A–Z" }).click();
-  const titulos = await page.getByTestId("catalogo").getByTestId("titulo-faixa").allTextContents();
+  await expect(page.getByRole("navigation", { name: "Filtros" })).toHaveCount(0);
+  for (const nome of ["Tudo", "Faixas", "Playlists"]) await expect(page.getByRole("main").getByRole("button", { name: nome, exact: true })).toHaveCount(0);
+  await expect(page.getByRole("tablist", { name: "Listas" }).getByRole("tab")).toHaveText(["Descobertas", "Em alta", "Novidades"]);
+  await expect(page.getByTestId("playlists-destaque").first()).toBeVisible();
+  // Link antigo do chip "Faixas" vai para a seção do Explorar.
+  await page.goto("/?f=faixas");
+  await expect(page).toHaveURL(/\/explorar#todas-as-faixas$/, { timeout: 20_000 });
+  const secao = page.getByTestId("todas-as-faixas");
+  await expect(secao).toBeVisible({ timeout: 20_000 });
+  const ordem = secao.getByRole("group", { name: "Ordenar" });
+  await expect(ordem.getByRole("radio")).toHaveCount(2);
+  await expect(ordem.getByRole("radio", { name: "Mais recentes" })).toBeChecked();
+  await ordem.getByText("A–Z").click();
+  const titulos = (await secao.getByRole("list", { name: "Todas as faixas" }).getByRole("listitem").allTextContents()).map((t) => t.trim());
   expect(titulos.length).toBeGreaterThanOrEqual(8);
-  expect(titulos).toEqual([...titulos].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" })));
-  await expect(page.getByTestId("catalogo").getByRole("link").first()).toHaveAttribute("href", /\/perfil\//);
-  // Rolagem própria de cada filtro.
-  await page.evaluate(() => window.scrollTo(0, 400));
-  await filtros.getByRole("button", { name: "Playlists" }).click();
-  await expect(page.getByRole("region", { name: "Seleção radioOn" })).toBeVisible();
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  await filtros.getByRole("button", { name: "Faixas" }).click();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
-  // Stories saíram dos filtros da Home (ficam no Explorar).
-  await expect(filtros.getByRole("button", { name: "Stories" })).toHaveCount(0);
+  const nomes = await secao.getByRole("list", { name: "Todas as faixas" }).getByRole("listitem").evaluateAll((li) => li.map((l) => l.querySelector("button")?.getAttribute("aria-label") ?? ""));
+  const soTitulo = nomes.map((n) => n.replace(/^(Tocar|Pausar) /, "").replace(/, [^,]+$/, ""));
+  expect(soTitulo).toEqual([...soTitulo].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" })));
 });
 
 // Hub de playlists (#122, fase 2; #271): com a demonstração, cada seção tem o mínimo de 3 itens. As playlists da
 // demonstração são recentes: todas vão para Recém-publicadas e o rodízio ("Da comunidade") fica sem o mínimo.
 test("hub de playlists: Seleção, Playlisters oficiais, Recém-publicadas, Tema da semana, Playlists em alta, Playlisters em destaque e Mais playlistados", async ({ page }) => {
+  // Os chips da Rádio saíram (#432): o link antigo do chip "Playlists" vai para o Explorar, que tem o hub sem a Seleção (ela está na Rádio).
   await page.goto("/?f=playlists");
+  await expect(page).toHaveURL(/\/explorar$/, { timeout: 20_000 });
   const hub = page.getByTestId("hub-playlists").first();
   await expect(hub).toBeVisible({ timeout: 20_000 });
-  const secoes = ["Seleção radioOn", "Playlisters oficiais", "Playlists em alta", "Playlisters em destaque", "Mais playlistados"];
+  const secoes = ["Playlists em alta", "Playlisters em destaque", "Mais playlistados"];
   for (const nome of secoes) await expect(hub.getByRole("region", { name: nome })).toBeVisible();
   await expect(hub.getByRole("region", { name: /^Tema da semana: / })).toBeVisible();
   const titulos = await hub.getByRole("heading", { level: 2 }).allTextContents();
-  expect(titulos.map((t) => t.replace(/^Tema da semana: .*/, "Tema da semana"))).toEqual(["Seleção radioOn", "Playlisters oficiais", "Recém-publicadas", "Tema da semana", ...secoes.slice(2)]);
+  expect(titulos.map((t) => t.replace(/^Tema da semana: .*/, "Tema da semana"))).toEqual(["Recém-publicadas", "Tema da semana", ...secoes]);
   await expect(hub.getByTestId("hub-recentes").getByTestId("cartao-playlist").first()).toBeVisible();
   await expect(hub.getByText(/Monte a sua|Monte sua playlist/)).toHaveCount(0);
   const alta = hub.getByRole("region", { name: "Playlists em alta" });
@@ -486,7 +486,7 @@ test("hub de playlists: Seleção, Playlisters oficiais, Recém-publicadas, Tema
   await expect(ranking.getByText(/entrou em \d+ playlists?/).first()).toBeVisible();
   await alta.getByRole("link").first().click();
   await expect(page).toHaveURL(/\/playlist\/[0-9a-f-]{36}/, { timeout: 20_000 });
-  // Explorar também mostra o hub (sem repetir a Seleção).
+  // Explorar não repete a Seleção.
   await page.goto("/explorar");
   const hubExplorar = page.getByTestId("hub-playlists");
   await expect(hubExplorar.getByRole("region", { name: "Mais playlistados" })).toBeVisible({ timeout: 20_000 });
@@ -495,7 +495,7 @@ test("hub de playlists: Seleção, Playlisters oficiais, Recém-publicadas, Tema
 
 // Tema da semana (#122, fase 2, item 3): banner do tema e playlists marcadas (a demonstração marca as 3).
 test("Tema da semana: seção comum com playlists marcadas e sem convite para criar", async ({ page }) => {
-  await page.goto("/?f=playlists");
+  await page.goto("/explorar");
   const tema = page.getByTestId("hub-tema").first();
   await expect(tema).toBeVisible({ timeout: 20_000 });
   await expect(tema.getByRole("link", { name: /Monte a sua/ })).toHaveCount(0);

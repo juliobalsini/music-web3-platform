@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
-import { CatalogoFaixas } from "@/components/catalogo-faixas";
 import { CarrosselPlaylists } from "@/components/vitrine-playlists";
 import { playlistsEmDestaque } from "@/lib/playlists/vitrine";
 import { CartaoNoAr } from "@/components/cartao-no-ar";
@@ -11,23 +10,19 @@ import type { FaixaDoStory } from "@/lib/stories/viewer";
 import { ContinueOuvindo } from "@/components/continue-ouvindo";
 import { AvisoInstalar } from "@/components/instalar-app";
 import { LinhaStories } from "@/components/faixa-stories";
-import { GradeAlbuns, GradePlaylists } from "@/components/grades";
 import { ListaFaixas } from "@/components/lista-faixas";
 import { ListaArtistas, SelecaoRadioOn } from "@/components/home-prateleiras";
 import { EstadoVazio } from "@/components/secoes-radio";
 import { artistasParaConhecer, prateleiraClima, selecaoRadioOn } from "@/lib/radio/home";
 import { rotuloClima } from "@/lib/radio/generos";
-import { ABAS, abaVizinha, direcaoDoGesto, filtrosVisiveis, type Aba, type Filtro } from "@/lib/menu";
+import { ABAS, abaVizinha, direcaoDoGesto, type Aba } from "@/lib/menu";
 import type { Radio } from "@/lib/radio/queries";
 import type { FaixaListada } from "@/lib/radio/rules";
 import type { Story } from "@/lib/stories/rules";
 
-const chip = "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold";
-
 /**
- * Rádio no cliente. Cada filtro é uma visão própria (não um recorte da Home): a troca é instantânea
- * (as visões já abertas ficam montadas, só escondidas) e cada uma lembra a posição de rolagem.
- * A URL só informa o ponto de partida (?f=, ?aba=) e é atualizada sem navegar.
+ * Rádio no cliente: uma visão só, sem chips de filtro (#432: decidir antes do play atrapalha; a lista completa de
+ * faixas, os álbuns e as playlists ficam no Explorar). A URL só guarda a aba (?aba=), atualizada sem navegar.
  */
 export function RadioCliente({
   radio,
@@ -39,7 +34,6 @@ export function RadioCliente({
   visitante,
   faixasDosStories,
   agora,
-  filtroInicial,
   abaInicial,
   compartilhada = null,
 }: {
@@ -58,48 +52,16 @@ export function RadioCliente({
   visitante: boolean;
   faixasDosStories: Record<string, FaixaDoStory>;
   agora: number;
-  filtroInicial: Filtro;
   abaInicial: Aba | null;
   /** Faixa de um link do Player On (`/?tocar=`, #404): vai para o topo do Player On com o play em destaque. */
   compartilhada?: string | null;
 }) {
-  // Stories saíram da Home (issue #156): ficam no Explorar e, na Home, só em "Artistas para conhecer".
-  const filtros = filtrosVisiveis({ albuns: radio.albuns.length > 0, stories: false });
-  const inicial: Filtro = filtros.some((f) => f.id === filtroInicial) ? filtroInicial : "tudo";
-  const [filtro, setFiltro] = useState<Filtro>(inicial);
-  const [abertos, setAbertos] = useState<Set<Filtro>>(() => new Set<Filtro>([inicial]));
   const [aba, setAba] = useState<Aba>(abaInicial ?? "descobertas");
   const toque = useRef<{ x: number; y: number } | null>(null);
-  const rolagem = useRef<Partial<Record<Filtro, number>>>({});
 
-  // Depois de abrir a tela, monta as outras visões em segundo plano: a primeira troca também é instantânea.
-  useEffect(() => {
-    const t = setTimeout(() => setAbertos(new Set(filtros.map((f) => f.id))), 800);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- só no primeiro desenho
-  }, []);
-
-  // Restaura a rolagem da visão escolhida (a de cada filtro é independente).
-  useEffect(() => {
-    window.scrollTo(0, rolagem.current[filtro] ?? 0);
-  }, [filtro]);
-
-  function lembrar(f: Filtro, a: Aba) {
-    const q = new URLSearchParams();
-    if (f !== "tudo") q.set("f", f);
-    if (a !== "descobertas") q.set("aba", a);
-    history.replaceState(null, "", q.size ? `/?${q}` : "/");
-  }
-  const escolherFiltro = (f: Filtro) => {
-    if (f === filtro) return;
-    rolagem.current[filtro] = window.scrollY;
-    setAbertos((s) => new Set(s).add(f));
-    setFiltro(f);
-    lembrar(f, aba);
-  };
   const escolherAba = (a: Aba) => {
     setAba(a);
-    lembrar(filtro, a);
+    history.replaceState(null, "", a === "descobertas" ? "/" : `/?aba=${a}`);
   };
 
   const clima = useMemo(() => prateleiraClima(radio.faixas, agora), [radio.faixas, agora]);
@@ -113,27 +75,11 @@ export function RadioCliente({
   const alta = radio.emAlta;
   const recebida = compartilhada ? radio.faixas.find((f) => f.id === compartilhada) : undefined;
   const vazio = radio.faixas.length === 0 || !radio.noAr;
-  const visao = (f: Filtro) => (filtro === f ? "flex flex-col gap-5" : "hidden");
-  const aberta = (f: Filtro) => abertos.has(f);
 
   return (
     <>
-      <nav aria-label="Filtros" className="trilho topo-filtros sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-4 flex gap-2 overflow-x-auto px-4 py-2">
-        {filtros.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            onClick={() => escolherFiltro(f.id)}
-            aria-pressed={filtro === f.id}
-            className={`${chip} ${filtro === f.id ? "bg-brand text-sobre-destaque" : "bg-tinta/10 text-tinta hover:bg-tinta/15"}`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </nav>
-
-      {/* TUDO: a Home, uma rádio viva. */}
-      <div data-testid="visao-tudo" className={visao("tudo")}>
+      {/* A Home, uma rádio viva (Player On → listas → playlists em destaque). */}
+      <div data-testid="visao-tudo" className="flex flex-col gap-5">
         {vazio ? (
           <EstadoVazio />
         ) : (
@@ -204,18 +150,6 @@ export function RadioCliente({
           </>
         )}
       </div>
-
-      <div data-testid="visao-faixas" className={visao("faixas")}>
-        {aberta("faixas") && <CatalogoFaixas faixas={radio.faixas} />}
-      </div>
-      <div data-testid="visao-playlists" className={visao("playlists")}>
-        {aberta("playlists") && <GradePlaylists selecao={selecao} playlists={radio.todasPlaylists} hub={radio.hub} />}
-      </div>
-      {radio.albuns.length > 0 && (
-        <div data-testid="visao-albuns" className={visao("albuns")}>
-          {aberta("albuns") && <GradeAlbuns lista={radio.albuns} />}
-        </div>
-      )}
     </>
   );
 }

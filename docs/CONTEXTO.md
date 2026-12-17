@@ -14,7 +14,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #431 (urgente) entregue (PR `item-431-topo-base-on`, DECISIONS 188; prints em `prints/431`). Novas (pacotes de 17/12 20:36–20:40): #432 Rádio sem chips (lista completa no Explorar) e #433 carrossel de conexões com "Para conhecer". #428 (urgente) fatia 1 = checkpoint de design em produção (#429, DECISIONS 186), espera o "aprovado" do Julio na #428; #427 entregue (PR `item-427-origem-escuta`, DECISIONS 187; a migration `20261218000000_escuta_origem` pede a aprovação do `producao-db` — até lá a origem não grava e os blocos ficam ocultos).
+- **Fila (issues):** #431 (urgente; PR #434, DECISIONS 188; prints em `prints/431`) e #432 (PR `item-432-radio-sem-chips`, DECISIONS 189: Rádio sem chips; Todas as faixas e Álbuns no Explorar) entregues. Livre: #433 (carrossel de conexões com "Para conhecer"). #428 (urgente) fatia 1 = checkpoint de design em produção (#429, DECISIONS 186), espera o "aprovado" do Julio na #428; #427 entregue (PR `item-427-origem-escuta`, DECISIONS 187; a migration `20261218000000_escuta_origem` pede a aprovação do `producao-db` — até lá a origem não grava e os blocos ficam ocultos).
   #405, #406 e #421 concluídas (#422–#424 e PR `item-421-envio-progressivo`, DECISIONS 184–185);
   #419/#420 fechadas como duplicadas (pacote 7812679757 → #425). #354 espera dados (~18/12).
   Pausadas: #399, #407–#410, #414.
@@ -37,7 +37,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-18. **(0) #432** (Rádio sem chips: `app/page.tsx`/componentes da Rádio, seção "Todas as faixas" no Explorar, redirecionar o filtro antigo) e **#433** (`components/menu-gaveta.tsx` `CarrosselConexoes`, `/api/conexoes` com sugestões reais, pré-busca no pointerdown). **(a) #428:** ler o comentário do Julio na #428; com "aprovado", implementar a partir dos protótipos
+2026-12-18. **(0) #433:** `components/menu-gaveta.tsx` (`CarrosselConexoes`) e `/api/conexoes` com sugestões reais "Para conhecer" (ouvidos e não seguidos, em alta, playlisters), pré-busca no pointerdown do botão, cache na sessão, "carregando" só após 300 ms. **(a) #428:** ler o comentário do Julio na #428; com "aprovado", implementar a partir dos protótipos
 `components/perfil-v3-prototipo.tsx` e `components/numeros-prototipo.tsx` (rotas `/prototipo/perfil-v3` e `/prototipo/numeros`):
 `app/perfil/[id]/page.tsx` sem `AbasPerfil` (seções em ordem; gestão só no `EdicaoPerfil`), nova rota de números a partir de
 `app/minha-radio/page.tsx` (abas de `lib/perfil/painel.ts`, sem `seus-conteudos`), menu em `components/menu-gaveta.tsx`;

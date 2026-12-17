@@ -5,9 +5,11 @@ import { Busca } from "@/components/busca";
 import { LinhaStories } from "@/components/faixa-stories";
 import { CartoesColoridos } from "@/components/cartoes-explorar";
 import { CarrosselFaixas } from "@/components/carrossel-faixas";
+import { GradeAlbuns } from "@/components/grades";
 import { HubPlaylists } from "@/components/hub-playlists";
 import { ListaFaixas } from "@/components/lista-faixas";
 import { EstadoVazio, PlaylistersEmAlta, PlaylistsDaSemana } from "@/components/secoes-radio";
+import { TodasAsFaixas } from "@/components/todas-as-faixas";
 import { Tela } from "@/components/ui";
 import { CarrosselPlaylists, QuemFaz } from "@/components/vitrine-playlists";
 import { quemFaz } from "@/lib/playlists/vitrine";
@@ -98,10 +100,9 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
       <HubPlaylists hub={radio.hub} />
       <CartoesColoridos titulo="Gêneros" itens={generos} />
       <CartoesColoridos titulo="Climas" itens={climas} />
-      <section aria-label="Todas as faixas" className="flex flex-col gap-1">
-        <h2 className="text-lg font-bold">Todas as faixas</h2>
-        <ListaFaixas rotulo="Todas as faixas" faixas={radio.faixas} />
-      </section>
+      {/* #432: álbuns e a lista completa de faixas saíram dos chips da Rádio e vivem aqui. */}
+      {radio.albuns.length > 0 && <GradeAlbuns lista={radio.albuns} />}
+      <TodasAsFaixas faixas={radio.faixas} />
     </>
   );
 }

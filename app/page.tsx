@@ -1,9 +1,10 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { EsqueletoRadio } from "@/components/esqueleto-radio";
 import { RadioCliente } from "@/components/radio-cliente";
 import { lerFaixaCompartilhada } from "@/lib/compartilhar/link-radio";
-import { lerAba, lerFiltro } from "@/lib/menu";
+import { destinoFiltroAntigo, lerAba } from "@/lib/menu";
 import { PLATAFORMA_ID, selecaoRadioOn } from "@/lib/radio/home";
 import { carregarRadio, continuarOuvindo } from "@/lib/radio/queries";
 import { getSessaoAny } from "@/lib/session";
@@ -49,12 +50,15 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
 
   return (
     <>
-      <RadioCliente radio={radio} continuarServidor={continuar} validos={validos} stories={stories} bios={bios} seguidos={seguidos} visitante={visitante} faixasDosStories={faixasDosStories} agora={agora} filtroInicial={lerFiltro(sp.f)} abaInicial={lerAba(sp.aba)} compartilhada={lerFaixaCompartilhada(sp.tocar)} />
+      <RadioCliente radio={radio} continuarServidor={continuar} validos={validos} stories={stories} bios={bios} seguidos={seguidos} visitante={visitante} faixasDosStories={faixasDosStories} agora={agora} abaInicial={lerAba(sp.aba)} compartilhada={lerFaixaCompartilhada(sp.tocar)} />
     </>
   );
 }
 
-export default function Radio({ searchParams }: PageProps<"/">) {
+export default async function Radio({ searchParams }: PageProps<"/">) {
+  // Chips da Rádio saíram (#432): links antigos com ?f= vão para o Explorar (307 antes do streaming).
+  const destino = destinoFiltroAntigo((await searchParams).f);
+  if (destino) redirect(destino);
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4">
       <h1 className="sr-only">radioOn · Rádio</h1>
