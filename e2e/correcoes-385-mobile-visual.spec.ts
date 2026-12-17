@@ -70,12 +70,12 @@ for (const t of TEMAS) {
     const avatar = page.getByTestId("menu-avatar");
     await expect(avatar).toBeVisible({ timeout: 20_000 });
 
-    // 5. Foto (40 px de novo desde a #421, alvo de 44 px) com a base na base do texto "radioOn" (246/270 da altura da imagem da logo).
+    // 5. Foto (40 px de novo desde a #421, alvo de 44 px) com o pé do anel 1–2 px abaixo da base do bloco "On" (258/270 da altura da imagem da logo; #431).
     const logo = page.locator("header img:visible").first();
     const [l, a, b] = await Promise.all([logo.boundingBox(), avatar.boundingBox(), page.getByTestId("menu-abrir").boundingBox()]);
     expect(Math.round(a!.width)).toBe(40);
     expect(Math.round(b!.width)).toBeGreaterThanOrEqual(44);
-    expect(Math.abs(a!.y + a!.height + 2 - (l!.y + (l!.height * 246) / 270))).toBeLessThanOrEqual(2); // + anel de 2 px
+    expect(Math.abs(a!.y + a!.height + 2 - (l!.y + (l!.height * 258) / 270) - 1.5)).toBeLessThanOrEqual(1.5); // + anel de 2 px
 
     // 6. Biblioteca sem "Meus envios" (nem ícone de pasta).
     await expect(page.getByRole("link", { name: "Meus envios" })).toHaveCount(0);

@@ -118,12 +118,14 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
         aria-haspopup="dialog"
         aria-expanded={aberta}
         data-testid="menu-abrir"
-        className={`foco-claro flex min-h-11 min-w-11 items-end justify-center self-end rounded-full hover:bg-tinta/10 ${conta.logado ? "pb-[5px]" : ""}`}
+        className={`foco-claro flex min-h-11 min-w-11 items-end justify-center self-end rounded-full ${conta.logado ? "pb-[1.5px]" : ""}`}
       >
-        {/* #421: foto de 40 px e ☰ de 28 px (tamanhos de antes da #404) com a BASE na linha de base do texto "radioOn"
-            (246/270 da altura da logo ≈ 3,3 px acima do pé do botão, não a base do gramofone). Foto: o anel de 2 px (a
-            borda visível) fica fora da caixa, então pb 5 px põe o pé do anel na base do texto. ☰: o traço de baixo fica a 56/256 do pé do ícone
-            (6,1 px em 28 px), daí a margem negativa: −2,8 + 6,1 ≈ 3,3 px. Alvo ≥ 44 px. */}
+        {/* #431: referência = ponto MAIS BAIXO da logo, a base do bloco laranja "On" (258/270 da altura da imagem, onde o
+            gramofone se apoia) ≈ 1,1 px acima do pé do botão (a logo tem 48 px e desce 1 px). Tamanhos mantidos (foto 40 px,
+            ☰ 28 px); só muda a posição. Foto: o anel de 2 px fica fora da caixa; pb 1,5 px põe o pé do anel ≈ 1,6 px abaixo
+            da linha (compensação óptica: círculo apoiado em reta parece flutuar). ☰: sem fundo (nem no hover, que "gruda"
+            no toque); o traço de baixo fica a 56/256 do pé do ícone (6,1 px em 28 px), daí −5 px: −5 + 6,1 ≈ 1,1 px.
+            Alvo de toque ≥ 44 px, invisível. */}
         {conta.logado ? (
           conta.foto ? (
             <img src={conta.foto} alt="" width={40} height={40} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-10 rounded-full object-cover ring-2 ring-brand" />
@@ -133,7 +135,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
             </span>
           )
         ) : (
-          <Menu className="-mb-[2.8px] size-7" aria-hidden="true" data-testid="menu-icone" />
+          <Menu className="-mb-[5px] size-7" aria-hidden="true" data-testid="menu-icone" />
         )}
       </button>
 
