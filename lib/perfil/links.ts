@@ -100,3 +100,29 @@ export function moverLink(lista: readonly LinkPerfil[], de: number, para: number
   n.splice(para, 0, x);
   return n;
 }
+
+/** Coluna `profiles.links` (jsonb, lista de URLs) → links reconhecidos, na ordem gravada, sem repetir; inválido some. */
+export function linksDaLinha(valor: unknown): LinkPerfil[] {
+  if (!Array.isArray(valor)) return [];
+  let r: LinkPerfil[] = [];
+  for (const v of valor) {
+    const l = typeof v === "string" ? reconhecerLink(v) : null;
+    if (l) r = adicionarLink(r, l);
+  }
+  return r;
+}
+
+/**
+ * Lista enviada pelo dono → URLs canônicas para gravar. Cada item precisa ser reconhecido; repetidos caem; mais de
+ * 6 ou item inválido → undefined (o servidor recusa tudo).
+ */
+export function parseLinks(valor: unknown): string[] | undefined {
+  if (!Array.isArray(valor) || valor.length > MAX_LINKS) return undefined;
+  const urls: string[] = [];
+  for (const v of valor) {
+    const l = typeof v === "string" ? reconhecerLink(v) : null;
+    if (!l) return undefined;
+    if (!urls.includes(l.url)) urls.push(l.url);
+  }
+  return urls;
+}

@@ -14,10 +14,10 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #404 Navegação limpa (urgente) concluída: fatia 1 #411, fatia 2 "Recompensas" (PR `item-404-recompensas`,
-  migration `20261216000000_recompensas_interesse`; DECISIONS 176–177). #413 Recompensas vitrine em produção (#415, DECISIONS 178). #405 fatia 2 (perfil público v2 com dados reais, PR `item-405-perfil-publico`, prints `prints/405-f2`, DECISIONS 181);
-  falta a fatia 3 (edição no lugar + links). #406 aprovada (17/12, ajustes: abas só dos papéis, sem linhas zeradas). Próxima: #354 (dados ~18/12).
-  Pausadas: #399, #407–#410, #414 (apoio Pix). Caixas 7783193865 e 7784034228 tratadas (16/12).
+- **Fila (issues):** #405 fatia 3 (edição no lugar + links, PR `item-405-edicao`, migration `20261217000000_perfil_links`,
+  DECISIONS 182). #406 aprovada (17/12: só estatística, abas dos papéis conquistados, sem linhas zeradas, sem anel).
+  #419/#420/#421 (Caixa 17/12, sobrepostas: #421 cobre as três) — Recompensas fora do menu, avatar 40 px na base da
+  marca, envio em revelação progressiva. #354 espera dados (~18/12). Pausadas: #399, #407–#410, #414.
 - **Limite de uso:** 15/12 11:57 BRT (5 h; retomada 18:30 UTC).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
@@ -26,44 +26,28 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
 
 Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloqueado. Ordem do **Sprint 2026-48** (#213, aprovado em 24/11).
 
-- [x] **PR protegido semanal #212** — mergeado em 2026-11-24 (trava aprovada): `ler-ctl` no `worker-deploy` + actions majors.
-- [x] **#78 Fase C** — fechada em 2026-11-24: `ctl` com 4 escritas/dia (0,4% da cota), 16,7 MB no KV, 0 direto ao B2.
-  Medir de novo após o beta: `gh workflow run worker-deploy.yml -f acao=ler-ctl` (sem trava).
-- [x] **Revisão pré-beta (qualidade)** — fatias 1 (#215) e 2 (#216) em produção; fatia 3 em produção
-  (#217; DECISIONS 131: TBT alto da Home era artefato do ambiente; Explorar em paralelo; favicon 63 → 20 KB).
-- [x] **TypeScript 6 e `@types/node` 26** — PR `deps-ts6` (49ª): sem mudança de código nem do tsconfig (DECISIONS 132).
-- [x] **#323 Identidade do artista** — em produção (#336).
-- [x] **#337 Editor de playlist v2** — em produção (#339); #273, #320 e #326 fechadas; PR #297 fechado.
-- [x] **#338 Playlists em vitrine** — itens 1–4 em produção (#340, #344, #345); perfil já mostra playlists públicas em carrossel com capa; sem e2e antigo a ajustar.
-- [x] **#341 Cartão player** — fechada em 14/12 pela #385 (cartão gerado no Actions, `og_auto`); #308 fechada.
-- [x] **#351 Cadência** — PR #352 mergeado em 10/12 (529a0b5); #351 e #361 fechadas.
-- [x] **#267 Stories** e **#321 Biblioteca v2** — em produção (#356, #357), fechadas.
 - [x] **#274 Perfil público do artista** — fatias 1 (#319), 2 (#358) e 3 (PR `item-274-topo-rolagem`: topo encolhe, nome na barra, ouvintes do mês, prints nos 3 temas; DECISIONS 152). Fechada em 10/12 (prints no branch `prints`, pasta 274-f3).
 - [~] **#354 Desempenho por país** — fatias 1–4 em produção (#360, #362, #363, #364; DECISIONS 155); fatia 5 (RUM + painel, #377, DECISIONS 162) e fatia 6 (tempo por consulta no log + `Server-Timing: auth` no proxy, PR `item-354-server-timing`, DECISIONS 163). Falta: juntar ~1 semana de amostras (até ~18/12) e postar na #354 a tabela BR/US (TTFB e som, mediana/p75) e o resumo dos `[tempo] consulta` (Workers Logs); Cache API só com domínio próprio.
-- [x] **#365 Google sem "supabase.co"** — URI conferido em 11/12; retorno próprio ligado por padrão (PR `item-365-retorno-ligado`; reverter: `GOOGLE_RETORNO_PROPRIO=0`). #365 fechada.
-- [x] **#371 Encadear até o teto** — #372 mergeado (trava aprovada); #365 e #369 fechadas.
-- [x] **Sprint 2026-49 item 1 (JS do caminho crítico)** — PR `sprint49-js-caminho-critico` (DECISIONS 157): sem polyfill de `Buffer` no cliente e player cheio sob demanda; e2e "nome na barra" espera o streaming (instável no CI); `/termos` −21 KB gz, `/explorar` −13, `/` −9,5. Itens 2–3 sem pendência.
 - [x] **#271 Ciclo de vida** — itens 4 (#301), 5–6 (#370), fatia 1 (#374) e fatia 2 (PR `item-271-destaques`, DECISIONS 160: Destaques no Arquivo e no perfil, arquivar/republicar playlist, E2E do item 7). Pendente opcional: remover destaque (exige migration aditiva).
 - [x] **#120 Login v2** — código de 6 dígitos ligado (50ª, PR `item-120-codigo-ligado`; DECISIONS 133) após o item 6 da
   Sessão manual. Reverter sem código: `NEXT_PUBLIC_LOGIN_CODIGO=0` na Vercel.
 - [~] **#221 Vercel: Function Storage no limite** — PR `vercel-storage`: `scripts/vercel-ignore.sh` (sem prévia p/ PR só de .md e Dependabot; produção pula só .md). Medição: `.next/server` 42 MB; rotas OG/cartão (`next/og`) ~25–28 MB cada, demais ≤5 MB; nada podável sem remover o recurso. Retention Policy é do Julio.
 - [x] **#231–#261** (perfil, temas, player, capas, trilhos, caixa, código, story de bio, editor de story, voltar faixa) — em produção; detalhes em `docs/historico/CONTEXTO-2026-12.md`.
-- [x] **#188 Eficiência** — fechada em 2026-11-23 (medição na #71: PRs/item 6,9 → 3,0; minutos/item 67 → 36).
 - Pausados até depois do beta (label `pausado`): #140, #189, #145, #146 (ver `docs/PLANO.md`).
 
 ## Próximo passo (arranque rápido)
 
-2026-12-17. **#405 fatia 3:** migration aditiva `profiles.links jsonb` (backfill dos 4 `link_*`; ler `links` com
-recuo para os campos antigos em `linksDoSobre`), autosave por server action, levar `Editavel`/`Links` de
-`components/perfil-v2-prototipo.tsx` para o perfil do dono (`app/perfil/[id]` quando `seguir.eu === id`, ou a página
-do próprio perfil); arrastar no toque com pointer events; depois apagar `app/prototipo/perfil-v2`. **#406:** consultas reais
-por papel em `/minha-radio` com os blocos de `components/painel-v2-prototipo.tsx`; abas só dos papéis conquistados; linha
-sem dado some (no anel do artista, ícones do que falta); remover metas, pontos, "como funciona" e "Novo destaque"; apagar
-`app/prototipo/painel-v2`. Reaproveitar `lib/perfil/publico-queries.ts` (escutas, fãs, seguidos, salvas).
-Prints: script em `$RUNNER_TEMP` (viewport da altura da página, temas original/grafite/azul em `radioon:prefs`).
-(a) #354 a partir de ~18/12: tabela BR/US do painel RUM na #354. (b) Conferir no `/diagnostico` o total de Recompensas.
+2026-12-17. **#406 fatia 2:** consultas reais por papel em `/minha-radio` com os blocos de
+`components/painel-v2-prototipo.tsx`; abas só dos papéis conquistados (um papel: sem barra); linha sem dado some; só
+números/gráficos/fotos/capas (sem metas, pontos, ajuda, botões nem anel de perfil); apagar `app/prototipo/painel-v2`,
+`components/perfil-v2-prototipo.tsx` e o e2e do protótipo. Reaproveitar `lib/perfil/publico-queries.ts`.
+Depois **#421** (fecha #419/#420): (1) tirar Recompensas do menu (`components/menu*`, selo Novo, folha; manter tabela),
+DECISIONS + comentário em #399/#407/#414; (2) topo: avatar 40 px e ícone de menu com a base na linha de base do texto
+"radioOn" (print 360 px com linha guia, 3 temas, logado/deslogado); (3) envio em revelação progressiva (substitui as 4
+etapas da #386, `app/enviar`). #405 resta só conferir em produção a edição (migration aplicada pelo `migracao`).
+Prints: script em `$RUNNER_TEMP` (copiar para a raiz antes de rodar, por causa do `@playwright/test`), cookie
+`radioon_demo_perfil=1` para ser dono da Lia Norte. (a) #354 a partir de ~18/12: tabela BR/US do RUM na #354.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright
 install chromium`; antes de novo build, matar o servidor por PID com `for p in $(pgrep next-server); do kill $p; done`;
-`pkill -f` mata o próprio shell). `/api/health` falha local (sem SHA): esperado. Worker local: `pnpm exec opennextjs-cloudflare
-build` + `pnpm exec wrangler dev --port 8787`.
+`pkill -f` mata o próprio shell). `/api/health` falha local (sem SHA): esperado.

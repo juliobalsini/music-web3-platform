@@ -66,6 +66,7 @@ export async function salvarPerfilArtista(_: Resultado | null, form: FormData): 
   if (bio === undefined) return { ok: false, erro: "Use até 140 caracteres na frase." };
   const sobre = parseSobreForm(form);
   if (!sobre.ok) return { ok: false, erro: sobre.erro };
+  // Links (#405, fatia 3): editados no próprio perfil (`profiles.links`); este formulário não mexe neles.
   const v = sobre.valor;
   const ident = parseIdentidadeForm(form);
   if (!ident.ok) return { ok: false, erro: ident.erro };
@@ -86,10 +87,6 @@ export async function salvarPerfilArtista(_: Resultado | null, form: FormData): 
       sobre: v.sobre,
       cidade: v.cidade,
       pais: v.pais,
-      link_instagram: v.links.instagram ?? null,
-      link_youtube: v.links.youtube ?? null,
-      link_spotify: v.links.spotify ?? null,
-      link_site: v.links.site ?? null,
     }).eq("id", s.userId);
     if (error) return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
   } catch {

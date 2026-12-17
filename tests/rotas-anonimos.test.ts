@@ -100,6 +100,7 @@ describe("rotas de servidor recusam anônimos", () => {
       "app/minha-radio/actions.ts", // destaques (#271): getSessionRole (anônimo = null); confere que cada story é do autor da sessão
       "app/api/rum/route.ts", // beacon de desempenho (#354): mesma origem, limite por IP, corpo validado; grava só rota/país/borda/ms, nada pessoal
       "app/api/recompensas/route.ts", // #404: recusa anônimo (sessao.anonimo → 401); grava só a linha do próprio user_id, e a RLS também barra anônimo
+      "app/perfil/actions.ts", // #405: getSessionRole (anônimo = null); campo validado no servidor; grava só na linha do dono (id da sessão)
       "app/api/og/route.ts", // getSessionRole (anônimo = null); só grava og_path com a chave do conteúdo atual do próprio item, filtrando pelo dono
     ]);
     const achados = ["app", "lib", "components"]
@@ -111,6 +112,12 @@ describe("rotas de servidor recusam anônimos", () => {
         return usaBanco && /\.(insert|update|upsert|delete|rpc)\(/.test(src.replace(/cookies\.delete\(/g, ""));
       });
     for (const f of achados) assert.ok(permitidos.has(f), `escrita não auditada para anônimos: ${f}`);
+  });
+
+  it("edição no perfil (#405): exige conta, valida o campo e grava só na linha do dono", () => {
+    const src = ler("app/perfil/actions.ts");
+    assert.match(src, /const v = validarCampo\(campo, valor\);\s+if \(!v\.ok\) return v;\s+const s = await getSessionRole\(\)/);
+    assert.match(src, /\.update\(v\.gravar\)\.eq\("id", s\.userId\)/);
   });
 
   it("cartão player (/api/og): exige conta, grava só a chave do dono e filtra pelo dono", () => {

@@ -1370,3 +1370,17 @@ Privacidade: o interruptor existente `mostrarOuvindo` (padrão ligado, nenhuma t
 ouvinte"; desligado esconde artistas, músicas, Seguindo e gêneros e tira a pessoa de Fãs (perfil privado continua
 escondendo tudo). Perfil só de ouvinte passa a existir quando tem alguma linha (antes, 404). Links: os 4 campos atuais
 do Sobre viram ícones via `reconhecerLink`; a migration de links (6 redes, ordem) e a edição no lugar ficam para a fatia 3.
+
+## 182. #405 fatia 3 — edição no próprio perfil e links inteligentes (2026-12-17)
+
+Ajustes do Julio (17/12 15:18–15:19): visão do dono = pública + botão discreto "Editar perfil" (sem lápis); no modo
+edição nome, cidade/país (um campo, "Recife, Brasil"; a última vírgula separa o país), frase, sobre e moods (artista)
+ficam editáveis no lugar e cada campo salva ao sair (server action `salvarCampoPerfil`, um campo por vez, validado em
+`lib/perfil/edicao.ts`, grava só na linha da sessão com service_role); "Pronto" sai e recarrega. Links sempre como
+ícones grandes; no modo edição, "+" abre gaveta (`PainelInferior`) para colar link ou @; segurar 600 ms tira; arrastar
+reordena (pointer events; teclado: setas movem, Delete tira). Perfil incompleto: só no modo edição, ícones discretos
+do que falta (foto, frase, cidade, links, sobre). Migration aditiva `profiles.links jsonb` (nula, até 6 URLs): o
+validador de migrations não aceita UPDATE nem NOT NULL, então não há backfill — coluna nula lê os 4 `link_*` antigos
+e a primeira edição grava a lista. O formulário antigo de /minha-radio deixa de editar links. Rota `/prototipo/perfil-v2`
+apagada (o componente fica até a #406 fatia 2, que ainda o importa). Dono só ouvinte vê o próprio perfil mesmo sem
+linhas. E2E: cookie `radioon_demo_perfil` faz da Lia Norte a dona em /perfil (só fora de produção; nada grava).
