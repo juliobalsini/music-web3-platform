@@ -22,16 +22,7 @@ test("telas principais em celular", async ({ page }, testInfo) => {
   await home(page);
   await foto(page, "home", testInfo);
 
-  // Rádio: cada filtro.
-  const filtros = page.getByRole("navigation", { name: "Filtros" });
-  for (const nome of ["Faixas", "Álbuns", "Playlists"]) {
-    await filtros.getByRole("button", { name: nome }).evaluate((el: HTMLElement) => el.click()); // chips rolam na horizontal: "estável" do Playwright não se aplica
-    await page.waitForTimeout(300);
-    await foto(page, `filtro-${nome.toLowerCase().replace("á", "a")}`, testInfo);
-  }
-
   // Stories.
-  await filtros.getByRole("button", { name: "Tudo" }).evaluate((el: HTMLElement) => el.click());
   await page.getByRole("button", { name: "Ver stories de radioOn" }).click();
   await expect(page.getByRole("dialog", { name: /Stories de radioOn/ })).toBeVisible();
   await foto(page, "stories", testInfo);

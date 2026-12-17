@@ -1463,3 +1463,28 @@ Foto: pé do anel ≈ 1,6 px abaixo da linha (compensação óptica, círculo ap
 baixo na linha (−5 px de margem) e botão sem fundo, nem no hover (o hover "grudava" no toque e virava bolinha cinza);
 alvo de toque de 44 px invisível, foco visível mantido. E2E (#404 item 7) confere 360 px e desktop nos 3 temas, logado e
 deslogado, com a linha guia no print (prints no branch `prints`, pasta 431).
+## 189. #432 — Rádio sem os chips de filtro (2026-12-17)
+
+Decisão do Julio/advisor: os chips "Tudo / Faixas / Playlists" (e "Álbuns", que só aparecia com álbuns e ficaria
+sozinho) criavam uma decisão antes do play, repetiam o que já existe e geravam telas vazias com catálogo pequeno. A
+Rádio vira uma visão só (`components/radio-cliente.tsx`, `data-testid="visao-tudo"` mantido); o restante da Home
+(clima, Seleção radioOn, stories, Continue ouvindo) fica, já que a issue só pediu tirar os chips. A lista completa de
+faixas vai para o Explorar em "Todas as faixas" (`components/todas-as-faixas.tsx`, `Segmentado` do DS com "Mais
+recentes" e "A–Z", lista corrida sem rolagem interna, âncora `#todas-as-faixas`), e os álbuns em "Álbuns e EPs"
+(`#albuns`). Links antigos: `/?f=faixas` → `/explorar#todas-as-faixas`, `?f=albuns` → `/explorar#albuns`,
+`?f=playlists`/`stories` → `/explorar` (307 na página, antes do streaming; `destinoFiltroAntigo` em `lib/menu.ts`).
+Saem `CatalogoFaixas` (Últimas adicionadas, Tocar tudo/Aleatório, gêneros) e `GradePlaylists` (o hub do Explorar
+cobre as playlists, sem repetir a Seleção, que segue na Rádio).
+
+## 190. #433 — carrossel de conexões com "Para conhecer" e sem piscar (2026-12-17)
+
+`/api/conexoes` devolvia vazio para conta sem vínculos e o carrossel sumia. Agora, com menos de 6 conexões
+(`MINIMO_CONEXOES`), a linha completa até 10 itens com sugestões em rodízio (`misturarSugestoes`): artistas que a
+pessoa ouviu (escutas próprias, RLS) e não segue, artistas em alta e playlisters das playlists mais ouvidas; sem repetir,
+sem a própria pessoa. Só perfis reais do banco (`perfisResumidos` sem nomes de demonstração; excluídos fora) e públicos
+(`perfisPublicos`, uma consulta a `user_settings`; falha → ninguém é sugerido). Conexões primeiro, sugestões no fim
+(somem quando as conexões crescem); título discreto "Para conhecer" só quando não há conexões; "Ver todos" só com
+conexões. Sem piscar: a busca sai no `pointerdown` do botão, fica em memória na sessão (módulo), e o esqueleto só
+aparece depois de 300 ms. Erros de cada consulta vão ao log do Worker (`[conexoes] …`) e a linha cai para as
+sugestões; sem nada a mostrar, a linha não existe. E2E com os perfis de demonstração (só fora de produção; cookie
+`radioon_demo_sem_perfis` simula banco sem outros perfis).

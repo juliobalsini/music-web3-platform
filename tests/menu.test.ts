@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { abaVizinha, acoesMinhaRadio, direcaoDoGesto, filtrosVisiveis, lerAba, lerFiltro } from "../lib/menu.ts";
+import { abaVizinha, acoesMinhaRadio, destinoFiltroAntigo, direcaoDoGesto, lerAba } from "../lib/menu.ts";
 
 describe("acoesMinhaRadio", () => {
   it("artista envia música", () => {
@@ -16,19 +16,20 @@ describe("acoesMinhaRadio", () => {
   });
 });
 
-describe("filtros e abas da Rádio", () => {
+describe("abas da Rádio", () => {
   it("valores inválidos caem no padrão", () => {
-    assert.equal(lerFiltro("xyz"), "tudo");
-    assert.equal(lerFiltro(["playlists"]), "playlists");
     assert.equal(lerAba("xyz"), null);
     assert.equal(lerAba("alta"), "alta");
   });
 });
 
-describe("filtros visíveis e gesto entre abas", () => {
-  it("Álbuns e Stories só aparecem com conteúdo", () => {
-    assert.deepEqual(filtrosVisiveis({ albuns: false, stories: false }).map((f) => f.id), ["tudo", "faixas", "playlists"]);
-    assert.deepEqual(filtrosVisiveis({ albuns: true, stories: true }).map((f) => f.id), ["tudo", "faixas", "albuns", "playlists", "stories"]);
+describe("links antigos dos chips e gesto entre abas", () => {
+  it("?f= antigo vai para o Explorar (#432); sem filtro fica na Rádio", () => {
+    assert.equal(destinoFiltroAntigo("faixas"), "/explorar#todas-as-faixas");
+    assert.equal(destinoFiltroAntigo(["albuns"]), "/explorar#albuns");
+    assert.equal(destinoFiltroAntigo("playlists"), "/explorar");
+    assert.equal(destinoFiltroAntigo("tudo"), null);
+    assert.equal(destinoFiltroAntigo(undefined), null);
   });
   it("aba vizinha não dá a volta", () => {
     assert.equal(abaVizinha("descobertas", 1), "alta");
