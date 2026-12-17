@@ -1425,3 +1425,16 @@ da barra, o cartão da faixa se monta ao vivo e fica fixo (capa → título → 
 lançamento e formato ficam nos Detalhes; o cartão mostra "EP · N faixas". Saem a barra de etapas, o rodapé fixo com
 Voltar/Continuar e as prévias "Na Rádio"/"Ao compartilhar" (o cartão do topo é a prévia). Animações ≤ 250 ms
 (`ds-entrar`), cortadas por "reduzir movimento"; rascunho no aparelho a cada mudança. Navegação inferior segue escondida.
+
+## 186. #428 fatia 1 — checkpoint de design: "Seu perfil" sem abas e "Seus números" (2026-12-17)
+
+Telas antes da implementação: `/prototipo/perfil-v3` (`?ver=visitante|dono|editar|menu`) e `/prototipo/numeros`
+(`?aba=`, `?periodo=7|30`), `notFound()` em produção, `noindex`, dados de demonstração (Lia Norte, artista e playlister),
+nada grava. Seu perfil: página corrida sem abas (topo, frase, prova social em uma linha, Seguir/Tocar/Compartilhar,
+redes → Faixas com "Ouça primeiro" → Playlists → Destaques → Fãs → Artistas/Playlists/Gêneros que curte → Seguindo);
+dono vê igual + "Editar perfil" e o link pequeno "Seus números". Modo Editar concentra a gestão: ⋯ por faixa (Editar,
+Ouça primeiro, Apagar — na implementação real, Apagar pede confirmação), fixar/tirar destaques, "Como artista" (nome
+artístico, moods, story de bio) e o que falta. Seus números: período 7/30 dias ao lado do título (único controle; 30 dias
+agrupa colunas por semana), abas dos papéis sem repetir (Ouvinte = o que ouve; Artista = quem te ouve + stories;
+Playlister = o que as playlists geram). Menu: foto → Seu perfil; item "Seus números". Implementação só depois do
+"aprovado" do Julio na #428.
