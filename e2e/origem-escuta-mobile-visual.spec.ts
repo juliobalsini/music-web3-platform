@@ -20,7 +20,7 @@ for (const [aba, testIds] of [
     if (aba !== "playlister") await expect(painel.getByTestId(testIds[0]).first()).toContainText("Rádio");
     const { violations } = await new AxeBuilder({ page }).include(`[data-testid="painel-${aba}"]`).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
-    await painel.getByTestId(testIds[0]).scrollIntoViewIfNeeded();
+    await painel.getByTestId(testIds[0]).first().scrollIntoViewIfNeeded();
     await testInfo.attach(`${testInfo.project.name}-427-${aba}`, { body: await page.screenshot(), contentType: "image/png" });
   });
 }
