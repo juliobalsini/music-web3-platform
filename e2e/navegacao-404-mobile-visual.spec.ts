@@ -133,7 +133,7 @@ test("3–5. Biblioteca sem +, sem pontos e menu com carrossel de conexões", as
   await expect(page).toHaveURL(destino!);
 });
 
-/** Print de verificação: uma linha guia de 1 px na base do texto "radioOn", só no recorte do topo. */
+/** Print de verificação: uma linha guia de 1 px na base do bloco "On" da logo, só no recorte do topo. */
 async function guia(page: Page, y: number, nome: string, testInfo: TestInfo) {
   await page.evaluate((y) => {
     const l = document.createElement("div");
@@ -146,7 +146,8 @@ async function guia(page: Page, y: number, nome: string, testInfo: TestInfo) {
 }
 
 for (const tema of ["original", "grafite", "azul"] as const) {
-  test(`7. topo (#421): avatar 40 px e ☰ 28 px na linha de base do texto "radioOn" (${tema})`, async ({ page, baseURL }, testInfo) => {
+  test(`7. topo (#431): avatar 40 px e ☰ 28 px na base do bloco "On" da logo, 360 px e desktop (${tema})`, async ({ page, baseURL }, testInfo) => {
+    test.setTimeout(90_000);
     await page.addInitScript((t) => {
       sessionStorage.setItem("radioon_abertura", "1");
       localStorage.setItem("radioon:prefs", JSON.stringify({ tema: t }));
@@ -154,30 +155,42 @@ for (const tema of ["original", "grafite", "azul"] as const) {
     const base = async () => {
       const logo = page.locator("header img:visible").first();
       const l = (await logo.boundingBox())!;
-      return l.y + (l.height * 246) / 270; // base do texto "radioOn" na imagem da logo
+      return l.y + (l.height * 258) / 270; // ponto mais baixo da logo: base do bloco laranja "On"
     };
-    // Deslogado: o traço de baixo do ☰ (56/256 acima do pé do ícone) na base do texto.
-    await page.goto("/biblioteca");
-    const icone = page.getByTestId("menu-icone");
-    await expect(icone).toBeVisible({ timeout: 20_000 });
-    const i = (await icone.boundingBox())!;
-    expect(Math.round(i.width)).toBe(28);
-    expect(Math.abs(i.y + i.height - (i.height * 56) / 256 - (await base()))).toBeLessThanOrEqual(1.5);
-    expect(Math.round((await page.getByTestId("menu-abrir").boundingBox())!.width)).toBeGreaterThanOrEqual(44);
-    await foto(page, `07-topo-deslogado-${tema}`, testInfo);
-    await guia(page, await base(), `07-topo-deslogado-guia-${tema}`, testInfo);
-    // Logado: a base da foto na base do texto.
-    await page.context().addCookies([{ name: "radioon_demo_menu", value: "1", url: baseURL! }]);
-    await page.reload();
-    const avatar = page.getByTestId("menu-avatar");
-    await expect(avatar).toBeVisible({ timeout: 20_000 });
-    const a = (await avatar.boundingBox())!;
-    expect(Math.round(a.width)).toBe(40);
-    // A borda visível é o anel de 2 px por fora da foto.
-    expect(Math.abs(a.y + a.height + 2 - (await base()))).toBeLessThanOrEqual(1.5);
-    expect(Math.round((await page.getByTestId("menu-abrir").boundingBox())!.height)).toBeGreaterThanOrEqual(44);
-    await foto(page, `07-topo-logado-${tema}`, testInfo);
-    await guia(page, await base(), `07-topo-logado-guia-${tema}`, testInfo);
+    const conferir = async (largura: string) => {
+      // Deslogado: o traço de baixo do ☰ (56/256 acima do pé do ícone) na base do "On"; botão sem fundo visível.
+      await page.context().clearCookies();
+      await page.goto("/biblioteca");
+      const icone = page.getByTestId("menu-icone");
+      await expect(icone).toBeVisible({ timeout: 20_000 });
+      const i = (await icone.boundingBox())!;
+      expect(Math.round(i.width)).toBe(28);
+      expect(Math.abs(i.y + i.height - (i.height * 56) / 256 - (await base()))).toBeLessThanOrEqual(1);
+      const botao = page.getByTestId("menu-abrir");
+      expect(Math.round((await botao.boundingBox())!.width)).toBeGreaterThanOrEqual(44);
+      await botao.hover();
+      expect(await botao.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+      await page.mouse.move(0, 400);
+      await foto(page, `07-topo-deslogado-${largura}-${tema}`, testInfo);
+      await guia(page, await base(), `07-topo-deslogado-guia-${largura}-${tema}`, testInfo);
+      // Logado: o pé do anel da foto 1–2 px abaixo da base do "On" (compensação óptica).
+      await page.context().addCookies([{ name: "radioon_demo_menu", value: "1", url: baseURL! }]);
+      await page.reload();
+      const avatar = page.getByTestId("menu-avatar");
+      await expect(avatar).toBeVisible({ timeout: 20_000 });
+      const a = (await avatar.boundingBox())!;
+      expect(Math.round(a.width)).toBe(40);
+      const desce = a.y + a.height + 2 - (await base()); // + anel de 2 px por fora da foto
+      expect(desce).toBeGreaterThanOrEqual(0.5);
+      expect(desce).toBeLessThanOrEqual(2.5);
+      expect(Math.round((await page.getByTestId("menu-abrir").boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+      await foto(page, `07-topo-logado-${largura}-${tema}`, testInfo);
+      await guia(page, await base(), `07-topo-logado-guia-${largura}-${tema}`, testInfo);
+    };
+    await page.setViewportSize({ width: 360, height: 780 });
+    await conferir("360");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await conferir("desktop");
   });
 }
 

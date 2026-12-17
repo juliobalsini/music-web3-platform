@@ -1453,3 +1453,13 @@ Ouvinte "De onde vem o que você ouve" (segundos por origem, 7 dias, RLS própri
 (ouvintes distintos pela 1ª origem, 7 dias, service_role); Playlister "Faixas que seguram o ouvinte" (% médio ouvido das
 escutas vindas das suas playlists, 30 dias, ≥ 3 escutas); "Seus stories" (visualizações de outros e votos de enquete,
 7 dias) na aba Artista, ou na Ouvinte para quem não é artista. 3 maiores origens + "Outros"; bloco sem dado some.
+
+## 188. #431 — topo alinhado pela base do bloco "On" da logo (2026-12-17)
+
+Pedido do Julio (prints de 17/12): a linha de referência do topo passa a ser o ponto MAIS BAIXO da logo, a base do
+bloco laranja "On" onde o gramofone se apoia (linha 258 de 270 da imagem, medida nos pixels de `public/brand/logo.png`),
+e não a base do texto "radio" (246/270, DECISIONS 184). Tamanhos mantidos (foto 40 px, ☰ 28 px); só a posição muda.
+Foto: pé do anel ≈ 1,6 px abaixo da linha (compensação óptica, círculo apoiado em reta parece flutuar). ☰: traço de
+baixo na linha (−5 px de margem) e botão sem fundo, nem no hover (o hover "grudava" no toque e virava bolinha cinza);
+alvo de toque de 44 px invisível, foco visível mantido. E2E (#404 item 7) confere 360 px e desktop nos 3 temas, logado e
+deslogado, com a linha guia no print (prints no branch `prints`, pasta 431).
