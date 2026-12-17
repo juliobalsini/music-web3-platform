@@ -3,47 +3,13 @@
 
 import { CheckIcon as Check } from "@phosphor-icons/react";
 import { type Icon as LucideIcon } from "@phosphor-icons/react";
-import { useMemo } from "react";
 
 import { CapaArte } from "@/components/capa";
-import { cartaoSvg } from "@/lib/compartilhar/cartao";
-import { capaSvgInterno } from "@/lib/radio/capa-svg";
 
 /**
- * Peças do envio em etapas (#386): barra de etapas, onda do arquivo, chips de escolha única e prévias ao vivo
- * (linha da Rádio e cartão player). Cores só por tokens `--ds-*`.
+ * Peças do envio em revelação progressiva (#421, substitui as 4 etapas da #386): onda do arquivo, chips de escolha
+ * única, cartão da faixa se montando e linha-resumo das seções concluídas. Cores só por tokens `--ds-*`.
  */
-
-export const ETAPAS_ENVIO = ["Áudio", "Capa", "Detalhes", "Direitos"] as const;
-
-/** Barra de etapas: 4 segmentos com o nome embaixo; a etapa atual leva `aria-current="step"`. */
-export function BarraEtapas({ atual, etapas = ETAPAS_ENVIO }: { atual: number; etapas?: readonly string[] }) {
-  return (
-    <nav aria-label="Etapas do envio">
-      <ol className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${etapas.length}, minmax(0, 1fr))` }}>
-        {etapas.map((nome, i) => {
-          const feita = i < atual;
-          const agora = i === atual;
-          return (
-            <li key={nome} aria-current={agora ? "step" : undefined} className="flex flex-col gap-1.5">
-              <span aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-[var(--ds-surface-2)]">
-                <span
-                  className="block h-full origin-left rounded-full bg-[var(--ds-destaque)] transition-transform duration-[var(--ds-mov)] ease-[var(--ds-ease)]"
-                  style={{ transform: `scaleX(${feita || agora ? 1 : 0})` }}
-                />
-              </span>
-              <span className={`flex items-center gap-1 text-xs font-semibold ${agora ? "text-[var(--ds-texto)]" : "text-[var(--ds-texto-2)]"}`}>
-                {feita && <Check className="size-3.5 text-[var(--ds-destaque)]" aria-hidden="true" />}
-                {nome}
-                {feita && <span className="sr-only">(feita)</span>}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
-}
 
 /** Alturas da onda (0–1) desenhadas de uma semente: plano B quando o navegador não decodifica o arquivo (o normal é a onda real, Web Audio). */
 export function alturasDaOnda(semente: string, barras = 64): number[] {
@@ -116,41 +82,68 @@ export function GrupoChips<T extends string>({
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-/** Prévia ao vivo: a faixa como aparece numa lista da Rádio (capa 48 px, título, artista, duração). */
-export function PreviaNaRadio({ titulo, artista, duracao, capa }: { titulo: string; artista: string; duracao: number | null; capa?: string | null }) {
-  const nome = titulo.trim() || "Sem título";
+/**
+ * Cartão da faixa se montando ao vivo no topo do envio (#421): onda → capa → título → gênero. Cada peça entra quando
+ * existe (≤ 250 ms, sem animação com "reduzir movimento"); é a prévia final de como a faixa aparece na Rádio.
+ */
+export function CartaoMontagem({
+  titulo,
+  artista,
+  detalhe,
+  capa,
+  alturas,
+  duracao,
+}: {
+  titulo: string;
+  artista: string;
+  detalhe: string | null;
+  capa: string | null;
+  alturas: number[] | null;
+  duracao: number | null;
+}) {
+  const nome = titulo.trim();
   return (
-    <div className="flex items-center gap-3 rounded-[var(--ds-raio)] bg-[var(--ds-surface)] p-2 pr-3">
-      {capa ? <img src={capa} alt="" className="size-12 shrink-0 rounded-md object-cover" /> : <CapaArte title={nome} className="size-12" />}
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{nome}</p>
-        <p className="truncate text-sm text-[var(--ds-texto-2)]">{artista}</p>
+    <section aria-label="Prévia da faixa" data-testid="cartao-montagem" className="ds-entrar flex items-center gap-3 rounded-[var(--ds-raio)] bg-[var(--ds-surface)] p-2 pr-3">
+      {capa ? (
+        <img key="foto" src={capa} alt="" className="ds-entrar size-14 shrink-0 rounded-md object-cover" />
+      ) : (
+        <CapaArte key="arte" title={nome || "Sem título"} className="ds-entrar size-14" />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="truncate font-semibold" data-testid="cartao-titulo">{nome || "Sem título"}</p>
+        <p className="truncate text-sm text-[var(--ds-texto-2)]">
+          {artista}
+          {detalhe && ` · ${detalhe}`}
+        </p>
+        {alturas ? <OndaArquivo alturas={alturas.length > 40 ? alturas.filter((_, i) => i % 2 === 0) : alturas} className="ds-entrar h-4 overflow-hidden" /> : <span aria-hidden="true" className="ds-esqueleto h-4 rounded" />}
       </div>
-      <span className="text-sm tabular-nums text-[var(--ds-texto-2)]">{duracao ? mmss(duracao) : "--:--"}</span>
-    </div>
+      <span className="self-start pt-0.5 text-sm tabular-nums text-[var(--ds-texto-2)]">{duracao ? mmss(duracao) : "--:--"}</span>
+    </section>
   );
 }
 
-/** Arte gerada do título como data URL (o cartão real usa a mesma arte quando não há capa; #385). */
-export function arteComoDataUrl(titulo: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${capaSvgInterno(titulo, "p")}</svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-/** Prévia ao vivo do cartão player (o mesmo SVG do compartilhamento, desenhado no aparelho). */
-export function PreviaCartao({ titulo, artista, capa }: { titulo: string; artista: string; capa?: string | null }) {
-  const nome = titulo.trim() || "Sem título";
-  const src = useMemo(() => {
-    const svg = cartaoSvg({ tipo: "faixa", titulo: nome, artista, capa: capa ?? arteComoDataUrl(nome) });
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  }, [nome, artista, capa]);
+/**
+ * Seção do envio já concluída, encolhida numa linha-resumo (ex.: "Áudio · Madrugada.mp3 · 3:12 ✓"). Tocar reabre para
+ * editar; o botão leva `aria-expanded` e o leitor de tela ouve o resumo inteiro.
+ */
+export function LinhaResumo({ rotulo, resumo, aberta, aoTocar, controla, testId }: { rotulo: string; resumo: string; aberta: boolean; aoTocar: () => void; controla: string; testId?: string }) {
   return (
-    <img
-      src={src}
-      alt={`Cartão de compartilhamento: ${nome}, ${artista}`}
-      width={1200}
-      height={630}
-      className="aspect-[1200/630] h-auto w-full rounded-[var(--ds-raio)] shadow-[0_12px_24px_-12px_rgb(0_0_0/0.6)]"
-    />
+    <button
+      type="button"
+      onClick={aoTocar}
+      aria-expanded={aberta}
+      aria-controls={controla}
+      data-testid={testId}
+      className="ds-entrar flex min-h-12 w-full items-center gap-3 rounded-[var(--ds-raio)] px-3 text-left hover:bg-[var(--ds-surface)]"
+    >
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-destaque)] text-[var(--ds-sobre-destaque)]">
+        <Check className="size-3.5" weight="bold" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1 truncate">
+        <span className="font-semibold">{rotulo}</span>
+        <span className="text-[var(--ds-texto-2)]"> · {resumo}</span>
+      </span>
+      <span className="text-sm font-semibold text-[var(--ds-destaque)]">{aberta ? "Fechar" : "Editar"}</span>
+    </button>
   );
 }

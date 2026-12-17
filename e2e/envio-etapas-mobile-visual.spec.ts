@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route, type TestInfo } from "@playwright/test";
 
-// Enviar música em 4 etapas (#386) em emulação mobile. A prévia não tem conta: o cookie de teste `radioon_demo_envio=1`
+// Enviar música em revelação progressiva (#421; antes, 4 etapas da #386) em emulação mobile. A prévia não tem conta: o cookie de teste `radioon_demo_envio=1`
 // (só fora de produção) abre /enviar como artista e as rotas de envio são simuladas aqui (page.route): nada chega ao banco
 // nem ao bucket. Os áudios são WAV curtos gerados no próprio teste (onda e duração lidas no aparelho).
 
@@ -79,59 +79,68 @@ async function abrir(page: Page, baseURL: string | undefined) {
   return envio;
 }
 
-const continuar = (page: Page) => page.getByTestId("continuar-envio");
+const publicar = (page: Page) => page.getByTestId("publicar-envio");
 
-test("faixa avulsa: áudio com onda e título sugerido, capa recortada, chips, direitos e publicar", async ({ page, baseURL }, testInfo) => {
+test("faixa avulsa: revelação progressiva do áudio ao Publicar, com resumo que reabre e cartão se montando", async ({ page, baseURL }, testInfo) => {
   test.setTimeout(120_000);
   const { pedidos, conta } = await simularEnvio(page);
   const envio = await abrir(page, baseURL);
   // A navegação inferior sai de cena no fluxo de envio (ajuste do Julio na aprovação da #386).
   await expect(page.getByTestId("nav-inferior")).toBeHidden();
-  await expect(envio.getByRole("heading", { level: 1, name: "Escolha o áudio" })).toBeVisible();
+  // Abre só com a área do áudio: sem capa, detalhes, barra de etapas, "Continuar" nem Publicar.
+  await expect(envio.getByRole("heading", { level: 2, name: "Escolha o áudio" })).toBeVisible();
+  await expect(envio.getByRole("heading", { name: "Capa" })).toHaveCount(0);
+  await expect(envio.getByRole("navigation", { name: "Etapas do envio" })).toHaveCount(0);
+  await expect(envio.getByRole("button", { name: "Continuar" })).toHaveCount(0);
+  await expect(publicar(page)).toHaveCount(0);
   await foto(page, "envio-1-vazio", testInfo);
 
-  // Sem arquivo, Continuar explica o que falta.
-  await continuar(page).click();
-  await expect(envio.getByText("Escolha o arquivo de áudio.")).toBeVisible();
-
+  // Escolher o áudio: a seção encolhe em linha-resumo, a capa aparece abaixo e o cartão começa a se montar.
   await envio.getByTestId("entrada-audio").setInputFiles(audio("noite-em-santa-teresa_master-final.wav", 3));
-  await expect(envio.getByRole("textbox", { name: "Título" })).toHaveValue("Noite em santa teresa");
+  const resumoAudio = envio.getByTestId("resumo-audio");
+  await expect(resumoAudio).toContainText("noite-em-santa-teresa_master-final.wav · 0:03");
+  await expect(resumoAudio).toHaveAttribute("aria-expanded", "false");
+  await expect(envio.getByRole("heading", { level: 2, name: "Capa" })).toBeVisible();
+  const cartao = envio.getByTestId("cartao-montagem");
+  await expect(cartao).toContainText("Noite em santa teresa");
+  await expect(cartao).toContainText("0:03");
+  await foto(page, "envio-2-capa", testInfo);
+
+  // Tocar no resumo reabre o áudio para trocar; tocar de novo fecha.
+  await resumoAudio.click();
   await expect(envio.getByTestId("duracao-arquivo")).toHaveText("0:03");
-  await expect(envio.getByTestId("rascunho-salvo")).toHaveText("Rascunho salvo");
-  await foto(page, "envio-1-audio", testInfo);
+  await resumoAudio.click();
+  await expect(envio.getByTestId("arquivo-escolhido")).toHaveCount(0);
 
-  // Rascunho: recarregar mantém o título digitado (o arquivo o navegador não guarda).
-  await envio.getByRole("textbox", { name: "Título" }).fill("Santa Teresa");
-  await page.reload();
-  await expect(envio).toBeVisible({ timeout: 20_000 });
-  await envio.getByTestId("entrada-audio").setInputFiles(audio("noite-em-santa-teresa_master-final.wav", 3));
-  await expect(envio.getByRole("textbox", { name: "Título" })).toHaveValue("Santa Teresa");
-
-  await continuar(page).click();
-  await expect(envio.getByRole("heading", { level: 1, name: "Capa" })).toBeVisible();
-  await expect(envio.getByRole("img", { name: "Cartão de compartilhamento: Santa Teresa, Artista de teste" })).toBeVisible();
+  // Capa recortada: a seção encolhe e os detalhes aparecem.
   await envio.getByTestId("entrada-capa").setInputFiles("public/brand/cartao-marca.png");
   await expect(envio.getByTestId("quadro-capa")).toBeVisible();
   await envio.getByTestId("usar-capa").click();
-  await expect(envio.getByTestId("capa-escolhida")).toBeVisible();
-  await foto(page, "envio-2-capa", testInfo);
+  await expect(envio.getByTestId("resumo-capa")).toContainText("Foto sua");
+  await expect(envio.getByRole("heading", { level: 2, name: "Detalhes" })).toBeVisible();
+  await expect(cartao.locator("img")).toBeVisible();
 
-  await continuar(page).click();
-  await expect(envio.getByRole("heading", { level: 1, name: "Detalhes" })).toBeVisible();
+  // Detalhes: título sugerido do nome do arquivo; gênero entra no cartão.
+  const tituloCampo = envio.getByRole("textbox", { name: "Título" });
+  await expect(tituloCampo).toHaveValue("Noite em santa teresa");
+  await expect(envio.getByTestId("rascunho-salvo")).toHaveText("Rascunho salvo");
+  await tituloCampo.fill("Santa Teresa");
+  await expect(cartao).toContainText("Santa Teresa");
   await envio.locator("label", { hasText: /^MPB$/ }).click();
   await expect(envio.getByRole("radio", { name: "MPB" })).toBeChecked();
+  await expect(cartao).toContainText("MPB");
   await envio.locator("label", { hasText: /^Chuva$/ }).click();
   await expect(envio.getByRole("radio", { name: "Chuva" })).toBeChecked();
   await envio.getByText("Ficha técnica").click();
   await envio.getByRole("textbox", { name: "Compositor" }).fill("Lia Monteverde");
   await foto(page, "envio-3-detalhes", testInfo);
 
-  await continuar(page).click();
-  await expect(envio.getByRole("heading", { level: 1, name: "Direitos" })).toBeVisible();
-  await expect(continuar(page)).toBeDisabled();
+  // Publicar só aparece com os direitos marcados.
+  await expect(publicar(page)).toHaveCount(0);
   await envio.getByRole("checkbox", { name: /Tenho os direitos/ }).check();
+  await expect(publicar(page)).toBeVisible();
   await foto(page, "envio-4-direitos", testInfo);
-  await continuar(page).click();
+  await publicar(page).click();
 
   await expect(page.getByTestId("envio-concluido")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "Faixa publicada" })).toBeVisible();
@@ -152,17 +161,35 @@ test("faixa avulsa: áudio com onda e título sugerido, capa recortada, chips, d
   await foto(page, "envio-5-publicada", testInfo);
 });
 
-test("álbum ou EP: nome, faixas reordenáveis e removíveis, publicar todas", async ({ page, baseURL }, testInfo) => {
+test("rascunho: recarregar mantém o título e as escolhas (o arquivo o navegador não guarda)", async ({ page, baseURL }) => {
+  test.setTimeout(90_000);
+  await simularEnvio(page);
+  const envio = await abrir(page, baseURL);
+  await envio.getByTestId("entrada-audio").setInputFiles(audio("garoa.wav", 2));
+  await envio.getByTestId("usar-arte").click();
+  await expect(envio.getByTestId("resumo-capa")).toContainText("Arte automática");
+  await envio.getByRole("textbox", { name: "Título" }).fill("Garoa fina");
+  await envio.locator("label", { hasText: /^Samba$/ }).click();
+  await page.reload();
+  await expect(envio).toBeVisible({ timeout: 20_000 });
+  await envio.getByTestId("entrada-audio").setInputFiles(audio("garoa.wav", 2));
+  await envio.getByTestId("usar-arte").click();
+  await expect(envio.getByRole("textbox", { name: "Título" })).toHaveValue("Garoa fina");
+  await expect(envio.getByRole("radio", { name: "Samba" })).toBeChecked();
+});
+
+test("álbum ou EP: lista de faixas se montando, reordenável e removível, publicar todas", async ({ page, baseURL }, testInfo) => {
   test.setTimeout(120_000);
   const { pedidos, conta } = await simularEnvio(page);
   const envio = await abrir(page, baseURL);
   await envio.getByRole("radio", { name: "Álbum ou EP" }).click();
-  await expect(envio.getByRole("heading", { level: 1, name: "Faixas do lançamento" })).toBeVisible();
-  await envio.getByRole("textbox", { name: "Nome do lançamento" }).fill("Bonde das onze");
+  await expect(envio.getByRole("heading", { level: 2, name: "Faixas do lançamento" })).toBeVisible();
   await envio.getByTestId("entrada-audio").setInputFiles([audio("01-santa-teresa.wav", 2, 220), audio("02-bonde-das-onze.wav", 3, 330), audio("03-ladeira_v2.wav", 2, 440)]);
   const titulos = envio.getByTestId("titulo-faixa-album");
   await expect(titulos).toHaveCount(3);
   await expect.poll(async () => Promise.all((await titulos.all()).map((t) => t.inputValue()))).toEqual(["Santa teresa", "Bonde das onze", "Ladeira"]);
+  // Com 2+ faixas a capa já aparece abaixo, e a lista segue aberta para ordenar.
+  await expect(envio.getByRole("heading", { level: 2, name: "Capa" })).toBeVisible();
 
   // Reordenar pela alça (teclado) e tirar uma faixa.
   const alca = envio.getByRole("button", { name: /^Mover Ladeira/ });
@@ -174,16 +201,17 @@ test("álbum ou EP: nome, faixas reordenáveis e removíveis, publicar todas", a
   await titulos.first().fill("Ladeira (ao vivo)");
   await foto(page, "envio-ep-1-faixas", testInfo);
 
-  await continuar(page).click();
-  await expect(envio.getByRole("heading", { level: 1, name: "Capa" })).toBeVisible();
-  await continuar(page).click();
+  // Arte automática: faixas e capa encolhem; detalhes do lançamento.
+  await envio.getByTestId("usar-arte").click();
+  await expect(envio.getByTestId("resumo-audio")).toContainText("2 faixas · 0:05");
+  await envio.getByRole("textbox", { name: "Nome do lançamento" }).fill("Bonde das onze");
   await envio.locator("label", { hasText: /^Samba$/ }).click();
   await expect(envio.getByRole("radio", { name: "Samba" })).toBeChecked();
+  await expect(envio.getByTestId("cartao-montagem")).toContainText("EP · 2 faixas · Samba");
   await expect(envio.getByText("Ficha técnica")).toHaveCount(0);
-  await continuar(page).click();
   await envio.getByRole("checkbox", { name: /Tenho os direitos destas faixas/ }).check();
   await foto(page, "envio-ep-4-direitos", testInfo);
-  await continuar(page).click();
+  await publicar(page).click();
 
   await expect(page.getByRole("heading", { name: "EP publicado" })).toBeVisible({ timeout: 20_000 });
   expect(pedidos[0]).toMatchObject({
@@ -214,6 +242,12 @@ for (const tema of ["original", "grafite", "azul"] as const) {
       await page.goto("/enviar");
       await expect(page.getByTestId("envio-etapas")).toBeVisible({ timeout: 20_000 });
       await foto(page, `envio-${tema}-${l.nome}`, testInfo);
+      // Revelação progressiva (#421): áudio encolhido, capa com arte automática e detalhes abertos.
+      await page.getByTestId("entrada-audio").setInputFiles(audio("madrugada.wav", 3));
+      await page.getByTestId("usar-arte").click();
+      await page.locator("label", { hasText: /^Lo-fi$|^Samba$/ }).first().click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await foto(page, `envio-revelado-${tema}-${l.nome}`, testInfo);
       await page.goto("/playlist/00000000-0000-4000-8000-000000000701");
       await expect(page.getByTestId("marcar-tema").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
       await expect(page.getByTestId("nav-inferior")).toBeVisible();

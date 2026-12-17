@@ -73,14 +73,6 @@ test("1º envio: confirma o nome artístico no próprio fluxo e o envia ao servi
   const envio = page.getByTestId("envio-etapas");
   await expect(envio).toBeVisible({ timeout: 20_000 });
 
-  const nome = envio.getByRole("textbox", { name: "Nome artístico" });
-  await expect(nome).toHaveValue("Teo Sul");
-  await foto(page, "398-nome-artistico", testInfo);
-  await nome.fill("   ");
-  await page.getByTestId("continuar-envio").click();
-  await expect(envio.getByText("Escreva seu nome artístico.")).toBeVisible();
-  await nome.fill("Teo Sul Trio");
-
   // WAV curto (1 s de silêncio) gerado aqui.
   const n = 8000;
   const wav = Buffer.alloc(44 + n * 2);
@@ -97,16 +89,21 @@ test("1º envio: confirma o nome artístico no próprio fluxo e o envia ao servi
   wav.write("data", 36);
   wav.writeUInt32LE(n * 2, 40);
   await envio.getByTestId("entrada-audio").setInputFiles({ name: "primeira.wav", mimeType: "audio/wav", buffer: wav });
+  await envio.getByTestId("usar-arte").click();
   await expect(envio.getByRole("textbox", { name: "Título" })).toHaveValue("Primeira");
+  await expect(envio.getByTestId("cartao-montagem")).toContainText("Teo Sul");
 
-  await page.getByTestId("continuar-envio").click();
-  await expect(envio.getByRole("heading", { level: 1, name: "Capa" })).toBeVisible();
-  await expect(envio.getByRole("img", { name: "Cartão de compartilhamento: Primeira, Teo Sul Trio" })).toBeVisible();
-  await page.getByTestId("continuar-envio").click();
-  await expect(envio.getByRole("heading", { level: 1, name: "Detalhes" })).toBeVisible();
-  await page.getByTestId("continuar-envio").click();
+  // Nome artístico nos detalhes: vazio, o Publicar explica o que falta.
+  const nome = envio.getByRole("textbox", { name: "Nome artístico" });
+  await expect(nome).toHaveValue("Teo Sul");
+  await foto(page, "398-nome-artistico", testInfo);
+  await nome.fill("   ");
   await envio.getByRole("checkbox", { name: /Tenho os direitos/ }).check();
-  await page.getByTestId("continuar-envio").click();
+  await page.getByTestId("publicar-envio").click();
+  await expect(envio.getByText("Escreva seu nome artístico.")).toBeVisible();
+  await nome.fill("Teo Sul Trio");
+  await expect(envio.getByTestId("cartao-montagem")).toContainText("Teo Sul Trio");
+  await page.getByTestId("publicar-envio").click();
 
   await expect(page.getByTestId("envio-concluido")).toBeVisible({ timeout: 20_000 });
   expect(pedidos[0]).toMatchObject({ title: "Primeira", artistName: "Teo Sul Trio" });
