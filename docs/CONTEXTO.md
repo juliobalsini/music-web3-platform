@@ -7,14 +7,14 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
 ## Estado atual
 
 - **Produção:** https://radioon.radioon.workers.dev (Cloudflare Workers, `deploy-cloudflare.yml` após cada merge de código; #276). Vercel pausada até 02/01/2027.
-- **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261215010000_story_interativos` (aditiva; `migracao` roda no merge e pede a aprovação do ambiente `producao-db`).
+- **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261218000000_escuta_origem` (#427) (aditiva; `migracao` roda no merge e pede a aprovação do ambiente `producao-db`).
 - **Áudio:** B2 + proxy `radioon-audio.radioon.workers.dev` (cache em KV) ligado desde 2026-11-14 (DECISIONS 93).
 - **Entregue:** ciclos 0–5, Fase UX, redesenho mobile, Fases A–C, Stories v2, Navegação v2, Configurações fatia 1,
   Login v2 (fatias 1–2), Playlists v2 (fases 1–2), Skills de qualidade + axe + Lighthouse (aviso), Aparência (destaque,
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #428 (urgente) fatia 1 = checkpoint de design entregue (PR `item-428-prototipo`, DECISIONS 186), espera o "aprovado" do Julio na #428; #427 (origem da escuta + gráficos que faltaram) livre.
+- **Fila (issues):** #428 (urgente) fatia 1 = checkpoint de design em produção (#429, DECISIONS 186), espera o "aprovado" do Julio na #428; #427 entregue (PR `item-427-origem-escuta`, DECISIONS 187; a migration `20261218000000_escuta_origem` pede a aprovação do `producao-db` — até lá a origem não grava e os blocos ficam ocultos).
   #405, #406 e #421 concluídas (#422–#424 e PR `item-421-envio-progressivo`, DECISIONS 184–185);
   #419/#420 fechadas como duplicadas (pacote 7812679757 → #425). #354 espera dados (~18/12).
   Pausadas: #399, #407–#410, #414.
@@ -41,9 +41,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 `components/perfil-v3-prototipo.tsx` e `components/numeros-prototipo.tsx` (rotas `/prototipo/perfil-v3` e `/prototipo/numeros`):
 `app/perfil/[id]/page.tsx` sem `AbasPerfil` (seções em ordem; gestão só no `EdicaoPerfil`), nova rota de números a partir de
 `app/minha-radio/page.tsx` (abas de `lib/perfil/painel.ts`, sem `seus-conteudos`), menu em `components/menu-gaveta.tsx`;
-apagar os protótipos ao fim. **(b) #427:** migration aditiva `listen_events.origem` (texto com check) e `fracao_ouvida`
-(numeric 0–1, nulas), gravadas no servidor nos heartbeats; gráficos de origem e "faixas que seguram" (já desenhados nos
-protótipos). **(c) #354:** tabela BR/US do RUM na #354.
+apagar os protótipos ao fim. **(b) #427:** conferir se a `migracao` do `20261218000000_escuta_origem` foi aprovada e se `listen_events.origem` está gravando. **(c) #354:** tabela BR/US do RUM na #354.
 Prints: script em `$RUNNER_TEMP` (copiar para a raiz antes de rodar, por causa do `@playwright/test`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte. (a) #354 a partir de ~18/12: tabela BR/US do RUM na #354.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid

@@ -1438,3 +1438,18 @@ artístico, moods, story de bio) e o que falta. Seus números: período 7/30 dia
 agrupa colunas por semana), abas dos papéis sem repetir (Ouvinte = o que ouve; Artista = quem te ouve + stories;
 Playlister = o que as playlists geram). Menu: foto → Seu perfil; item "Seus números". Implementação só depois do
 "aprovado" do Julio na #428.
+
+## 187. #427 — origem de cada escuta e os gráficos que faltaram nos painéis (2026-12-17)
+
+Migration aditiva `20261218000000_escuta_origem`: `listen_events.origem` (texto com check: radio, playlist,
+link_compartilhado, story, busca, perfil, outro) e `origem_ref` (uuid da playlist/perfil/story), ambas nulas, com índice
+parcial. O player manda a origem da tela em que o play começou (`lib/listen/origem-cliente.ts`; próxima/anterior herdam;
+`/?tocar=` ou a 1ª página da aba vinda de fora = link compartilhado); `/api/listen/start` valida (`normalizarOrigem`) e
+grava com service_role logo após `listen_start` (função não alterada: o validador não aceita OR REPLACE). É só rótulo de
+estatística: validação da escuta e pontos seguem no Postgres. Falha ao gravar (ex.: migration pendente) não derruba a
+escuta. **Fração ouvida sem coluna nova:** `seconds_listened` (relógio do servidor) ÷ `tracks.duration_sec`, até 1 —
+mais confiável que um valor do cliente. Painéis (`lib/perfil/numeros-queries.ts`, cada leitura falha sozinha):
+Ouvinte "De onde vem o que você ouve" (segundos por origem, 7 dias, RLS próprio); Artista "De onde vêm os ouvintes"
+(ouvintes distintos pela 1ª origem, 7 dias, service_role); Playlister "Faixas que seguram o ouvinte" (% médio ouvido das
+escutas vindas das suas playlists, 30 dias, ≥ 3 escutas); "Seus stories" (visualizações de outros e votos de enquete,
+7 dias) na aba Artista, ou na Ouvinte para quem não é artista. 3 maiores origens + "Outros"; bloco sem dado some.
