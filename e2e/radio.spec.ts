@@ -323,7 +323,7 @@ test("Explorar: recomendações, carrosséis, artistas, gêneros e climas naveg�
 test("Álbuns: no Explorar (#432), página do álbum e tocar álbum", async ({ page }) => {
   await page.goto("/?f=albuns"); // link antigo do chip vai para o Explorar
   await expect(page).toHaveURL(/\/explorar#albuns$/, { timeout: 20_000 });
-  const link = page.getByRole("region", { name: "Álbuns e EPs" }).getByRole("link", { name: /Sinais/ });
+  const link = page.getByRole("region", { name: "Álbuns e EPs" }).filter({ visible: true }).first().getByRole("link", { name: /Sinais/ });
   await link.click();
   await expect(page).toHaveURL(/\/album\//);
   await expect(page.getByRole("heading", { name: "Sinais" })).toBeVisible({ timeout: 20_000 });
@@ -451,7 +451,7 @@ test("Rádio sem chips (#432): Player On → abas → Playlists em destaque; Tod
   // Link antigo do chip "Faixas" vai para a seção do Explorar.
   await page.goto("/?f=faixas");
   await expect(page).toHaveURL(/\/explorar#todas-as-faixas$/, { timeout: 20_000 });
-  const secao = page.getByTestId("todas-as-faixas");
+  const secao = page.getByTestId("todas-as-faixas").filter({ visible: true }).first(); // streaming pode duplicar por instantes
   await expect(secao).toBeVisible({ timeout: 20_000 });
   const ordem = secao.getByRole("group", { name: "Ordenar" });
   await expect(ordem.getByRole("radio")).toHaveCount(2);
@@ -488,7 +488,7 @@ test("hub de playlists: Seleção, Playlisters oficiais, Recém-publicadas, Tema
   await expect(page).toHaveURL(/\/playlist\/[0-9a-f-]{36}/, { timeout: 20_000 });
   // Explorar não repete a Seleção.
   await page.goto("/explorar");
-  const hubExplorar = page.getByTestId("hub-playlists");
+  const hubExplorar = page.getByTestId("hub-playlists").first();
   await expect(hubExplorar.getByRole("region", { name: "Mais playlistados" })).toBeVisible({ timeout: 20_000 });
   await expect(hubExplorar.getByRole("region", { name: "Seleção radioOn" })).toHaveCount(0);
 });
