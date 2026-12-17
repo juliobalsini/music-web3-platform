@@ -1,0 +1,45 @@
+// Perfil público v2 (#405, fatia 2): linhas por papel com dados reais. Regras puras (as consultas ficam em
+// publico-queries.ts). Linha sem dado some; aba sem linha some; com um papel só, sem barra de abas.
+
+import { reconhecerLink, MAX_LINKS, type LinkPerfil } from "./links.ts";
+import { REDES, type Sobre } from "./sobre.ts";
+
+/** Janela do lado de ouvinte e dos fãs: o que a pessoa ouviu nos últimos 90 dias. */
+export const DIAS_PUBLICO = 90;
+export const MAX_LINHA = 10;
+export const MAX_TOP = 5;
+
+export type PessoaLinha = { id: string; nome: string; foto: string | null };
+
+/** Ids na ordem de quem mais aparece (empate: quem apareceu primeiro), sem os excluídos. */
+export function rankear(ids: readonly (string | null | undefined)[], excluir: ReadonlySet<string> = new Set(), max = MAX_LINHA): string[] {
+  const n = new Map<string, number>();
+  for (const id of ids) if (id && !excluir.has(id)) n.set(id, (n.get(id) ?? 0) + 1);
+  return [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([id]) => id);
+}
+
+/** Artistas preferidos: os donos das faixas mais ouvidas (sem a própria pessoa nem faixas fora do catálogo). */
+export function artistasPreferidos(trackIds: readonly string[], artistaDe: ReadonlyMap<string, string>, eu: string, max = MAX_LINHA): string[] {
+  return rankear(trackIds.map((t) => artistaDe.get(t)), new Set([eu]), max);
+}
+
+/** Mais tocadas: as faixas com mais escutas válidas (só do catálogo publicado). */
+export function maisTocadas(trackIds: readonly string[], noCatalogo: ReadonlySet<string>, max = MAX_TOP): string[] {
+  return rankear(trackIds.filter((t) => noCatalogo.has(t)), new Set(), max);
+}
+
+/** Artistas que o playlister curte: os que mais aparecem nas playlists públicas dele (sem ele mesmo). */
+export function artistasDasPlaylists(faixasPorPlaylist: readonly (readonly string[])[], artistaDe: ReadonlyMap<string, string>, eu: string, max = MAX_LINHA): string[] {
+  return rankear(faixasPorPlaylist.flat().map((t) => artistaDe.get(t)), new Set([eu]), max);
+}
+
+/** Links das redes salvos no Sobre (#274) → ícones do perfil v2, na ordem das redes, até 6. Inválido some. */
+export function linksDoSobre(sobre: Pick<Sobre, "links">): LinkPerfil[] {
+  const r: LinkPerfil[] = [];
+  for (const { chave } of REDES) {
+    const url = sobre.links[chave];
+    const l = url ? reconhecerLink(url) : null;
+    if (l && r.length < MAX_LINKS) r.push(l);
+  }
+  return r;
+}

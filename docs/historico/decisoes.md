@@ -1355,3 +1355,18 @@ evolução por dia. Playlister: escutas geradas e salvamentos, playlist em alta,
 descobrir (+N), faixas que seguram o ouvinte (% até o fim) e "Nova" no fim do trilho de playlists (Perfil do dono pode
 convidar a criar, #404). Cores da barra de origem: destaque, ok, erro, texto-2 (o destaque-2 é âmbar demais para distinguir).
 E2E com axe usa reduzir movimento (o indicador das abas deslizando dava contraste falso no meio da transição).
+
+## 181. #405 fatia 2 — perfil público v2 com dados reais (2026-12-17)
+
+Aprovado pelo Julio em 17/12 com ajustes: Seguir (destaque), Tocar e Compartilhar logo abaixo da frase, com os ícones
+das redes em seguida; linha sem dado não aparece; abas só dos papéis que a pessoa tem (um papel só: sem barra). Abas
+por conteúdo (`abasPublicas` recebe a contagem de linhas por papel). Ouvinte: artistas preferidos e Mais tocadas (top 5
+numerado) das escutas válidas de 90 dias, Seguindo e Gêneros. Artista: o conteúdo de antes (#323) + Fãs (quem mais ouviu
+em 90 dias, só com lado de ouvinte público), Playlists com o artista, Artistas que segue, Playlists que curte (salvas),
+Sobre sem as redes (viraram ícones). Playlister: Playlists, Artistas que curte (os que mais aparecem nas playlists) e,
+se não for artista, Playlists que curte. "Playlisters que indica" fica de fora (não existe o dado). Leitura com service_role
+(o RLS não deixa ler escutas/seguidos/salvas alheios), cache de 5 min por isolate; sem service_role, linhas vazias.
+Privacidade: o interruptor existente `mostrarOuvindo` (padrão ligado, nenhuma tela o usava) virou "Mostrar meu perfil de
+ouvinte"; desligado esconde artistas, músicas, Seguindo e gêneros e tira a pessoa de Fãs (perfil privado continua
+escondendo tudo). Perfil só de ouvinte passa a existir quando tem alguma linha (antes, 404). Links: os 4 campos atuais
+do Sobre viram ícones via `reconhecerLink`; a migration de links (6 redes, ordem) e a edição no lugar ficam para a fatia 3.

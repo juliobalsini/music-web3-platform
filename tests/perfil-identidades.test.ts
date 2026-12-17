@@ -15,9 +15,9 @@ describe("perfil com identidades (#231): abas", () => {
     assert.equal(lerAba("artista", ["ouvinte"]), null);
   });
   it("perfil público: só abas com conteúdo público, nunca vazia", () => {
-    assert.deepEqual(abasPublicas({ gostos: 0, faixas: 2, playlists: 0 }), ["artista"]);
-    assert.deepEqual(abasPublicas({ gostos: 3, faixas: 2, playlists: 1 }), ["ouvinte", "artista", "playlister"]);
-    assert.deepEqual(abasPublicas({ gostos: 0, faixas: 0, playlists: 0 }), []);
+    assert.deepEqual(abasPublicas({ ouvinte: 0, artista: 2, playlister: 0 }), ["artista"]);
+    assert.deepEqual(abasPublicas({ ouvinte: 3, artista: 2, playlister: 1 }), ["ouvinte", "artista", "playlister"]);
+    assert.deepEqual(abasPublicas({ ouvinte: 0, artista: 0, playlister: 0 }), []);
   });
   it("aba inicial pública: a pedida, senão Artista > Playlister > Ouvinte", () => {
     assert.equal(abaInicialPublica(["ouvinte", "artista", "playlister"], undefined), "artista");
