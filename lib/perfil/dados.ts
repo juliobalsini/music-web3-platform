@@ -49,6 +49,8 @@ export async function perfilDemoAtivo(): Promise<boolean> {
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const LIA = id(601);
+/** Dona do perfil de demonstração (E2E): Lia Norte. */
+export const ID_DEMO_PERFIL = LIA;
 
 /** Demonstração: Lia Norte (artista demo) com playlist publicada, rascunho, escutas e pontos. */
 export function dadosDemo(radio: Radio, agora: number): DadosPerfil {

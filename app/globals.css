@@ -163,6 +163,11 @@ body::after {
 }
 .ds-esqueleto { animation: ds-esqueleto 1.4s ease-in-out infinite; background: var(--ds-surface-2); }
 .ds-subir { animation: ds-subir var(--ds-mov) var(--ds-ease); }
+/* Segurar para tirar (links do perfil, #405): o ícone encolhe e ganha um anel de erro até soltar ou sumir. */
+@keyframes ds-segurar {
+  to { transform: scale(0.86); box-shadow: 0 0 0 3px var(--ds-erro); }
+}
+.ds-segurar { animation: ds-segurar 600ms linear forwards; }
 /* Item recém-adicionado a uma lista (editor de playlist). */
 @keyframes ds-entrar {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }

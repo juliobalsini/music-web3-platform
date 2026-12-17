@@ -33,7 +33,7 @@ import { faixaOucaPrimeiro, generosDoArtista, IDENTIDADE_VAZIA, lancamentos, lig
 import { localDe } from "@/lib/perfil/sobre";
 import { textoOuvintes } from "@/lib/perfil/ouvintes";
 import { ouvintesDoMes } from "@/lib/perfil/ouvintes-queries";
-import { bioDePerfil, identidadeDePerfil, perfisResumidos, sobreDePerfil } from "@/lib/stories/bio-queries";
+import { bioDePerfil, identidadeDePerfil, linksDePerfil, perfisResumidos, sobreDePerfil } from "@/lib/stories/bio-queries";
 import { LinhaDestaques, LinhaStories } from "@/components/faixa-stories";
 import { carregarDestaques } from "@/lib/stories/destaques-queries";
 import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
@@ -43,18 +43,24 @@ import { podeSeguir } from "@/lib/seguir/rules";
 import { ladoPublico } from "@/lib/preferencias/conta";
 import { AbasPerfil } from "@/components/abas-perfil";
 import { abaInicialPublica, abasPublicas } from "@/lib/perfil/abas";
-import { artistasDasPlaylists, artistasPreferidos, linksDoSobre, maisTocadas, type PessoaLinha } from "@/lib/perfil/publico";
+import { artistasDasPlaylists, artistasPreferidos, maisTocadas, type PessoaLinha } from "@/lib/perfil/publico";
 import { ladoPublicoV2 } from "@/lib/perfil/publico-queries";
 import { PERFIS_DEMO } from "@/lib/radio/demo";
 import { CarrosselFaixas } from "@/components/carrossel-faixas";
-import { LinhaPessoas, LinksRedes } from "@/components/perfil-linhas";
+import { LinhaPessoas } from "@/components/perfil-linhas";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { getSessionRole } from "@/lib/session";
+import { BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, LinksNoLugar, SobreEMoodsNoLugar } from "@/components/perfil-edicao";
+import { ID_DEMO_PERFIL, perfilDemoAtivo } from "@/lib/perfil/dados";
+import { textoLocal } from "@/lib/perfil/edicao";
+import { MAX_LOCAL } from "@/lib/perfil/sobre";
+import { MAX_BIO } from "@/lib/stories/bio";
 
 /** O usuário (com conta) segue este perfil? Visitante/anônimo: false (o botão leva ao login). */
 async function seguindoPerfil(id: string): Promise<{ mostrar: boolean; seguindo: boolean; eu: string | null }> {
   const sessao = await getSessionRole().catch(() => null);
-  const eu = sessao?.userId ?? null;
+  // E2E (fora de produção): o cookie do perfil de demonstração faz da Lia Norte a dona (lib/perfil/dados.ts).
+  const eu = sessao?.userId ?? ((await perfilDemoAtivo()) ? ID_DEMO_PERFIL : null);
   if (!podeSeguir(eu, id, IDS_OFICIAIS)) return { mostrar: false, seguindo: false, eu };
   if (!sessao) return { mostrar: true, seguindo: false, eu };
   const { data } = await sessao.supabase.from("follows").select("followed_id").eq("follower_id", sessao.userId).eq("followed_id", id).maybeSingle();
@@ -303,15 +309,16 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
         artista: faixas.length,
         playlister: playlistsVisiveis.length,
       });
-  // Só ouvinte, sem nenhuma linha: nada de perfil vazio.
-  if (!criador && abas.length === 0) notFound();
+  // Só ouvinte, sem nenhuma linha: nada de perfil vazio (o dono vê o próprio para editar, #405).
+  const dono = seguir.eu === id && !oficial;
+  if (!criador && abas.length === 0 && !dono) notFound();
   const inicial = abaInicialPublica(abas, pedida);
   const foto = resumo.get(id)?.foto ?? PERFIS_DEMO[id]?.foto ?? null;
   // Topo de ponta a ponta para todo artista (#274); sem foto, a capa automática do nome faz o fundo.
   const comHero = faixas.length > 0 && !oficial;
   const filaTocar = [...new Set([...(primeira ? [primeira] : []), ...listaPopulares, ...listaLancamentos, ...faixas])];
-  const links = linksDoSobre(sobre);
-  return (
+  const links = oficial ? [] : await linksDePerfil(id, sobre);
+  const corpo = (
     <>
       <RegistrarVisita tipo="perfil" id={id} titulo={nome} sub={oficial ? "Perfil oficial" : "Perfil"} />
       {/* O dono no próprio perfil mantém em dia o cartão player (og:image), sem nada na tela (#341). */}
@@ -320,7 +327,9 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
         <TopoArtista nome={nome} className="relative -mx-6 -mt-10 aspect-[4/3] max-h-[60vh] w-[calc(100%+3rem)] overflow-hidden bg-[var(--ds-surface-2)] sm:mx-0 sm:mt-0 sm:w-full sm:rounded-2xl">
           {foto ? <img src={foto} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : <CapaArte title={nome} cobrir className="size-full" />}
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-          <h1 translate="no" className="absolute inset-x-4 bottom-4 text-balance text-3xl font-bold text-white drop-shadow">{nome}</h1>
+          <h1 translate="no" className="absolute inset-x-4 bottom-4 text-balance text-3xl font-bold text-white drop-shadow">
+            <CampoNoLugar campo="nome" rotulo="Nome" vazio="Seu nome" max={80} sobreFoto className="text-2xl">{nome}</CampoNoLugar>
+          </h1>
         </TopoArtista>
       )}
       <div className="flex items-center gap-4">
@@ -332,7 +341,12 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
           </span>
         )}
         <div className="min-w-0">
-          {!comHero && <h1 translate="no" className="truncate text-2xl font-semibold">{nome}</h1>}
+          {!comHero && (
+            <h1 translate="no" className="truncate text-2xl font-semibold">
+              <CampoNoLugar campo="nome" rotulo="Nome" vazio="Seu nome" max={80}>{nome}</CampoNoLugar>
+            </h1>
+          )}
+          <CampoNoLugar campo="local" rotulo="Cidade e país" vazio="Cidade, país" max={MAX_LOCAL * 2 + 2} className="my-1 text-sm" />
           {oficial && <p className="text-sm font-semibold text-brand">Perfil oficial</p>}
           {!oficial && (faixas.length > 0 || playlistsVisiveis.length > 0) && (
             // #398: selos das conquistas visíveis ao público (Ouvinte é a base e não aparece aqui).
@@ -356,15 +370,20 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
           )}
         </div>
       </div>
-      {bio && <p data-testid="bio-publica" className="text-pretty text-lg leading-snug text-[var(--ds-texto)]">{bio}</p>}
+      <CampoNoLugar campo="frase" rotulo="Frase" vazio="Uma frase sobre você" max={MAX_BIO} multilinha className="text-lg leading-snug">
+        {bio && <p data-testid="bio-publica" className="text-pretty text-lg leading-snug text-[var(--ds-texto)]">{bio}</p>}
+      </CampoNoLugar>
       {/* #405: Seguir (destaque), Tocar e Compartilhar logo abaixo da frase; os ícones das redes em seguida. */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {seguir.mostrar && <BotaoSeguir id={id} seguindo={seguir.seguindo} />}
           {comHero && <BotaoTocarArtista faixas={filaTocar} nome={nome} />}
           <BotaoCompartilhar caminho={`/perfil/${id}`} texto={`${nome} na radioOn`} rotulo="Compartilhar perfil" />
+          <BotaoEditarPerfil />
         </div>
-        <LinksRedes links={links} />
+        <FaltasNoPerfil />
+        <LinksNoLugar links={links} />
+        <SobreEMoodsNoLugar />
       </div>
       {/* Destaques (#271): stories do Arquivo escolhidos pelo autor, em círculos. */}
       <LinhaDestaques destaques={destaques} faixas={mapaFaixas(radio.faixas, destaques.flatMap((d) => d.stories))} agora={agora} />
@@ -378,6 +397,23 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
       {oficial && <OficialSelecao lista={selecaoRadioOn(radio.faixas, agora)} />}
       {stories.length > 0 && faixas.length === 0 && <LinhaStories modo="autor" titulo="Stories" bios={[]} postados={stories} seguidos={[]} faixas={mapaFaixas(radio.faixas, stories)} agora={agora} />}
     </>
+  );
+  if (!dono) return corpo;
+  return (
+    <EdicaoPerfil
+      inicial={{
+        nome,
+        local: textoLocal(sobre.cidade, sobre.pais),
+        frase: bio ?? "",
+        sobre: sobre.sobre ?? "",
+        moods: identidade.moods,
+        links,
+        foto: !!foto,
+        artista: faixas.length > 0,
+      }}
+    >
+      {corpo}
+    </EdicaoPerfil>
   );
 }
 

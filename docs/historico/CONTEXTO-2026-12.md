@@ -142,3 +142,23 @@ catálogo sem cache persistente no Worker (OpenNext sem incrementalCache; avalia
 0000000000000. 2026-12-09 (97ª) #322 (PR `item-322-aneis`): `lib/radio/kpis.ts` (+ `tests/kpis.test.ts`), `AneisKpi` e `ColunasPorDia` em `components/ds`, usados na aba Ouvinte e no painel do artista; rótulos de dia unificados ("seg"… "hoje"). Artista sem "seguidores novos" (sem dado na semana): usa ouvintes, dias ativos e faixa top. Falta: print 360 px nos 3 temas (E2E/axe) e fechar #322. Depois #321 (Biblioteca v2); #341 fatia 2 segue dependente do PR protegido.
 0000000000000. 2026-12-08 (96ª) Caixa 7525734275 → #346 (Diário e resenhas; `pausado`, não iniciar). #338 fechada. Próximo na fila: #322 (gráficos em 2 colunas, componente único) ou #321 (Biblioteca v2); #341 fatia 2 depende do PR protegido/Sessão manual (ver 93ª). Perfil/Explorar: `PlaylistsDaSemana` agora com capinha 56 px (PR `item-338-lista-perfil`).
 0000000000000. 2026-12-08 (95ª) #338 item 4 (PR `item-338-lista-capinha`): Biblioteca usa `components/lista-playlists.tsx` (linhas com capa/mosaico 56 px, subtítulo "Publicada · N faixas"/"Rascunho", chips Todas/Publicadas/Rascunhos, ⋯ Editar/Compartilhar/Apagar; regras em `lib/playlists/lista.ts` + teste). Falta: lista igual no perfil do dono, item 5 do #338 (E2E/prints; e2e antigo de `rascunhos` na Biblioteca, se houver, usa `details` removido), depois #341 fatia 2, #322, #321.
+
+
+## Movidos do CONTEXTO em 2026-12-17
+
+- [x] **PR protegido semanal #212** — mergeado em 2026-11-24 (trava aprovada): `ler-ctl` no `worker-deploy` + actions majors.
+- [x] **#78 Fase C** — fechada em 2026-11-24: `ctl` com 4 escritas/dia (0,4% da cota), 16,7 MB no KV, 0 direto ao B2.
+  Medir de novo após o beta: `gh workflow run worker-deploy.yml -f acao=ler-ctl` (sem trava).
+- [x] **Revisão pré-beta (qualidade)** — fatias 1 (#215) e 2 (#216) em produção; fatia 3 em produção
+  (#217; DECISIONS 131: TBT alto da Home era artefato do ambiente; Explorar em paralelo; favicon 63 → 20 KB).
+- [x] **TypeScript 6 e `@types/node` 26** — PR `deps-ts6` (49ª): sem mudança de código nem do tsconfig (DECISIONS 132).
+- [x] **#323 Identidade do artista** — em produção (#336).
+- [x] **#337 Editor de playlist v2** — em produção (#339); #273, #320 e #326 fechadas; PR #297 fechado.
+- [x] **#338 Playlists em vitrine** — itens 1–4 em produção (#340, #344, #345); perfil já mostra playlists públicas em carrossel com capa; sem e2e antigo a ajustar.
+- [x] **#341 Cartão player** — fechada em 14/12 pela #385 (cartão gerado no Actions, `og_auto`); #308 fechada.
+- [x] **#351 Cadência** — PR #352 mergeado em 10/12 (529a0b5); #351 e #361 fechadas.
+- [x] **#267 Stories** e **#321 Biblioteca v2** — em produção (#356, #357), fechadas.
+- [x] **#365 Google sem "supabase.co"** — URI conferido em 11/12; retorno próprio ligado por padrão (PR `item-365-retorno-ligado`; reverter: `GOOGLE_RETORNO_PROPRIO=0`). #365 fechada.
+- [x] **#371 Encadear até o teto** — #372 mergeado (trava aprovada); #365 e #369 fechadas.
+- [x] **Sprint 2026-49 item 1 (JS do caminho crítico)** — PR `sprint49-js-caminho-critico` (DECISIONS 157): sem polyfill de `Buffer` no cliente e player cheio sob demanda; e2e "nome na barra" espera o streaming (instável no CI); `/termos` −21 KB gz, `/explorar` −13, `/` −9,5. Itens 2–3 sem pendência.
+- [x] **#188 Eficiência** — fechada em 2026-11-23 (medição na #71: PRs/item 6,9 → 3,0; minutos/item 67 → 36).
