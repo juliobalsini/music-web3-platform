@@ -15,6 +15,8 @@ import { resolverAudioBaseUrl } from "@/lib/audio/base-url";
 import { proximaParaPreparar } from "@/lib/player/preparar";
 import { registrarSom } from "@/lib/rum/cliente";
 import { registrarPausa } from "@/lib/rum/pausas";
+import { marcarChegada, origemAgora } from "@/lib/listen/origem-cliente";
+import type { OrigemEscuta } from "@/lib/listen/origem";
 
 export type FaixaTocavel = FaixaListada;
 export type EstadoPlayer = "parado" | "carregando" | "tocando" | "erro" | "limite";
@@ -109,6 +111,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const carregada = useRef<string | null>(null);
   const tentou = useRef(false);
   const evento = useRef<string | null>(null);
+  /** #427: de onde veio o play (tela do pedido); próxima/anterior da fila herdam a origem. */
+  const origem = useRef<OrigemEscuta | null>(null);
+  const interno = useRef(false);
+  useEffect(() => marcarChegada(), []);
   const logado = useRef(true);
   const continuo = useRef(false);
   const inicio = useRef(0);
@@ -160,7 +166,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const batida = async () => {
       try {
         if (!evento.current) {
-          const r = await post("/api/listen/start", { trackId: atualId });
+          const r = await post("/api/listen/start", { trackId: atualId, ...(origem.current ?? {}) });
           if (r.status === 401) logado.current = false;
           if (r.ok) evento.current = ((await r.json()) as { eventId: string }).eventId;
           return;
@@ -244,6 +250,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const tocar = useCallback(
     (faixa: FaixaTocavel, novaFila?: FaixaTocavel[], seguido = false, desde = 0) => {
       const el = audio.current;
+      if (!interno.current || !origem.current) origem.current = origemAgora();
+      interno.current = false;
       camadaAudio.principalTocou(); // pedido explícito: prévias param e nada é devolvido depois (#404)
       if (refs.current.atual?.id === faixa.id && el && carregada.current === faixa.id) {
         if (desde > 0) el.currentTime = desde;
@@ -306,6 +314,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       // Rádio contínua: depois da última volta à primeira (nunca a mesma faixa em sequência).
       if (!prox && passo === 1 && continuo.current && f.length > 1) prox = f[0];
       if (!prox || prox.id === a.id) return false;
+      interno.current = true;
       tocar(prox);
       return true;
     },
@@ -316,8 +325,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const el = audio.current;
     const { atual: a, fila: f } = refs.current;
     const acao = acaoAnterior(f, a?.id ?? null, el?.currentTime ?? 0);
-    if (acao.tipo === "tocar") tocar(acao.faixa);
-    else if (el) el.currentTime = 0;
+    if (acao.tipo === "tocar") {
+      interno.current = true;
+      tocar(acao.faixa);
+    } else if (el) el.currentTime = 0;
   }, [tocar]);
 
   const buscar = useCallback((s: number) => {

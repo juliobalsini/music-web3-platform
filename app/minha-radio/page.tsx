@@ -8,7 +8,8 @@ import { Capa } from "@/components/capa";
 import { MenuEnvio } from "@/components/envios";
 import { ConviteVisitante } from "@/components/convite-visitante";
 import { AneisKpi, ColunasPorDia, GraficoCircular } from "@/components/ds";
-import { Bloco, CapasComNumero, Destaque, Numero, Numeros } from "@/components/painel-dono";
+import { BarraOrigem, Bloco, CapasComNumero, Destaque, Numero, Numeros } from "@/components/painel-dono";
+import { EXTRAS_VAZIOS, numerosExtras, numerosExtrasDemo } from "@/lib/perfil/numeros-queries";
 import { LinhaPessoas } from "@/components/perfil-linhas";
 import { PerfilDeArtista, PerfilDeOuvinte } from "@/components/perfil-identidades";
 import { linha, Mensagem, Tela } from "@/components/ui";
@@ -224,6 +225,30 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
 
   // Fãs (artista) e artistas que o playlister ajudou a descobrir: as mesmas consultas do perfil público (#405).
   const v2 = ehArtista || ehPlaylister ? await ladoPublicoV2(userId, radio, { trackIds: ehArtista ? painel!.faixas.map((f) => f.faixa.id) : [], playlistIds: publicadas.map((p) => p.id) }).catch(() => null) : null;
+  // #427: origem das escutas, faixas que seguram o ouvinte nas suas playlists e números dos stories.
+  const extras = anonimo
+    ? EXTRAS_VAZIOS
+    : demo
+      ? numerosExtrasDemo([...new Set(publicadas.flatMap((p) => p.faixas))])
+      : await numerosExtras(
+          userId,
+          {
+            trackIds: ehArtista ? painel!.faixas.map((f) => f.faixa.id) : [],
+            playlistIds: publicadas.map((p) => p.id),
+            storyIds: dados.stories.map((st) => st.id),
+            duracao: new Map(radio.faixas.flatMap((f) => (f.durationSec ? [[f.id, f.durationSec] as const] : []))),
+          },
+          agoraMs,
+        ).catch(() => EXTRAS_VAZIOS);
+  const { vistas, votos } = extras.stories;
+  const numerosStories = (vistas > 0 || votos > 0) && (
+    <Bloco titulo="Seus stories">
+      <Numeros>
+        {vistas > 0 && <Numero valor={numeroCurto(vistas)} rotulo={vistas === 1 ? "visualização" : "visualizações"} testId="stories-vistas" />}
+        {votos > 0 && <Numero valor={numeroCurto(votos)} rotulo={votos === 1 ? "voto na enquete" : "votos na enquete"} testId="stories-votos" />}
+      </Numeros>
+    </Bloco>
+  );
   const idsFas = ehArtista ? (v2?.fas ?? []) : [];
   const idsDescobertos = ehPlaylister && v2 ? artistasDasPlaylists(v2.faixasDasPlaylists, artistaDe, userId) : [];
   const nomesRadio: Record<string, string> = {};
@@ -258,6 +283,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
         </Bloco>
       )}
       <LinhaPessoas titulo="Artistas mais ouvidos" pessoas={linhaPessoas(topArtistas.map((a) => ({ id: a.id, apoio: `${a.pct}%` })))} testId="artistas-mais-ouvidos" />
+      <BarraOrigem titulo="De onde vem o que você ouve" dados={extras.origemOuvinte} testId="origem-ouvinte" />
       <CapasComNumero
         titulo="Faixas da semana"
         testId="faixas-semana"
@@ -266,6 +292,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
           return { id, titulo: f.title, numero: `${vezes}×`, href: `/faixa/${id}`, faixa: { hasCover: !!f.hasCover } };
         })}
       />
+      {!ehArtista && numerosStories}
     </>
   );
 
@@ -294,12 +321,14 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
           faixa={{ hasCover: !!faixaPorId.get(r.maisTocada.id)?.hasCover }}
         />
       )}
+      <BarraOrigem titulo="De onde vêm os ouvintes" dados={extras.origemArtista} testId="origem-artista" />
       <LinhaPessoas titulo="Fãs" pessoas={linhaPessoas(idsFas.map((id) => ({ id })))} testId="fas" />
       {r.dias.some((d) => d.valor > 0) && (
         <Bloco titulo="Evolução da semana">
           <ColunasPorDia rotulo="Reproduções por dia" dados={r.dias} />
         </Bloco>
       )}
+      {numerosStories}
     </>
   ) : role === "artist" && painel === null ? (
     <Mensagem>Seus números estão indisponíveis agora. Tente de novo em instantes.</Mensagem>
@@ -322,6 +351,14 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
         titulo="Escutas por playlist"
         testId="capas-playlists"
         itens={minhasPlaylists.filter((p) => p.escutas > 0).length < 2 ? [] : minhasPlaylists.filter((p) => p.escutas > 0).sort((a, b) => b.escutas - a.escutas).map((p) => ({ id: p.id, titulo: p.title, numero: numeroCurto(p.escutas), href: `/playlist/${p.id}` }))}
+      />
+      <CapasComNumero
+        titulo="Faixas que seguram o ouvinte"
+        testId="faixas-que-seguram"
+        itens={extras.seguram.flatMap(({ id, pct }) => {
+          const f = faixaPorId.get(id);
+          return f ? [{ id, titulo: f.title, numero: `${pct}%`, href: `/faixa/${id}`, faixa: { hasCover: !!f.hasCover } }] : [];
+        })}
       />
       <LinhaPessoas titulo="Artistas que você ajudou a descobrir" pessoas={linhaPessoas(idsDescobertos.map((id) => ({ id })))} testId="artistas-descobertos" />
     </>
