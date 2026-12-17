@@ -16,11 +16,11 @@ export function lerAba(v: unknown, permitidas: readonly AbaPerfil[] = ABAS_PERFI
 }
 
 /**
- * Perfil público: só abas com lado público (Ouvinte com gêneros preferidos de perfil público; Artista com faixas;
- * Playlister com playlists publicadas). Nunca aba vazia.
+ * Perfil público (#405): só os papéis com alguma linha (Ouvinte com lado de ouvinte público; Artista com faixas;
+ * Playlister com playlists publicadas), na ordem fixa. Nunca aba vazia; com um papel só, a barra some.
  */
-export function abasPublicas(t: { gostos: number; faixas: number; playlists: number }): AbaPerfil[] {
-  return ABAS_PERFIL.filter((a) => (a === "ouvinte" ? t.gostos > 0 : a === "artista" ? t.faixas > 0 : t.playlists > 0));
+export function abasPublicas(linhas: Record<AbaPerfil, number>): AbaPerfil[] {
+  return ABAS_PERFIL.filter((a) => linhas[a] > 0);
 }
 
 /** Aba inicial do perfil público: a pedida (se existir); senão Artista, Playlister e Ouvinte, nesta ordem. */

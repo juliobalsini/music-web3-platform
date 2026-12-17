@@ -151,11 +151,11 @@ export function Configuracoes({ conta, amostra = null }: { conta: DadosConta | n
           <Secao titulo="Privacidade">
             <div className={grupo}>
               <Interruptor titulo="Perfil público" apoio="Outras pessoas veem seu perfil." ligado={prefs.perfilPublico} aoMudar={(v) => mudar("perfilPublico", v)} testId="pref-perfil-publico" />
-              <Interruptor titulo="Mostrar o que estou ouvindo" ligado={prefs.mostrarOuvindo} aoMudar={(v) => mudar("mostrarOuvindo", v)} testId="pref-ouvindo" />
+              <Interruptor titulo="Mostrar meu perfil de ouvinte" apoio="Desligado, ninguém vê seus artistas, músicas e gêneros." ligado={prefs.mostrarOuvindo} aoMudar={(v) => mudar("mostrarOuvindo", v)} testId="pref-ouvindo" />
             </div>
             <Ajuda>
               Seus gostos, o perfil de artista e o story de bio ficam no Perfil. Com o perfil privado, quem visita vê só seu nome; suas faixas e playlists publicadas continuam tocando na radioOn.
-              Hoje nenhuma tela mostra o que você ouve; quando houver, ela seguirá esta escolha.
+              O perfil de ouvinte mostra os artistas e as músicas que você mais ouve, quem você segue e seus gêneros; desligado, você também sai da lista de Fãs dos artistas.
             </Ajuda>
           </Secao>
           <ExcluirConta />

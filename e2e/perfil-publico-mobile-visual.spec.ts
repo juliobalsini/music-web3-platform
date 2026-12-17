@@ -85,3 +85,37 @@ for (const tema of ["original", "grafite", "azul"] as const) {
     }
   });
 }
+
+// Issue #405, fatia 2: perfil público v2. Uma aba por papel com linhas de fotos e capas, linha sem dado some,
+// um papel só sem barra de abas, Seguir/Tocar/Compartilhar logo abaixo da frase.
+test("perfil v2: aba Ouvinte em linhas, Fãs no Artista e um papel só sem barra de abas", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await page.goto(`${LIA}?aba=ouvinte`);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "Lia Norte" })).toBeVisible({ timeout: 20_000 });
+  const seletor = main.getByRole("radiogroup", { name: "Identidades do perfil" });
+  await expect(seletor.getByRole("radio", { name: "Ouvinte" })).toHaveAttribute("aria-checked", "true");
+  const ouvinte = main.getByTestId("painel-ouvinte");
+  await expect(ouvinte.getByTestId("artistas-preferidos").getByRole("link").first()).toBeVisible();
+  await expect(ouvinte.getByTestId("mais-tocadas").getByRole("button")).toHaveCount(5);
+  await expect(ouvinte.getByTestId("mais-tocadas").getByRole("button").first()).toHaveAccessibleName(/^1\. Tocar /);
+  await expect(ouvinte.getByTestId("seguindo").getByRole("link", { name: "Maré Alta" })).toHaveAttribute("href", "/perfil/00000000-0000-4000-8000-000000000602");
+  // Ações logo abaixo da frase: Seguir, Tocar, Compartilhar.
+  const frase = main.getByTestId("bio-publica");
+  const tocar = page.locator("[data-testid=tocar-artista]:visible");
+  expect((await frase.boundingBox())!.y).toBeLessThan((await tocar.boundingBox())!.y);
+  await testInfo.attach(`${testInfo.project.name}-perfil-v2-ouvinte`, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+
+  await seletor.getByRole("radio", { name: "Artista" }).click();
+  const fas = main.getByTestId("painel-artista").getByTestId("fas");
+  await expect(fas.getByRole("link")).toHaveCount(2);
+  await expect(fas.getByRole("link").first()).toHaveAttribute("href", "/perfil/00000000-0000-4000-8000-000000000201");
+  await testInfo.attach(`${testInfo.project.name}-perfil-v2-artista`, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+
+  // Duo Vitrola: só artista, sem lado de ouvinte → sem barra de abas e sem linhas vazias.
+  await page.goto("/perfil/00000000-0000-4000-8000-000000000603");
+  await expect(page.locator("[data-testid=topo-foto]:visible").getByRole("heading", { level: 1, name: "Duo Vitrola" })).toBeVisible({ timeout: 20_000 });
+  await expect(main.getByRole("radiogroup", { name: "Identidades do perfil" })).toHaveCount(0);
+  await expect(main.getByTestId("fas")).toHaveCount(0);
+  await expect(main.getByTestId("artistas-preferidos")).toHaveCount(0);
+});

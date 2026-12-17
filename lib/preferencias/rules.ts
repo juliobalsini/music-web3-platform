@@ -65,7 +65,7 @@ export type Preferencias = {
   economia: boolean;
   /** Privacidade: página de perfil visível a outras pessoas. */
   perfilPublico: boolean;
-  /** Privacidade: outras pessoas podem ver o que estou ouvindo (quando houver tela que mostre). */
+  /** Privacidade: "Mostrar meu perfil de ouvinte" (#405): artistas, músicas e gêneros no perfil público e lugar em Fãs. */
   mostrarOuvindo: boolean;
   /** Artista: story de bio automático visível na Home e no Explorar. */
   storyBio: boolean;
