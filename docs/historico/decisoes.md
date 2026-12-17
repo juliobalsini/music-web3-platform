@@ -1410,3 +1410,18 @@ interface); a tabela `recompensas_interesse` fica, sem apagar dados, e o total s
 a redução do item 7 da #404 — foto de 40 px e ☰ de 28 px; a base (pé do anel de 2 px da foto; traço de baixo do ☰)
 alinhada à linha de base do texto "radioOn" (246/270 da altura da logo), alvo ≥ 44 px. Conferido a 360 px nos 3 temas,
 logado e deslogado, com linha guia (diferença ≤ 0,3 px). O item 3 (envio em revelação progressiva) vem em PR próprio.
+
+## 185. #421 item 3 — enviar música em revelação progressiva (2026-12-17)
+
+Substitui as 4 etapas com "Continuar" da #386 (decisão 170). `/enviar` é uma página só que cresce para baixo: abre só
+com a área do áudio; ao escolher o arquivo a seção encolhe numa linha-resumo ("Áudio · arquivo · 0:03 ✓", tocar reabre
+para trocar) e a Capa aparece abaixo, com rolagem suave até ela e foco no título (leitor de tela). Capa concluída
+(recorte "Usar esta capa" ou "Usar esta arte, feita do título") revela os Detalhes: nome artístico (1º envio, #398),
+título sugerido do nome do arquivo, gênero e clima em chips, ficha técnica recolhida; depois a linha "Tenho os
+direitos" com a ajuda atrás de um toque. Publicar, o único botão grande, aparece só com os direitos marcados; faltas
+(arquivo, faixas, título, nome) são explicadas no Publicar e reabrem a seção do áudio quando é o caso. No topo, abaixo
+da barra, o cartão da faixa se monta ao vivo e fica fixo (capa → título → artista · gênero → onda → duração).
+Álbum/EP: a lista de faixas se monta na própria seção (reordenar/renomear/tirar) e continua aberta até a capa; nome do
+lançamento e formato ficam nos Detalhes; o cartão mostra "EP · N faixas". Saem a barra de etapas, o rodapé fixo com
+Voltar/Continuar e as prévias "Na Rádio"/"Ao compartilhar" (o cartão do topo é a prévia). Animações ≤ 250 ms
+(`ds-entrar`), cortadas por "reduzir movimento"; rascunho no aparelho a cada mudança. Navegação inferior segue escondida.

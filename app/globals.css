@@ -199,6 +199,11 @@ select option {
   outline-offset: 2px;
 }
 
+/* Título de seção que recebe o foco por programa (envio, #421): o leitor de tela anuncia; sem contorno à vista. */
+[data-titulo-secao]:focus-visible {
+  outline: none;
+}
+
 /* Foco sobre o destaque precisa de contraste: contorno na cor do texto (branco no escuro, marinho no claro). */
 .foco-claro:focus-visible {
   outline-color: var(--ds-texto);

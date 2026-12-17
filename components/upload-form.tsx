@@ -1,26 +1,26 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- capa escolhida é uma URL local (blob:), sem otimizador. */
 
-import { ArrowLeftIcon as ArrowLeft, WaveformIcon as AudioLines, CarIcon as Car, CaretDownIcon as ChevronDown, CloudCheckIcon as CloudCheck, CloudRainIcon as CloudRain, VinylRecordIcon as Disc3, DotsSixVerticalIcon as GripVertical, ImageSquareIcon as ImagePlus, MoonIcon as Moon, PlusIcon as Plus, SunIcon as Sun, TargetIcon as Target, TrashIcon as Trash2, XIcon as X } from "@phosphor-icons/react";
+import { WaveformIcon as AudioLines, CarIcon as Car, CaretDownIcon as ChevronDown, CloudCheckIcon as CloudCheck, CloudRainIcon as CloudRain, VinylRecordIcon as Disc3, DotsSixVerticalIcon as GripVertical, ImageSquareIcon as ImagePlus, MoonIcon as Moon, PlusIcon as Plus, SunIcon as Sun, TargetIcon as Target, TrashIcon as Trash2, XIcon as X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from "react";
 
 import { CapaArte } from "@/components/capa";
 import { Abas, Ajuda } from "@/components/ds/interativos";
-import { alturasDaOnda, BarraEtapas, GrupoChips, OndaArquivo, PreviaCartao, PreviaNaRadio, type OpcaoChip } from "@/components/envio/partes";
+import { alturasDaOnda, CartaoMontagem, GrupoChips, LinhaResumo, OndaArquivo, type OpcaoChip } from "@/components/envio/partes";
 import { abrirFoto, RecorteFoto, type Foto } from "@/components/recorte-foto";
-import { usePlayer } from "@/components/player-provider";
 import { botao, Mensagem } from "@/components/ui";
 import { destinoArraste } from "@/lib/playlists/sugestoes";
 import { reordenar } from "@/lib/playlists/rules";
-import { CLIMAS, GENEROS, type ClimaId } from "@/lib/radio/generos";
+import { CLIMAS, GENEROS, rotuloGenero, type ClimaId } from "@/lib/radio/generos";
 import {
   CHAVE_RASCUNHO,
   FICHA_VAZIA,
   faltaNoAudio,
   lerRascunho,
   MAX_FAIXAS_ALBUM,
+  MIN_FAIXAS_ALBUM,
   picosDaOnda,
   rascunhoVazio,
   tituloDoArquivo,
@@ -31,7 +31,8 @@ import { ACCEPT_AUDIO, tipoDeAudio } from "@/lib/storage/formatos";
 import { erroDaRotaDeUpload, erroDoBucket } from "@/lib/storage/messages";
 
 /**
- * Enviar música em 4 etapas (#386): Áudio → Capa → Detalhes → Direitos. Rascunho (textos e escolhas) no localStorage;
+ * Enviar música em revelação progressiva (#421): uma página que cresce para baixo (áudio → capa → detalhes e direitos →
+ * Publicar), cada seção concluída encolhe numa linha-resumo e o cartão da faixa se monta no topo. Rascunho (textos e escolhas) no localStorage;
  * onda e duração lidas do arquivo no aparelho (Web Audio); capa recortada no navegador. O envio usa as mesmas rotas de
  * antes: URL assinada, PUT direto ao bucket e publicação.
  */
@@ -108,10 +109,26 @@ function erroDoArquivo(f: File): string | null {
   return null;
 }
 
+/** Seções do envio, na ordem em que aparecem: áudio → capa → detalhes (com direitos e Publicar no fim). */
+const AUDIO = 0;
+const CAPA = 1;
+const DETALHES = 2;
+
+/** Rola até a seção recém-aberta (suave, salvo com "reduzir movimento") e leva o foco ao título dela. */
+function irParaSecao(n: number) {
+  const el = document.getElementById(`secao-envio-${n}`);
+  if (!el) return;
+  const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.movimento === "reduzido";
+  el.scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "start" });
+  el.querySelector<HTMLElement>("[data-titulo-secao]")?.focus({ preventScroll: true });
+}
+
 export function UploadForm({ artista, ativaArtista = false }: { artista: string; ativaArtista?: boolean }) {
   const router = useRouter();
-  const player = usePlayer();
-  const [etapa, setEtapa] = useState(0);
+  // Revelação progressiva (#421): `passo` é a última seção já revelada; `aberta`, uma seção concluída reaberta para editar.
+  const [passo, setPasso] = useState(AUDIO);
+  const [aberta, setAberta] = useState<number | null>(null);
+  const [rolar, setRolar] = useState<number | null>(null);
   // 1º envio (#398): confirmação simples do nome artístico, gravado no servidor junto com a ativação do perfil.
   const [nomeArtistico, setNomeArtistico] = useState(artista === "Você" ? "" : artista);
   const nomeExibido = ativaArtista ? nomeArtistico.trim() || artista : artista;
@@ -120,8 +137,7 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [lido, setLido] = useState<Lido | null>(null);
   const [faixas, setFaixas] = useState<FaixaAlbum[]>([]);
-  // `dados`: data URL para a prévia do cartão (um SVG em <img> não carrega blob:).
-  const [capa, setCapa] = useState<{ blob: Blob; url: string; dados: string } | null>(null);
+  const [capa, setCapa] = useState<{ blob: Blob; url: string } | null>(null);
   const [foto, setFoto] = useState<Foto | null>(null);
   const [todosGeneros, setTodosGeneros] = useState(false);
   const [direitos, setDireitos] = useState(false);
@@ -140,7 +156,7 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
   const mudar = (p: Partial<RascunhoEnvio>) => setR((v) => ({ ...v, ...p }));
   const falha = (texto: string) => setMsg({ texto, erro: true });
 
-  // Rascunho: restaura uma vez ao abrir; depois guarda a cada mudança (só textos e escolhas).
+  // Rascunho: restaura uma vez ao abrir; depois guarda a cada mudança de seção ou campo (só textos e escolhas).
   useEffect(() => {
     const salvo = lerRascunho(localStorage.getItem(CHAVE_RASCUNHO));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage só existe no aparelho, depois da hidratação.
@@ -166,18 +182,39 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
       const arq = new File([await resp.blob()], nome, { type: resp.headers.get("Content-Type") ?? "" });
       await cache.delete("/__compartilhado");
       await escolherAudio(arq, decodeURIComponent(resp.headers.get("X-Titulo") ?? ""));
-      setMsg({ texto: `Recebi “${nome}”. Confira o título e continue.`, erro: false });
+      setMsg({ texto: `Recebi “${nome}”.`, erro: false });
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir.
   }, []);
 
-  // Erro fica à vista acima do rodapé fixo (o leitor de tela já anuncia pelo role="alert").
+  // A seção nova desliza abaixo e a tela rola até ela (depois de pintada).
+  useEffect(() => {
+    if (rolar === null) return;
+    const id = requestAnimationFrame(() => irParaSecao(rolar));
+    return () => cancelAnimationFrame(id);
+  }, [rolar]);
+
+  // Erro fica à vista (o leitor de tela já anuncia pelo role="alert").
   useEffect(() => {
     if (msg?.erro) aviso.current?.scrollIntoView({ block: "nearest" });
   }, [msg]);
 
   // Libera a URL local da capa ao trocar ou sair.
   useEffect(() => () => { if (capa) URL.revokeObjectURL(capa.url); }, [capa]);
+
+  /** Seção `de` concluída: encolhe em linha-resumo e revela a seguinte (só rola se a seguinte for nova). */
+  function concluirSecao(de: number) {
+    setAberta(null);
+    if (de + 1 > passo) {
+      setPasso(de + 1);
+      setRolar(de + 1);
+    }
+  }
+
+  function alternar(n: number) {
+    setMsg(null);
+    setAberta((v) => (v === n ? null : n));
+  }
 
   async function escolherAudio(f: File, tituloSugerido = "") {
     const erro = erroDoArquivo(f);
@@ -186,6 +223,7 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
     setArquivo(f);
     setLido(null);
     setR((v) => ({ ...v, titulo: v.titulo.trim() ? v.titulo : tituloSugerido || tituloDoArquivo(f.name) }));
+    concluirSecao(AUDIO);
     setLido(await lerAudio(f, 64));
   }
 
@@ -207,6 +245,11 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
       alturas: alturasDaOnda(arquivo.name, 40),
     }));
     setFaixas((v) => [...v, ...novas]);
+    // Álbum/EP: com 2 faixas a capa já aparece abaixo; a lista segue aberta para ordenar e renomear.
+    if (faixas.length + novas.length >= MIN_FAIXAS_ALBUM && passo === AUDIO) {
+      setPasso(CAPA);
+      setRolar(CAPA);
+    }
     // Onda e duração reais, uma faixa por vez (memória do celular).
     for (const n of novas) {
       const l = await lerAudio(n.arquivo, 40);
@@ -225,42 +268,39 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
     });
   }
 
-  async function usarCapa(jpeg: Blob | null) {
+  function usarCapa(jpeg: Blob | null) {
     if (!jpeg) return falha("Não deu para preparar a imagem. Tente outra.");
-    const dados = await new Promise<string>((ok) => {
-      const leitor = new FileReader();
-      leitor.onload = () => ok(String(leitor.result));
-      leitor.onerror = () => ok("");
-      leitor.readAsDataURL(jpeg);
-    });
-    setCapa({ blob: jpeg, url: URL.createObjectURL(jpeg), dados });
+    setCapa({ blob: jpeg, url: URL.createObjectURL(jpeg) });
     setFoto((velha) => {
       velha?.bmp.close();
       return null;
     });
+    concluirSecao(CAPA);
   }
 
-  function irPara(n: number) {
+  function mudarModo(modo: RascunhoEnvio["modo"]) {
     setMsg(null);
-    setEtapa(n);
-    window.scrollTo({ top: 0 });
-    // Leitor de tela: anuncia a etapa nova pelo título.
-    requestAnimationFrame(() => titulo.current?.focus());
+    mudar({ modo });
+    setAberta(null);
+    const pronto = modo === "album" ? faixas.length >= MIN_FAIXAS_ALBUM : !!arquivo;
+    if (!pronto) setPasso(AUDIO);
   }
 
-  function continuar() {
-    if (etapa === 0) {
-      if (ativaArtista && !nomeArtistico.trim()) return falha("Escreva seu nome artístico.");
-      const falta = faltaNoAudio(r.modo, { temArquivo: !!arquivo, titulo: r.titulo, tituloAlbum: r.tituloAlbum, faixas });
-      if (falta) return falha(falta);
+  function publicar() {
+    if (emCurso.current) return;
+    if (ativaArtista && !nomeArtistico.trim()) return falha("Escreva seu nome artístico.");
+    const falta = faltaNoAudio(r.modo, { temArquivo: !!arquivo, titulo: r.titulo, tituloAlbum: r.tituloAlbum, faixas });
+    if (falta) {
+      // Falta arquivo ou faixa: reabre a seção do áudio.
+      if (!arquivo && !album) setAberta(AUDIO);
+      if (album && (faixas.length < MIN_FAIXAS_ALBUM || faixas.some((f) => !f.titulo.trim()))) setAberta(AUDIO);
+      return falha(falta);
     }
-    if (etapa === 1 && foto) return falha("Toque em “Usar esta capa” ou escolha outra foto.");
-    if (etapa < 3) return irPara(etapa + 1);
-    void publicar();
+    if (foto) return falha("Toque em “Usar esta capa” ou escolha outra foto.");
+    void enviar();
   }
 
-  async function publicar() {
-    if (emCurso.current || !direitos) return;
+  async function enviar() {
     emCurso.current = true;
     setEnviando(true);
     setMsg(null);
@@ -276,7 +316,6 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
       setProgresso(null);
     }
   }
-
   function concluir(texto: string) {
     localStorage.removeItem(CHAVE_RASCUNHO);
     setPublicado(texto);
@@ -377,9 +416,11 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
     concluir(coverOk ? `${r.tipoAlbum === "album" ? "Álbum" : "EP"} publicado` : `${r.tipoAlbum === "album" ? "Álbum" : "EP"} publicado, sem a capa`);
   }
 
+
   function recomecar() {
     setPublicado(null);
-    setEtapa(0);
+    setPasso(AUDIO);
+    setAberta(null);
     setR({ ...r, titulo: "", tituloAlbum: "", ficha: FICHA_VAZIA });
     setArquivo(null);
     setLido(null);
@@ -395,12 +436,16 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
   }
 
   const nome = album ? r.tituloAlbum : r.titulo;
-  const duracao = album ? (faixas[0]?.duracao ?? null) : (lido?.duracao ?? null);
+  const total = faixas.reduce((s, f) => s + (f.duracao ?? 0), 0);
+  const duracao = album ? total || null : (lido?.duracao ?? null);
   const salvo = restaurado && !rascunhoVazio(r);
   const generos = todosGeneros ? GENEROS : GENEROS.slice(0, GENEROS_VISIVEIS);
-  const TITULOS = [album ? "Faixas do lançamento" : "Escolha o áudio", "Capa", "Detalhes", "Direitos"];
-  // Rodapé acima do mini player quando algo toca (a navegação inferior some nesta tela).
-  const baseRodape = player.atual ? "bottom-[calc(var(--nav-h)+5.25rem+env(safe-area-inset-bottom))]" : "bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))]";
+  const formato = r.tipoAlbum === "album" ? "Álbum" : "EP";
+  const detalheCartao = [album ? `${formato} · ${faixas.length} faixas` : null, rotuloGenero(r.genero)].filter(Boolean).join(" · ") || null;
+  const audioPronto = album ? faixas.length >= MIN_FAIXAS_ALBUM : !!arquivo;
+  // Encolhida: seção já concluída (há outra revelada depois dela) e não reaberta. A lista do álbum só encolhe depois da capa.
+  const encolhida = (n: number) => aberta !== n && (n === AUDIO ? audioPronto && passo > (album ? CAPA : AUDIO) : passo > n);
+  const resumoAudio = album ? `${faixas.length} faixas${total > 0 ? ` · ${mmss(total)}` : ""}` : `${arquivo?.name ?? ""}${lido?.duracao ? ` · ${mmss(lido.duracao)}` : ""}`;
 
   if (publicado) {
     return (
@@ -427,12 +472,12 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 pb-28 pt-3 md:max-w-3xl md:px-8 md:pt-8" data-testid="envio-etapas" aria-busy={enviando}>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pb-40 pt-3 [&_button]:scroll-mt-40 [&_input]:scroll-mt-40 md:max-w-2xl md:px-8 md:pt-8" data-testid="envio-etapas" aria-busy={enviando}>
       <div className="flex items-center gap-2">
         <button type="button" onClick={fechar} aria-label="Fechar o envio" className="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-[var(--ds-surface)]">
           <X className="size-6" aria-hidden="true" />
         </button>
-        <p className="min-w-0 flex-1 truncate font-semibold">{album ? "Novo álbum ou EP" : "Nova faixa"}</p>
+        <h1 ref={titulo} tabIndex={-1} className="min-w-0 flex-1 truncate font-semibold outline-none">{album ? "Novo álbum ou EP" : "Nova faixa"}</h1>
         <p role="status" className="flex items-center gap-1.5 text-xs text-[var(--ds-texto-2)]" data-testid="rascunho-salvo">
           {salvo && (
             <>
@@ -442,40 +487,43 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
         </p>
       </div>
 
-      <BarraEtapas atual={etapa} />
-
-      <div className="flex flex-col gap-1">
-        <h1 ref={titulo} tabIndex={-1} className="text-2xl font-semibold text-balance outline-none">{TITULOS[etapa]}</h1>
-      </div>
-
-      {etapa === 0 && ativaArtista && (
-        <CampoTitulo rotulo="Nome artístico" nome="nome-artistico" valor={nomeArtistico} aoMudar={setNomeArtistico} dica="Aparece nas suas faixas. Dá para mudar depois." max={80} />
+      {/* Cartão da faixa se montando ao vivo; fica no topo enquanto a página cresce para baixo. */}
+      {audioPronto && (
+        <div className="topo-filtros sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-4 px-4 pb-2 pt-1 md:-mx-8 md:px-8">
+          <CartaoMontagem
+            titulo={nome}
+            artista={nomeExibido}
+            detalhe={detalheCartao}
+            capa={capa?.url ?? null}
+            alturas={album ? (faixas[0]?.alturas ?? null) : (lido?.alturas ?? null)}
+            duracao={duracao}
+          />
+        </div>
       )}
 
-      {etapa === 0 && (
-        <div className="flex flex-col gap-6">
-          <Abas
-            rotulo="Tipo de envio"
-            opcoes={[{ id: "single", rotulo: "Faixa" }, { id: "album", rotulo: "Álbum ou EP" }] as const}
-            valor={r.modo}
-            aoMudar={(modo) => { setMsg(null); mudar({ modo }); }}
-          />
-          {album ? (
-            <EtapaAlbum
-              nome={r.tituloAlbum}
-              aoNome={(tituloAlbum) => mudar({ tituloAlbum })}
-              tipo={r.tipoAlbum}
-              aoTipo={(tipoAlbum) => mudar({ tipoAlbum })}
-              faixas={faixas}
-              setFaixas={setFaixas}
-              aoAdicionar={(l) => void adicionarFaixas(l)}
-            />
-          ) : !arquivo ? (
-            <ZonaArquivo aoEscolher={(l) => l[0] && void escolherAudio(l[0])} />
-          ) : (
-            <>
+      {/* 1. Áudio */}
+      <section id="secao-envio-0" aria-labelledby="titulo-secao-0" className="flex scroll-mt-40 flex-col gap-4">
+        {encolhida(AUDIO) || (aberta === AUDIO && audioPronto) ? (
+          <h2 id="titulo-secao-0" className="contents">
+            <LinhaResumo rotulo={album ? "Faixas" : "Áudio"} resumo={resumoAudio} aberta={aberta === AUDIO} aoTocar={() => alternar(AUDIO)} controla="corpo-secao-0" testId="resumo-audio" />
+          </h2>
+        ) : (
+          <h2 id="titulo-secao-0" data-titulo-secao tabIndex={-1} className="text-2xl font-semibold text-balance outline-none">
+            {album ? "Faixas do lançamento" : "Escolha o áudio"}
+          </h2>
+        )}
+        {!encolhida(AUDIO) && (
+          <div id="corpo-secao-0" className="ds-entrar flex flex-col gap-4">
+            {(passo === AUDIO || aberta === AUDIO) && (
+              <Abas rotulo="Tipo de envio" opcoes={[{ id: "single", rotulo: "Faixa" }, { id: "album", rotulo: "Álbum ou EP" }] as const} valor={r.modo} aoMudar={mudarModo} />
+            )}
+            {album ? (
+              <ListaAlbum faixas={faixas} setFaixas={setFaixas} aoAdicionar={(l) => void adicionarFaixas(l)} />
+            ) : !arquivo ? (
+              <ZonaArquivo aoEscolher={(l) => l[0] && void escolherAudio(l[0])} />
+            ) : (
               <div className="flex flex-col gap-3 rounded-2xl bg-[var(--ds-surface)] p-4" data-testid="arquivo-escolhido">
-                {lido ? <OndaArquivo alturas={lido.alturas} className="h-20" /> : <div className="h-20 animate-pulse rounded-lg bg-[var(--ds-surface-2)]" aria-hidden="true" />}
+                {lido ? <OndaArquivo alturas={lido.alturas} className="h-20" /> : <div className="ds-esqueleto h-20 rounded-lg" aria-hidden="true" />}
                 <div className="flex items-center gap-3">
                   <AudioLines className="size-5 shrink-0 text-[var(--ds-destaque)]" aria-hidden="true" />
                   <p className="min-w-0 flex-1 truncate text-sm">{arquivo.name}</p>
@@ -485,59 +533,74 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
                   Trocar arquivo
                 </button>
               </div>
-              <CampoTitulo rotulo="Título" valor={r.titulo} aoMudar={(t) => mudar({ titulo: t })} dica="Sugerido pelo nome do arquivo" max={200} />
-            </>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        )}
+      </section>
 
-      {etapa === 1 && (
-        <div className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:items-start md:gap-10">
+      {/* 2. Capa */}
+      {passo >= CAPA && (
+        <section id="secao-envio-1" aria-labelledby="titulo-secao-1" className="ds-entrar flex scroll-mt-40 flex-col gap-4">
           <input ref={entradaCapa} type="file" accept="image/jpeg,image/png,image/webp,image/*" className="sr-only" tabIndex={-1} aria-hidden="true" data-testid="entrada-capa" onChange={(e) => { void escolherCapa(e.target.files?.[0]); e.target.value = ""; }} />
-          {foto ? (
-            <RecorteFoto foto={foto} rotulo="Enquadramento da capa" usar="Usar esta capa" enviando={false} erro={null} aoUsar={(j) => void usarCapa(j)} aoTrocar={() => entradaCapa.current?.click()} />
+          {passo > CAPA ? (
+            <h2 id="titulo-secao-1" className="contents">
+              <LinhaResumo rotulo="Capa" resumo={capa ? "Foto sua" : "Arte automática"} aberta={aberta === CAPA} aoTocar={() => alternar(CAPA)} controla="corpo-secao-1" testId="resumo-capa" />
+            </h2>
           ) : (
-            <div className="flex flex-col items-center gap-3">
-              <div className="relative w-[min(52vw,13rem)] md:w-full">
-                {capa ? (
-                  <img src={capa.url} alt="Capa escolhida" width={208} height={208} className="aspect-square w-full rounded-2xl object-cover shadow-[0_16px_32px_-16px_rgb(0_0_0/0.7)]" data-testid="capa-escolhida" />
-                ) : (
-                  <CapaArte title={nome || "Sem título"} className="aspect-square h-auto w-full !rounded-2xl shadow-[0_16px_32px_-16px_rgb(0_0_0/0.7)]" />
-                )}
-                <button
-                  type="button"
-                  onClick={() => entradaCapa.current?.click()}
-                  className="absolute bottom-3 right-3 flex min-h-11 items-center gap-2 rounded-full bg-black/70 px-4 text-sm font-semibold text-white backdrop-blur-sm hover:bg-black/80"
-                  data-testid="escolher-capa"
-                >
-                  <ImagePlus className="size-4" aria-hidden="true" /> {capa ? "Trocar" : "Escolher capa"}
-                </button>
-              </div>
-              {capa ? (
-                <button type="button" onClick={() => setCapa(null)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-[var(--ds-texto-2)] hover:bg-[var(--ds-surface)]">
-                  <Trash2 className="size-4" aria-hidden="true" /> Usar a arte automática
-                </button>
+            <h2 id="titulo-secao-1" data-titulo-secao tabIndex={-1} className="text-2xl font-semibold outline-none">Capa</h2>
+          )}
+          {!encolhida(CAPA) && (
+            <div id="corpo-secao-1" className="ds-entrar flex flex-col items-center gap-3">
+              {foto ? (
+                <RecorteFoto foto={foto} rotulo="Enquadramento da capa" usar="Usar esta capa" enviando={false} erro={null} aoUsar={usarCapa} aoTrocar={() => entradaCapa.current?.click()} />
               ) : (
-                <p className="text-center text-sm text-[var(--ds-texto-2)] text-pretty">Sem capa, usamos esta arte feita do título.</p>
+                <>
+                  <div className="relative w-[min(60vw,14rem)]">
+                    {capa ? (
+                      <img src={capa.url} alt="Capa escolhida" width={224} height={224} className="aspect-square w-full rounded-2xl object-cover shadow-[0_16px_32px_-16px_rgb(0_0_0/0.7)]" data-testid="capa-escolhida" />
+                    ) : (
+                      <CapaArte title={nome || "Sem título"} className="aspect-square h-auto w-full !rounded-2xl shadow-[0_16px_32px_-16px_rgb(0_0_0/0.7)]" />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => entradaCapa.current?.click()}
+                      className="absolute bottom-3 right-3 flex min-h-11 items-center gap-2 rounded-full bg-black/70 px-4 text-sm font-semibold text-white backdrop-blur-sm hover:bg-black/80"
+                      data-testid="escolher-capa"
+                    >
+                      <ImagePlus className="size-4" aria-hidden="true" /> {capa ? "Trocar" : "Escolher capa"}
+                    </button>
+                  </div>
+                  {capa ? (
+                    <button type="button" onClick={() => { setCapa(null); concluirSecao(CAPA); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-[var(--ds-texto-2)] hover:bg-[var(--ds-surface)]">
+                      <Trash2 className="size-4" aria-hidden="true" /> Usar a arte automática
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => concluirSecao(CAPA)} className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-[var(--ds-destaque)] hover:bg-[var(--ds-surface)]" data-testid="usar-arte">
+                      Usar esta arte, feita do título
+                    </button>
+                  )}
+                </>
               )}
             </div>
           )}
-          <section aria-labelledby="titulo-previa" className="flex flex-col gap-4">
-            <h2 id="titulo-previa" className="text-lg font-bold">Prévia</h2>
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-semibold text-[var(--ds-texto-2)]">Na Rádio</p>
-              <PreviaNaRadio titulo={album ? (faixas[0]?.titulo ?? nome) : nome} artista={nomeExibido} duracao={duracao} capa={capa?.url} />
-            </div>
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-semibold text-[var(--ds-texto-2)]">Ao compartilhar</p>
-              <PreviaCartao titulo={nome} artista={nomeExibido} capa={capa?.dados || null} />
-            </div>
-          </section>
-        </div>
+        </section>
       )}
 
-      {etapa === 2 && (
-        <div className="flex flex-col gap-8">
+      {/* 3. Detalhes, direitos e Publicar */}
+      {passo >= DETALHES && (
+        <section id="secao-envio-2" aria-labelledby="titulo-secao-2" className="ds-entrar flex scroll-mt-40 flex-col gap-6">
+          <h2 id="titulo-secao-2" data-titulo-secao tabIndex={-1} className="text-2xl font-semibold outline-none">Detalhes</h2>
+          {ativaArtista && (
+            <CampoTitulo rotulo="Nome artístico" nome="nome-artistico" valor={nomeArtistico} aoMudar={setNomeArtistico} dica="Aparece nas suas faixas. Dá para mudar depois." max={80} />
+          )}
+          {album ? (
+            <>
+              <CampoTitulo rotulo="Nome do lançamento" valor={r.tituloAlbum} aoMudar={(tituloAlbum) => mudar({ tituloAlbum })} max={120} />
+              <Abas rotulo="Formato" opcoes={[{ id: "ep", rotulo: "EP" }, { id: "album", rotulo: "Álbum" }] as const} valor={r.tipoAlbum} aoMudar={(tipoAlbum) => mudar({ tipoAlbum })} />
+            </>
+          ) : (
+            <CampoTitulo rotulo="Título" valor={r.titulo} aoMudar={(t) => mudar({ titulo: t })} dica="Sugerido pelo nome do arquivo" max={200} />
+          )}
           <div className="flex flex-col gap-3">
             <GrupoChips legenda="Gênero" nome="genero" opcoes={generos} valor={GENEROS.find((g) => g.id === r.genero)?.id ?? null} aoMudar={(genero) => mudar({ genero })} />
             {!todosGeneros && (
@@ -572,45 +635,36 @@ export function UploadForm({ artista, ativaArtista = false }: { artista: string;
               </div>
             </details>
           )}
-        </div>
-      )}
 
-      {etapa === 3 && (
-        <div className="flex flex-col gap-6">
-          <PreviaNaRadio titulo={album ? (faixas[0]?.titulo ?? nome) : nome} artista={nomeExibido} duracao={duracao} capa={capa?.url} />
-          {album && <p className="text-sm text-[var(--ds-texto-2)]">{nome} · {faixas.length} faixas</p>}
-          <p className="text-pretty">Publique só música sua ou com autorização de quem tem os direitos.</p>
-          <label className="flex min-h-14 cursor-pointer items-center gap-4 rounded-2xl bg-[var(--ds-surface)] px-4 py-3">
-            <input type="checkbox" checked={direitos} onChange={(e) => setDireitos(e.target.checked)} className="size-6 shrink-0 accent-[var(--ds-destaque)]" />
-            <span className="font-semibold">Tenho os direitos {album ? "destas faixas" : "desta faixa"}</span>
-          </label>
-          <Ajuda titulo="O que conta como direitos?">
-            Você compôs e gravou, ou tem autorização por escrito de quem compôs, gravou e produziu. Sample sem liberação não
-            vale. Se alguém reclamar com razão, a faixa sai do ar.
-          </Ajuda>
-        </div>
-      )}
-
-      <div ref={aviso} className="scroll-mb-28">{msg && <Mensagem tipo={msg.erro ? "erro" : "info"}>{msg.texto}</Mensagem>}</div>
-
-      {/* Rodapé fixo: Voltar e Continuar (Publicar na última etapa). Sem a navegação inferior nesta tela. */}
-      <div className={`fixed inset-x-0 ${baseRodape} z-20 border-t border-[var(--ds-borda)] bg-[var(--ds-bg)]/95 backdrop-blur-sm`} data-testid="rodape-envio">
-        {progresso && (
-          <div role="progressbar" aria-label={progresso.rotulo} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progresso.frac * 100)} className="h-0.5 bg-[var(--ds-borda)]">
-            <div className="h-full bg-[var(--ds-destaque)] transition-[width]" style={{ width: `${Math.round(progresso.frac * 100)}%` }} />
+          {/* Direitos: uma linha com caixa; o porquê fica na ajuda. */}
+          <div className="flex flex-col gap-2">
+            <label className="flex min-h-12 cursor-pointer items-center gap-3">
+              <input type="checkbox" checked={direitos} onChange={(e) => setDireitos(e.target.checked)} className="size-6 shrink-0 accent-[var(--ds-destaque)]" />
+              <span className="font-semibold">Tenho os direitos {album ? "destas faixas" : "desta faixa"}</span>
+            </label>
+            <Ajuda titulo="O que conta como direitos?">
+              Você compôs e gravou, ou tem autorização por escrito de quem compôs, gravou e produziu. Sample sem liberação não
+              vale. Se alguém reclamar com razão, a faixa sai do ar.
+            </Ajuda>
           </div>
-        )}
-        <div className="mx-auto flex w-full max-w-md items-center gap-3 px-4 py-3 md:max-w-3xl md:px-8">
-          {etapa > 0 && (
-            <button type="button" onClick={() => irPara(etapa - 1)} disabled={enviando} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 font-semibold hover:bg-[var(--ds-surface)] disabled:opacity-60">
-              <ArrowLeft className="size-5" aria-hidden="true" /> Voltar
-            </button>
+        </section>
+      )}
+
+      <div ref={aviso} className="scroll-mb-40">{msg && <Mensagem tipo={msg.erro ? "erro" : "info"}>{msg.texto}</Mensagem>}</div>
+
+      {/* O único botão grande: aparece no fim, com os direitos marcados. */}
+      {passo >= DETALHES && direitos && (
+        <div className="ds-entrar flex flex-col gap-2">
+          {progresso && (
+            <div role="progressbar" aria-label={progresso.rotulo} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progresso.frac * 100)} className="h-1 overflow-hidden rounded-full bg-[var(--ds-surface-2)]">
+              <div className="h-full bg-[var(--ds-destaque)] transition-[width]" style={{ width: `${Math.round(progresso.frac * 100)}%` }} />
+            </div>
           )}
-          <button type="button" disabled={(etapa === 3 && !direitos) || enviando} onClick={continuar} className={`${botao} flex-1`} data-testid="continuar-envio">
-            {etapa < 3 ? "Continuar" : enviando ? (progresso ? `${progresso.rotulo} ${Math.round(progresso.frac * 100)}%` : "Publicando…") : "Publicar"}
+          <button type="button" disabled={enviando} onClick={publicar} className={`${botao} w-full`} data-testid="publicar-envio">
+            {enviando ? (progresso ? `${progresso.rotulo} ${Math.round(progresso.frac * 100)}%` : "Publicando…") : "Publicar"}
           </button>
         </div>
-      </div>
+      )}
     </main>
   );
 }
@@ -679,20 +733,12 @@ function CampoTitulo({ rotulo, valor, aoMudar, dica, max, nome = "titulo" }: { r
   );
 }
 
-/** Álbum/EP: nome, formato e a lista de faixas (arrastar pela alça ou setas; título editável na própria linha). */
-function EtapaAlbum({
-  nome,
-  aoNome,
-  tipo,
-  aoTipo,
+/** Álbum/EP: a lista de faixas se montando (arrastar pela alça ou setas; título editável na própria linha). */
+function ListaAlbum({
   faixas,
   setFaixas,
   aoAdicionar,
 }: {
-  nome: string;
-  aoNome: (v: string) => void;
-  tipo: "ep" | "album";
-  aoTipo: (v: "ep" | "album") => void;
   faixas: FaixaAlbum[];
   setFaixas: (f: FaixaAlbum[] | ((v: FaixaAlbum[]) => FaixaAlbum[])) => void;
   aoAdicionar: (l: File[]) => void;
@@ -724,25 +770,20 @@ function EtapaAlbum({
   const total = faixas.reduce((s, f) => s + (f.duracao ?? 0), 0);
   return (
     <>
-      <CampoTitulo rotulo="Nome do lançamento" valor={nome} aoMudar={aoNome} max={120} />
-      <Abas rotulo="Formato" opcoes={[{ id: "ep", rotulo: "EP" }, { id: "album", rotulo: "Álbum" }] as const} valor={tipo} aoMudar={aoTipo} />
-      <section aria-labelledby="titulo-faixas-ep" className="flex flex-col gap-2">
-        <h2 id="titulo-faixas-ep" className="flex items-baseline justify-between text-lg font-bold">
-          Faixas{" "}
-          {faixas.length > 0 && (
-            <span className="text-sm font-normal tabular-nums text-[var(--ds-texto-2)]">
-              {faixas.length}
-              {total > 0 && ` · ${mmss(total)}`}
-            </span>
-          )}
-        </h2>
+      <div className="flex flex-col gap-2">
+        {faixas.length > 0 && (
+          <p className="text-sm tabular-nums text-[var(--ds-texto-2)]" data-testid="total-faixas">
+            {faixas.length} {faixas.length === 1 ? "faixa" : "faixas"}
+            {total > 0 && ` · ${mmss(total)}`}
+          </p>
+        )}
         {faixas.length === 0 ? (
           <ZonaArquivo multiplo aoEscolher={aoAdicionar} />
         ) : (
           <>
             <ol aria-label="Faixas do lançamento" className="flex flex-col divide-y divide-[var(--ds-borda)] rounded-2xl bg-[var(--ds-surface)]">
               {faixas.map((f, i) => (
-                <li key={f.id} className={`flex items-center gap-1 py-1 pl-1 pr-1 transition-shadow ${arrastando === f.id ? "relative z-10 rounded-xl bg-[var(--ds-surface-2)] shadow-[0_8px_20px_-8px_rgb(0_0_0/0.6)]" : ""}`} data-testid="faixa-album">
+                <li key={f.id} className={`ds-entrar flex items-center gap-1 py-1 pl-1 pr-1 transition-shadow ${arrastando === f.id ? "relative z-10 rounded-xl bg-[var(--ds-surface-2)] shadow-[0_8px_20px_-8px_rgb(0_0_0/0.6)]" : ""}`} data-testid="faixa-album">
                   <button
                     type="button"
                     aria-label={`Mover ${f.titulo || `faixa ${i + 1}`}: setas para cima e para baixo`}
@@ -786,7 +827,7 @@ function EtapaAlbum({
             {faixas.length < MAX_FAIXAS_ALBUM && <ZonaArquivo multiplo compacta aoEscolher={aoAdicionar} />}
           </>
         )}
-      </section>
+      </div>
     </>
   );
 }
