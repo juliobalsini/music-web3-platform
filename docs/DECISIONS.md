@@ -204,3 +204,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 198. #443 f1: checkpoint editor de stories v3
 199. #441: capa com luz no player (vinil fora)
 200. #442: editor de playlist v3 em produção
+201. #443: editor de stories v3 em produção

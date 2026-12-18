@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { EstadoVazio } from "@/components/ds";
-import { EditorStory } from "@/components/editor-story/editor";
+import { EditorStoryV3 } from "@/components/editor-story-v3/editor";
 import { botao, Tela } from "@/components/ui";
 import { loginPath } from "@/lib/auth/roles";
 import { papeisDaConta } from "@/lib/identidade/queries";
@@ -20,9 +20,11 @@ async function faixasDoStory() {
   return radio.faixas.map((f) => ({ id: f.id, title: f.title, artistName: f.artistName, durationSec: f.durationSec, hasCover: f.hasCover }));
 }
 
-async function Conteudo() {
+async function Conteudo({ params }: { params: PageProps<"/stories/novo">["searchParams"] }) {
+  const f = (await params).faixa;
+  const faixa = typeof f === "string" ? f : null;
   // E2E: fora de produção, o perfil de demonstração abre o editor sem conta e "publica" só no aparelho.
-  if (await perfilDemoAtivo()) return <EditorStory teste faixas={await faixasDoStory()} />;
+  if (await perfilDemoAtivo()) return <EditorStoryV3 teste faixas={await faixasDoStory()} faixaInicial={faixa} />;
   const sessao = await getSessionRole();
   if (!sessao) redirect(loginPath("/stories/novo"));
   const ids = idsDaPlataforma(process.env.PLATFORM_STORY_IDS);
@@ -31,7 +33,7 @@ async function Conteudo() {
     podePublicarStory(sessao.role, sessao.userId, ids, await papeisDaConta(sessao.supabase, sessao.userId, sessao.role)).pode;
   // #398: sem barreira nem tela de escolher perfil; uma frase e o atalho para o que libera stories.
   if (!pode) return <SemStory />;
-  return <EditorStory faixas={await faixasDoStory()} />;
+  return <EditorStoryV3 faixas={await faixasDoStory()} faixaInicial={faixa} />;
 }
 
 function SemStory() {
@@ -54,11 +56,11 @@ function SemStory() {
   );
 }
 
-/** Criar > Story abre direto o editor em tela cheia (#249): fundos, foto com filtros, texto, música e figurinhas. */
-export default function NovoStoryPage() {
+/** Criar > Story abre direto o editor v3 em tela cheia (#443), já com a música no canvas (`?faixa=<id>` escolhe qual). */
+export default function NovoStoryPage({ searchParams }: PageProps<"/stories/novo">) {
   return (
     <Suspense>
-      <Conteudo />
+      <Conteudo params={searchParams} />
     </Suspense>
   );
 }
