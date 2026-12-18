@@ -632,24 +632,14 @@ test("Trilhos: próximo card cortado na borda e Ver tudo abre a lista completa",
 test("Player On e mini player: voltar e avançar faixa por botão e por gesto", async ({ page }) => {
   await radioCarregada(page);
   const noAr = page.getByRole("region", { name: "No ar", exact: true });
-  // Parado: só "Ouvir agora".
-  await expect(noAr.getByRole("button", { name: "Faixa anterior" })).toHaveCount(0);
-  await expect(noAr.getByRole("button", { name: "Próxima faixa" })).toHaveCount(0);
+  // O cartão (v2, #436) só tem o play; anterior/próxima ficam no mini player e no player cheio.
   await noAr.getByTestId("play").click();
   const mini = page.getByTestId("mini-player");
   await expect(mini.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 15_000 });
   const titulo = noAr.getByTestId("titulo-no-ar");
   const primeira = (await titulo.textContent()) ?? "";
 
-  // Botões de 44 px ou mais, centralizados.
-  for (const n of ["Faixa anterior", "Próxima faixa"]) {
-    const b = (await noAr.getByRole("button", { name: n }).boundingBox())!;
-    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
-  }
-  await noAr.getByRole("button", { name: "Próxima faixa" }).click();
-  await expect(titulo).not.toHaveText(primeira);
-  await noAr.getByRole("button", { name: "Faixa anterior" }).click();
-  await expect(titulo).toHaveText(primeira);
+  await expect(noAr.getByRole("button", { name: "Faixa anterior" })).toHaveCount(0);
 
   // Gesto no mini player: esquerda avança, direita volta.
   const faixa = mini.getByTestId("mini-faixa");

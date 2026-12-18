@@ -44,7 +44,7 @@ test("1. link do Player On abre a Rádio com a faixa no topo e o play em destaqu
   await expect(noAr.getByTestId("titulo-no-ar")).toHaveText(nome, { timeout: 20_000 });
   const play = noAr.getByTestId("play");
   await expect(play).toHaveAttribute("data-destaque", "true");
-  await expect(play).toHaveAccessibleName(`Ouvir agora ${nome}`);
+  await expect(play).toHaveAccessibleName(`Tocar ${nome}`);
   await foto(page, "01-link-player-on", testInfo);
   // Um toque toca a faixa compartilhada.
   await play.click();
