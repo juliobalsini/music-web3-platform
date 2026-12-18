@@ -42,7 +42,8 @@ import { carregarStories } from "@/lib/stories/queries";
 import { ativo } from "@/lib/stories/rules";
 import { podeSeguir } from "@/lib/seguir/rules";
 import { ladoPublico } from "@/lib/preferencias/conta";
-import { artistasDasPlaylists, artistasPreferidos, maisTocadas, type PessoaLinha } from "@/lib/perfil/publico";
+import { artistasDasPlaylists, artistasPreferidos, filaDoTocar, maisTocadas, textoEscutasGeradas, type PessoaLinha } from "@/lib/perfil/publico";
+import { escutasDaPlaylist } from "@/lib/perfil/abas";
 import { ladoPublicoV2 } from "@/lib/perfil/publico-queries";
 import { PERFIS_DEMO } from "@/lib/radio/demo";
 import { CarrosselFaixas } from "@/components/carrossel-faixas";
@@ -157,9 +158,8 @@ function OficialSelecao({ lista }: { lista: Selecao[] }) {
 const ehIdDemo = (id: string) => id.startsWith("00000000-0000-4000-8000-");
 
 /**
- * Perfil público v2 (#405): topo, frase, Seguir/Tocar/Compartilhar, ícones das redes e uma aba por papel que a pessoa
- * tem (Ouvinte, Artista, Playlister), feita de linhas de fotos e capas. Linha sem dado some; aba sem linha some; com
- * um papel só, sem barra de abas.
+ * Perfil público v2 (#405, #428): topo, frase, Seguir/Tocar/Compartilhar, ícones das redes e uma página corrida (sem
+ * abas) com o que a pessoa oferece e o que curte, em linhas de fotos e capas. Seção sem dado some.
  */
 async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"] }) {
   const { id } = await params;
@@ -251,7 +251,17 @@ async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"
   const foto = resumo.get(id)?.foto ?? PERFIS_DEMO[id]?.foto ?? null;
   // Topo de ponta a ponta para todo artista (#274); sem foto, a capa automática do nome faz o fundo.
   const comHero = faixas.length > 0 && !oficial;
-  const filaTocar = [...new Set([...(primeira ? [primeira] : []), ...listaPopulares, ...listaLancamentos, ...faixas])];
+  // #428: Tocar toca o perfil (artista: as faixas; só playlister: a playlist em alta; só ouvinte: as mais ouvidas).
+  const filaArtista = comHero ? [...new Set([...(primeira ? [primeira] : []), ...listaPopulares, ...listaLancamentos, ...faixas])] : [];
+  const playsPorFaixa = new Map(radio.faixas.map((f) => [f.id, f.plays]));
+  const faixasDasPl = playlistsVisiveis.map((p, i) => {
+    const doBanco = v2?.faixasDasPlaylists[i] ?? [];
+    return doBanco.length > 0 ? doBanco : (p.mosaico ?? (p.capa ? [p.capa] : [])).map((m) => m.id);
+  });
+  const pls = faixasDasPl.map((faixasPl) => ({ faixas: faixasPl, escutas: escutasDaPlaylist(faixasPl, playsPorFaixa) }));
+  const filaTocar = oficial ? [] : filaDoTocar({ artista: filaArtista, playlists: pls, ouvidas: top, porId: faixaPorId });
+  // Prova social do playlister (#428): mesma conta da aba Playlister de Seus números.
+  const escutasGeradas = oficial ? null : textoEscutasGeradas(pls.reduce((n, p) => n + p.escutas, 0));
   const links = oficial ? [] : await linksDePerfil(id, sobre);
   const corpo = (
     <>
@@ -290,6 +300,7 @@ async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"
           <p className="text-sm text-tinta/70 tabular-nums">
             <span data-testid="seguidores">{seguidores.toLocaleString("pt-BR")} {seguidores === 1 ? "seguidor" : "seguidores"}</span>
             {!!ouvintes && <span data-testid="ouvintes-mes"> · {textoOuvintes(ouvintes)}</span>}
+            {escutasGeradas && <span data-testid="escutas-geradas"> · {escutasGeradas}</span>}
           </p>
           {(faixas.length > 0 || playlistsVisiveis.length > 0) && (
             <p className="text-sm text-tinta/70">
@@ -312,7 +323,7 @@ async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {seguir.mostrar && <BotaoSeguir id={id} seguindo={seguir.seguindo} />}
-          {comHero && <BotaoTocarArtista faixas={filaTocar} nome={nome} />}
+          <BotaoTocarArtista faixas={filaTocar} nome={nome} />
           <BotaoCompartilhar caminho={`/perfil/${id}`} texto={`${nome} na radioOn`} rotulo="Compartilhar perfil" />
           <BotaoEditarPerfil />
           {dono && (

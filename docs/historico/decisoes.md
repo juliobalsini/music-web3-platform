@@ -1512,3 +1512,10 @@ perfil", e a gestão (⋯ das faixas, stories e destaques, ajustes do artista, g
 "Seu perfil" abrem `/perfil/<id>`; novo item "Seus números". Protótipos apagados. Pendências: seletor 7/30 dias
 (exige queries por período), "Tocar" do ouvinte/playlister (hoje só artista), prova social "N escutas geradas", e o
 formulário "Perfil de artista" repete campos que já se editam no lugar (unificar).
+
+**193. #428 fatia 3, itens 2–3 (18/12).** O Tocar do perfil (`BotaoTocarArtista`) aparece para todo perfil com fila:
+artista = as faixas (Ouça primeiro primeiro); só playlister = a playlist em alta (mais escutas das faixas; empate ou zero:
+a primeira da vitrine); só ouvinte = "Mais tocadas" (só com o lado de ouvinte público; desligado, o botão some). Regra pura
+`filaDoTocar` em `lib/perfil/publico.ts`. Prova social do playlister: "N escutas geradas" na linha de seguidores, mesma
+conta da aba Playlister de Seus números (`escutasDaPlaylist`); zero some. `lerFaixasDasPlaylists` passa a devolver as
+faixas na ordem (`position`) e alinhadas aos ids; sem banco (demo), cai no mosaico da playlist. Perfil oficial fica sem Tocar.
