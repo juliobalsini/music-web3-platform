@@ -1,11 +1,12 @@
 "use client";
 
 import { BookmarkSimpleIcon as Bookmark, CaretDownIcon as ChevronDown, HeartIcon as Heart, HandHeartIcon as HeartHandshake, PauseIcon as Pause, PlayIcon as Play, ShareNetworkIcon as Share2, SkipBackIcon as SkipBack, SkipForwardIcon as SkipForward, PlaylistIcon as ListMusic, SlidersIcon as SlidersVertical } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { PainelCompartilharAlvo } from "@/components/story-paineis";
 import { PainelFila } from "@/components/painel-fila";
 import { Capa } from "@/components/capa";
+import { CapaLuz } from "@/components/capa-luz";
 import { CapaVinil } from "@/components/capa-vinil";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 import { Onda } from "@/components/onda";
@@ -22,7 +23,16 @@ const MOTIVO_REACAO: Record<TipoReacao, string> = {
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** Player em tela cheia: <dialog> modal (foco preso, Esc fecha); vinil central com a capa como selo, girando só enquanto toca. */
+/** Checkpoint do #441: a rota /prototipo/player (só fora de produção) marca `data-prototipo="luz"` no <html>. */
+function assinarPrototipo(aviso: () => void) {
+  const o = new MutationObserver(aviso);
+  o.observe(document.documentElement, { attributes: true, attributeFilter: ["data-prototipo"] });
+  return () => o.disconnect();
+}
+const prototipoLuz = () => document.documentElement.dataset.prototipo === "luz";
+
 export function PlayerCheio() {
+  const luz = useSyncExternalStore(assinarPrototipo, prototipoLuz, () => false);
   const { atual, estado, aberto, abrir, alternar, proxima, anterior, reacoes, reagir } = usePlayer();
   const { atual: t, duracao } = useTempo();
   const ref = useRef<HTMLDialogElement>(null);
@@ -103,11 +113,15 @@ export function PlayerCheio() {
         </div>
 
         {/* Vinil central com a capa como selo; gira devagar só tocando (#404). */}
-        <CapaVinil
-          rotulo={<Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-full" />}
-          tocando={tocando}
-          className="w-[min(78vw,20rem)] md:mt-4"
-        />
+        {luz ? (
+          <CapaLuz capa={<Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-full" />} tocando={tocando} className="w-[min(78vw,20rem)] md:mt-4" />
+        ) : (
+          <CapaVinil
+            rotulo={<Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-full" />}
+            tocando={tocando}
+            className="w-[min(78vw,20rem)] md:mt-4"
+          />
+        )}
 
         <div className="flex w-[min(86vw,24rem)] flex-col gap-1">
           <h2 className="text-balance text-2xl font-bold">{atual.title}</h2>

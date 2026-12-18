@@ -1535,3 +1535,12 @@ com "+" âmbar de 44 px na capa (✓ quando já está na lista). O "+" faz a cap
 publicar"; no mínimo (5), Publicar em largura total. Prints 360 px nos 3 temas e GIF em `prints/442-f1`. Depois do
 "aprovado": rascunho otimista no cliente (sem "Abrindo o editor…"), ligar às actions atuais de playlist, trocar
 `EditorPlaylist` pelo v2, apagar a gaveta `GavetaAdicionar`/`PainelInferior` e a rota de protótipo.
+
+**196. #441 fatia 1, checkpoint de design (18/12).** `components/capa-luz.tsx`: capa quadrada parada (16 px, como o Player
+On) com filete âmbar de 3 px girando no contorno: camada `conic-gradient` (rastro de 180°, ponta `#fff3df`) que gira atrás
+da capa e é recortada pela borda; só `transform` anima (`.luz-borda`, 6 s por volta, em globals.css). Brilho externo:
+a mesma luz desfocada (`blur-md`, 70%). Halo fixo com `--ambiente` (cor da capa gerada, já calculada no player-provider)
+a 45%. Pausado: luz para e esmaece (35%), brilho externo some, halo fica. Reduzir movimento: luz parada num ângulo fixo.
+Sem AudioContext. Ligada só pela rota `/prototipo/player` (fora de produção; marca `data-prototipo="luz"` no `<html>`);
+o player real segue com o vinil. Depois do "aprovado": trocar `CapaVinil` por `CapaLuz` em `player-cheio.tsx`, apagar
+`capa-vinil.tsx`, `.vinil-giro`, a rota e `prototipo-luz.tsx`; registrar que o visual do player fica congelado até o beta.

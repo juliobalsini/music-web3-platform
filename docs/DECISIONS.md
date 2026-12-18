@@ -198,4 +198,5 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 192. #428 f2: perfil sem abas
 193. #428 f3: Tocar e prova social
 194. #428 f3: form do artista enxuto
-195. #442 f1: checkpoint do editor de playlist v2
+195. #442 f1: checkpoint editor v2
+196. #441 f1: checkpoint capa com luz

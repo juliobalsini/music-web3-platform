@@ -68,6 +68,19 @@ body::after {
   .vinil-giro { animation: none !important; }
 }
 :root[data-movimento="reduzido"] .vinil-giro { animation: none !important; }
+/* Luz na borda da capa do player cheio (#441): 1 volta a cada 6 s; estática com "reduzir movimento". */
+@keyframes luz-volta {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.luz-borda {
+  animation: luz-volta 6s linear infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .luz-borda { animation: none !important; transform: translate(-50%, -50%) rotate(300deg); }
+}
+:root[data-movimento="reduzido"] .luz-borda { animation: none !important; transform: translate(-50%, -50%) rotate(300deg); }
 
 @keyframes eq {
   0%, 100% {
