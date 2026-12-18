@@ -60,6 +60,20 @@ function Cabecalho({ id, nome, foto, papeis, seguidores, seguindo }: { id: strin
   );
 }
 
+/** Período dos números do ouvinte: 7 ou 30 dias (link, sem estado no cliente). */
+function SeletorPeriodo({ dias, aba }: { dias: 7 | 30; aba: string | null }) {
+  const href = (d: number) => `/minha-radio?${aba ? `aba=${aba}&` : ""}dias=${d}`;
+  return (
+    <nav aria-label="Período" data-testid="seletor-periodo" className="flex w-fit gap-1 rounded-full bg-[var(--ds-surface)] p-1 text-sm">
+      {([7, 30] as const).map((d) => (
+        <Link key={d} href={href(d)} replace scroll={false} aria-current={dias === d ? "true" : undefined} className={`foco-claro flex min-h-11 items-center rounded-full px-4 font-medium ${dias === d ? "bg-[var(--ds-destaque)] text-[var(--ds-on-destaque,#00112A)]" : "text-[var(--ds-texto-2)]"}`}>
+          {d} dias
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 async function Conteudo({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [radio, demo] = await Promise.all([carregarRadio(), perfilDemoAtivo()]);
   const agoraMs = new Date().getTime();
@@ -73,22 +87,24 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
     );
   }
   const { userId, role, anonimo, conta, painel } = dados;
-  const pedida = lerAba((await searchParams).aba);
+  const sp = await searchParams;
+  const pedida = lerAba(sp.aba);
+  const dias = sp.dias === "30" ? 30 : 7;
 
   const escutas = dados.escutas;
   const plays = new Map(radio.faixas.map((f) => [f.id, f.plays]));
   const faixaPorId = new Map(radio.faixas.map((f) => [f.id, f]));
   const artistaDe = new Map(radio.faixas.map((f) => [f.id, f.artistId]));
   // Estatísticas privadas (só o dono lê as próprias escutas).
-  const semana = resumoSemana(escutas, radio.faixas, agoraMs, 50);
+  const semana = resumoSemana(escutas, radio.faixas, agoraMs, 50, dias);
   const generos = fatiasDeGeneros(semana.generos, (id) => rotuloGenero(id) ?? id);
   const descobertas = descobertasDaSemana(escutas, radio.faixas, agoraMs);
   const sonoro = perfilSonoro(generos, semana.escutas, descobertas);
   const sequencia = diasSeguidos(escutas, agoraMs);
-  const minutosDia = minutosPorDia(escutas, agoraMs);
-  const numerosSemana = semanaDoOuvinte(escutas, agoraMs);
+  const minutosDia = minutosPorDia(escutas, agoraMs, dias);
+  const numerosSemana = semanaDoOuvinte(escutas, agoraMs, dias);
   const topArtistas = porcentagens(semana.artistas.slice(0, 5).map((a) => ({ ...a, valor: a.escutas })));
-  const faixasSemana = faixasDaSemana(escutas, new Set(faixaPorId.keys()), agoraMs);
+  const faixasSemana = faixasDaSemana(escutas, new Set(faixaPorId.keys()), agoraMs, 8, dias);
 
   // Identidades: Artista = tem faixa publicada; Playlister = tem playlist publicada.
   const ehArtista = !anonimo && !!painel && painel.faixas.length > 0;
@@ -142,9 +158,10 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
   const temMinutos = minutosDia.some((d) => d.valor > 0);
   const ouvinteStats = (
     <>
+      <SeletorPeriodo dias={dias} aba={pedida} />
       {(numerosSemana.minutos > 0 || sequencia > 0) && (
         <Numeros>
-          {numerosSemana.minutos > 0 && <Numero valor={textoHoras(numerosSemana.minutos)} rotulo="ouvidas na semana" variacao={numerosSemana.variacao} testId="horas-semana" />}
+          {numerosSemana.minutos > 0 && <Numero valor={textoHoras(numerosSemana.minutos)} rotulo={dias === 30 ? "ouvidas em 30 dias" : "ouvidas na semana"} variacao={numerosSemana.variacao} testId="horas-semana" />}
           {numerosSemana.faixas > 0 && <Numero valor={numerosSemana.faixas.toLocaleString("pt-BR")} rotulo={numerosSemana.faixas === 1 ? "faixa" : "faixas"} />}
           {sequencia > 0 && <Numero valor={sequencia.toLocaleString("pt-BR")} rotulo={sequencia === 1 ? "dia ouvindo" : "dias seguidos"} testId="sequencia" />}
         </Numeros>
@@ -162,7 +179,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Record<string,
       <LinhaPessoas titulo="Artistas mais ouvidos" pessoas={linhaPessoas(topArtistas.map((a) => ({ id: a.id, apoio: `${a.pct}%` })))} testId="artistas-mais-ouvidos" />
       <BarraOrigem titulo="De onde vem o que você ouve" dados={extras.origemOuvinte} testId="origem-ouvinte" />
       <CapasComNumero
-        titulo="Faixas da semana"
+        titulo={dias === 30 ? "Faixas dos 30 dias" : "Faixas da semana"}
         testId="faixas-semana"
         itens={faixasSemana.map(({ id, vezes }) => {
           const f = faixaPorId.get(id)!;

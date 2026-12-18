@@ -40,12 +40,11 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 ## Próximo passo (arranque rápido)
 
 2026-12-18. **#436** em produção (PR #439, DECISIONS 191; Julio pediu título ao lado da capa: feito). **#428 fatia 2** (PR
-`item-428-perfil`, DECISIONS 192): perfil sem abas, gestão no modo Editar, `/minha-radio` = "Seus números", menu. Resta da
-#428 (fatia 3, sem nova aprovação): (1) seletor 7/30 dias no topo de `app/minha-radio/page.tsx` (queries por período em
-`lib/perfil/numeros-queries.ts` e `lib/radio/rules.ts`); (2) "Tocar" para ouvinte (mais ouvidas, respeita privacidade) e
+`item-428-perfil`, DECISIONS 192): perfil sem abas, gestão no modo Editar, `/minha-radio` = "Seus números", menu. Fatia 3 item (1) feito (PR `item-428-periodo`: seletor 7/30 dias `?dias=30` nos números do ouvinte; anéis do artista e `numerosExtras` seguem em 7 dias). Resta da
+#428 (fatia 3, sem nova aprovação): (2) "Tocar" para ouvinte (mais ouvidas, respeita privacidade) e
 playlister (playlist em alta) em `app/perfil/[id]/page.tsx`; (3) prova social do playlister ("N escutas geradas");
 (4) unificar `PerfilDeArtista` (components/perfil-identidades.tsx) com a edição no lugar (`perfil-edicao.tsx`);
-(5) prints 360 px nos 3 temas da fatia 2 no branch `prints`. Sem mais itens livres: propor do `docs/PLANO.md`.
+(5) prints 360 px nos 3 temas da fatia 2 no branch `prints`. Depois da #428: #442 (urgente), #441 e #443 (criadas da Caixa em 18/12; cada uma começa por checkpoint de design: prints 360 px nos 3 temas + GIF no branch `prints`, e pede "aprovado" na issue antes de implementar).
 Prints: script em `$RUNNER_TEMP` (copiar para a raiz antes de rodar, por causa do `@playwright/test`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid

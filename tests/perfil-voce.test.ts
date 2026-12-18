@@ -29,6 +29,13 @@ describe("perfil: minutos por dia", () => {
     assert.equal(r[0].valor, 10);
     assert.equal(r.reduce((s, x) => s + x.valor, 0), 13); // 7 dias atrás fica de fora
   });
+  it("30 dias: 30 colunas, rótulo = dia do mês, e inclui escuta de 7 dias atrás", () => {
+    const r = minutosPorDia([ev("a", d(7), true, 600), ev("a", d(29), true, 120), ev("a", d(30), true, 600)], AGORA, 30);
+    assert.equal(r.length, 30);
+    assert.equal(r[29].rotulo, "hoje");
+    assert.equal(r[0].rotulo, "20");
+    assert.equal(r.reduce((s, x) => s + x.valor, 0), 12);
+  });
 });
 
 describe("perfil: descobertas", () => {

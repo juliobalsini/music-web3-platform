@@ -351,13 +351,14 @@ export function resumoSemana(
   faixas: { id: string; artistId: string; artistName: string; genre: string | null }[],
   agora: number,
   topo = 3,
+  dias = 7,
 ): ResumoSemana {
   const porId = new Map(faixas.map((f) => [f.id, f]));
   const art = new Map<string, { id: string; nome: string; escutas: number }>();
   const gen = new Map<string, number>();
   let escutas = 0;
   for (const e of eventos) {
-    if (!e.is_valid || agora - Date.parse(e.started_at) >= SEMANA) continue;
+    if (!e.is_valid || agora - Date.parse(e.started_at) >= dias * DIA) continue;
     const f = porId.get(e.track_id);
     if (!f) continue;
     escutas += 1;
