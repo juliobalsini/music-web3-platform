@@ -47,6 +47,17 @@ test("Home segue a ordem: No ar, Agora combina, Seleção radioOn, Artistas para
   await expect(page.getByRole("navigation", { name: "Filtros" })).toHaveCount(0);
 });
 
+test("Player On (#455): controles ⏮ ▶ ⏭ em linha própria e A seguir visível tocando", async ({ page }) => {
+  await radioCarregada(page);
+  const cartao = page.getByTestId("cartao-no-ar");
+  await expect(cartao.getByRole("button", { name: "Faixa anterior" })).toBeVisible();
+  await expect(cartao.getByRole("button", { name: "Próxima faixa" })).toBeVisible();
+  await expect(cartao.getByTestId("play")).toBeVisible();
+  await cartao.getByTestId("play").click();
+  await expect(cartao.getByRole("group", { name: "A seguir" })).toBeVisible();
+  await expect(cartao.getByRole("group", { name: "A seguir" }).getByRole("button").first()).toBeVisible();
+});
+
 test("story de boas-vindas abre e a Seleção radioOn tem página", async ({ page }) => {
   await radioCarregada(page);
   await page.getByRole("button", { name: "Ver stories de radioOn" }).click();
