@@ -643,14 +643,17 @@ test("Trilhos: próximo card cortado na borda e Ver tudo abre a lista completa",
 test("Player On e mini player: voltar e avançar faixa por botão e por gesto", async ({ page }) => {
   await radioCarregada(page);
   const noAr = page.getByRole("region", { name: "No ar", exact: true });
-  // O cartão (v2, #436) só tem o play; anterior/próxima ficam no mini player e no player cheio.
+  // O cartão tem ⏮ ▶ ⏭ em linha própria (#455), além do mini player e do player cheio.
   await noAr.getByTestId("play").click();
   const mini = page.getByTestId("mini-player");
   await expect(mini.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 15_000 });
   const titulo = noAr.getByTestId("titulo-no-ar");
   const primeira = (await titulo.textContent()) ?? "";
 
-  await expect(noAr.getByRole("button", { name: "Faixa anterior" })).toHaveCount(0);
+  await noAr.getByRole("button", { name: "Próxima faixa" }).click();
+  await expect(titulo).not.toHaveText(primeira);
+  await noAr.getByRole("button", { name: "Faixa anterior" }).click();
+  await expect(titulo).toHaveText(primeira);
 
   // Gesto no mini player: esquerda avança, direita volta.
   const faixa = mini.getByTestId("mini-faixa");
