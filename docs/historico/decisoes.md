@@ -1519,3 +1519,9 @@ a primeira da vitrine); só ouvinte = "Mais tocadas" (só com o lado de ouvinte 
 `filaDoTocar` em `lib/perfil/publico.ts`. Prova social do playlister: "N escutas geradas" na linha de seguidores, mesma
 conta da aba Playlister de Seus números (`escutasDaPlaylist`); zero some. `lerFaixasDasPlaylists` passa a devolver as
 faixas na ordem (`position`) e alinhadas aos ids; sem banco (demo), cai no mosaico da playlist. Perfil oficial fica sem Tocar.
+
+**194. #428 fatia 3, itens 4–5 (18/12).** O formulário "Perfil de artista" (modo Editar) deixa de repetir frase, Sobre,
+cidade/país e moods (editados no lugar); fica com "Soa como", "Ouça primeiro", foto no perfil e o interruptor do story de
+bio. `salvarPerfilArtista` grava só `avatar_url`, `soa_como` e `ouca_primeiro` (antes sobrescrevia bio/sobre/cidade/país/
+moods com o que viesse no formulário). Prints 360 px nos 3 temas (visitante, dono, Editar, Seus números, playlister) no
+branch `prints`, pasta `428-f2`.

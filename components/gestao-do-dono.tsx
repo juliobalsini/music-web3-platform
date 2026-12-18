@@ -87,12 +87,10 @@ export async function GestaoDoDono() {
       {dados.stories.some((st) => st.hidden) && <p className="text-sm text-[var(--ds-texto-2)]">Há stories ocultos por denúncias.</p>}
       {ehArtista && painel && (
         <PerfilDeArtista
-          bio={dados.perfilArtista?.bio ?? null}
           foto={conta.foto}
           fotoPropria={conta.fotoPropria}
           fotoNoPerfil={!!dados.perfilArtista?.avatar_url}
           comConta={dados.comConta}
-          sobre={dados.sobre}
           identidade={dados.identidade}
           faixas={painel.faixas.map((f) => ({ id: f.faixa.id, title: f.faixa.title }))}
         />

@@ -75,7 +75,11 @@ test("Seus números: só estatística; a gestão fica no modo Editar do perfil (
     () => expect(conteudos.getByTestId("pref-gosto-rock")).toBeChecked({ timeout: 500 }),
   );
   await expect(conteudos.getByRole("heading", { name: "Perfil de artista" })).toBeVisible();
-  await expect(conteudos.getByRole("textbox", { name: "Frase da bio" })).toHaveValue(/Canções de porto/);
+  // #428: frase, cidade, Sobre e moods se editam no lugar; o formulário do artista não os repete.
+  await expect(conteudos.getByRole("textbox", { name: "Frase da bio" })).toHaveCount(0);
+  await expect(conteudos.getByRole("textbox", { name: "Sobre você" })).toHaveCount(0);
+  await expect(conteudos.getByRole("textbox", { name: "Soa como" })).toBeVisible();
+  await expect(conteudos.getByRole("combobox", { name: "Ouça primeiro" })).toBeVisible();
   await expect(conteudos.getByTestId("pref-story-bio")).toHaveAttribute("aria-checked", "true");
   await expect(conteudos.getByTestId("suas-faixas")).toBeVisible();
   // Playlists só na Biblioteca; criar story só na aba Criar.
