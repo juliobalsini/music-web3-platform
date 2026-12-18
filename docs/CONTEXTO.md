@@ -14,9 +14,8 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #436 (urgente) fatia 1 = checkpoint de design do Player On (PR `item-436-player-on-checkpoint`,
-  DECISIONS 191; prints em `prints/436-f1`; rota `/prototipo/radio`), espera o "aprovado" do Julio na #436. #428 (urgente)
-  fatia 1 em produção (#429, DECISIONS 186), espera o "aprovado" na #428. #427: migration `escuta_origem` aplicada
+- **Fila (issues):** #436 (urgente) aprovada e em produção (#439). #428 (urgente) aprovada em 18/12: fatia 2 no PR
+  `item-428-perfil` (DECISIONS 192), fatia 3 pendente (ver Próximo passo). #427: migration `escuta_origem` aplicada
   (`migracao` ok em 17/12 20:52 UTC). #431–#433 entregues (DECISIONS 188–190).
   #405, #406 e #421 concluídas (#422–#424 e PR `item-421-envio-progressivo`, DECISIONS 184–185);
   #419/#420 fechadas como duplicadas (pacote 7812679757 → #425). #354 fechada em 18/12 (tabela RUM BR/US postada).
@@ -40,13 +39,13 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-18. **(a) #436:** com "aprovado" na #436, em `components/radio-cliente.tsx` trocar `CartaoNoAr` por `CartaoNoArV2`
-(renomear `cartao-no-ar-v2.tsx` → `cartao-no-ar.tsx`, manter `LIMITE_AO_VIVO`), tirar a prop `cartaoV2` de
-`radio-cliente`/`radio-conteudo`, apagar `app/prototipo/radio` e ajustar os E2E que esperam "Ouvir agora"/"Faixa anterior" no
-cartão (`e2e/radio.spec.ts` ~94 e ~632, `e2e/navegacao-404-mobile-visual.spec.ts:47`). **(b) #428:** com "aprovado" na
-#428, implementar a partir de `components/perfil-v3-prototipo.tsx` e `components/numeros-prototipo.tsx` (perfil sem
-`AbasPerfil`, rota de números a partir de `app/minha-radio/page.tsx`, menu em `components/menu-gaveta.tsx`; apagar os
-protótipos). Sem aprovação nas duas: nada livre na fila (18/12, #354 fechada); propor itens do `docs/PLANO.md`.
+2026-12-18. **#436** em produção (PR #439, DECISIONS 191; Julio pediu título ao lado da capa: feito). **#428 fatia 2** (PR
+`item-428-perfil`, DECISIONS 192): perfil sem abas, gestão no modo Editar, `/minha-radio` = "Seus números", menu. Resta da
+#428 (fatia 3, sem nova aprovação): (1) seletor 7/30 dias no topo de `app/minha-radio/page.tsx` (queries por período em
+`lib/perfil/numeros-queries.ts` e `lib/radio/rules.ts`); (2) "Tocar" para ouvinte (mais ouvidas, respeita privacidade) e
+playlister (playlist em alta) em `app/perfil/[id]/page.tsx`; (3) prova social do playlister ("N escutas geradas");
+(4) unificar `PerfilDeArtista` (components/perfil-identidades.tsx) com a edição no lugar (`perfil-edicao.tsx`);
+(5) prints 360 px nos 3 temas da fatia 2 no branch `prints`. Sem mais itens livres: propor do `docs/PLANO.md`.
 Prints: script em `$RUNNER_TEMP` (copiar para a raiz antes de rodar, por causa do `@playwright/test`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid

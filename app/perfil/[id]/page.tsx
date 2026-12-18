@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- foto de perfil (Google ou rota própria), sem otimizador (cota). */
-import { SealCheckIcon as BadgeCheck, PlaylistIcon as ListMusic, LockSimpleIcon as Lock } from "@phosphor-icons/react/ssr";
+import { ChartBarIcon as Numeros, SealCheckIcon as BadgeCheck, PlaylistIcon as ListMusic, LockSimpleIcon as Lock } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { GestaoDoDono } from "@/components/gestao-do-dono";
 import { BotaoCompartilhar } from "@/components/botao-compartilhar";
 import { BotaoSeguir } from "@/components/botao-seguir";
 import { BotaoTocarArtista } from "@/components/botao-tocar-artista";
@@ -41,8 +42,6 @@ import { carregarStories } from "@/lib/stories/queries";
 import { ativo } from "@/lib/stories/rules";
 import { podeSeguir } from "@/lib/seguir/rules";
 import { ladoPublico } from "@/lib/preferencias/conta";
-import { AbasPerfil } from "@/components/abas-perfil";
-import { abaInicialPublica, abasPublicas } from "@/lib/perfil/abas";
 import { artistasDasPlaylists, artistasPreferidos, maisTocadas, type PessoaLinha } from "@/lib/perfil/publico";
 import { ladoPublicoV2 } from "@/lib/perfil/publico-queries";
 import { PERFIS_DEMO } from "@/lib/radio/demo";
@@ -50,7 +49,7 @@ import { CarrosselFaixas } from "@/components/carrossel-faixas";
 import { LinhaPessoas } from "@/components/perfil-linhas";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { getSessionRole } from "@/lib/session";
-import { BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, LinksNoLugar, SobreEMoodsNoLugar } from "@/components/perfil-edicao";
+import { BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, LinksNoLugar, SoNaEdicao, SobreEMoodsNoLugar } from "@/components/perfil-edicao";
 import { ID_DEMO_PERFIL, perfilDemoAtivo } from "@/lib/perfil/dados";
 import { textoLocal } from "@/lib/perfil/edicao";
 import { MAX_LOCAL } from "@/lib/perfil/sobre";
@@ -162,7 +161,7 @@ const ehIdDemo = (id: string) => id.startsWith("00000000-0000-4000-8000-");
  * tem (Ouvinte, Artista, Playlister), feita de linhas de fotos e capas. Linha sem dado some; aba sem linha some; com
  * um papel só, sem barra de abas.
  */
-async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
+async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"] }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
   if (curadorOficial(id)) return <PerfilCurador id={id} />;
@@ -206,11 +205,10 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
   }
   const playlistsVisiveis = playlistsDoPerfil(playlists);
   const oficial = id === PLATAFORMA_ID;
-  const [bio, sobre, identidade, pedida, ouvintes, v2] = await Promise.all([
+  const [bio, sobre, identidade, ouvintes, v2] = await Promise.all([
     bioDePerfil(id).catch(() => null),
     sobreDePerfil(id),
     faixas.length > 0 ? identidadeDePerfil(id) : IDENTIDADE_VAZIA,
-    searchParams.then((q) => q.aba),
     faixas.length > 0 && !oficial ? ouvintesDoMes(id, faixas.map((f) => f.id)) : null,
     oficial ? null : ladoPublicoV2(id, radio, { trackIds: faixas.map((f) => f.id), playlistIds: playlistsVisiveis.map((p) => p.id) }),
   ]);
@@ -228,7 +226,6 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
   // Linhas do v2 (#405): ids → pessoas (nome e foto) e faixas do catálogo.
   const artistaDe = new Map(radio.faixas.map((f) => [f.id, f.artistId]));
   const faixaPorId = new Map(radio.faixas.map((f) => [f.id, f]));
-  const ehArtista = new Set(radio.faixas.map((f) => f.artistId));
   const ouvinteOn = !!v2?.ouvintePublico;
   const idsPreferidos = v2 ? artistasPreferidos(v2.escutas, artistaDe, id) : [];
   const top = v2 ? maisTocadas(v2.escutas, new Set(faixaPorId.keys())).map((t) => faixaPorId.get(t)!) : [];
@@ -243,76 +240,14 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
   const linha = (ids: string[]): PessoaLinha[] => ids.flatMap((p) => { const r = pessoas.get(p); return r ? [{ id: p, ...r }] : []; });
   const preferidos = linha(idsPreferidos);
   const seguindoPessoas = linha(idsSeguindo);
-  const artistasQueSegue = seguindoPessoas.filter((p) => ehArtista.has(p.id));
   const fas = linha(v2?.fas ?? []);
   const artistasCurte = linha(idsArtistasCurte);
   const gostos = ouvinteOn ? lado.gostos : [];
 
-  const paineis = {
-    ouvinte: (
-      <>
-        <LinhaPessoas titulo="Artistas preferidos" pessoas={preferidos} testId="artistas-preferidos" />
-        <CarrosselFaixas titulo="Mais tocadas" faixas={top} numerar testId="mais-tocadas" />
-        <LinhaPessoas titulo="Seguindo" pessoas={seguindoPessoas} testId="seguindo" />
-        {gostos.length > 0 && (
-          <section aria-label="Gêneros preferidos" className="flex flex-col gap-2">
-            <h2 className="text-lg font-bold">Gêneros</h2>
-            <ul className="flex flex-wrap gap-2" data-testid="gostos-publicos">
-              {gostos.map((g) => <li key={g}><ChipStatus>{rotuloGenero(g) ?? g}</ChipStatus></li>)}
-            </ul>
-          </section>
-        )}
-      </>
-    ),
-    artista: (
-      <>
-        <IdentidadeArtista
-          frase={null}
-          generos={generosDoArtista(faixas)}
-          moods={identidade.moods}
-          soaComo={ligarReferencias(identidade.soaComo, artistasDaRadio, id)}
-          local={localDe(sobre)}
-        />
-        {primeira && <OucaPrimeiro faixa={primeira} fila={[primeira, ...faixas.filter((f) => f.id !== primeira.id)]} />}
-        {listaPopulares.length > 0 && (
-          <section aria-label={muitas ? "Populares" : "Faixas do artista"} className="flex flex-col gap-1">
-            <h2 className="text-lg font-bold">{muitas ? "Populares" : "Faixas"}</h2>
-            <ListaFaixas rotulo={muitas ? "Populares" : "Faixas do artista"} faixas={listaPopulares} numerar={muitas} />
-          </section>
-        )}
-        {listaLancamentos.length > 0 && (
-          <section aria-label="Lançamentos" className="flex flex-col gap-1">
-            <h2 className="text-lg font-bold">Lançamentos</h2>
-            <ListaFaixas rotulo="Lançamentos" faixas={listaLancamentos} />
-          </section>
-        )}
-        <LinhaPessoas titulo="Fãs" pessoas={fas} testId="fas" />
-        <PlaylistsDaSemana titulo="Playlists com o artista" lista={playlistsComArtista} />
-        <LinhaPessoas titulo="Artistas que segue" pessoas={artistasQueSegue} testId="artistas-que-segue" />
-        <PlaylistsDaSemana titulo="Playlists que curte" lista={salvas} />
-        <SobreArtista sobre={sobre} localNoTopo semRedes />
-      </>
-    ),
-    playlister: (
-      <>
-        <PlaylistsDaSemana titulo="Playlists" lista={playlistsVisiveis} />
-        <LinhaPessoas titulo="Artistas que curte" pessoas={artistasCurte} testId="artistas-que-curte" />
-        {faixas.length === 0 && <PlaylistsDaSemana titulo="Playlists que curte" lista={salvas} />}
-      </>
-    ),
-  };
-  // Abas só dos papéis com conteúdo (#405). Perfil oficial: lista direta, sem abas.
-  const abas = oficial
-    ? []
-    : abasPublicas({
-        ouvinte: preferidos.length + top.length + (ouvinteOn ? seguindoPessoas.length : 0) + gostos.length,
-        artista: faixas.length,
-        playlister: playlistsVisiveis.length,
-      });
-  // Só ouvinte, sem nenhuma linha: nada de perfil vazio (o dono vê o próprio para editar, #405).
+  // Ouvinte sem nenhuma linha: nada de perfil vazio (o dono vê o próprio para editar, #405).
+  const temOuvinte = preferidos.length + top.length + (ouvinteOn ? seguindoPessoas.length : 0) + gostos.length > 0;
   const dono = seguir.eu === id && !oficial;
-  if (!criador && abas.length === 0 && !dono) notFound();
-  const inicial = abaInicialPublica(abas, pedida);
+  if (!criador && !temOuvinte && !dono) notFound();
   const foto = resumo.get(id)?.foto ?? PERFIS_DEMO[id]?.foto ?? null;
   // Topo de ponta a ponta para todo artista (#274); sem foto, a capa automática do nome faz o fundo.
   const comHero = faixas.length > 0 && !oficial;
@@ -380,19 +315,63 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
           {comHero && <BotaoTocarArtista faixas={filaTocar} nome={nome} />}
           <BotaoCompartilhar caminho={`/perfil/${id}`} texto={`${nome} na radioOn`} rotulo="Compartilhar perfil" />
           <BotaoEditarPerfil />
+          {dono && (
+            <Link href="/minha-radio" data-testid="seus-numeros" className="foco-claro flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-[var(--ds-texto-2)] hover:bg-[var(--ds-surface)]">
+              <Numeros aria-hidden="true" className="size-4" /> Seus números
+            </Link>
+          )}
         </div>
         <FaltasNoPerfil />
         <LinksNoLugar links={links} />
         <SobreEMoodsNoLugar />
       </div>
-      {/* Destaques (#271): stories do Arquivo escolhidos pelo autor, em círculos. */}
-      <LinhaDestaques destaques={destaques} faixas={mapaFaixas(radio.faixas, destaques.flatMap((d) => d.stories))} agora={agora} />
-      {inicial ? (
-        <AbasPerfil abas={abas} inicial={inicial} pedida paineis={paineis} />
-      ) : (
+      {/* #428: página corrida, sem abas: Faixas → Playlists → Destaques → Fãs → O que curte → Seguindo. Seção vazia não aparece. */}
+      {faixas.length > 0 && (
         <>
-          {faixas.length > 0 ? paineis.artista : <PlaylistsDaSemana titulo="Playlists" lista={playlistsVisiveis} />}
+          <IdentidadeArtista
+            frase={null}
+            generos={generosDoArtista(faixas)}
+            moods={identidade.moods}
+            soaComo={ligarReferencias(identidade.soaComo, artistasDaRadio, id)}
+            local={localDe(sobre)}
+          />
+          {primeira && <OucaPrimeiro faixa={primeira} fila={[primeira, ...faixas.filter((f) => f.id !== primeira.id)]} />}
+          {listaPopulares.length > 0 && (
+            <section aria-label={muitas ? "Populares" : "Faixas do artista"} className="flex flex-col gap-1">
+              <h2 className="text-lg font-bold">{muitas ? "Populares" : "Faixas"}</h2>
+              <ListaFaixas rotulo={muitas ? "Populares" : "Faixas do artista"} faixas={listaPopulares} numerar={muitas} />
+            </section>
+          )}
+          {listaLancamentos.length > 0 && (
+            <section aria-label="Lançamentos" className="flex flex-col gap-1">
+              <h2 className="text-lg font-bold">Lançamentos</h2>
+              <ListaFaixas rotulo="Lançamentos" faixas={listaLancamentos} />
+            </section>
+          )}
         </>
+      )}
+      <PlaylistsDaSemana titulo="Playlists" lista={playlistsVisiveis} />
+      <LinhaDestaques destaques={destaques} faixas={mapaFaixas(radio.faixas, destaques.flatMap((d) => d.stories))} agora={agora} />
+      <LinhaPessoas titulo="Fãs" pessoas={fas} testId="fas" />
+      <PlaylistsDaSemana titulo="Playlists com o artista" lista={playlistsComArtista} />
+      <LinhaPessoas titulo="Artistas preferidos" pessoas={preferidos} testId="artistas-preferidos" />
+      <CarrosselFaixas titulo="Mais tocadas" faixas={top} numerar testId="mais-tocadas" />
+      <LinhaPessoas titulo="Artistas que curte" pessoas={artistasCurte} testId="artistas-que-curte" />
+      <PlaylistsDaSemana titulo="Playlists que curte" lista={salvas} />
+      {gostos.length > 0 && (
+        <section aria-label="Gêneros preferidos" className="flex flex-col gap-2">
+          <h2 className="text-lg font-bold">Gêneros</h2>
+          <ul className="flex flex-wrap gap-2" data-testid="gostos-publicos">
+            {gostos.map((g) => <li key={g}><ChipStatus>{rotuloGenero(g) ?? g}</ChipStatus></li>)}
+          </ul>
+        </section>
+      )}
+      <LinhaPessoas titulo="Seguindo" pessoas={seguindoPessoas} testId="seguindo" />
+      {faixas.length > 0 && <SobreArtista sobre={sobre} localNoTopo semRedes />}
+      {dono && (
+        <SoNaEdicao>
+          <GestaoDoDono />
+        </SoNaEdicao>
       )}
       {oficial && <OficialSelecao lista={selecaoRadioOn(radio.faixas, agora)} />}
       {stories.length > 0 && faixas.length === 0 && <LinhaStories modo="autor" titulo="Stories" bios={[]} postados={stories} seguidos={[]} faixas={mapaFaixas(radio.faixas, stories)} agora={agora} />}
@@ -417,11 +396,11 @@ async function Conteudo({ params, searchParams }: PageProps<"/perfil/[id]">) {
   );
 }
 
-export default function PerfilPage({ params, searchParams }: PageProps<"/perfil/[id]">) {
+export default function PerfilPage({ params }: PageProps<"/perfil/[id]">) {
   return (
     <Tela>
       <Suspense>
-        <Conteudo params={params} searchParams={searchParams} />
+        <Conteudo params={params} />
       </Suspense>
     </Tela>
   );

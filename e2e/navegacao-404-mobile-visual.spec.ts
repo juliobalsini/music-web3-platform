@@ -126,7 +126,7 @@ test("3–5. Biblioteca sem +, sem pontos e menu com carrossel de conexões", as
   await expect(links.first()).toBeVisible({ timeout: 10_000 });
   await expect(links.first()).toHaveAttribute("href", /^\/perfil\//);
   await expect(links.last()).toHaveText(/Ver todos/);
-  await expect(gaveta.getByRole("navigation", { name: "Conta" }).getByRole("link")).toHaveText(["Seu perfil", "Configurações"]);
+  await expect(gaveta.getByRole("navigation", { name: "Conta" }).getByRole("link")).toHaveText(["Seu perfil", "Seus números", "Configurações"]);
   await foto(page, "03-menu-conexoes", testInfo);
   const destino = await links.first().getAttribute("href");
   await links.first().click();
