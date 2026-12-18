@@ -1596,3 +1596,7 @@ baixar + copiar link. Trecho do story: ¼ da faixa, máx. 45 s (`inicioSugerido`
 
 - **#455:** o Player On nunca para. `completarEstacao` (player-provider) pede `/api/estacao/continuacao` (mesmo artista → gênero/clima → programação → catálogo, `lib/player/estacao.ts`) quando restam menos de 3 faixas "a seguir" ou a fila acaba; sem novidade a fila passa a girar. Uma fila só, compartilhada por mini player, Player On e player cheio. Controles ⏮ ▶ ⏭ (play 56 px) em linha própria; play sobre a capa removido.
 - **#456:** `safeNext` recusa painéis (/minha-radio, /ajustes); convite de visitante volta à origem ou à Rádio; primeiro acesso de artista também vai à Rádio (`destinoInicio`). Ação pendente (seguir) já existia.
+
+## 203. #459 fatia 1 e #460 (18/12)
+- Bio única de 150 caracteres (migration aditiva `20261218100000_bio_150`: só troca o check de 140 para 150; a frase atual já era a bio, nenhum dado muda). No modo Editar, sem campo vazio: linha "+ Adicionar bio" ou o próprio texto como alvo; tocar abre editor focado em tela cheia (contador, Pronto). "Sobre" longo (1000) só para artista, pelo mesmo padrão. Ícones de "o que falta" abrem o editor focado direto. Coluna `sobre` de não artistas fica intacta (sem perda).
+- #460 (decisão do Julio): **sem galeria de fotos** no perfil; fotos vivem nos stories (fundo com foto, #443) e nos Destaques (álbuns temáticos: Turnê, Estúdio, Bastidores). Capa do perfil opcional separada do avatar fica para a fatia seguinte (migration aditiva + bucket).

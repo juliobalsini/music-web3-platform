@@ -41,10 +41,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-18. Fila de issues vazia após #455 (PR `item-455-player-on`) e #456 (PR #457), ambas da Caixa (pacotes 7851412733 e 7852668772; DECISIONS 202). Pendente: conferir E2E e prévia dos PRs. Antes: #443 (editor de stories v3 em `components/editor-story-v3/`; DECISIONS 201).
-Pendências opcionais da #443: enquete/contagem editadas no palco (hoje formulário `PainelInterativo`), girar pelo
-teclado, aviso ao fechar com edição. **Próximo:** ler comentários do Julio no Sprint 2026-51 (#379) e na Caixa (#128);
-sem item aprovado, propor do `docs/PLANO.md` (segunda 21/12: Sprint 2026-52 + auditoria semanal).
+2026-12-18. Issues `fila`: **#459** (editar perfil por toques) fatia 1 no PR `item-459-bio` (bio 150 + editor focado + atalhos das faltas; migration `20261218100000_bio_150`, DECISIONS 203). **Falta da #459:** autocompletar cidade (3 letras), gaveta da foto (câmera/galeria/Google) como alvo de toque, chips de gêneros/climas (até 5) no próprio perfil, Ouça primeiro por toque, E2E do fluxo completo (`components/perfil-edicao.tsx`, `app/perfil/[id]/page.tsx`). **#460** (capa do perfil, migration aditiva + bucket) depois dela. Antes: #455/#456 entregues (conferir E2E). Ler comentários do Julio no Sprint 2026-51 (#379) e na Caixa (#128); segunda 21/12: Sprint 2026-52 + auditoria semanal.
 Prints: spec temporária `e2e/zz-prints-mobile-visual.spec.ts` (o projeto `android` só casa `mobile-visual`; `--workers=1`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
