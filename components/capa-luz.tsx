@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Capa parada com luz na borda (#441, checkpoint de design; substituirá o vinil depois do "aprovado"). Quadrada, cantos
+ * Capa parada com luz na borda do player cheio (#441; substituiu o vinil). Quadrada, cantos
  * do Player On (16 px). Um filete âmbar de 3 px percorre o contorno (1 volta a cada 6 s, rastro suave): é uma camada
  * de `conic-gradient` girando atrás da capa, recortada pela borda arredondada, então só `transform` anima (sem layout).
  * Pausado: a luz para e esmaece; o halo da cor da capa (`--ambiente`) fica. Reduzir movimento: luz estática.
