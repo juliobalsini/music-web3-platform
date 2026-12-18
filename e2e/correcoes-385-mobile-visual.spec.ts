@@ -53,6 +53,9 @@ test("compartilhar abre por cima de tudo e o mini player some enquanto aberto", 
 test("Criar › Playlist abre direto o editor", async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: "radioon_demo_editor", value: "1", url: baseURL! }]);
   await page.goto("/playlist/nova");
+  // #442: o editor abre na hora (sem "Abrindo o editor…") e a URL vira a do rascunho sem remontar.
+  await expect(page.getByRole("main").getByTestId("editor-playlist")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("abrindo-editor")).toHaveCount(0);
   await expect(page).toHaveURL(`/playlist/${PLAYLIST_DEMO_VAZIA}`, { timeout: 20_000 });
   // Voltar não cai na tela intermediária (replace).
   await expect(page.getByRole("heading", { name: "Nova playlist" })).toHaveCount(0);
