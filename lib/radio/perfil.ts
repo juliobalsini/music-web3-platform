@@ -31,17 +31,17 @@ export function diasSeguidos(eventos: Pick<Evento, "started_at" | "is_valid">[],
 }
 
 /** Minutos ouvidos em cada um dos últimos 7 dias (o último é hoje), com rótulo curto do dia da semana. */
-export function minutosPorDia(eventos: Pick<Evento, "started_at" | "seconds_listened">[], agora: number): { rotulo: string; valor: number }[] {
+export function minutosPorDia(eventos: Pick<Evento, "started_at" | "seconds_listened">[], agora: number, dias = 7): { rotulo: string; valor: number }[] {
   const hoje = diaUtc(agora);
-  const segundos = new Array<number>(7).fill(0);
+  const segundos = new Array<number>(dias).fill(0);
   for (const e of eventos) {
     const t = Date.parse(e.started_at);
     if (!Number.isFinite(t)) continue;
-    const i = 6 - (hoje - diaUtc(t));
-    if (i >= 0 && i < 7) segundos[i] += Math.max(0, e.seconds_listened);
+    const i = dias - 1 - (hoje - diaUtc(t));
+    if (i >= 0 && i < dias) segundos[i] += Math.max(0, e.seconds_listened);
   }
   return segundos.map((s, i) => ({
-    rotulo: i === 6 ? "hoje" : DIAS_CURTOS[new Date((hoje - 6 + i) * DIA).getUTCDay()],
+    rotulo: i === dias - 1 ? "hoje" : dias > 7 ? String(new Date((hoje - dias + 1 + i) * DIA).getUTCDate()) : DIAS_CURTOS[new Date((hoje - dias + 1 + i) * DIA).getUTCDay()],
     valor: Math.floor(s / 60),
   }));
 }

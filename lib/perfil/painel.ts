@@ -5,7 +5,6 @@ import { variacaoPct } from "../radio/kpis.ts";
 import { ABAS_PERFIL, type AbaPerfil } from "./abas.ts";
 
 const DIA = 86_400_000;
-const SEMANA = 7 * DIA;
 
 export type EscutaDono = { track_id: string; seconds_listened: number; is_valid: boolean; started_at: string };
 
@@ -20,7 +19,8 @@ const naJanela = (e: EscutaDono, agora: number, de: number, ate: number) => {
 };
 
 /** Minutos ouvidos na semana (todas as escutas, como "Minutos por dia"), variação e faixas diferentes. */
-export function semanaDoOuvinte(escutas: readonly EscutaDono[], agora: number): { minutos: number; variacao: number | null; faixas: number } {
+export function semanaDoOuvinte(escutas: readonly EscutaDono[], agora: number, dias = 7): { minutos: number; variacao: number | null; faixas: number } {
+  const SEMANA = dias * DIA;
   const seg = (de: number, ate: number) => escutas.filter((e) => naJanela(e, agora, de, ate)).reduce((n, e) => n + Math.max(0, e.seconds_listened), 0);
   const atual = seg(SEMANA, 0);
   const minutos = Math.round(atual / 60);
@@ -37,9 +37,9 @@ export function textoHoras(minutos: number): string {
 }
 
 /** Faixas da semana: escutas válidas por faixa nos últimos 7 dias, da mais ouvida (só as do catálogo). */
-export function faixasDaSemana(escutas: readonly EscutaDono[], noCatalogo: ReadonlySet<string>, agora: number, max = 8): { id: string; vezes: number }[] {
+export function faixasDaSemana(escutas: readonly EscutaDono[], noCatalogo: ReadonlySet<string>, agora: number, max = 8, dias = 7): { id: string; vezes: number }[] {
   const n = new Map<string, number>();
-  for (const e of escutas) if (e.is_valid && noCatalogo.has(e.track_id) && naJanela(e, agora, SEMANA, 0)) n.set(e.track_id, (n.get(e.track_id) ?? 0) + 1);
+  for (const e of escutas) if (e.is_valid && noCatalogo.has(e.track_id) && naJanela(e, agora, dias * DIA, 0)) n.set(e.track_id, (n.get(e.track_id) ?? 0) + 1);
   return [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([id, vezes]) => ({ id, vezes }));
 }
 
