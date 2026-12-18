@@ -1551,3 +1551,15 @@ para quem só ouve. Aba Criar: "Criar playlist" com a linha "vire playlister" e 
 artista começa aqui", cada linha some com o papel conquistado; os papéis chegam ao cliente por `publicarPapeis`/
 `usePapeis` (`lib/identidade/papeis-cliente.ts`), publicados pelo `MenuGaveta` (que já recebe a conta). Seus números:
 abas "Você ouve", "Sua música", "Suas playlists" (`ROTULO_ABA`). Comentário sem nome: "Alguém". Celebração mantida.
+
+**198. #443 fatia 1, checkpoint de design (18/12).** Editor de stories v3 em `/prototipo/story` (fora de produção, estado
+local): `components/editor-story-v3.tsx` + `lib/stories/cena-v3.ts` (tipos, cena inicial, 6 modelos). Um só `Palco` 9:16
+medido em `cqw` serve ao canvas e às miniaturas. Abre com a faixa no canvas; tocar no fundo alterna gradiente das cores
+da capa → capa desfocada → marinho da marca → foto; tocar na música alterna capa → disco → mini player → cartão com onda.
+Topo com fechar e desfazer/refazer sempre visíveis; ferramentas à direita (texto, figurinhas, modelos); rodapé
+"Instagram" (exportar PNG 9:16) + Publicar. Texto: barra com 4 estilos (Forte, Limpo, Mono, Fino; só Geist/Geist Mono,
+sem fonte nova), conta-gotas da capa, 5 cores, fundo destacado e alinhamento. Figurinhas em 2 linhas (Marca: Ouça na
+radioOn, selo On, Novo single, Ao vivo, contagem, enquete, link; Elementos: Phosphor `thin` + palheta em SVG próprio).
+Modelos: Lançamento, Tocando agora, Contagem regressiva, Bastidores, Em turnê, Obrigado; marca-d'água fixa a 45%. Guias
+magnéticas (centro e margem segura) e lixeira no `?tela=arrastar`. Pinça/rotação, encaixe com vibração, camadas e
+exportação entram na implementação, depois do "aprovado", substituindo `components/editor-story/`.

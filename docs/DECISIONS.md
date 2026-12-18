@@ -201,3 +201,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 195. #442 f1: checkpoint editor v2
 196. #441 f1: checkpoint capa com luz
 197. #445: sem rótulo "Ouvinte"
+198. #443 f1: checkpoint editor de stories v3
