@@ -116,15 +116,24 @@ test("Editor v3: abre com a música, troca estilo e fundo, texto no palco, figur
   await foto(page, "editor-v3-05-publicado", testInfo);
 });
 
-test("Editor v3: o PNG exportado tem 1080 × 1920", async ({ page, context, baseURL }) => {
+test("Editor v3: foto da galeria vira fundo e o PNG exportado tem 1080 × 1920", async ({ page, context, baseURL }) => {
   test.setTimeout(90_000);
-  await abrir(page, context, baseURL);
+  const editor = await abrir(page, context, baseURL);
+  // PNG 2 × 2 gerado no navegador (a foto é lida só no aparelho).
+  const png = await page.evaluate(async () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 2;
+    c.getContext("2d")!.fillRect(0, 0, 2, 2);
+    return Array.from(new Uint8Array(await (await new Promise<Blob>((ok) => c.toBlob((b) => ok(b!), "image/png"))).arrayBuffer()));
+  });
+  await editor.getByTestId("editor-foto-arquivo").setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: Buffer.from(png) });
+  await expect(editor.getByTestId("estado-palco")).toContainText("Fundo: Sua foto");
   const baixar = page.waitForEvent("download");
   await page.getByTestId("exportar-instagram").click();
   const caminho = await (await baixar).path();
   const fs = await import("node:fs/promises");
-  const png = await fs.readFile(caminho);
+  const saida = await fs.readFile(caminho);
   // Cabeçalho IHDR: largura e altura em big-endian nos bytes 16–23.
-  expect(png.readUInt32BE(16)).toBe(1080);
-  expect(png.readUInt32BE(20)).toBe(1920);
+  expect(saida.readUInt32BE(16)).toBe(1080);
+  expect(saida.readUInt32BE(20)).toBe(1920);
 });

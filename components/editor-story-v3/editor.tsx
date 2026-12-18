@@ -138,7 +138,7 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
   const [editando, setEditando] = useState<number | null>(null);
   const [painel, setPainel] = useState<"figurinhas" | "modelos" | "musica" | null>(null);
   const [painelInter, setPainelInter] = useState<TipoInterativo | null>(null);
-  const [foto, setFoto] = useState<{ url: string; img: HTMLImageElement } | null>(null);
+  const [foto, setFoto] = useState<HTMLImageElement | null>(null);
   const [capa, setCapa] = useState<{ id: string; img: HTMLImageElement; cores: [string, string] | null } | null>(null);
   const [enviando, setEnviando] = useState<"publicar" | "instagram" | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -166,7 +166,6 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
       vivoEf = false;
     };
   }, [faixa]);
-  useEffect(() => () => (foto ? URL.revokeObjectURL(foto.url) : undefined), [foto]);
 
   /** Muda a cena guardando a anterior no Desfazer (até 40 passos). */
   function mudar(f: (c: Cena) => Cena) {
@@ -362,16 +361,18 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
     const arquivo = e.target.files?.[0];
     e.target.value = "";
     if (!arquivo) return;
+    // Lida só no aparelho; o endereço temporário é liberado logo após decodificar.
     const url = URL.createObjectURL(arquivo);
     try {
       const img = new Image();
       img.src = url;
       await img.decode();
-      setFoto({ url, img });
+      setFoto(img);
       mudar((c) => ({ ...c, fundo: "foto" }));
     } catch {
-      URL.revokeObjectURL(url);
       setErro("Não consegui abrir essa foto.");
+    } finally {
+      URL.revokeObjectURL(url);
     }
   }
 
@@ -408,7 +409,7 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
 
   async function recursos() {
     const c = faixa && capa?.id === faixa.id ? capa : faixa ? { id: faixa.id, ...(await capaParaDesenhar(faixa)) } : null;
-    return { faixa, capa: c?.img ?? null, cores: c?.cores ?? null, foto: foto?.img ?? null };
+    return { faixa, capa: c?.img ?? null, cores: c?.cores ?? null, foto };
   }
 
   const linkFaixa = () => (faixa ? `${location.origin}/faixa/${faixa.id}` : location.origin);
@@ -512,7 +513,7 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
           onPointerCancel={aoSoltar}
           onContextMenu={(e) => e.preventDefault()}
         >
-          <Palco cena={cena} faixa={faixa} foto={foto?.url ?? null} cores={capa?.id === faixa?.id ? capa?.cores : null} agora={agora} guias={guias} lixeira={lixeira} editando={editando !== null && campo ? { i: editando, campo } : null} props={props} />
+          <Palco cena={cena} faixa={faixa} foto={foto} cores={capa?.id === faixa?.id ? capa?.cores : null} agora={agora} guias={guias} lixeira={lixeira} editando={editando !== null && campo ? { i: editando, campo } : null} props={props} />
         </div>
         {/* Topo: fechar e desfazer/refazer sempre visíveis. */}
         {!lixeira && (
@@ -565,7 +566,7 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
       )}
 
       {painel === "figurinhas" && <PainelFigurinhas faixa={faixa} aoFechar={() => setPainel(null)} aoEscolher={escolherFigurinha} />}
-      {painel === "modelos" && <PainelModelos faixa={faixa} foto={foto?.url ?? null} aoFechar={() => setPainel(null)} aoEscolher={escolherModelo} />}
+      {painel === "modelos" && <PainelModelos faixa={faixa} foto={foto} aoFechar={() => setPainel(null)} aoEscolher={escolherModelo} />}
       {painel === "musica" && <PainelMusica faixas={faixas} atual={faixa?.id ?? null} aoFechar={() => setPainel(null)} aoEscolher={escolherFaixa} />}
       {painelInter && (
         <PainelInterativo
@@ -775,7 +776,7 @@ function PainelFigurinhas({ faixa, aoFechar, aoEscolher }: { faixa: FaixaStory |
   );
 }
 
-function PainelModelos({ faixa, foto, aoFechar, aoEscolher }: { faixa: FaixaStory | null; foto: string | null; aoFechar: () => void; aoEscolher: (id: string) => void }) {
+function PainelModelos({ faixa, foto, aoFechar, aoEscolher }: { faixa: FaixaStory | null; foto: HTMLImageElement | null; aoFechar: () => void; aoEscolher: (id: string) => void }) {
   return (
     <Folha titulo="Modelos" aoFechar={aoFechar}>
       <ul className="grid grid-cols-3 gap-2.5" data-testid="modelos">
@@ -783,7 +784,7 @@ function PainelModelos({ faixa, foto, aoFechar, aoEscolher }: { faixa: FaixaStor
           <li key={m.id}>
             <button type="button" onClick={() => aoEscolher(m.id)} aria-label={`Modelo ${m.nome}`} className="foco-claro flex w-full flex-col gap-1.5 rounded-xl text-left">
               <span aria-hidden="true" className="pointer-events-none block overflow-hidden rounded-xl ring-1 ring-white/10">
-                <Palco cena={m.cena} faixa={faixa} foto={foto ?? "/demo/artista-lia.svg"} />
+                <Palco cena={m.cena} faixa={faixa} foto={foto} fotoExemplo />
               </span>
               <span className="truncate text-xs font-semibold text-white/85">{m.nome}</span>
             </button>

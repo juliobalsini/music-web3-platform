@@ -1,8 +1,8 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- marca-d'água e foto do aparelho locais (sem otimizador: cota). */
+/* eslint-disable @next/next/no-img-element -- marca-d'água e foto de exemplo locais (sem otimizador: cota). */
 import { CassetteTapeIcon, HeadphonesIcon, LinkSimpleIcon, MicrophoneIcon, PauseIcon, PlayIcon, VinylRecordIcon, WaveformIcon } from "@phosphor-icons/react";
-import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 
 import { Capa } from "@/components/capa";
 import { DesenhoInterativo } from "@/components/figurinhas/interativas";
@@ -34,12 +34,28 @@ export function coresDoFundo(faixa: FaixaStory, cores?: [string, string] | null)
   return cores ? { angulo: 160, cor: cores[0], cor2: cores[1] } : { angulo: g.angulo, cor: g.cor, cor2: g.cor2 };
 }
 
-function FundoDe({ fundo, faixa, foto, cores }: { fundo: Fundo; faixa: FaixaStory; foto: string | null; cores?: [string, string] | null }) {
+/** Foto do aparelho desenhada num canvas (cobre o palco): nada do arquivo vira endereço no DOM. */
+function FotoCanvas({ img }: { img: HTMLImageElement }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx) return;
+    c.width = 720;
+    c.height = 1280;
+    const k = Math.max(720 / img.naturalWidth, 1280 / img.naturalHeight);
+    ctx.drawImage(img, (720 - img.naturalWidth * k) / 2, (1280 - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+  }, [img]);
+  return <canvas ref={ref} aria-hidden="true" className="absolute inset-0 size-full brightness-75" />;
+}
+
+function FundoDe({ fundo, faixa, foto, exemplo, cores }: { fundo: Fundo; faixa: FaixaStory; foto: HTMLImageElement | null; exemplo: boolean; cores?: [string, string] | null }) {
   if (fundo === "gradiente") {
     const c = coresDoFundo(faixa, cores);
     return <div className="absolute inset-0" style={{ background: `linear-gradient(${c.angulo}deg, ${c.cor}, ${c.cor2} 78%)` }} />;
   }
-  if (fundo === "foto" && foto) return <img src={foto} alt="" className="absolute inset-0 size-full object-cover brightness-75" />;
+  if (fundo === "foto" && foto) return <FotoCanvas img={foto} />;
+  if (fundo === "foto" && exemplo) return <img src="/demo/artista-lia.svg" alt="" className="absolute inset-0 size-full object-cover brightness-75" />;
   // Sem foto escolhida, o fundo "foto" mostra o marinho da marca (igual no PNG).
   if (fundo === "marca" || fundo === "foto") return <div className="absolute inset-0" style={{ background: C.marinho, backgroundImage: "radial-gradient(90% 55% at 50% 38%, rgb(232 154 60 / 0.22), transparent 70%)" }} />;
   return (
@@ -205,6 +221,7 @@ export function Palco({
   cena,
   faixa,
   foto = null,
+  fotoExemplo = false,
   cores,
   agora = 0,
   guias = null,
@@ -214,7 +231,9 @@ export function Palco({
 }: {
   cena: Cena;
   faixa: FaixaStory | null;
-  foto?: string | null;
+  /** Foto do aparelho (já decodificada); `fotoExemplo`: nas miniaturas, sem foto, uma de exemplo. */
+  foto?: HTMLImageElement | null;
+  fotoExemplo?: boolean;
   cores?: [string, string] | null;
   agora?: number;
   guias?: Guias;
@@ -227,7 +246,7 @@ export function Palco({
   const inter = cena.interativo;
   return (
     <div className="relative isolate aspect-[9/16] w-full overflow-hidden text-white select-none" style={{ containerType: "inline-size" }}>
-      <FundoDe fundo={cena.fundo} faixa={base} foto={foto} cores={cores} />
+      <FundoDe fundo={cena.fundo} faixa={base} foto={foto} exemplo={fotoExemplo} cores={cores} />
       {guias && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[900]">
           <span className="absolute rounded-[3cqw] border border-dashed border-white/35" style={{ inset: `${MARGEM_SEGURA}cqw` }} />
