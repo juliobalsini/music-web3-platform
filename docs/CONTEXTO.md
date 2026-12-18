@@ -41,7 +41,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-18. Fila de issues vazia após #443 (editor de stories v3 em `components/editor-story-v3/`; DECISIONS 201).
+2026-12-18. Fila de issues vazia após #455 (PR `item-455-player-on`) e #456 (PR #457), ambas da Caixa (pacotes 7851412733 e 7852668772; DECISIONS 202). Pendente: conferir E2E e prévia dos PRs. Antes: #443 (editor de stories v3 em `components/editor-story-v3/`; DECISIONS 201).
 Pendências opcionais da #443: enquete/contagem editadas no palco (hoje formulário `PainelInterativo`), girar pelo
 teclado, aviso ao fechar com edição. **Próximo:** ler comentários do Julio no Sprint 2026-51 (#379) e na Caixa (#128);
 sem item aprovado, propor do `docs/PLANO.md` (segunda 21/12: Sprint 2026-52 + auditoria semanal).

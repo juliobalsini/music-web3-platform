@@ -205,3 +205,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 199. #441: capa com luz no player (vinil fora)
 200. #442: editor de playlist v3 em produção
 201. #443: editor de stories v3 em produção
+202. #455/#456: Player On estação contínua; pós-login sempre Rádio
