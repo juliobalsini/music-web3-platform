@@ -604,8 +604,8 @@ describe("RLS — story de bio: bio e foto do perfil (migration 20261115020000)"
     }
   });
 
-  it("bio tem até 140 caracteres e a foto precisa ser https", async () => {
-    const longa = await como("service", `update public.profiles set bio = repeat('a', 141) where id = '${ids.artista}'`);
+  it("bio tem até 150 caracteres e a foto precisa ser https", async () => {
+    const longa = await como("service", `update public.profiles set bio = repeat('a', 151) where id = '${ids.artista}'`);
     assert.match(longa.error ?? "", /check/i);
     const http = await como("service", `update public.profiles set avatar_url = 'http://x' where id = '${ids.artista}'`);
     assert.match(http.error ?? "", /check/i);
