@@ -3,7 +3,8 @@
 export const ABAS_PERFIL = ["ouvinte", "artista", "playlister"] as const;
 export type AbaPerfil = (typeof ABAS_PERFIL)[number];
 
-export const ROTULO_ABA: Record<AbaPerfil, string> = { ouvinte: "Ouvinte", artista: "Artista", playlister: "Playlister" };
+// #445: abas de Seus números pela função, não pelo rótulo de pessoa.
+export const ROTULO_ABA: Record<AbaPerfil, string> = { ouvinte: "Você ouve", artista: "Sua música", playlister: "Suas playlists" };
 
 /** Chave do aparelho com a última aba do próprio perfil. */
 export const CHAVE_ABA = "radioon:aba-perfil";

@@ -118,7 +118,7 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 112. Tema da semana (#122, fase 2, item 3; 2026-11-16)
 113. Skills de qualidade e acessibilidade automática
 114. Lighthouse CI como aviso, no app compilado do CI
-115. Eficiência do agente: índice de decisões, contexto ≤ 8 KB, gate rápido p/ .md
+115. Eficiência: índice, contexto ≤ 8 KB
 116. Aparência: destaque, texto maior, reduzir animações
 117. Tema claro/automático: utilitários `tinta`/`fundo`/`sobre-de…
 118. Equalizador: 4 predefinições (3 bandas), só com o proxy
@@ -148,7 +148,7 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 142. Login Google no Android (#264): substituída pela 146.
 143. Cloudflare (#287): `cacheComponents` desligado (OpenNext tra…
 144. Playlist 404 (#326): PGRST201 (embed `profiles` ambíguo); to…
-145. Next 16.5.0 derruba o Worker (#316 → revert #330); 16.5.1 validado (14/12).
+145. Next 16.5.0 derruba o Worker; 16.5.1 ok
 146. Google no toque (#332): botão nosso; no toque `prompt()` com…
 147. Identidade do artista (#323): moods, Soa como e Ouça primeir…
 148. Editor de playlist v2 (#337): uma coluna; gaveta com abas e…
@@ -200,3 +200,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 194. #428 f3: form do artista enxuto
 195. #442 f1: checkpoint editor v2
 196. #441 f1: checkpoint capa com luz
+197. #445: sem rótulo "Ouvinte"
