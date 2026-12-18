@@ -103,7 +103,7 @@ for (const t of TEMAS) {
 
     // 6. Perfil › Artista: "Suas faixas" com capa, título e ⋯ (editar/apagar), só para o dono.
     await page.goto("/perfil/00000000-0000-4000-8000-000000000601");
-    await page.getByTestId("editar-perfil").click();
+    await page.locator("[data-testid=editar-perfil]:visible").first().click();
     // Com o streaming, o React deixa por instantes uma cópia oculta do trecho: só a visível.
     const suas = page.locator("[data-testid=suas-faixas]:visible");
     await expect(suas.getByRole("heading", { name: "Suas faixas" })).toBeVisible({ timeout: 20_000 });
