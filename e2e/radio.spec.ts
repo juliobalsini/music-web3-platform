@@ -106,7 +106,7 @@ test("Ouvir agora toca, mini player persiste e abre o player cheio", async ({ pa
   const cheio = page.getByRole("dialog");
   await expect(cheio).toBeVisible();
   for (const n of ["Curtir", "Salvar", "Apoiar", "Compartilhar"]) await expect(cheio.getByRole("button", { name: n })).toBeVisible();
-  await expect(cheio.getByTestId("vinil")).toBeVisible();
+  await expect(cheio.getByTestId("capa-luz")).toBeVisible();
 });
 
 test("toda faixa publicada aparece no Explorar e toca de lá", async ({ page }) => {
