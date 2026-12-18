@@ -1488,3 +1488,18 @@ conexões. Sem piscar: a busca sai no `pointerdown` do botão, fica em memória 
 aparece depois de 300 ms. Erros de cada consulta vão ao log do Worker (`[conexoes] …`) e a linha cai para as
 sugestões; sem nada a mostrar, a linha não existe. E2E com os perfis de demonstração (só fora de produção; cookie
 `radioon_demo_sem_perfis` simula banco sem outros perfis).
+
+## 191. #436 — Player On v2: checkpoint de design (2026-12-18)
+
+A issue pede checkpoint: a fatia 1 entrega só as telas e o Julio aprova antes de trocar a Rádio. O cartão novo é
+`components/cartao-no-ar-v2.tsx`, visível só em `/prototipo/radio` (fora de produção; a Rádio real com `cartaoV2`; o
+conteúdo do servidor saiu de `app/page.tsx` para `components/radio-conteudo.tsx`, usado pelas duas rotas). Medidas:
+24 px entre a base da marca/foto e o cartão (`mt-[18px]` + os 6 px de base do topo, sem mexer no topo), 16 px de lateral,
+20 px por dentro, cantos de 24 px; capa de 140 px com o play redondo de 56 px (âmbar, sombra com deslocamento) a 12 px
+para fora do canto inferior direito; título de 20 px (até 2 linhas) abaixo da capa e artista de 15 px; sem o botão
+"Ouvir agora" e sem a fileira anterior/próxima (ficam no mini player e no player cheio). Altura fixa ao dar play: a linha
+do tempo (4 px) e o equalizador ficam sempre no fluxo (vazios/invisíveis parados). Compartilhar vira só ícone
+(`BotaoCompartilhar discreto`, área de 44 px). "A seguir": capas de 48 px, 12 px entre linhas, títulos em até 2 linhas,
+duração `white/60`. Revisão do `impeccable-finish-reviewer` (2 correções aplicadas) e axe sem violações graves nos 3
+temas. Depois do "aprovado": trocar `CartaoNoAr` por `CartaoNoArV2` em `components/radio-cliente.tsx` (renomear e apagar
+o antigo), ajustar os E2E que procuram "Ouvir agora"/"Faixa anterior" no cartão e apagar a rota de protótipo.

@@ -7,18 +7,21 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
 ## Estado atual
 
 - **Produção:** https://radioon.radioon.workers.dev (Cloudflare Workers, `deploy-cloudflare.yml` após cada merge de código; #276). Vercel pausada até 02/01/2027.
-- **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261218000000_escuta_origem` (#427) (aditiva; `migracao` roda no merge e pede a aprovação do ambiente `producao-db`).
+- **Banco:** Supabase `radioon` (us-west-2), RLS em todas as tabelas; última migration `20261218000000_escuta_origem` (#427) (aditiva; aplicada em 17/12).
 - **Áudio:** B2 + proxy `radioon-audio.radioon.workers.dev` (cache em KV) ligado desde 2026-11-14 (DECISIONS 93).
 - **Entregue:** ciclos 0–5, Fase UX, redesenho mobile, Fases A–C, Stories v2, Navegação v2, Configurações fatia 1,
   Login v2 (fatias 1–2), Playlists v2 (fases 1–2), Skills de qualidade + axe + Lighthouse (aviso), Aparência (destaque,
   texto maior, animações, tema claro/automático), Som (equalizador), exportar dados, Seus gostos, foto própria do perfil,
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
-- **Fila (issues):** #431 (urgente; PR #434, DECISIONS 188; prints em `prints/431`), #432 e #433 (PR `item-432-radio-sem-chips`, DECISIONS 189–190: Rádio sem chips, Todas as faixas e Álbuns no Explorar; menu com "Para conhecer") entregues. Pacotes 7820164561/7820213335/7820281660 → #431–#433. #428 (urgente) fatia 1 = checkpoint de design em produção (#429, DECISIONS 186), espera o "aprovado" do Julio na #428; #427 entregue (PR `item-427-origem-escuta`, DECISIONS 187; a migration `20261218000000_escuta_origem` pede a aprovação do `producao-db` — até lá a origem não grava e os blocos ficam ocultos).
+- **Fila (issues):** #436 (urgente) fatia 1 = checkpoint de design do Player On (PR `item-436-player-on-checkpoint`,
+  DECISIONS 191; prints em `prints/436-f1`; rota `/prototipo/radio`), espera o "aprovado" do Julio na #436. #428 (urgente)
+  fatia 1 em produção (#429, DECISIONS 186), espera o "aprovado" na #428. #427: migration `escuta_origem` aplicada
+  (`migracao` ok em 17/12 20:52 UTC). #431–#433 entregues (DECISIONS 188–190).
   #405, #406 e #421 concluídas (#422–#424 e PR `item-421-envio-progressivo`, DECISIONS 184–185);
   #419/#420 fechadas como duplicadas (pacote 7812679757 → #425). #354 espera dados (~18/12).
   Pausadas: #399, #407–#410, #414.
-- **Limite de uso:** 17/12 13:27 BRT (5 h; retomada 19:50 UTC).
+- **Limite de uso:** 17/12 13:27 BRT (5 h; retomada 19:50 UTC) e 17/12 19:26 BRT (5 h; retomada 01:00 UTC de 18/12).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
   com `gitSource` (github, `ref` main, `sha`) e `target: production`, com o `VERCEL_TOKEN` do agente; conferir `/api/health`.
 
@@ -37,13 +40,16 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-18. **(a) #428:** ler o comentário do Julio na #428; com "aprovado", implementar a partir dos protótipos
-`components/perfil-v3-prototipo.tsx` e `components/numeros-prototipo.tsx` (rotas `/prototipo/perfil-v3` e `/prototipo/numeros`):
-`app/perfil/[id]/page.tsx` sem `AbasPerfil` (seções em ordem; gestão só no `EdicaoPerfil`), nova rota de números a partir de
-`app/minha-radio/page.tsx` (abas de `lib/perfil/painel.ts`, sem `seus-conteudos`), menu em `components/menu-gaveta.tsx`;
-apagar os protótipos ao fim. **(b) #427:** conferir se a `migracao` do `20261218000000_escuta_origem` foi aprovada e se `listen_events.origem` está gravando. **(c) #354:** tabela BR/US do RUM na #354.
+2026-12-18. **(a) #436:** com "aprovado" na #436, em `components/radio-cliente.tsx` trocar `CartaoNoAr` por `CartaoNoArV2`
+(renomear `cartao-no-ar-v2.tsx` → `cartao-no-ar.tsx`, manter `LIMITE_AO_VIVO`), tirar a prop `cartaoV2` de
+`radio-cliente`/`radio-conteudo`, apagar `app/prototipo/radio` e ajustar os E2E que esperam "Ouvir agora"/"Faixa anterior" no
+cartão (`e2e/radio.spec.ts` ~94 e ~632, `e2e/navegacao-404-mobile-visual.spec.ts:47`). **(b) #428:** com "aprovado" na
+#428, implementar a partir de `components/perfil-v3-prototipo.tsx` e `components/numeros-prototipo.tsx` (perfil sem
+`AbasPerfil`, rota de números a partir de `app/minha-radio/page.tsx`, menu em `components/menu-gaveta.tsx`; apagar os
+protótipos). **(c) #354:** tabela BR/US do RUM na #354 (a execução não tem `SUPABASE_DB_URL` no ambiente: ler pelo painel
+`/diagnostico` ou por um passo de workflow que já tenha a conexão).
 Prints: script em `$RUNNER_TEMP` (copiar para a raiz antes de rodar, por causa do `@playwright/test`), cookie
-`radioon_demo_perfil=1` para ser dono da Lia Norte. (a) #354 a partir de ~18/12: tabela BR/US do RUM na #354.
+`radioon_demo_perfil=1` para ser dono da Lia Norte.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright
 install chromium`; antes de novo build, matar o servidor por PID com `for p in $(pgrep next-server); do kill $p; done`;

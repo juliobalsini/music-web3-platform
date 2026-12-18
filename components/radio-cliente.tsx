@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { CarrosselPlaylists } from "@/components/vitrine-playlists";
 import { playlistsEmDestaque } from "@/lib/playlists/vitrine";
 import { CartaoNoAr } from "@/components/cartao-no-ar";
+import { CartaoNoArV2 } from "@/components/cartao-no-ar-v2";
 import { CarrosselFaixas } from "@/components/carrossel-faixas";
 import type { FaixaDoStory } from "@/lib/stories/viewer";
 import { ContinueOuvindo } from "@/components/continue-ouvindo";
@@ -36,6 +37,7 @@ export function RadioCliente({
   agora,
   abaInicial,
   compartilhada = null,
+  cartaoV2 = false,
 }: {
   radio: Radio;
   /** Escutas da conta (servidor), para completar o histórico local do Continue ouvindo. */
@@ -55,6 +57,8 @@ export function RadioCliente({
   abaInicial: Aba | null;
   /** Faixa de um link do Player On (`/?tocar=`, #404): vai para o topo do Player On com o play em destaque. */
   compartilhada?: string | null;
+  /** Player On v2 do checkpoint de design (#436): só na rota de protótipo, até o "aprovado". */
+  cartaoV2?: boolean;
 }) {
   const [aba, setAba] = useState<Aba>(abaInicial ?? "descobertas");
   const toque = useRef<{ x: number; y: number } | null>(null);
@@ -75,6 +79,7 @@ export function RadioCliente({
   const alta = radio.emAlta;
   const recebida = compartilhada ? radio.faixas.find((f) => f.id === compartilhada) : undefined;
   const vazio = radio.faixas.length === 0 || !radio.noAr;
+  const Cartao = cartaoV2 ? CartaoNoArV2 : CartaoNoAr;
 
   return (
     <>
@@ -84,7 +89,7 @@ export function RadioCliente({
           <EstadoVazio />
         ) : (
           <>
-            <CartaoNoAr
+            <Cartao
               faixa={recebida ?? radio.noAr!.faixa}
               fila={recebida ? [recebida, ...radio.noAr!.fila.filter((f) => f.id !== recebida.id)] : radio.noAr!.fila}
               destaque={!!recebida}

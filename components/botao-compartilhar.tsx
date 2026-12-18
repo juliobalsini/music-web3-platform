@@ -8,7 +8,8 @@ import type { CartaoDados } from "@/lib/compartilhar/cartao";
 
 /**
  * Botão Compartilhar das telas de consumo (faixa, álbum, Player On): abre o painel de link com prévia (#308).
- * `escuro` = sobre fundo escuro (Player On); senão segue os tokens do tema.
+ * `escuro` = sobre fundo escuro (Player On); senão segue os tokens do tema. `discreto` = só o ícone, sem fundo
+ * (a área de toque continua 44 px), para não competir com a foto do perfil no topo (#436).
  */
 export function BotaoCompartilhar({
   caminho,
@@ -17,6 +18,7 @@ export function BotaoCompartilhar({
   arquivo,
   rotulo = "Compartilhar",
   escuro = false,
+  discreto = false,
 }: {
   caminho: string;
   texto: string;
@@ -24,6 +26,7 @@ export function BotaoCompartilhar({
   arquivo?: string;
   rotulo?: string;
   escuro?: boolean;
+  discreto?: boolean;
 }) {
   const [aberto, setAberto] = useState(false);
   useEffect(() => {
@@ -32,7 +35,13 @@ export function BotaoCompartilhar({
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [aberto]);
-  const cor = escuro ? "foco-claro bg-white/15 text-white hover:bg-white/25" : "bg-tinta/10 hover:bg-tinta/15";
+  const cor = discreto
+    ? escuro
+      ? "foco-claro text-white/80 hover:text-white"
+      : "text-tinta/70 hover:text-tinta"
+    : escuro
+      ? "foco-claro bg-white/15 text-white hover:bg-white/25"
+      : "bg-tinta/10 hover:bg-tinta/15";
   return (
     <>
       <button
