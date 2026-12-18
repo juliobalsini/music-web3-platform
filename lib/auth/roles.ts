@@ -7,10 +7,14 @@ export function parseRole(value: unknown): SelfServiceRole | null {
     : null;
 }
 
-/** Aceita só caminhos internos ("/x"), evitando open redirect. */
+/** Painéis nunca são destino pós-login (#456): entrou, dá play. */
+const PAINEIS = /^\/(?:minha-radio|ajustes)(?:[/?#]|$)/;
+
+/** Aceita só caminhos internos ("/x"), evitando open redirect; painéis (Seus números, Configurações) caem no fallback. */
 export function safeNext(value: unknown, fallback = "/"): string {
   if (typeof value !== "string") return fallback;
   if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return fallback;
+  if (PAINEIS.test(value)) return fallback;
   return value;
 }
 

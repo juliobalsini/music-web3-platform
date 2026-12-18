@@ -28,8 +28,9 @@ export type Descoberta = (typeof DESCOBERTAS)[number];
 export const GOSTOS_INICIO = 3;
 
 /** Para onde vai quem termina o primeiro acesso: artista direto para enviar música; os demais, a Home. */
-export function destinoInicio(role: string | null | undefined): "/enviar" | "/" {
-  return role === "artist" ? "/enviar" : "/";
+export function destinoInicio(_role?: string | null): "/" {
+  // #456: entrou, dá play; todo perfil começa na Rádio.
+  return "/";
 }
 
 /** Lista de gostos saneada: só ids conhecidos, sem repetição, na ordem escolhida, no máx. 5; não-lista → null. */

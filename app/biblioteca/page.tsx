@@ -122,7 +122,7 @@ async function Conteudo() {
       <h1 className="text-2xl font-semibold text-balance">Biblioteca</h1>
       {!logado && (
         <div className="rounded-2xl bg-tinta/10 p-4">
-          <ConviteVisitante compacto />
+          <ConviteVisitante compacto destino="/biblioteca" />
         </div>
       )}
       <ContinueOuvindo faixas={radio.faixas} servidor={continuar} validos={validos} />

@@ -13,6 +13,9 @@ describe("auth", () => {
   it("safeNext bloqueia open redirect", () => {
     assert.equal(safeNext("/enviar"), "/enviar");
     assert.equal(safeNext("//evil.com"), "/");
+    // #456: painéis nunca são destino pós-login
+    for (const p of ["/minha-radio", "/minha-radio?aba=artista", "/ajustes"]) assert.equal(safeNext(p), "/");
+    assert.equal(safeNext("/perfil/abc"), "/perfil/abc");
     assert.equal(safeNext("https://evil.com"), "/");
     assert.equal(safeNext("/\\evil.com"), "/");
   });

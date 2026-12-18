@@ -13,7 +13,7 @@ const beneficios = [
 ] as const;
 
 /** Convite do Perfil para visitante: benefícios em cartões e botão Entrar com Google. */
-export function ConviteVisitante({ compacto = false }: { compacto?: boolean }) {
+export function ConviteVisitante({ compacto = false, destino = "/" }: { compacto?: boolean; destino?: string }) {
   return (
     <section aria-label="Entre na radioOn" className="flex flex-col items-center gap-5 text-center">
       {!compacto && <Logo className="h-28 w-auto" />}
@@ -35,9 +35,9 @@ export function ConviteVisitante({ compacto = false }: { compacto?: boolean }) {
         ))}
       </ul>
       <form action={entrarComGoogle} className="flex w-full flex-col gap-2">
-        <input type="hidden" name="next" value="/minha-radio" />
-        <BotaoGoogle next="/minha-radio" />
-        <Link href="/entrar?next=/minha-radio" className="flex min-h-11 items-center justify-center text-sm font-semibold text-brand underline underline-offset-2">
+        <input type="hidden" name="next" value={destino} />
+        <BotaoGoogle next={destino} />
+        <Link href={destino === "/" ? "/entrar" : `/entrar?next=${encodeURIComponent(destino)}`} className="flex min-h-11 items-center justify-center text-sm font-semibold text-brand underline underline-offset-2">
           Prefiro entrar por e-mail
         </Link>
       </form>
