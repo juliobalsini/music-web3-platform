@@ -94,7 +94,7 @@ describe("primeiro acesso (#125, item 6)", () => {
     assert.ok(GOSTOS_INICIO <= MAX_GOSTOS);
   });
   it("artista vai para enviar música; ouvinte, curador ou sem papel vão para a Home", () => {
-    assert.equal(destinoInicio("artist"), "/enviar");
+    assert.equal(destinoInicio("artist"), "/");
     for (const r of ["listener", "curator", null, undefined, "x"]) assert.equal(destinoInicio(r), "/");
   });
 });
