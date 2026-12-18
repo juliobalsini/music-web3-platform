@@ -41,8 +41,9 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 ## Próximo passo (arranque rápido)
 
 2026-12-18. **#436** em produção (PR #439, DECISIONS 191; Julio pediu título ao lado da capa: feito). **#428 fatia 2** (PR
-`item-428-perfil`, DECISIONS 192): perfil sem abas, gestão no modo Editar, `/minha-radio` = "Seus números", menu. #428 concluída (fatia 3: DECISIONS 193–194). Próximo: #442 (urgente), #441 e #443 começam por checkpoint de design (prints 360 px nos 3 temas + GIF no branch `prints`;
-pedir "aprovado" na issue antes de implementar). #445 (identidade sem "Ouvinte": menu, selos em `components/selos-papel.tsx`,
+`item-428-perfil`, DECISIONS 192): perfil sem abas, gestão no modo Editar, `/minha-radio` = "Seus números", menu. #428 concluída (DECISIONS 193–194). **#442** (urgente): checkpoint entregue (PR `item-442-checkpoint`, `/prototipo/playlist`,
+DECISIONS 195); aguarda "aprovado" na issue; depois seguir o roteiro da decisão 195. #441 e #443 começam por checkpoint
+de design (prints 360 px nos 3 temas + GIF no branch `prints`; pedir "aprovado" na issue antes de implementar). #445 (identidade sem "Ouvinte": menu, selos em `components/selos-papel.tsx`,
 linhas na aba Criar, abas de Seus números "Você ouve/Sua música/Suas playlists") vai direto, sem checkpoint.
 Prints: spec temporária `e2e/zz-prints-mobile-visual.spec.ts` (o projeto `android` só casa `mobile-visual`; `--workers=1`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte.

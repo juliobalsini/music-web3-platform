@@ -1525,3 +1525,13 @@ cidade/país e moods (editados no lugar); fica com "Soa como", "Ouça primeiro",
 bio. `salvarPerfilArtista` grava só `avatar_url`, `soa_como` e `ouca_primeiro` (antes sobrescrevia bio/sobre/cidade/país/
 moods com o que viesse no formulário). Prints 360 px nos 3 temas (visitante, dono, Editar, Seus números, playlister) no
 branch `prints`, pasta `428-f2`.
+
+**195. #442 fatia 1, checkpoint de design (18/12).** Editor de playlist v2 em `/prototipo/playlist` (fora de produção,
+estado só local; `?estado=vazia|tres|pronta`), componente `components/editor-playlist-v2.tsx`. Página única: capa em
+mosaico automático (176 px) com título e descrição no lugar → Faixas (alça arrasta e reordena, ↑/↓ no teclado; deslizar
+para a esquerda remove, com Desfazer no rodapé) → busca inline → trilhos "Tema da semana", "Que você curtiu" e "Em alta"
+com "+" âmbar de 44 px na capa (✓ quando já está na lista). O "+" faz a capa voar até a linha nova (280 ms,
+`cubic-bezier(0.16,1,0.3,1)`, WAAPI; reduzir movimento desliga). Rodapé fixo sem caixa: "Faltam N faixas para
+publicar"; no mínimo (5), Publicar em largura total. Prints 360 px nos 3 temas e GIF em `prints/442-f1`. Depois do
+"aprovado": rascunho otimista no cliente (sem "Abrindo o editor…"), ligar às actions atuais de playlist, trocar
+`EditorPlaylist` pelo v2, apagar a gaveta `GavetaAdicionar`/`PainelInferior` e a rota de protótipo.
