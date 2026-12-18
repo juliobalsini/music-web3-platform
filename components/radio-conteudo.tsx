@@ -12,8 +12,8 @@ import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
 import { carregarStories } from "@/lib/stories/queries";
 import { storiesAtivos } from "@/lib/stories/rules";
 
-/** Conteúdo da Rádio (servidor). `cartaoV2`: Player On v2 do checkpoint de design (#436), só no protótipo. */
-export async function RadioConteudo({ searchParams, cartaoV2 = false }: { searchParams: Promise<Record<string, string | string[] | undefined>>; cartaoV2?: boolean }) {
+/** Conteúdo da Rádio (servidor). */
+export async function RadioConteudo({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   // Duas etapas (#354): catálogo, stories e sessão juntos; depois o que depende das faixas ou da sessão.
   const [sp, radio, todosStories, sessao] = await Promise.all([
     searchParams,
@@ -47,7 +47,7 @@ export async function RadioConteudo({ searchParams, cartaoV2 = false }: { search
 
   return (
     <>
-      <RadioCliente radio={radio} continuarServidor={continuar} validos={validos} stories={stories} bios={bios} seguidos={seguidos} visitante={visitante} faixasDosStories={faixasDosStories} agora={agora} abaInicial={lerAba(sp.aba)} compartilhada={lerFaixaCompartilhada(sp.tocar)} cartaoV2={cartaoV2} />
+      <RadioCliente radio={radio} continuarServidor={continuar} validos={validos} stories={stories} bios={bios} seguidos={seguidos} visitante={visitante} faixasDosStories={faixasDosStories} agora={agora} abaInicial={lerAba(sp.aba)} compartilhada={lerFaixaCompartilhada(sp.tocar)} />
     </>
   );
 }
