@@ -1591,3 +1591,8 @@ modelo "Contagem regressiva" já cria uma contagem para daqui a 7 dias. Saída: 
 sem enquete/contagem (o visualizador as desenha); Instagram = PNG com tudo, compartilhar nativo com o link da faixa ou
 baixar + copiar link. Trecho do story: ¼ da faixa, máx. 45 s (`inicioSugerido`). Saíram `components/editor-story/`
 (v2), `components/editor-story-v3.tsx` e a rota `/prototipo/story`. Prints em `prints/443-f2`.
+
+## 202. #455 e #456 (18/12)
+
+- **#455:** o Player On nunca para. `completarEstacao` (player-provider) pede `/api/estacao/continuacao` (mesmo artista → gênero/clima → programação → catálogo, `lib/player/estacao.ts`) quando restam menos de 3 faixas "a seguir" ou a fila acaba; sem novidade a fila passa a girar. Uma fila só, compartilhada por mini player, Player On e player cheio. Controles ⏮ ▶ ⏭ (play 56 px) em linha própria; play sobre a capa removido.
+- **#456:** `safeNext` recusa painéis (/minha-radio, /ajustes); convite de visitante volta à origem ou à Rádio; primeiro acesso de artista também vai à Rádio (`destinoInicio`). Ação pendente (seguir) já existia.

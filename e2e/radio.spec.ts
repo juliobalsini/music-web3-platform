@@ -47,6 +47,17 @@ test("Home segue a ordem: No ar, Agora combina, Seleção radioOn, Artistas para
   await expect(page.getByRole("navigation", { name: "Filtros" })).toHaveCount(0);
 });
 
+test("Player On (#455): controles ⏮ ▶ ⏭ em linha própria e A seguir visível tocando", async ({ page }) => {
+  await radioCarregada(page);
+  const cartao = page.getByTestId("cartao-no-ar");
+  await expect(cartao.getByRole("button", { name: "Faixa anterior" })).toBeVisible();
+  await expect(cartao.getByRole("button", { name: "Próxima faixa" })).toBeVisible();
+  await expect(cartao.getByTestId("play")).toBeVisible();
+  await cartao.getByTestId("play").click();
+  await expect(cartao.getByRole("group", { name: "A seguir" })).toBeVisible();
+  await expect(cartao.getByRole("group", { name: "A seguir" }).getByRole("button").first()).toBeVisible();
+});
+
 test("story de boas-vindas abre e a Seleção radioOn tem página", async ({ page }) => {
   await radioCarregada(page);
   await page.getByRole("button", { name: "Ver stories de radioOn" }).click();
@@ -632,14 +643,17 @@ test("Trilhos: próximo card cortado na borda e Ver tudo abre a lista completa",
 test("Player On e mini player: voltar e avançar faixa por botão e por gesto", async ({ page }) => {
   await radioCarregada(page);
   const noAr = page.getByRole("region", { name: "No ar", exact: true });
-  // O cartão (v2, #436) só tem o play; anterior/próxima ficam no mini player e no player cheio.
+  // O cartão tem ⏮ ▶ ⏭ em linha própria (#455), além do mini player e do player cheio.
   await noAr.getByTestId("play").click();
   const mini = page.getByTestId("mini-player");
   await expect(mini.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 15_000 });
   const titulo = noAr.getByTestId("titulo-no-ar");
   const primeira = (await titulo.textContent()) ?? "";
 
-  await expect(noAr.getByRole("button", { name: "Faixa anterior" })).toHaveCount(0);
+  await noAr.getByRole("button", { name: "Próxima faixa" }).click();
+  await expect(titulo).not.toHaveText(primeira);
+  await noAr.getByRole("button", { name: "Faixa anterior" }).click();
+  await expect(titulo).toHaveText(primeira);
 
   // Gesto no mini player: esquerda avança, direita volta.
   const faixa = mini.getByTestId("mini-faixa");

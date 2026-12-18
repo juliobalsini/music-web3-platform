@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { acaoAnterior, moverItem, removerDaLista } from "@/lib/player/fila";
+import { MIN_A_SEGUIR } from "@/lib/player/estacao";
+import { acaoAnterior, moverItem, proximasDaFila, removerDaLista } from "@/lib/player/fila";
 import { capaGerada, type FaixaListada } from "@/lib/radio/rules";
 import { salvarPosicao } from "@/lib/radio/continuar-local";
 import { createUrlCache } from "@/lib/player/url-cache";
@@ -305,6 +306,34 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     });
   }, [alternar]);
 
+  /**
+   * Estação contínua (#455): o Player On nunca para. Pede à estação faixas depois da fila do contexto (mesmo artista,
+   * gênero/clima, programação) e as anexa; sem novidade, a fila passa a girar (rádio contínua). Uma fila só.
+   */
+  const pedindoEstacao = useRef(false);
+  const completarEstacao = useCallback(async (): Promise<FaixaTocavel[]> => {
+    const { atual: a, fila: f } = refs.current;
+    if (!a || pedindoEstacao.current) return [];
+    pedindoEstacao.current = true;
+    try {
+      const ids = f.map((x) => x.id).slice(-150).join(",");
+      const r = await fetch(`/api/estacao/continuacao?de=${encodeURIComponent(a.id)}&excluir=${encodeURIComponent(ids)}`);
+      const novas: FaixaTocavel[] = r.ok ? ((await r.json()) as { faixas?: FaixaTocavel[] }).faixas ?? [] : [];
+      if (refs.current.atual?.id !== a.id && novas.length === 0) return [];
+      if (novas.length === 0) {
+        continuo.current = true; // catálogo todo na fila: gira em vez de parar
+        return [];
+      }
+      setFila((atualFila) => [...atualFila, ...novas.filter((n) => !atualFila.some((x) => x.id === n.id))]);
+      refs.current = { ...refs.current, fila: [...refs.current.fila, ...novas] };
+      return novas;
+    } catch {
+      return [];
+    } finally {
+      pedindoEstacao.current = false;
+    }
+  }, []);
+
   const vizinha = useCallback(
     (passo: 1 | -1) => {
       const { atual: a, fila: f } = refs.current;
@@ -313,13 +342,31 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       let prox = i >= 0 ? f[i + passo] : undefined;
       // Rádio contínua: depois da última volta à primeira (nunca a mesma faixa em sequência).
       if (!prox && passo === 1 && continuo.current && f.length > 1) prox = f[0];
+      if (!prox && passo === 1) {
+        // Fim da fila do contexto: segue a estação sem parar.
+        void completarEstacao().then((novas) => {
+          const n = novas[0] ?? (refs.current.fila.length > 1 ? refs.current.fila[0] : undefined);
+          if (n && n.id !== refs.current.atual?.id) {
+            interno.current = true;
+            tocar(n);
+          }
+        });
+        return true;
+      }
       if (!prox || prox.id === a.id) return false;
       interno.current = true;
       tocar(prox);
       return true;
     },
-    [tocar],
+    [tocar, completarEstacao],
   );
+
+  // Mantém "A seguir" cheio: com menos de 3 faixas depois da atual (e sem rádio girando), a estação completa a fila.
+  useEffect(() => {
+    if (!atualId || continuo.current) return;
+    if (proximasDaFila(fila, atualId, MIN_A_SEGUIR).length >= MIN_A_SEGUIR) return;
+    void completarEstacao();
+  }, [atualId, fila, completarEstacao]);
   const proxima = useCallback(() => void vizinha(1), [vizinha]);
   const anterior = useCallback(() => {
     const el = audio.current;

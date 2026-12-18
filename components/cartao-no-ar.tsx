@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- capa do bucket como fundo ambiente; sem otimizador (cota). */
 
-import { PauseIcon as Pause, PlayIcon as Play } from "@phosphor-icons/react";
+import { PauseIcon as Pause, PlayIcon as Play, SkipBackIcon as SkipBack, SkipForwardIcon as SkipForward } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { BotaoCompartilhar } from "@/components/botao-compartilhar";
@@ -51,8 +51,22 @@ function Progresso({ ativo }: { ativo: boolean }) {
   );
 }
 
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/** Tempo decorrido e total, sempre no lugar (parado mostra 0:00) para o cartão não mudar de altura. */
+function Tempos({ ativo, total }: { ativo: boolean; total: number | null }) {
+  const { atual, duracao } = useTempo();
+  const t = ativo && duracao > 0 ? duracao : (total ?? 0);
+  return (
+    <p aria-hidden="true" className="flex justify-between text-xs tabular-nums text-white/60">
+      <span>{mmss(ativo ? atual : 0)}</span>
+      <span>{t > 0 ? mmss(t) : "--:--"}</span>
+    </p>
+  );
+}
+
 /**
- * Player On v2 (#436, checkpoint de design): a capa manda (140 px) e o play redondo de 56 px fica sobre o canto dela;
+ * Player On v2 (#436, checkpoint de design): a capa manda (140 px) e os controles ⏮ ▶ ⏭ (play de 56 px) ficam em linha própria abaixo (#455);
  * título (20 px, até 2 linhas) e artista abaixo; compartilhar é só um ícone na linha do rótulo. Respiros em 4/8 px:
  * cartão com 20 px por dentro e cantos de 24 px; "A seguir" com capas de 48 px e 12 px entre linhas. O `mt` de 18 px +
  * os 6 px de base do topo (`components/cabecalho.tsx`, h-14 com pb-1.5) = 24 px entre a marca/foto e o cartão.
@@ -113,17 +127,6 @@ export function CartaoNoAr({
       <div key={faixa.id} className="ds-subir flex items-stretch gap-4">
         <div data-medida="capa" className="relative size-[140px] shrink-0">
           <Capa id={faixa.id} title={faixa.title} hasCover={faixa.hasCover} className="size-[140px] !rounded-2xl shadow-[0_12px_24px_-12px_rgba(0,0,0,0.7)]" />
-          <button
-            type="button"
-            data-testid="play"
-            data-destaque={destaque || undefined}
-            onClick={play}
-            disabled={p.estado === "carregando"}
-            aria-label={tocando ? `Pausar ${faixa.title}` : `Tocar ${faixa.title}`}
-            className={`foco-claro absolute bottom-2 right-2 flex size-14 items-center justify-center rounded-full bg-brand text-night-900 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6)] transition-transform duration-150 active:scale-95 disabled:opacity-70 motion-reduce:transition-none ${destaque ? "ring-4 ring-white/80" : ""}`}
-          >
-            {tocando ? <Pause weight="fill" className="size-6" aria-hidden="true" /> : <Play weight="fill" className="size-6 translate-x-px" aria-hidden="true" />}
-          </button>
         </div>
         {/* Título e artista ao lado da capa, alinhados à base dela (aprovado na #436). */}
         <div className="flex min-w-0 flex-1 flex-col justify-end">
@@ -140,14 +143,37 @@ export function CartaoNoAr({
           </p>
         </div>
       </div>
-      <Progresso ativo={tocandoAlgo} />
+      <div className="flex flex-col gap-1">
+        <Progresso ativo={tocandoAlgo} />
+        <Tempos ativo={tocandoAlgo} total={faixa.durationSec} />
+      </div>
+      {/* Controles na própria linha (#455): ⏮ ▶ ⏭ com o play de 56 px no centro. */}
+      <div className="flex items-center justify-center gap-6">
+        <button type="button" data-testid="anterior" onClick={p.anterior} disabled={!tocandoAlgo} aria-label="Faixa anterior" className="foco-claro flex size-11 items-center justify-center rounded-full text-white/90 hover:bg-white/10 disabled:opacity-40">
+          <SkipBack weight="fill" className="size-6" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          data-testid="play"
+          data-destaque={destaque || undefined}
+          onClick={play}
+          disabled={p.estado === "carregando"}
+          aria-label={tocando ? `Pausar ${faixa.title}` : `Tocar ${faixa.title}`}
+          className={`foco-claro flex size-14 items-center justify-center rounded-full bg-brand text-night-900 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6)] transition-transform duration-150 active:scale-95 disabled:opacity-70 motion-reduce:transition-none ${destaque ? "ring-4 ring-white/80" : ""}`}
+        >
+          {tocando ? <Pause weight="fill" className="size-6" aria-hidden="true" /> : <Play weight="fill" className="size-6 translate-x-px" aria-hidden="true" />}
+        </button>
+        <button type="button" data-testid="proxima" onClick={p.proxima} disabled={!tocandoAlgo} aria-label="Próxima faixa" className="foco-claro flex size-11 items-center justify-center rounded-full text-white/90 hover:bg-white/10 disabled:opacity-40">
+          <SkipForward weight="fill" className="size-6" aria-hidden="true" />
+        </button>
+      </div>
       {faixa.note && (
         <p className="text-pretty rounded-xl bg-night-900/50 px-3 py-2 text-sm text-white/90">
           <span className="font-semibold text-brand">{faixa.playlister ?? "Playlister"}: </span>
           {faixa.note}
         </p>
       )}
-      {(aSeguir.length > 0 || (tocandoAlgo && p.fila.length > 1)) && (
+      {(aSeguir.length > 0 || tocandoAlgo) && (
         <div aria-label="A seguir" role="group" className="flex flex-col gap-2">
           <div className="-my-1 flex min-h-11 items-center justify-between gap-3">
             <h2 className="text-sm font-bold text-white/90">A seguir</h2>
