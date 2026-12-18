@@ -23,7 +23,7 @@ test("Editor: enquete e contagem entram pelo pacote, com prévia ao digitar, e t
   const editor = page.locator('[data-testid=editor-story][data-pronto="1"]');
   await expect(editor).toBeVisible({ timeout: 20_000 });
 
-  await page.getByRole("button", { name: "Adicionar figurinha" }).click();
+  await page.getByRole("button", { name: "Figurinhas", exact: true }).click();
   await page.getByRole("dialog", { name: "Figurinhas" }).getByRole("button", { name: "Enquete", exact: true }).click();
   const painel = page.getByRole("dialog", { name: "Enquete" });
   await expect(painel.getByLabel("Pergunta")).toBeFocused();
@@ -51,7 +51,7 @@ test("Editor: enquete e contagem entram pelo pacote, com prévia ao digitar, e t
   await page.getByRole("dialog", { name: "Enquete" }).getByRole("button", { name: "Cancelar" }).click();
 
   // Contagem: uma figurinha interativa por story (substitui a enquete).
-  await page.getByRole("button", { name: "Adicionar figurinha" }).click();
+  await page.getByRole("button", { name: "Figurinhas", exact: true }).click();
   await page.getByRole("dialog", { name: "Figurinhas" }).getByRole("button", { name: "Contagem regressiva", exact: true }).click();
   const cont = page.getByRole("dialog", { name: "Contagem regressiva" });
   await cont.getByLabel("Nome do lançamento").fill("Single Farol");

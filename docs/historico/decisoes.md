@@ -1578,3 +1578,16 @@ receber foco); estado vazio sem texto. `/playlist/nova` renderiza o editor com `
 `history.replaceState` (sem remontar). Falha na criação: aviso discreto com "Tentar de novo". Editando playlist já
 publicada, o rodapé mostra Concluir. Saíram `GavetaAdicionar`, `nova-playlist.tsx` ("Abrindo o editor…"),
 `editor-playlist-v2.tsx`, a rota `/prototipo/playlist` e `textoContador`. Prints em `prints/442-f2`.
+
+**201. #443 editor de stories v3 ligado (18/12).** Aprovado pelo Julio (18/12 18:51 UTC). `/stories/novo` abre
+`components/editor-story-v3/editor.tsx` (palco em `palco.tsx`, mesmo componente das miniaturas) com a faixa de
+`?faixa=<id>`, a que toca ou a 1ª da Rádio. Gestos por pointer events no palco: um dedo arrasta com encaixe magnético no
+centro (vibra 10 ms) e guia de margem segura; dois dedos escalam e giram; soltar sobre a lixeira (faixa de baixo) apaga;
+segurar 500 ms traz para frente (`z`; camadas padrão figurinha 1, música 2, texto 3, enquete/contagem 4). Teclado: Enter
+= tocar, setas movem, +/− tamanho, Delete apaga. Fundo "foto" só entra no ciclo com foto escolhida (botão Foto da
+galeria). Enquete e contagem seguem interativas de verdade (`stories.interativo`, formulário `PainelInterativo`); o
+modelo "Contagem regressiva" já cria uma contagem para daqui a 7 dias. Saída: `exportar.ts` desenha a cena em canvas
+1080 × 1920 (sem foreignObject: Safari suja o canvas); Publicar = WebP ≤ 1,5 MB (JPEG se o navegador não gera WebP),
+sem enquete/contagem (o visualizador as desenha); Instagram = PNG com tudo, compartilhar nativo com o link da faixa ou
+baixar + copiar link. Trecho do story: ¼ da faixa, máx. 45 s (`inicioSugerido`). Saíram `components/editor-story/`
+(v2), `components/editor-story-v3.tsx` e a rota `/prototipo/story`. Prints em `prints/443-f2`.
