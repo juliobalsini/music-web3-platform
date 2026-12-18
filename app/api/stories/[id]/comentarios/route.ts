@@ -19,7 +19,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     const nomes = await nomesDe(autores);
     return Response.json(
       {
-        comentarios: (data ?? []).map((c) => ({ id: c.id, kind: c.kind, body: c.body, createdAt: c.created_at, autor: nomes.get(c.author_id) ?? "Ouvinte", meu: c.author_id === me.user?.id })),
+        comentarios: (data ?? []).map((c) => ({ id: c.id, kind: c.kind, body: c.body, createdAt: c.created_at, autor: nomes.get(c.author_id) ?? "Alguém", meu: c.author_id === me.user?.id })),
       },
       { headers: noStore },
     );

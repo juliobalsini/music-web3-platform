@@ -23,10 +23,10 @@ test("Seus números: só estatística; a gestão fica no modo Editar do perfil (
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: "Seus números" })).toBeVisible({ timeout: 20_000 });
   const seletor = main.getByRole("radiogroup", { name: "Identidades do perfil" });
-  await expect(seletor.getByRole("radio")).toHaveText(["Ouvinte", "Artista", "Playlister"]);
-  await expect(seletor.getByRole("radio", { name: "Ouvinte" })).toHaveAttribute("aria-checked", "true");
-  // #398: Ouvinte é a base de todos; Artista e Playlister são conquistas.
-  await expect(main.locator("[aria-label=Selos] li")).toHaveText(["Ouvinte", "Artista", "Playlister"]);
+  // #445: abas pela função; selo só das conquistas (todo mundo ouve, "Ouvinte" não é rótulo).
+  await expect(seletor.getByRole("radio")).toHaveText(["Você ouve", "Sua música", "Suas playlists"]);
+  await expect(seletor.getByRole("radio", { name: "Você ouve" })).toHaveAttribute("aria-checked", "true");
+  await expect(main.locator("[aria-label=Selos] li")).toHaveText(["Artista", "Playlister"]);
   const ouvinte = main.getByTestId("painel-ouvinte");
   // #404: sem meta nem pontos; a sequência de dias fica.
   await expect(ouvinte.getByTestId("meta")).toHaveCount(0);
@@ -35,18 +35,20 @@ test("Seus números: só estatística; a gestão fica no modo Editar do perfil (
   await expect(ouvinte.getByRole("button")).toHaveCount(0);
   // Nenhum bloco de gestão nesta tela.
   await expect(main.getByTestId("seus-conteudos")).toHaveCount(0);
-  await expect(main.getByText(/Novo destaque|Suas faixas|Suas playlists|Fora do perfil|Seu perfil de ouvinte/)).toHaveCount(0);
+  await expect(main.getByText(/Novo destaque|Suas faixas|Fora do perfil|Seu perfil de ouvinte/)).toHaveCount(0);
+  // "Suas playlists" agora é o nome da aba (#445); o antigo bloco de gestão com esse título não volta.
+  await expect(main.getByRole("heading", { name: "Suas playlists" })).toHaveCount(0);
   await foto(page, "perfil-01-numeros-ouvinte", testInfo);
 
   await tocar(
-    () => seletor.getByRole("radio", { name: "Artista" }).click(),
+    () => seletor.getByRole("radio", { name: "Sua música" }).click(),
     () => expect(main.getByTestId("painel-artista")).toBeVisible({ timeout: 500 }),
   );
   await expect(page).toHaveURL(/aba=artista/);
   await expect(ouvinte).toBeHidden();
   await foto(page, "perfil-02-numeros-artista", testInfo);
   await tocar(
-    () => seletor.getByRole("radio", { name: "Playlister" }).click(),
+    () => seletor.getByRole("radio", { name: "Suas playlists" }).click(),
     () => expect(main.getByTestId("painel-playlister")).toBeVisible({ timeout: 500 }),
   );
   await expect(main.getByTestId("nova-playlist")).toHaveCount(0);
@@ -54,8 +56,8 @@ test("Seus números: só estatística; a gestão fica no modo Editar do perfil (
 
   // Sem ?aba=, volta na última aba usada neste aparelho.
   await page.goto("/minha-radio");
-  await expect(seletor.getByRole("radio", { name: "Playlister" })).toHaveAttribute("aria-checked", "true", { timeout: 20_000 });
-  // ?aba= vale mais que a lembrada; o nome antigo "voce" abre Ouvinte.
+  await expect(seletor.getByRole("radio", { name: "Suas playlists" })).toHaveAttribute("aria-checked", "true", { timeout: 20_000 });
+  // ?aba= vale mais que a lembrada; o nome antigo "voce" abre "Você ouve".
   await page.goto("/minha-radio?aba=voce");
   await expect(main.getByTestId("painel-ouvinte")).toBeVisible({ timeout: 20_000 });
 

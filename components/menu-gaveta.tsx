@@ -12,7 +12,8 @@ import { AvisoConquista } from "@/components/aviso-conquista";
 import { BotaoGoogle, esquecerEntradaAutomatica } from "@/components/google-gis";
 import { ItemInstalar } from "@/components/instalar-app";
 import { loginPorCodigoLigado } from "@/lib/auth/codigo";
-import { ROTULO_PAPEL } from "@/lib/identidade/papeis";
+import { ROTULO_PAPEL, type Papel } from "@/lib/identidade/papeis";
+import { publicarPapeis } from "@/lib/identidade/papeis-cliente";
 import { gravarPreferencias } from "@/lib/preferencias/cliente";
 import type { Conexao } from "@/lib/seguir/rules";
 import type { ResumoConta } from "@/lib/session";
@@ -99,6 +100,11 @@ function CarrosselConexoes({ conexoes, carregando }: { conexoes: Conexoes | null
 
 /** Menu ☰ e gaveta lateral (desliza da direita; fecha com toque fora, deslize para a direita, Esc ou ao navegar). */
 export function MenuGaveta({ conta }: { conta: ResumoConta }) {
+  const conquistados = (conta.logado ? (conta.papeis ?? []) : []).filter((p) => p !== "ouvinte");
+  const chavePapeis = conquistados.join();
+  useEffect(() => {
+    publicarPapeis(chavePapeis ? (chavePapeis.split(",") as Papel[]) : []);
+  }, [chavePapeis]);
   const [aberta, setAberta] = useState(false);
   // A gaveta vai para o <body>: o topo sticky com desfoque criaria um bloco de contenção para o `fixed`.
   const noCliente = useSyncExternalStore(semInscricao, () => true, () => false);
@@ -202,7 +208,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
 
           {conta.logado ? (
             <>
-              {/* Topo (#385, #398): foto, nome e o papel mais alto (sem pontos); tocar abre o perfil. */}
+              {/* Topo (#385, #398, #445): foto, nome e os papéis conquistados (sem pontos); tocar abre o perfil. */}
               <Link href={conta.id ? `/perfil/${conta.id}` : "/minha-radio"} data-testid="gaveta-conta" className="foco-claro flex items-center gap-3 rounded-2xl p-2 hover:bg-tinta/10">
                 {conta.foto ? (
                   <img src={conta.foto} alt="" width={56} height={56} referrerPolicy="no-referrer" className="size-14 rounded-full object-cover" />
@@ -213,9 +219,12 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
                 )}
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate font-bold">{conta.nome ?? "Sua conta"}</span>
-                  <span data-testid="gaveta-papel" className="text-sm font-semibold text-brand">
-                    {ROTULO_PAPEL[conta.papel ?? "ouvinte"]}
-                  </span>
+                  {/* #445: quem só ouve não ganha rótulo; Artista e/ou Playlister só depois de conquistados. */}
+                  {conquistados.length > 0 && (
+                    <span data-testid="gaveta-papel" className="text-sm font-semibold text-brand">
+                      {conquistados.map((p) => ROTULO_PAPEL[p]).join(" · ")}
+                    </span>
+                  )}
                 </span>
               </Link>
               <CarrosselConexoes conexoes={conexoes} carregando={carregando} />

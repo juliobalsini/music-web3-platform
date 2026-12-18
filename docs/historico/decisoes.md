@@ -1544,3 +1544,10 @@ a 45%. Pausado: luz para e esmaece (35%), brilho externo some, halo fica. Reduzi
 Sem AudioContext. Ligada só pela rota `/prototipo/player` (fora de produção; marca `data-prototipo="luz"` no `<html>`);
 o player real segue com o vinil. Depois do "aprovado": trocar `CapaVinil` por `CapaLuz` em `player-cheio.tsx`, apagar
 `capa-vinil.tsx`, `.vinil-giro`, a rota e `prototipo-luz.tsx`; registrar que o visual do player fica congelado até o beta.
+
+**197. #445 identidade sem rótulo (18/12).** "Ouvinte" deixa de ser rótulo de pessoa (o papel `listener` segue no banco):
+`SelosPapel` nunca mostra Ouvinte; o menu mostra sob o nome só os papéis conquistados ("Artista · Playlister"), nada
+para quem só ouve. Aba Criar: "Criar playlist" com a linha "vire playlister" e "Enviar música" com "seu perfil de
+artista começa aqui", cada linha some com o papel conquistado; os papéis chegam ao cliente por `publicarPapeis`/
+`usePapeis` (`lib/identidade/papeis-cliente.ts`), publicados pelo `MenuGaveta` (que já recebe a conta). Seus números:
+abas "Você ouve", "Sua música", "Suas playlists" (`ROTULO_ABA`). Comentário sem nome: "Alguém". Celebração mantida.

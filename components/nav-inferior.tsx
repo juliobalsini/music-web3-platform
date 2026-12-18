@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { LinkConta } from "@/components/login-contextual";
+import type { Papel } from "@/lib/identidade/papeis";
+import { usePapeis } from "@/lib/identidade/papeis-cliente";
 
 const abas = [
   { href: "/", label: "Rádio", Icone: Radio },
@@ -13,11 +15,12 @@ const abas = [
   { href: "/biblioteca", label: "Biblioteca", Icone: Library },
 ] as const;
 
-const criar = [
-  { href: "/playlist/nova", label: "Playlist", Icone: ListMusic, motivo: "Entre para criar e publicar suas playlists." },
+// #445: cada caminho diz, numa linha discreta, o que a pessoa se torna; conquistado o papel, a linha some.
+const criar: readonly { href: string; label: string; Icone: typeof Upload; motivo: string; torna?: { papel: Papel; linha: string } }[] = [
+  { href: "/playlist/nova", label: "Criar playlist", Icone: ListMusic, motivo: "Entre para criar e publicar suas playlists.", torna: { papel: "playlister", linha: "vire playlister" } },
   { href: "/stories/novo", label: "Story", Icone: MessageCircle, motivo: "Entre para publicar stories." },
-  { href: "/enviar", label: "Enviar música", Icone: Upload, motivo: "Entre para enviar sua música." },
-] as const;
+  { href: "/enviar", label: "Enviar música", Icone: Upload, motivo: "Entre para enviar sua música.", torna: { papel: "artista", linha: "seu perfil de artista começa aqui" } },
+];
 
 const aba = "flex h-full w-full flex-col items-center justify-center gap-1 text-xs font-semibold";
 
@@ -55,6 +58,7 @@ const SEM_NAV = ["/enviar"];
 export function NavInferior() {
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
+  const papeis = usePapeis();
   const teclado = useSyncExternalStore(assinarFoco, tecladoAberto, () => false);
   const oculta = teclado || SEM_NAV.some((p) => caminho === p || caminho.startsWith(`${p}/`));
   useEffect(() => {
@@ -73,10 +77,15 @@ export function NavInferior() {
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
-            {criar.map(({ href, label, Icone, motivo }) => (
-              <LinkConta key={href} href={href} motivo={motivo} onClick={() => setAberto(false)} className="flex min-h-12 items-center gap-3 rounded-lg px-3 font-semibold hover:bg-tinta/10">
-                <Icone className="size-5 text-brand" aria-hidden="true" />
-                {label}
+            {criar.map(({ href, label, Icone, motivo, torna }) => (
+              <LinkConta key={href} href={href} motivo={motivo} onClick={() => setAberto(false)} className="flex min-h-12 items-center gap-3 rounded-lg px-3 py-1.5 font-semibold hover:bg-tinta/10">
+                <Icone className="size-5 shrink-0 text-brand" aria-hidden="true" />
+                <span className="flex min-w-0 flex-col">
+                  {label}
+                  {torna && !papeis.includes(torna.papel) && (
+                    <span data-testid={`caminho-${torna.papel}`} className="text-sm font-normal text-[var(--ds-texto-2)]">{torna.linha}</span>
+                  )}
+                </span>
               </LinkConta>
             ))}
           </div>
