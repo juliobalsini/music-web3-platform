@@ -43,7 +43,9 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 2026-12-18. **#436** em produção (PR #439, DECISIONS 191; Julio pediu título ao lado da capa: feito). **#428 fatia 2** (PR
 `item-428-perfil`, DECISIONS 192): perfil sem abas, gestão no modo Editar, `/minha-radio` = "Seus números", menu. #428 concluída (DECISIONS 193–194). **#442** (urgente): checkpoint entregue (PR `item-442-checkpoint`, `/prototipo/playlist`,
 DECISIONS 195); aguarda "aprovado" na issue; depois seguir o roteiro da decisão 195. **#441**: checkpoint entregue
-(PR `item-441-checkpoint`, `/prototipo/player`, DECISIONS 196); aguarda "aprovado". **Próximo: #443** (complexa) começa por checkpoint de design (6 modelos, figurinhas, telas da issue; GIF do fluxo) (prints 360 px nos 3 temas + GIF no branch `prints`; pedir "aprovado" na issue antes de implementar). #445 concluída (PR `item-445-identidade`, DECISIONS 197; feita antes da #443 por ser direta e menor).
+(PR `item-441-checkpoint`, `/prototipo/player`, DECISIONS 196); aguarda "aprovado". **#443**: checkpoint entregue (PR
+`item-443-checkpoint`, `/prototipo/story`, DECISIONS 198); aguarda "aprovado". #445 concluída (DECISIONS 197).
+**Próximo:** fila sem item livre; ler aprovações nas #441/#442/#443 e implementar o roteiro das decisões 195, 196 e 198.
 Prints: spec temporária `e2e/zz-prints-mobile-visual.spec.ts` (o projeto `android` só casa `mobile-visual`; `--workers=1`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
