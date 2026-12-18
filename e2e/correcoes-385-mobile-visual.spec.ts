@@ -86,11 +86,11 @@ for (const t of TEMAS) {
       () => page.getByTestId("menu-abrir").click(),
       () => expect(gaveta).toBeVisible({ timeout: 2_000 }),
     );
-    await expect(gaveta.getByTestId("gaveta-conta")).toHaveAttribute("href", "/minha-radio");
+    await expect(gaveta.getByTestId("gaveta-conta")).toHaveAttribute("href", /^\/perfil\//);
     await expect(gaveta.getByTestId("gaveta-conta")).toContainText("Lia Norte");
     await expect(gaveta.getByTestId("gaveta-papel")).toHaveText("Artista");
     await expect(gaveta.getByText(/pontos?$/)).toHaveCount(0);
-    await expect(gaveta.getByRole("navigation", { name: "Conta" }).getByRole("link")).toHaveText(["Seu perfil", "Configurações"]); // #404: "Seguindo" virou o carrossel de conexões
+    await expect(gaveta.getByRole("navigation", { name: "Conta" }).getByRole("link")).toHaveText(["Seu perfil", "Seus números", "Configurações"]); // #404: "Seguindo" virou o carrossel de conexões
     for (const fora of ["Seus pontos", "Meus envios", "Enviar música"]) await expect(gaveta.getByText(fora)).toHaveCount(0);
     await expect(gaveta.getByRole("navigation", { name: "Legal" }).getByRole("link")).toHaveText(["Privacidade", "Termos"]);
     const sair = gaveta.getByRole("button", { name: "Sair" });
@@ -102,7 +102,8 @@ for (const t of TEMAS) {
     await expect(gaveta).toHaveAttribute("inert", "");
 
     // 6. Perfil › Artista: "Suas faixas" com capa, título e ⋯ (editar/apagar), só para o dono.
-    await page.goto("/minha-radio?aba=artista");
+    await page.goto("/perfil/00000000-0000-4000-8000-000000000601");
+    await page.getByTestId("editar-perfil").click();
     // Com o streaming, o React deixa por instantes uma cópia oculta do trecho: só a visível.
     const suas = page.locator("[data-testid=suas-faixas]:visible");
     await expect(suas.getByRole("heading", { name: "Suas faixas" })).toBeVisible({ timeout: 20_000 });

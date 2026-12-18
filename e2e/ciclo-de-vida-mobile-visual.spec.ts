@@ -38,8 +38,9 @@ test("destaque aparece no perfil e abre no visualizador; o story vencido segue f
 test("Arquivo: criar destaque com story arquivado; playlist arquivada só em Arquivadas", async ({ page, baseURL }, testInfo) => {
   test.setTimeout(120_000);
   await page.context().addCookies([{ name: "radioon_demo_perfil", value: "1", url: baseURL! }]);
-  await page.goto("/minha-radio?aba=ouvinte");
+  await page.goto("/perfil/00000000-0000-4000-8000-000000000601");
   const main = page.getByRole("main");
+  await main.getByTestId("editar-perfil").click();
   const arquivo = main.getByTestId("stories-arquivados");
   await expect(arquivo).toBeVisible({ timeout: 20_000 });
   const painel = page.getByRole("dialog", { name: "Novo destaque" });
@@ -69,15 +70,6 @@ test("Arquivo: criar destaque com story arquivado; playlist arquivada só em Arq
   await expect(remover).toBeHidden();
   await expect(seus.getByRole("status")).toHaveText("Destaque “Turnê” removido do seu perfil.");
   await expect(seus.getByText("Nenhum destaque no seu perfil.")).toBeVisible();
-
-  // Playlister: a arquivada fica em Arquivadas (só o dono vê), fora das publicadas.
-  await page.goto("/minha-radio?aba=playlister");
-  // #406: as listas ficam abaixo das abas de estatística, em "seus conteúdos".
-  const playlister = main.getByTestId("seus-conteudos");
-  await expect(main.getByTestId("painel-playlister")).toBeVisible({ timeout: 20_000 });
-  await expect(playlister.getByTestId("playlists-arquivadas").getByRole("link", { name: /Verão que passou/ })).toBeVisible();
-  await expect(playlister.getByRole("region", { name: "Playlists publicadas" }).getByText("Verão que passou")).toHaveCount(0);
-  await foto(page, "ciclo-04-playlists-arquivadas", testInfo);
 
   // Biblioteca não lista a arquivada.
   await page.goto("/biblioteca");

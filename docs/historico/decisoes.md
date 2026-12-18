@@ -1503,3 +1503,12 @@ do tempo (4 px) e o equalizador ficam sempre no fluxo (vazios/invisíveis parado
 duração `white/60`. Revisão do `impeccable-finish-reviewer` (2 correções aplicadas) e axe sem violações graves nos 3
 temas. Depois do "aprovado": trocar `CartaoNoAr` por `CartaoNoArV2` em `components/radio-cliente.tsx` (renomear e apagar
 o antigo), ajustar os E2E que procuram "Ouvir agora"/"Faixa anterior" no cartão e apagar a rota de protótipo.
+
+**192. #428 fatia 2 (aprovada em 18/12).** `/perfil/[id]` vira página corrida (Faixas → Playlists → Destaques → Fãs → O que
+curte → Seguindo; seção vazia some), sem `AbasPerfil`. O dono ganha "Seus números" (`/minha-radio`) ao lado de "Editar
+perfil", e a gestão (⋯ das faixas, stories e destaques, ajustes do artista, gostos) vai para `GestaoDoDono`
+(`components/gestao-do-dono.tsx`), renderizada só no modo Editar (`SoNaEdicao`). `/minha-radio` fica só com estatística
+(título "Seus números", abas por papel conquistado); playlists só na Biblioteca; criar story só na aba Criar. Menu: a foto e
+"Seu perfil" abrem `/perfil/<id>`; novo item "Seus números". Protótipos apagados. Pendências: seletor 7/30 dias
+(exige queries por período), "Tocar" do ouvinte/playlister (hoje só artista), prova social "N escutas geradas", e o
+formulário "Perfil de artista" repete campos que já se editam no lugar (unificar).

@@ -425,3 +425,9 @@ function EditorLinks({ c }: { c: Ctx }) {
     </section>
   );
 }
+
+/** Conteúdo que só existe no modo Editar (⋯ das faixas, destaques, ajustes do artista; #428). */
+export function SoNaEdicao({ children }: { children: ReactNode }) {
+  const c = use(BotaoCtx);
+  return c?.editando ? <>{children}</> : null;
+}

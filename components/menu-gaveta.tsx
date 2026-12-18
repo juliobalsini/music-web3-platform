@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google), sem otimizador (cota). */
 
-import { CaretRightIcon as CaretRight, GearSixIcon as Cog, SignOutIcon as LogOut, ListIcon as Menu, UserCircleIcon as UserRound, XIcon as X } from "@phosphor-icons/react";
+import { CaretRightIcon as CaretRight, ChartBarIcon as Numeros, GearSixIcon as Cog, SignOutIcon as LogOut, ListIcon as Menu, UserCircleIcon as UserRound, XIcon as X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -203,7 +203,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
           {conta.logado ? (
             <>
               {/* Topo (#385, #398): foto, nome e o papel mais alto (sem pontos); tocar abre o perfil. */}
-              <Link href="/minha-radio" data-testid="gaveta-conta" className="foco-claro flex items-center gap-3 rounded-2xl p-2 hover:bg-tinta/10">
+              <Link href={conta.id ? `/perfil/${conta.id}` : "/minha-radio"} data-testid="gaveta-conta" className="foco-claro flex items-center gap-3 rounded-2xl p-2 hover:bg-tinta/10">
                 {conta.foto ? (
                   <img src={conta.foto} alt="" width={56} height={56} referrerPolicy="no-referrer" className="size-14 rounded-full object-cover" />
                 ) : (
@@ -220,7 +220,8 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
               </Link>
               <CarrosselConexoes conexoes={conexoes} carregando={carregando} />
               <nav aria-label="Conta" className="flex flex-col">
-                <Link href="/minha-radio" className={item}><UserRound className="size-5 text-brand" aria-hidden="true" />Seu perfil</Link>
+                <Link href={conta.id ? `/perfil/${conta.id}` : "/minha-radio"} className={item}><UserRound className="size-5 text-brand" aria-hidden="true" />Seu perfil</Link>
+                <Link href="/minha-radio" className={item}><Numeros className="size-5 text-brand" aria-hidden="true" />Seus números</Link>
                 <Link href="/ajustes" className={item}><Cog className="size-5 text-brand" aria-hidden="true" />Configurações</Link>
               </nav>
             </>
