@@ -19,7 +19,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   fatia 1 em produção (#429, DECISIONS 186), espera o "aprovado" na #428. #427: migration `escuta_origem` aplicada
   (`migracao` ok em 17/12 20:52 UTC). #431–#433 entregues (DECISIONS 188–190).
   #405, #406 e #421 concluídas (#422–#424 e PR `item-421-envio-progressivo`, DECISIONS 184–185);
-  #419/#420 fechadas como duplicadas (pacote 7812679757 → #425). #354 espera dados (~18/12).
+  #419/#420 fechadas como duplicadas (pacote 7812679757 → #425). #354 fechada em 18/12 (tabela RUM BR/US postada).
   Pausadas: #399, #407–#410, #414.
 - **Limite de uso:** 17/12 13:27 BRT (5 h; retomada 19:50 UTC) e 17/12 19:26 BRT (5 h; retomada 01:00 UTC de 18/12).
 - **Vercel:** em 2026-11-24 o push do #217 não gerou deploy (sem status no commit). Correção sem o Julio: `POST /v13/deployments`
@@ -30,7 +30,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
 Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloqueado. Ordem do **Sprint 2026-48** (#213, aprovado em 24/11).
 
 - [x] **#274 Perfil público do artista** — fatias 1 (#319), 2 (#358) e 3 (PR `item-274-topo-rolagem`: topo encolhe, nome na barra, ouvintes do mês, prints nos 3 temas; DECISIONS 152). Fechada em 10/12 (prints no branch `prints`, pasta 274-f3).
-- [~] **#354 Desempenho por país** — fatias 1–4 em produção (#360, #362, #363, #364; DECISIONS 155); fatia 5 (RUM + painel, #377, DECISIONS 162) e fatia 6 (tempo por consulta no log + `Server-Timing: auth` no proxy, PR `item-354-server-timing`, DECISIONS 163). Falta: juntar ~1 semana de amostras (até ~18/12) e postar na #354 a tabela BR/US (TTFB e som, mediana/p75) e o resumo dos `[tempo] consulta` (Workers Logs); Cache API só com domínio próprio.
+- [x] **#354 Desempenho por país** — fatias 1–6 em produção (DECISIONS 155, 162, 163). Fechada em 18/12: RUM 24 visitas, BR resposta 0,88/1,68 s, US 0,53/0,87 s, som 1,25/1,44 s. Cache API só com domínio próprio (reabrir como item novo).
 - [x] **#271 Ciclo de vida** — itens 4 (#301), 5–6 (#370), fatia 1 (#374) e fatia 2 (PR `item-271-destaques`, DECISIONS 160: Destaques no Arquivo e no perfil, arquivar/republicar playlist, E2E do item 7). Pendente opcional: remover destaque (exige migration aditiva).
 - [x] **#120 Login v2** — código de 6 dígitos ligado (50ª, PR `item-120-codigo-ligado`; DECISIONS 133) após o item 6 da
   Sessão manual. Reverter sem código: `NEXT_PUBLIC_LOGIN_CODIGO=0` na Vercel.
@@ -46,8 +46,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 cartão (`e2e/radio.spec.ts` ~94 e ~632, `e2e/navegacao-404-mobile-visual.spec.ts:47`). **(b) #428:** com "aprovado" na
 #428, implementar a partir de `components/perfil-v3-prototipo.tsx` e `components/numeros-prototipo.tsx` (perfil sem
 `AbasPerfil`, rota de números a partir de `app/minha-radio/page.tsx`, menu em `components/menu-gaveta.tsx`; apagar os
-protótipos). **(c) #354:** tabela BR/US do RUM na #354 (a execução não tem `SUPABASE_DB_URL` no ambiente: ler pelo painel
-`/diagnostico` ou por um passo de workflow que já tenha a conexão).
+protótipos). Sem aprovação nas duas: nada livre na fila (18/12, #354 fechada); propor itens do `docs/PLANO.md`.
 Prints: script em `$RUNNER_TEMP` (copiar para a raiz antes de rodar, por causa do `@playwright/test`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
