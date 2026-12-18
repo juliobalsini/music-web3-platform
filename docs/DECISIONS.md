@@ -196,4 +196,5 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 190. #433: menu "Para conhecer"
 191. #436: Player On v2 (#439)
 192. #428 f2: perfil sem abas
-193. #428 f3: Tocar e prova social do playlister
+193. #428 f3: Tocar e prova social
+194. #428 f3: form do artista enxuto

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon as Check, CompassIcon as Compass, RepeatIcon as Repeat, SparkleIcon as Sparkles } from "@phosphor-icons/react";
+import { CompassIcon as Compass, RepeatIcon as Repeat, SparkleIcon as Sparkles } from "@phosphor-icons/react";
 import { useActionState, useState } from "react";
 
 import { salvarPerfilArtista, salvarPreferencias } from "@/app/ajustes/actions";
@@ -10,9 +10,7 @@ import { EscolherClimas, EscolherGostos } from "@/components/escolher-gostos";
 import { campo, Mensagem } from "@/components/ui";
 import { gravarPreferencias, usePreferencias } from "@/lib/preferencias/cliente";
 import { DESCOBERTAS, MAX_CLIMAS, MAX_GOSTOS, type Descoberta, type Preferencias } from "@/lib/preferencias/rules";
-import { listaTexto, MAX_MOOD, MAX_MOODS, MAX_REFERENCIA, MAX_SOA_COMO, MOODS, type Identidade } from "@/lib/perfil/identidade";
-import { MAX_LOCAL, MAX_SOBRE, type Sobre } from "@/lib/perfil/sobre";
-import { MAX_BIO } from "@/lib/stories/bio";
+import { MAX_REFERENCIA, MAX_SOA_COMO, type Identidade } from "@/lib/perfil/identidade";
 
 /** Grava a preferência no aparelho e, com conta, na conta (erro vira aviso curto; vale no aparelho). */
 function useGravacao(comConta: boolean) {
@@ -64,64 +62,57 @@ export function PerfilDeOuvinte({ sonoro, comConta }: { sonoro: string | null; c
   );
 }
 
-/** Aba Artista: frase da bio, foto pública e o interruptor do story de bio (antes em Configurações). */
+/**
+ * Ajustes do artista no modo Editar (#428): só o que não se edita no lugar (frase, cidade, Sobre e moods ficam no
+ * próprio perfil): "Soa como", "Ouça primeiro", foto no perfil e o interruptor do story de bio.
+ */
 export function PerfilDeArtista({
-  bio: inicial,
   foto,
   fotoPropria,
   fotoNoPerfil,
   comConta,
-  sobre,
   identidade,
   faixas,
 }: {
-  bio: string | null;
   foto: string | null;
   fotoPropria: boolean;
   fotoNoPerfil: boolean;
   comConta: boolean;
-  sobre: Sobre;
   identidade: Identidade;
   /** Faixas publicadas do artista (para "Ouça primeiro"). */
   faixas: { id: string; title: string }[];
 }) {
   const [estado, acao] = useActionState(salvarPerfilArtista, null);
-  const [bio, setBio] = useState(inicial ?? "");
   const { prefs, erro, mudar } = useGravacao(comConta);
   return (
     <div id="perfil-artista" className="scroll-mt-20">
       <Secao titulo="Perfil de artista">
         <form action={acao} className={`${grupo} divide-y-0 gap-4 p-4`}>
           <div className="flex flex-col gap-2">
-            <label htmlFor="perfil-bio" className="text-sm font-semibold">Frase da bio</label>
-            <textarea
-              id="perfil-bio"
-              name="bio"
-              value={bio}
-              onChange={(e) => setBio(e.target.value.slice(0, MAX_BIO))}
-              maxLength={MAX_BIO}
-              rows={2}
+            <label htmlFor="perfil-soa-como" className="text-sm font-semibold">Soa como</label>
+            <input
+              id="perfil-soa-como"
+              name="soa_como"
+              defaultValue={identidade.soaComo.join(", ")}
+              maxLength={MAX_SOA_COMO * (MAX_REFERENCIA + 2)}
               autoComplete="off"
-              placeholder="O som que você faz, em uma frase…"
-              className={`${campo} min-h-20 resize-none py-3`}
+              placeholder={`Até ${MAX_SOA_COMO} artistas, separados por vírgula…`}
+              aria-describedby="perfil-soa-como-dica"
+              className={campo}
             />
-            <p aria-live="polite" className="self-end text-xs tabular-nums text-[var(--ds-texto-2)]">{bio.length}/{MAX_BIO}</p>
+            <p id="perfil-soa-como-dica" className="text-xs text-pretty text-[var(--ds-texto-2)]">Se o artista estiver na radioOn, vira link para o perfil dele.</p>
           </div>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="perfil-sobre" className="text-sm font-semibold">Sobre você</label>
-            <textarea id="perfil-sobre" name="sobre" defaultValue={sobre.sobre ?? ""} maxLength={MAX_SOBRE} rows={5} autoComplete="off" placeholder="Sua história, influências, o que você toca…" className={`${campo} min-h-32 py-3`} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
+          {faixas.length > 0 && (
             <div className="flex flex-col gap-2">
-              <label htmlFor="perfil-cidade" className="text-sm font-semibold">Cidade</label>
-              <input id="perfil-cidade" name="cidade" defaultValue={sobre.cidade ?? ""} maxLength={MAX_LOCAL} autoComplete="address-level2" className={campo} />
+              <label htmlFor="perfil-ouca-primeiro" className="text-sm font-semibold">Ouça primeiro</label>
+              <select id="perfil-ouca-primeiro" name="ouca_primeiro" defaultValue={identidade.oucaPrimeiro ?? ""} className={campo}>
+                <option value="">A mais tocada</option>
+                {faixas.map((f) => (
+                  <option key={f.id} value={f.id}>{f.title}</option>
+                ))}
+              </select>
             </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="perfil-pais" className="text-sm font-semibold">País</label>
-              <input id="perfil-pais" name="pais" defaultValue={sobre.pais ?? ""} maxLength={MAX_LOCAL} autoComplete="country-name" className={campo} />
-            </div>
-          </div>
-          <CamposIdentidade identidade={identidade} faixas={faixas} />
+          )}
           {foto ? (
             <label className="flex min-h-11 items-center gap-3">
               <input type="checkbox" name="foto" value="1" defaultChecked={fotoNoPerfil} className="size-5 accent-[var(--ds-destaque)]" />
@@ -131,7 +122,7 @@ export function PerfilDeArtista({
             <p className="text-sm text-pretty text-[var(--ds-texto-2)]">Escolha uma foto em Configurações › Conta para mostrar no perfil.</p>
           )}
           <Retorno estado={estado} />
-          <Enviar>Salvar perfil</Enviar>
+          <Enviar>Salvar</Enviar>
         </form>
         <div className={grupo}>
           <Interruptor titulo="Story de bio" apoio="Seu card em Artistas para conhecer." ligado={prefs.storyBio} aoMudar={(v) => mudar("storyBio", v)} testId="pref-story-bio" />
@@ -139,83 +130,5 @@ export function PerfilDeArtista({
         {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       </Secao>
     </div>
-  );
-}
-
-/** Identidade (#323): moods (lista curada + livres, até 5 no total), "Soa como" e a faixa de "Ouça primeiro". */
-function CamposIdentidade({ identidade, faixas }: { identidade: Identidade; faixas: { id: string; title: string }[] }) {
-  const curados = MOODS as readonly string[];
-  const [marcados, setMarcados] = useState(identidade.moods.filter((m) => curados.includes(m)));
-  const [livres, setLivres] = useState(identidade.moods.filter((m) => !curados.includes(m)).join(", "));
-  const total = marcados.length + (listaTexto([livres], Number.MAX_SAFE_INTEGER) ?? []).filter((m) => !marcados.includes(m.toLocaleLowerCase("pt-BR"))).length;
-  const cheio = total >= MAX_MOODS;
-  return (
-    <>
-      <fieldset className="flex flex-col gap-3" aria-describedby="perfil-moods-conta">
-        <legend className="float-left mb-1 text-sm font-semibold">Moods do seu som</legend>
-        <p id="perfil-moods-conta" aria-live="polite" className={`clear-left text-sm tabular-nums ${total > MAX_MOODS ? "text-[var(--ds-erro)]" : "text-[var(--ds-texto-2)]"}`}>
-          {total} de {MAX_MOODS}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {MOODS.map((m) => {
-            const marcado = marcados.includes(m);
-            return (
-              <label key={m} className="cursor-pointer has-[:disabled]:cursor-not-allowed">
-                <input
-                  type="checkbox"
-                  name="moods"
-                  value={m}
-                  checked={marcado}
-                  disabled={!marcado && cheio}
-                  onChange={() => setMarcados(marcado ? marcados.filter((x) => x !== m) : [...marcados, m])}
-                  data-testid={`perfil-mood-${m}`}
-                  className="peer sr-only"
-                />
-                <span className="flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ds-borda)] px-4 text-sm font-semibold text-[var(--ds-texto-2)] transition-colors duration-[var(--ds-mov-rapido)] peer-checked:border-transparent peer-checked:bg-[var(--ds-destaque)] peer-checked:text-sobre-destaque peer-disabled:opacity-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--ds-texto)]">
-                  {marcado && <Check weight="bold" className="size-4" aria-hidden="true" />}
-                  {m}
-                </span>
-              </label>
-            );
-          })}
-        </div>
-        <label htmlFor="perfil-moods-livres" className="text-sm font-semibold">Outros moods</label>
-        <input
-          id="perfil-moods-livres"
-          name="moods_livres"
-          value={livres}
-          onChange={(e) => setLivres(e.target.value)}
-          maxLength={MAX_MOODS * (MAX_MOOD + 2)}
-          autoComplete="off"
-          placeholder="Separe por vírgula…"
-          className={campo}
-        />
-      </fieldset>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="perfil-soa-como" className="text-sm font-semibold">Soa como</label>
-        <input
-          id="perfil-soa-como"
-          name="soa_como"
-          defaultValue={identidade.soaComo.join(", ")}
-          maxLength={MAX_SOA_COMO * (MAX_REFERENCIA + 2)}
-          autoComplete="off"
-          placeholder={`Até ${MAX_SOA_COMO} artistas, separados por vírgula…`}
-          aria-describedby="perfil-soa-como-dica"
-          className={campo}
-        />
-        <p id="perfil-soa-como-dica" className="text-xs text-pretty text-[var(--ds-texto-2)]">Se o artista estiver na radioOn, vira link para o perfil dele.</p>
-      </div>
-      {faixas.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <label htmlFor="perfil-ouca-primeiro" className="text-sm font-semibold">Ouça primeiro</label>
-          <select id="perfil-ouca-primeiro" name="ouca_primeiro" defaultValue={identidade.oucaPrimeiro ?? ""} className={campo}>
-            <option value="">A mais tocada</option>
-            {faixas.map((f) => (
-              <option key={f.id} value={f.id}>{f.title}</option>
-            ))}
-          </select>
-        </div>
-      )}
-    </>
   );
 }

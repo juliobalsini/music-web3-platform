@@ -10,8 +10,7 @@ import { confirmouExclusao, parseEmail, parseNome, sanear, type Preferencias } f
 import { catalogoMudou } from "@/lib/radio/cache-catalogo";
 import { getSessionRole } from "@/lib/session";
 import { parseIdentidadeForm } from "@/lib/perfil/identidade";
-import { parseSobreForm } from "@/lib/perfil/sobre";
-import { fotoSegura, parseBio } from "@/lib/stories/bio";
+import { fotoSegura } from "@/lib/stories/bio";
 import { isStorageConfigured, objetoExiste } from "@/lib/storage/client";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -62,12 +61,8 @@ export async function salvarPerfilArtista(_: Resultado | null, form: FormData): 
   const s = await getSessionRole();
   if (!s) return SEM_CONTA;
   if (s.role !== "artist") return { ok: false, erro: "Só perfis de artista têm story de bio." };
-  const bio = parseBio(form.get("bio"));
-  if (bio === undefined) return { ok: false, erro: "Use até 140 caracteres na frase." };
-  const sobre = parseSobreForm(form);
-  if (!sobre.ok) return { ok: false, erro: sobre.erro };
-  // Links (#405, fatia 3): editados no próprio perfil (`profiles.links`); este formulário não mexe neles.
-  const v = sobre.valor;
+  // #428: frase, cidade, Sobre, moods e links se editam no próprio perfil; este formulário só grava foto, "Soa como"
+  // e "Ouça primeiro" (nada de sobrescrever o resto com vazio).
   const ident = parseIdentidadeForm(form);
   if (!ident.ok) return { ok: false, erro: ident.erro };
   let foto: string | null = null;
@@ -81,35 +76,20 @@ export async function salvarPerfilArtista(_: Resultado | null, form: FormData): 
     if (!foto) return { ok: false, erro: "Escolha uma foto em Conta para usar no perfil." };
   }
   try {
-    const { error } = await createAdminClient().from("profiles").update({
-      bio,
-      avatar_url: foto,
-      sobre: v.sobre,
-      cidade: v.cidade,
-      pais: v.pais,
-    }).eq("id", s.userId);
-    if (error) return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
-  } catch {
-    return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
-  }
-  // Identidade (#323) em update próprio: sem a migration aplicada, o resto do perfil segue salvo.
-  let identidadeSalva = true;
-  try {
     const admin = createAdminClient();
     let faixa = ident.valor.oucaPrimeiro;
     if (faixa) {
       const { data } = await admin.from("tracks").select("id").eq("id", faixa).eq("artist_id", s.userId).eq("status", "published").maybeSingle();
       if (!data) faixa = null;
     }
-    const { error } = await admin.from("profiles").update({ moods: ident.valor.moods, soa_como: ident.valor.soaComo, ouca_primeiro: faixa }).eq("id", s.userId);
-    identidadeSalva = !error;
+    const { error } = await admin.from("profiles").update({ avatar_url: foto, soa_como: ident.valor.soaComo, ouca_primeiro: faixa }).eq("id", s.userId);
+    if (error) return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
   } catch {
-    identidadeSalva = false;
+    return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
   }
   catalogoMudou();
   revalidatePath("/", "layout");
-  if (!identidadeSalva) return { ok: true, aviso: "Perfil salvo. Moods, Soa como e Ouça primeiro ainda não puderam ser salvos; tente mais tarde." };
-  return { ok: true, aviso: foto ? "Perfil salvo. Seu story de bio já está no ar." : "Perfil salvo. Com uma foto, seu story de bio entra no ar." };
+  return { ok: true, aviso: foto ? "Salvo. Seu story de bio já está no ar." : "Salvo. Com uma foto, seu story de bio entra no ar." };
 }
 
 export type ResultadoFoto = { ok: true; foto: string | null } | { ok: false; erro: string };

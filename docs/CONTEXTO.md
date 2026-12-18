@@ -15,7 +15,7 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
   primeiro acesso com gostos. CI verde na `main`.
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
 - **Fila (issues):** #436 (urgente) aprovada e em produção (#439). #428 (urgente) aprovada em 18/12: fatia 2 no PR
-  `item-428-perfil` (DECISIONS 192), fatia 3 itens 1–3 feitos (#444 e PR `item-428-tocar`, DECISIONS 193).
+  `item-428-perfil` (DECISIONS 192), fatia 3 concluída (#444, #446 e PR `item-428-unificar`, DECISIONS 193–194; prints em `prints/428-f2`); issue fechada.
   #445 (identidade sem rótulo "Ouvinte", fila) criada do pacote 7842265958 da Caixa em 18/12. #427: migration `escuta_origem` aplicada
   (`migracao` ok em 17/12 20:52 UTC). #431–#433 entregues (DECISIONS 188–190).
   #405, #406 e #421 concluídas (#422–#424 e PR `item-421-envio-progressivo`, DECISIONS 184–185);
@@ -41,11 +41,10 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 ## Próximo passo (arranque rápido)
 
 2026-12-18. **#436** em produção (PR #439, DECISIONS 191; Julio pediu título ao lado da capa: feito). **#428 fatia 2** (PR
-`item-428-perfil`, DECISIONS 192): perfil sem abas, gestão no modo Editar, `/minha-radio` = "Seus números", menu. Fatia 3 itens 1–3 feitos (#444: seletor 7/30 dias; PR `item-428-tocar`: Tocar do
-playlister/ouvinte via `filaDoTocar` e "N escutas geradas", DECISIONS 193). Resta da #428 (sem nova aprovação):
-(4) unificar `PerfilDeArtista` (components/perfil-identidades.tsx) com a edição no lugar (`perfil-edicao.tsx`);
-(5) prints 360 px nos 3 temas da fatia 2 no branch `prints`. Depois da #428: #442 (urgente), #441, #443 e #445 (identidade sem "Ouvinte": menu, selos, linhas na aba Criar, abas de Seus números renomeadas) (criadas da Caixa em 18/12; cada uma começa por checkpoint de design: prints 360 px nos 3 temas + GIF no branch `prints`, e pede "aprovado" na issue antes de implementar).
-Prints: script em `$RUNNER_TEMP` (copiar para a raiz antes de rodar, por causa do `@playwright/test`), cookie
+`item-428-perfil`, DECISIONS 192): perfil sem abas, gestão no modo Editar, `/minha-radio` = "Seus números", menu. #428 concluída (fatia 3: DECISIONS 193–194). Próximo: #442 (urgente), #441 e #443 começam por checkpoint de design (prints 360 px nos 3 temas + GIF no branch `prints`;
+pedir "aprovado" na issue antes de implementar). #445 (identidade sem "Ouvinte": menu, selos em `components/selos-papel.tsx`,
+linhas na aba Criar, abas de Seus números "Você ouve/Sua música/Suas playlists") vai direto, sem checkpoint.
+Prints: spec temporária `e2e/zz-prints-mobile-visual.spec.ts` (o projeto `android` só casa `mobile-visual`; `--workers=1`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright
