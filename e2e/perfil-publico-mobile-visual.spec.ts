@@ -121,3 +121,21 @@ test("perfil v3: página corrida com Faixas, Fãs, O que curte e Seguindo, sem a
   await expect(main.getByTestId("fas")).toHaveCount(0);
   await expect(main.getByTestId("artistas-preferidos")).toHaveCount(0);
 });
+
+// #428 fatia 3: só playlister → Tocar toca a playlist em alta; prova social "N escutas geradas" (se houver escutas).
+test("perfil do playlister: Tocar toca a playlist em alta e mostra escutas geradas", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await page.goto(CLARA);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "Clara Sintonia" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("[data-testid=escutas-geradas]:visible")).toHaveText(/[\d.]+ escutas? geradas?$/);
+  const tocar = page.locator("[data-testid=tocar-artista]:visible");
+  await expect(tocar).toHaveAccessibleName("Tocar Clara Sintonia");
+  await expect(page.getByTestId("abertura")).toHaveCount(0, { timeout: 10_000 });
+  await expect(async () => {
+    await tocar.click();
+    await expect(page.getByTestId("mini-player")).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(tocar).toHaveAccessibleName("Pausar Clara Sintonia");
+  await testInfo.attach(`${testInfo.project.name}-perfil-playlister-tocar`, { body: await page.screenshot(), contentType: "image/png" });
+});

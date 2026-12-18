@@ -100,15 +100,15 @@ const ouvintesEmCache = memoEmMemoria((_artistId: string, trackIds: string[]) =>
   chave: (artistId, trackIds) => `${artistId}:${trackIds.length}`,
 });
 
-/** Faixas das playlists públicas do playlister (para "Artistas que curte"); sem banco, as do mosaico. */
+/** Faixas de cada playlist pública do playlister, na ordem da playlist e alinhadas a `ids` ("Artistas que curte" e Tocar, #428). */
 async function lerFaixasDasPlaylists(ids: string[]): Promise<string[][]> {
   if (ids.length === 0) return [];
   try {
-    const { data, error } = await createAdminClient().from("playlist_tracks").select("playlist_id,track_id").in("playlist_id", ids).limit(5000);
+    const { data, error } = await createAdminClient().from("playlist_tracks").select("playlist_id,track_id").in("playlist_id", ids).order("position").limit(5000);
     if (error) return [];
     const por = new Map<string, string[]>();
     for (const l of (data ?? []) as { playlist_id: string; track_id: string }[]) por.set(l.playlist_id, [...(por.get(l.playlist_id) ?? []), l.track_id]);
-    return [...por.values()];
+    return ids.map((id) => por.get(id) ?? []);
   } catch {
     return [];
   }
@@ -135,7 +135,7 @@ export type LadoPublico = {
   salvas: string[];
   /** Artista: fãs com lado de ouvinte público. */
   fas: string[];
-  /** Playlister: faixas de cada playlist pública. */
+  /** Playlister: faixas de cada playlist pública, alinhadas a `papel.playlistIds` (vazio sem banco). */
   faixasDasPlaylists: string[][];
   ouvintePublico: boolean;
 };
