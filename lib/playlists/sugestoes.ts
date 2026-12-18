@@ -81,15 +81,7 @@ export function progressoPublicar(total: number, minimo: number): { fracao: numb
   return { fracao: minimo <= 0 ? 1 : Math.min(1, Math.max(0, total) / minimo), faltam, pronta: faltam === 0 };
 }
 
-/** Contador da gaveta "Adicionar músicas": "3 adicionadas · faltam 2 para publicar". */
-export function textoContador(adicionadas: number, total: number, minimo: number, publicada: boolean): string {
-  const n = `${adicionadas} ${adicionadas === 1 ? "adicionada" : "adicionadas"}`;
-  if (publicada) return n;
-  const { faltam } = progressoPublicar(total, minimo);
-  return faltam === 0 ? `${n} · pronta para publicar` : `${n} · ${faltam === 1 ? "falta 1" : `faltam ${faltam}`} para publicar`;
-}
-
-/** Abas da gaveta "Adicionar músicas". */
+/** Origens de sugestão do editor (trilhos). */
 export type AbaGaveta = "sugestoes" | "curtidas" | "recentes" | "tema";
 
 /**

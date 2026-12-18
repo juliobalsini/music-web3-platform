@@ -109,6 +109,7 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/playlist/[id]
         tema={tema}
         marcadaNoTema={playlist.temaSemana === tema.semana}
         faixasDoTema={radio.hub.tema.faixas}
+        emAlta={radio.emAlta.map((i) => i.faixa.id)}
       />
     );
   }

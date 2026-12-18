@@ -21,48 +21,36 @@ test("sem o cookie de teste, o rascunho de demonstração não existe", async ({
   await expect(page.getByTestId("editor-playlist")).toHaveCount(0);
 });
 
-test("editor v2 (#337): rascunho vazio abre a gaveta; adicionar 5, reordenar, remover/desfazer e publicar", async ({ page, baseURL }, testInfo) => {
+test("editor v3 (#442): Criar › Playlist abre na hora; + voa para a lista; reordenar, remover/desfazer e publicar", async ({ page, baseURL }, testInfo) => {
   test.setTimeout(120_000);
   await page.context().addCookies([{ name: "radioon_demo_editor", value: "1", url: baseURL! }]);
-  await page.goto(VAZIA);
+  await page.goto("/playlist/nova");
   const editor = page.getByRole("main").getByTestId("editor-playlist");
   await expect(editor).toBeVisible({ timeout: 20_000 });
-  // Playlist vazia: a gaveta abre sozinha.
-  const gaveta = page.getByRole("dialog", { name: "Adicionar músicas" });
-  await expect(gaveta).toBeVisible();
-  const contador = gaveta.getByTestId("contador-gaveta");
-  await expect(contador).toHaveText("0 adicionadas · faltam 5 para publicar");
-  await foto(page, "v2-01-gaveta-vazia", testInfo);
+  // Sem espera nem gaveta: nada de "Abrindo o editor…"; a URL vira a do rascunho sem remontar.
+  await expect(page.getByTestId("abrindo-editor")).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Adicionar músicas" })).toHaveCount(0);
+  await expect(page).toHaveURL(VAZIA, { timeout: 20_000 });
+  // Estado vazio sem texto explicativo: só a busca, os trilhos e o "faltam".
+  await expect(page.getByText(/Busque abaixo|Toque em Adicionar músicas/)).toHaveCount(0);
+  await expect(page.getByRole("searchbox", { name: "Buscar música para adicionar" })).toBeVisible();
+  await expect(page.getByTestId("progresso-publicar")).toHaveText("Faltam 5 faixas para publicar");
+  await foto(page, "v3-01-vazia", testInfo);
 
-  // Seleção múltipla sem fechar: + vira ✓; tocar de novo tira.
-  const livres = gaveta.getByRole("button", { name: /^Adicionar /, pressed: false });
+  // "+" nas capas dos trilhos: a faixa entra na lista e o + vira ✓ (desabilitado).
+  const livres = editor.getByTestId(/^trilho-/).getByRole("button", { name: /^Adicionar /, disabled: false });
   for (let n = 1; n <= 5; n++) {
     await livres.first().click();
-    await expect(contador).toHaveText(n === 5 ? "5 adicionadas · pronta para publicar" : `${n} ${n === 1 ? "adicionada" : "adicionadas"} · ${5 - n === 1 ? "falta 1" : `faltam ${5 - n}`} para publicar`);
+    await expect(page.getByTestId("faixa-editor")).toHaveCount(n);
   }
-  const marcadas = gaveta.getByRole("button", { name: /^Adicionar /, pressed: true });
-  await expect(marcadas).toHaveCount(5);
-  await foto(page, "v2-02-gaveta-5", testInfo);
-  await marcadas.first().click();
-  await expect(contador).toHaveText("4 adicionadas · falta 1 para publicar");
-  await gaveta.getByRole("button", { name: /^Adicionar /, pressed: false }).first().click();
-  await expect(contador).toHaveText("5 adicionadas · pronta para publicar");
-
-  // Abas: Tema da semana lista faixas das playlists marcadas (demo).
-  await gaveta.getByRole("radio", { name: "Tema da semana" }).click();
-  await expect(gaveta.getByRole("list", { name: "Tema da semana" })).toBeVisible();
-  await gaveta.getByRole("radio", { name: "Curtidas" }).click();
-  await expect(gaveta.getByText("As faixas que você curtir aparecem aqui.")).toBeVisible();
-  await gaveta.getByTestId("concluir-gaveta").click();
-  await expect(gaveta).toBeHidden();
-
-  await expect(page.getByTestId("faixa-editor")).toHaveCount(5);
-  await expect(page.getByTestId("progresso-publicar")).toContainText("Pronta para publicar");
+  await expect(editor.getByRole("button", { name: /já está na playlist$/ }).first()).toBeDisabled();
   await expect(page.getByTestId("publicar")).toBeVisible();
-  // Linhas completas a 360+ px: o título aparece inteiro (não é só capa e botões).
+  await expect(page.getByTestId("progresso-publicar")).toHaveCount(0);
+  // Linhas completas a 360+ px; sem X por linha (só a alça discreta).
   const primeiro = page.getByTestId("titulo-faixa-editor").first();
   expect((await primeiro.boundingBox())!.width).toBeGreaterThan(60);
-  await foto(page, "v2-03-lista", testInfo);
+  await expect(editor.getByRole("button", { name: /^Remover / })).toHaveCount(0);
+  await foto(page, "v3-02-pronta", testInfo);
 
   // Reordenar pela alça (teclado).
   const antes = await titulos(page);
@@ -72,15 +60,31 @@ test("editor v2 (#337): rascunho vazio abre a gaveta; adicionar 5, reordenar, re
   await expect.poll(() => titulos(page)).toEqual([antes[0], antes[1], antes[2], antes[4], antes[3]]);
   const ordem = await titulos(page);
 
-  // Remover (⋯ → Remover da playlist) e desfazer: volta à mesma posição.
-  await page.getByRole("button", { name: new RegExp(`^Opções de ${ordem[1]}`) }).click();
+  // Remover pelas opções (⋯ aparece ao focar pelo teclado) e desfazer: volta à mesma posição.
+  const opcoes = page.getByRole("button", { name: new RegExp(`^Opções de ${ordem[1]}`) });
+  await opcoes.focus();
+  await opcoes.press("Enter");
   await page.getByTestId("curadoria-remover").click();
   await expect.poll(() => titulos(page)).toEqual(ordem.filter((_, i) => i !== 1));
-  await expect(page.getByTestId("progresso-publicar")).toContainText("Falta 1 faixa para publicar");
+  await expect(page.getByTestId("progresso-publicar")).toHaveText("Falta 1 faixa para publicar");
   await expect(page.getByTestId("publicar")).toHaveCount(0);
-  await foto(page, "v2-04-desfazer", testInfo);
+  await foto(page, "v3-03-desfazer", testInfo);
   await page.getByTestId("desfazer").click();
   await expect.poll(() => titulos(page)).toEqual(ordem);
+
+  // Segurar a linha também abre as opções.
+  {
+    const linha = page.getByTestId("faixa-editor").nth(2);
+    await linha.scrollIntoViewIfNeeded();
+    const caixa = (await linha.boundingBox())!;
+    await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(700);
+    await page.mouse.up();
+    await expect(page.getByTestId("painel-curadoria")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("painel-curadoria")).toBeHidden();
+  }
 
   // Publicar: a demonstração recusa (nada é gravado) e o aviso aparece.
   await page.getByTestId("publicar").click();
@@ -93,7 +97,6 @@ test("editor logado: curadoria e Tema da semana", async ({ page, baseURL }, test
   await page.goto(PL);
   const editor = page.getByRole("main").getByTestId("editor-playlist");
   await expect(editor).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("dialog", { name: "Adicionar músicas" })).toBeHidden();
   await expect(page.getByRole("textbox", { name: "Título da playlist" })).toHaveValue("Rascunho de teste");
   await expect.poll(() => titulos(page)).toEqual(["Madrugada no Convés", "Faróis", "Ondas curtas"]);
   await expect(page.getByTestId("progresso-publicar")).toContainText("Faltam 2 faixas para publicar");
@@ -103,17 +106,19 @@ test("editor logado: curadoria e Tema da semana", async ({ page, baseURL }, test
   await page.getByRole("textbox", { name: "Título da playlist" }).fill("Rascunho de teste editado");
   await expect(editor.getByTestId("estado-salvo")).toHaveText("Rascunho privado · salvo", { timeout: 10_000 });
 
-  // Busca na gaveta: já na playlist não aparece.
-  await page.getByTestId("adicionar-faixas").click();
-  const gaveta = page.getByRole("dialog", { name: "Adicionar músicas" });
-  await gaveta.getByRole("searchbox", { name: "Buscar faixa ou artista" }).fill("Vitrola azul");
-  await gaveta.getByRole("button", { name: "Adicionar Vitrola azul", exact: true }).click();
-  await expect(gaveta.getByRole("button", { name: "Adicionar Vitrola azul", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await gaveta.getByRole("button", { name: "Fechar" }).click();
+  // Busca inline: o resultado já na playlist mostra ✓; o + adiciona no fim da lista.
+  const busca = page.getByRole("searchbox", { name: "Buscar música para adicionar" });
+  await busca.fill("Faróis");
+  await expect(editor.getByRole("list", { name: "Resultados da busca" }).getByRole("button", { name: "Faróis já está na playlist" })).toBeDisabled();
+  await busca.fill("Vitrola azul");
+  await editor.getByRole("list", { name: "Resultados da busca" }).getByRole("button", { name: "Adicionar Vitrola azul", exact: true }).click();
   await expect.poll(() => titulos(page)).toEqual(["Madrugada no Convés", "Faróis", "Ondas curtas", "Vitrola azul"]);
+  await foto(page, "editor-02-busca", testInfo);
 
   // Curadoria: destacar e nota.
-  await page.getByRole("button", { name: /^Opções de Ondas curtas/ }).click();
+  const opcoes = page.getByRole("button", { name: /^Opções de Ondas curtas/ });
+  await opcoes.focus();
+  await opcoes.press("Enter");
   const cura = page.getByRole("dialog", { name: "Ondas curtas" });
   await expect(cura).toBeVisible();
   await cura.getByTestId("curadoria-destacar").click();

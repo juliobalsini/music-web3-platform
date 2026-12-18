@@ -16,7 +16,8 @@ execuções antigas): `docs/historico/CONTEXTO-AAAA-MM.md`, não lido por padrã
 - **Sprint 2026-51** (#379) aprovado em 14/12 13:27 (de novo às 17:27); itens 3 (Next 16.5.1, #384), 4 (#382) e 5 (#383) em produção. PR protegido semanal: nenhum pendente.
 - **Fila (issues):** #436 (urgente) aprovada e em produção (#439). #428 (urgente) aprovada em 18/12: fatia 2 no PR
   `item-428-perfil` (DECISIONS 192), fatia 3 concluída (#444, #446 e PR `item-428-unificar`, DECISIONS 193–194; prints em `prints/428-f2`); issue fechada.
-  #445 criada do pacote 7842265958 da Caixa e concluída em 18/12. #441 e #442: checkpoints entregues, aguardam "aprovado". #427: migration `escuta_origem` aplicada
+  #445 criada do pacote 7842265958 da Caixa e concluída em 18/12. #441 (PR #452) e #442 (PR `item-442-editor`) aprovadas em
+  18/12 18:51 UTC e entregues (DECISIONS 199–200). #443 aprovada em 18/12 18:51 UTC: implementação pendente. #427: migration `escuta_origem` aplicada
   (`migracao` ok em 17/12 20:52 UTC). #431–#433 entregues (DECISIONS 188–190).
   #405, #406 e #421 concluídas (#422–#424 e PR `item-421-envio-progressivo`, DECISIONS 184–185);
   #419/#420 fechadas como duplicadas (pacote 7812679757 → #425). #354 fechada em 18/12 (tabela RUM BR/US postada).
@@ -40,12 +41,12 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-18. **#436** em produção (PR #439, DECISIONS 191; Julio pediu título ao lado da capa: feito). **#428 fatia 2** (PR
-`item-428-perfil`, DECISIONS 192): perfil sem abas, gestão no modo Editar, `/minha-radio` = "Seus números", menu. #428 concluída (DECISIONS 193–194). **#442** (urgente): checkpoint entregue (PR `item-442-checkpoint`, `/prototipo/playlist`,
-DECISIONS 195); aguarda "aprovado" na issue; depois seguir o roteiro da decisão 195. **#441**: checkpoint entregue
-(PR `item-441-checkpoint`, `/prototipo/player`, DECISIONS 196); aguarda "aprovado". **#443**: checkpoint entregue (PR
-`item-443-checkpoint`, `/prototipo/story`, DECISIONS 198); aguarda "aprovado". #445 concluída (DECISIONS 197).
-**Próximo:** fila sem item livre; ler aprovações nas #441/#442/#443 e implementar o roteiro das decisões 195, 196 e 198.
+2026-12-18. #441 em produção (capa com luz; player congelado até o beta). #442 entregue (editor v3 página única,
+rascunho otimista em `/playlist/nova`; DECISIONS 200). **Próximo: #443** (aprovada, label `complexa`): implementar o
+roteiro da decisão 198 — trocar `components/editor-story/` pelo `components/editor-story-v3.tsx` + `lib/stories/cena-v3.ts`
+ligados às actions atuais de story (publicar/exportar PNG 9:16), com pinça/rotação, encaixe com vibração e camadas;
+depois apagar a rota `/prototipo/story`. Fatiar: (1) v3 ligado à publicação no lugar do editor atual; (2) gestos e
+exportação. E2E: specs de story em `e2e/*story*`.
 Prints: spec temporária `e2e/zz-prints-mobile-visual.spec.ts` (o projeto `android` só casa `mobile-visual`; `--workers=1`), cookie
 `radioon_demo_perfil=1` para ser dono da Lia Norte.
 E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid

@@ -1563,3 +1563,18 @@ radioOn, selo On, Novo single, Ao vivo, contagem, enquete, link; Elementos: Phos
 Modelos: Lançamento, Tocando agora, Contagem regressiva, Bastidores, Em turnê, Obrigado; marca-d'água fixa a 45%. Guias
 magnéticas (centro e margem segura) e lixeira no `?tela=arrastar`. Pinça/rotação, encaixe com vibração, camadas e
 exportação entram na implementação, depois do "aprovado", substituindo `components/editor-story/`.
+
+**199. #441 capa com luz no player (18/12).** Aprovado pelo Julio (18/12 18:51 UTC). `CapaLuz` substitui `CapaVinil` em
+`player-cheio.tsx`; saíram `capa-vinil.tsx`, `.vinil-giro`/`@keyframes girar`, a rota `/prototipo/player` e
+`prototipo-luz.tsx` (PR #452). O visual do player fica congelado até termos dados do beta.
+
+**200. #442 editor de playlist v3 (18/12).** Aprovado com ajustes (18/12 18:51 UTC). `EditorPlaylist` vira página única:
+capa em mosaico e título/descrição no lugar → Faixas → busca inline → trilhos (Tema da semana, Que você curtiu, Ouvidas
+há pouco, Em alta ou Sugestões) com "+" de 44 px que voa até a lista (280 ms; reduzir movimento do sistema ou do app
+desliga). Ajustes do Julio: sem X por linha (só a alça discreta); remover deslizando para a esquerda (Desfazer no
+rodapé) ou pelas opções, que abrem ao segurar a linha 500 ms ou clique direito (pelo teclado, o botão ⋯ aparece ao
+receber foco); estado vazio sem texto. `/playlist/nova` renderiza o editor com `id = null` (rascunho otimista):
+`criarRascunho(chave)` roda em segundo plano, toda gravação espera por ele e a URL vira `/playlist/<id>` por
+`history.replaceState` (sem remontar). Falha na criação: aviso discreto com "Tentar de novo". Editando playlist já
+publicada, o rodapé mostra Concluir. Saíram `GavetaAdicionar`, `nova-playlist.tsx` ("Abrindo o editor…"),
+`editor-playlist-v2.tsx`, a rota `/prototipo/playlist` e `textoContador`. Prints em `prints/442-f2`.
