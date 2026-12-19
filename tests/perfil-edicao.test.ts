@@ -18,7 +18,7 @@ test("validarCampo: grava só a coluna do campo, validada", () => {
   assert.deepEqual(validarCampo("nome", "  Lia   Norte "), { ok: true, gravar: { display_name: "Lia Norte" } });
   assert.equal(validarCampo("nome", "").ok, false);
   assert.deepEqual(validarCampo("frase", ""), { ok: true, gravar: { bio: null } });
-  assert.equal(validarCampo("frase", "x".repeat(141)).ok, false);
+  assert.equal(validarCampo("frase", "x".repeat(151)).ok, false);
   assert.deepEqual(validarCampo("local", "Recife, Brasil"), { ok: true, gravar: { cidade: "Recife", pais: "Brasil" } });
   assert.deepEqual(validarCampo("moods", ["Noturno", "praia", "noturno"]), { ok: true, gravar: { moods: ["noturno", "praia"] } });
   assert.equal(validarCampo("moods", ["a", "b", "c", "d", "e", "f"]).ok, false);

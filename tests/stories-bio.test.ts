@@ -74,11 +74,11 @@ describe("story de bio: quando existe", () => {
     assert.equal(fotoSegura("/demo/../x.svg"), null);
   });
 
-  it("frase: até 140, espaços colapsados; vazia = sem frase", () => {
+  it("frase: até 150, espaços colapsados; vazia = sem frase", () => {
     assert.equal(parseBio("  oi   mundo "), "oi mundo");
     assert.equal(parseBio(""), null);
     assert.equal(parseBio(null), null);
-    assert.equal(parseBio("a".repeat(141)), undefined);
+    assert.equal(parseBio("a".repeat(151)), undefined);
     assert.equal(parseBio(3), undefined);
   });
 
