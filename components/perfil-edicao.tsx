@@ -50,7 +50,7 @@ type Ctx = {
 const Contexto = createContext<Ctx | null>(null);
 const BotaoCtx = createContext<{ editando: boolean; alternar: () => void } | null>(null);
 
-const ID_CAMPO: Record<Falta, string> = { foto: "", frase: "campo-frase", local: "campo-local", links: "mais-link", sobre: "campo-sobre" };
+const ID_CAMPO: Record<Falta, string> = { foto: "", frase: "adicionar-bio", local: "campo-local", links: "mais-link", sobre: "adicionar-sobre" };
 
 export function EdicaoPerfil({ inicial, children }: { inicial: ValoresPerfil; children: ReactNode }) {
   const router = useRouter();
@@ -188,6 +188,88 @@ function Campo({ c, campo, rotulo, vazio, max, multilinha, className }: { c: Ctx
   );
 }
 
+/**
+ * Bio como no Instagram (#459): sem campo vazio. No modo edição, a bio atual (ou a linha discreta "+ Adicionar bio")
+ * abre um editor focado em tela cheia (limite 150, contador sutil, "Pronto"); salva ao concluir. O "Sobre" longo do
+ * artista usa o mesmo editor ("+ Adicionar sobre", até 1000).
+ */
+export function BioNoLugar({ campo = "frase", children }: { campo?: "frase" | "sobre"; children?: ReactNode }) {
+  const c = use(Contexto);
+  const [aberto, setAberto] = useState(false);
+  if (!c?.editando) return <>{children}</>;
+  const sobre = campo === "sobre";
+  const max = sobre ? 1000 : 150;
+  const atual = c.valores[campo];
+  const nome = sobre ? "Sobre" : "Bio";
+  return (
+    <>
+      <button
+        type="button"
+        id={sobre ? "adicionar-sobre" : "adicionar-bio"}
+        data-testid={sobre ? "adicionar-sobre" : "adicionar-bio"}
+        onClick={() => setAberto(true)}
+        aria-label={atual ? `Editar ${nome.toLowerCase()}` : `Adicionar ${nome.toLowerCase()}`}
+        className={`foco-claro min-h-11 w-fit max-w-full rounded-lg text-left ${atual ? "text-pretty text-lg leading-snug text-[var(--ds-texto)]" : "flex items-center gap-1.5 px-1 text-sm font-semibold text-[var(--ds-texto-2)] hover:text-[var(--ds-texto)]"}`}
+      >
+        {atual ? <span className={sobre ? "line-clamp-3" : ""}>{atual}</span> : <><Mais aria-hidden="true" className="size-4" /> Adicionar {nome.toLowerCase()}</>}
+      </button>
+      {aberto && <EditorFocado key={campo} nome={nome} max={max} inicial={atual} aoConcluir={(t) => { setAberto(false); if (t !== atual.trim()) c.salvar(campo, t); }} />}
+    </>
+  );
+}
+
+/** Editor em tela cheia: texto, teclado, contador sutil e "Pronto". Esc ou Pronto concluem (nada se perde). */
+function EditorFocado({ nome, max, inicial, aoConcluir }: { nome: string; max: number; inicial: string; aoConcluir: (t: string) => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
+  const [texto, setTexto] = useState(inicial);
+  const fechado = useRef(false);
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+    area.current?.focus();
+    area.current?.setSelectionRange(inicial.length, inicial.length);
+  }, [inicial.length]);
+  const concluir = () => {
+    if (fechado.current) return;
+    fechado.current = true;
+    aoConcluir(texto.replace(/[ \t]+/g, " ").trim());
+  };
+  return (
+    <dialog ref={ref} aria-label={nome} onClose={concluir} className="m-0 h-dvh max-h-none w-full max-w-none bg-[var(--ds-bg)] p-0 text-[var(--ds-texto)]">
+      <div className="mx-auto flex h-full max-w-md flex-col gap-3 p-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">{nome}</h2>
+          <button type="button" onClick={() => ref.current?.close()} data-testid="bio-pronto" className="foco-claro min-h-11 rounded-full bg-[var(--ds-destaque)] px-5 text-sm font-bold text-[var(--ds-sobre-destaque)]">
+            Pronto
+          </button>
+        </div>
+        <textarea
+          ref={area}
+          name="bio"
+          aria-label={nome}
+          value={texto}
+          maxLength={max}
+          autoComplete="off"
+          enterKeyHint="done"
+          onChange={(e) => setTexto(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && max <= 150) {
+              e.preventDefault();
+              ref.current?.close();
+            }
+          }}
+          className="min-h-0 w-full flex-1 resize-none bg-transparent text-lg leading-snug placeholder:text-[var(--ds-texto-2)] focus-visible:outline-none"
+          placeholder={max <= 150 ? "Uma frase sobre você" : "Sua história, influências, o que você toca…"}
+        />
+        <p aria-live="polite" className={`text-right text-xs ${texto.length >= max - 10 ? "text-[var(--ds-texto)]" : "text-[var(--ds-texto-2)]"}`}>
+          {texto.length}/{max}
+        </p>
+      </div>
+    </dialog>
+  );
+}
+
 /** Sobre e moods: no modo edição aparecem logo abaixo dos links (o público os vê na aba Artista). */
 export function SobreEMoodsNoLugar() {
   const c = use(Contexto);
@@ -202,7 +284,7 @@ export function SobreEMoodsNoLugar() {
   };
   return (
     <div className="flex flex-col gap-4" data-testid="edicao-extra">
-      <CampoNoLugar campo="sobre" rotulo="Sobre" vazio="Sua história, influências, o que você toca…" max={1000} multilinha className="py-2 text-pretty" />
+      {artista && <BioNoLugar campo="sobre" />}
       {artista && (
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">Moods (até {MAX_MOODS})</legend>
@@ -243,7 +325,7 @@ export function FaltasNoPerfil() {
   const c = use(Contexto);
   if (!c?.editando) return null;
   const v = c.valores;
-  const faltas = faltasDoPerfil({ foto: v.foto, frase: v.frase, local: v.local, links: v.links.length, sobre: v.sobre });
+  const faltas = faltasDoPerfil({ foto: v.foto, frase: v.frase, local: v.local, links: v.links.length, sobre: v.sobre }).filter((f) => f !== "sobre" || v.artista);
   if (faltas.length === 0) return null;
   const classe = "foco-claro flex size-11 items-center justify-center rounded-full text-[var(--ds-texto)] hover:bg-[var(--ds-surface-2)]";
   return (

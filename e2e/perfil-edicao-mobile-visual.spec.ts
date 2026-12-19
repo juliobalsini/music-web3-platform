@@ -34,9 +34,9 @@ for (const tema of ["original", "grafite", "azul"] as const) {
     }).toPass({ timeout: 15_000 });
     const nome = main.getByRole("textbox", { name: "Nome" });
     await expect(nome).toHaveValue("Lia Norte");
-    await expect(main.getByRole("textbox", { name: "Frase", exact: true })).toBeVisible();
+    await expect(main.getByTestId("adicionar-bio")).toBeVisible();
     await expect(main.getByRole("textbox", { name: "Cidade e país" })).toBeVisible();
-    await expect(main.getByRole("textbox", { name: "Sobre", exact: true })).toBeVisible();
+    await expect(main.getByTestId("adicionar-sobre")).toBeVisible();
     await expect(main.getByTestId("faltas-perfil")).toBeVisible();
 
     // Cidade salva sozinha ao sair do campo.

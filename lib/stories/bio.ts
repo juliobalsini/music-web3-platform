@@ -7,7 +7,7 @@ import { embaralharPonderado, gerador, pesoDaBio } from "../rodizio.ts";
 import { ATIVO_MS, agruparPorAutor, type GrupoStories, type Story } from "./rules.ts";
 
 export const PREFIXO_BIO = "bio-";
-export const MAX_BIO = 140;
+export const MAX_BIO = 150;
 /** Início do trecho de 15 s (ajustado à duração no visualizador). */
 export const INICIO_TRECHO_BIO = 30;
 
@@ -43,7 +43,7 @@ export function fotoSegura(url: string | null | undefined): string | null {
   }
 }
 
-/** Frase da bio: espaços colapsados, 1–140 caracteres; vazio = sem frase. `undefined` = inválida. */
+/** Frase da bio: espaços colapsados, 1–150 caracteres; vazio = sem frase. `undefined` = inválida. */
 export function parseBio(v: unknown): string | null | undefined {
   if (v == null) return null;
   if (typeof v !== "string") return undefined;

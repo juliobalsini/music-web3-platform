@@ -40,7 +40,7 @@ export function validarCampo(campo: unknown, valor: unknown): ResultadoCampo {
     }
     case "frase": {
       const bio = parseBio(valor);
-      return bio === undefined ? { ok: false, erro: "Use até 140 caracteres na frase." } : { ok: true, gravar: { bio } };
+      return bio === undefined ? { ok: false, erro: "Use até 150 caracteres na bio." } : { ok: true, gravar: { bio } };
     }
     case "sobre": {
       const sobre = parseTexto(valor, MAX_SOBRE);

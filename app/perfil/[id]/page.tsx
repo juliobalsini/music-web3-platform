@@ -50,11 +50,10 @@ import { CarrosselFaixas } from "@/components/carrossel-faixas";
 import { LinhaPessoas } from "@/components/perfil-linhas";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { getSessionRole } from "@/lib/session";
-import { BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, LinksNoLugar, SoNaEdicao, SobreEMoodsNoLugar } from "@/components/perfil-edicao";
+import { BioNoLugar, BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, LinksNoLugar, SoNaEdicao, SobreEMoodsNoLugar } from "@/components/perfil-edicao";
 import { ID_DEMO_PERFIL, perfilDemoAtivo } from "@/lib/perfil/dados";
 import { textoLocal } from "@/lib/perfil/edicao";
 import { MAX_LOCAL } from "@/lib/perfil/sobre";
-import { MAX_BIO } from "@/lib/stories/bio";
 
 /** O usuário (com conta) segue este perfil? Visitante/anônimo: false (o botão leva ao login). */
 async function seguindoPerfil(id: string): Promise<{ mostrar: boolean; seguindo: boolean; eu: string | null }> {
@@ -316,9 +315,9 @@ async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"
           )}
         </div>
       </div>
-      <CampoNoLugar campo="frase" rotulo="Frase" vazio="Uma frase sobre você" max={MAX_BIO} multilinha className="text-lg leading-snug">
+      <BioNoLugar>
         {bio && <p data-testid="bio-publica" className="text-pretty text-lg leading-snug text-[var(--ds-texto)]">{bio}</p>}
-      </CampoNoLugar>
+      </BioNoLugar>
       {/* #405: Seguir (destaque), Tocar e Compartilhar logo abaixo da frase; os ícones das redes em seguida. */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
