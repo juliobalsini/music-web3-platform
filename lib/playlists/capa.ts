@@ -11,28 +11,42 @@ const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(
 
 /**
  * Mantém a imagem cobrindo todo o quadro: o deslocamento máximo é metade do que sobra da imagem
- * além do quadro (em frações do lado). Zoom fora de [1, ZOOM_MAX] é ajustado.
+ * além do quadro (em frações da largura do quadro). `p` = largura/altura do quadro (1 = quadrado).
+ * Zoom fora de [1, ZOOM_MAX] é ajustado.
  */
-export function limitarEnquadramento(w: number, h: number, e: Enquadramento): Enquadramento {
+export function limitarEnquadramento(w: number, h: number, e: Enquadramento, p = 1): Enquadramento {
   const zoom = limitar(Number.isFinite(e.zoom) ? e.zoom : 1, 1, ZOOM_MAX);
-  const menor = Math.min(w, h);
-  const folgaX = ((w / menor) * zoom - 1) / 2;
-  const folgaY = ((h / menor) * zoom - 1) / 2;
+  const fw = larguraBase(w, h, p);
+  const folgaX = ((w / fw) * zoom - 1) / 2;
+  const folgaY = ((h / fw) * zoom - 1 / p) / 2;
   return { zoom, x: limitar(e.x || 0, -folgaX, folgaX), y: limitar(e.y || 0, -folgaY, folgaY) };
 }
 
-/** Retângulo quadrado da imagem original que aparece no quadro (para `drawImage`). */
-export function recorteQuadrado(w: number, h: number, e: Enquadramento): { sx: number; sy: number; lado: number } {
-  const { zoom, x, y } = limitarEnquadramento(w, h, e);
-  const lado = Math.min(w, h) / zoom;
-  // 1 lado do quadro equivale a `lado` px da imagem; deslocar a imagem para a direita mostra mais da esquerda.
+/** Largura (px da imagem) do maior quadro de proporção `p` que cabe na imagem, com zoom 1. */
+export function larguraBase(w: number, h: number, p = 1): number {
+  return Math.min(w, h * p);
+}
+
+/** Retângulo da imagem original que aparece num quadro de proporção `p` (para `drawImage`); `lado` = largura. */
+export function recorteProporcional(w: number, h: number, e: Enquadramento, p = 1): { sx: number; sy: number; lado: number; alto: number } {
+  const { zoom, x, y } = limitarEnquadramento(w, h, e, p);
+  const lado = larguraBase(w, h, p) / zoom;
+  const alto = lado / p;
+  // 1 largura do quadro equivale a `lado` px da imagem; deslocar a imagem para a direita mostra mais da esquerda.
   const cx = w / 2 - x * lado;
   const cy = h / 2 - y * lado;
   return {
     sx: limitar(cx - lado / 2, 0, w - lado),
-    sy: limitar(cy - lado / 2, 0, h - lado),
+    sy: limitar(cy - alto / 2, 0, h - alto),
     lado,
+    alto,
   };
+}
+
+/** Retângulo quadrado da imagem original que aparece no quadro (para `drawImage`). */
+export function recorteQuadrado(w: number, h: number, e: Enquadramento): { sx: number; sy: number; lado: number } {
+  const { sx, sy, lado } = recorteProporcional(w, h, e, 1);
+  return { sx, sy, lado };
 }
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
