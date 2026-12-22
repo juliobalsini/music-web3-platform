@@ -51,7 +51,7 @@ import { LinhaPessoas } from "@/components/perfil-linhas";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { getSessionRole } from "@/lib/session";
 import { caminhoFotoPerfil } from "@/lib/perfil/foto";
-import { BioNoLugar, BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, FotoNoLugar, LinksNoLugar, SoNaEdicao, SobreEMoodsNoLugar } from "@/components/perfil-edicao";
+import { BioNoLugar, BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, FotoNoLugar, LinksNoLugar, SoNaEdicao, SobreEMoodsNoLugar, TrocarOucaPrimeiro } from "@/components/perfil-edicao";
 import { ID_DEMO_PERFIL, perfilDemoAtivo } from "@/lib/perfil/dados";
 import { textoLocal } from "@/lib/perfil/edicao";
 import { MAX_LOCAL } from "@/lib/perfil/sobre";
@@ -353,6 +353,7 @@ async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"
             local={localDe(sobre)}
           />
           {primeira && <OucaPrimeiro faixa={primeira} fila={[primeira, ...faixas.filter((f) => f.id !== primeira.id)]} />}
+          <TrocarOucaPrimeiro faixas={faixas.map((f) => ({ id: f.id, title: f.title }))} atual={primeira?.id ?? null} />
           {listaPopulares.length > 0 && (
             <section aria-label={muitas ? "Populares" : "Faixas do artista"} className="flex flex-col gap-1">
               <h2 className="text-lg font-bold">{muitas ? "Populares" : "Faixas"}</h2>
