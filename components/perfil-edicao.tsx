@@ -17,6 +17,7 @@ import { createContext, use, useEffect, useRef, useState, useTransition, type Re
 import { salvarCampoPerfil } from "@/app/perfil/actions";
 import { PainelInferior } from "@/components/ds/interativos";
 import { IconeRede, LinksRedes } from "@/components/perfil-linhas";
+import { sugerirCidades } from "@/lib/perfil/cidades";
 import { faltasDoPerfil, type CampoPerfil, type Falta } from "@/lib/perfil/edicao";
 import { MAX_MOODS, MOODS } from "@/lib/perfil/identidade";
 import { adicionarLink, MAX_LINKS, moverLink, reconhecerLink, ROTULO_REDE, type LinkPerfil } from "@/lib/perfil/links";
@@ -181,10 +182,29 @@ function Campo({ c, campo, rotulo, vazio, max, multilinha, className }: { c: Ctx
     },
     className: `${campoBase} ${className}`,
   };
+  const sugestoes = campo === "local" && rascunho !== salvo ? sugerirCidades(rascunho) : [];
+  const escolher = (cidade: string) => {
+    setRascunho(cidade);
+    c.salvar("local", cidade);
+  };
   return multilinha ? (
     <textarea {...comum} name={campo} rows={campo === "sobre" ? 5 : 2} onChange={(e) => setRascunho(e.target.value)} className={`${comum.className} resize-none`} />
   ) : (
-    <input {...comum} name={campo} type="text" onChange={(e) => setRascunho(e.target.value)} />
+    <>
+      <input {...comum} name={campo} type="text" onChange={(e) => setRascunho(e.target.value)} />
+      {sugestoes.length > 0 && (
+        <ul aria-label="Sugestões de cidade" data-testid="sugestoes-cidade" className="flex flex-wrap gap-2 py-1">
+          {sugestoes.map((s) => (
+            <li key={s}>
+              {/* onPointerDown antes do blur do campo, para o toque não se perder */}
+              <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => escolher(s)} className="foco-claro min-h-11 rounded-full bg-[var(--ds-surface)] px-4 text-sm font-semibold text-[var(--ds-texto)] hover:bg-[var(--ds-surface-2)]">
+                {s}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -285,9 +305,8 @@ export function SobreEMoodsNoLugar() {
   return (
     <div className="flex flex-col gap-4" data-testid="edicao-extra">
       {artista && <SobreFocado />}
-      {artista && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="sr-only">Moods (até {MAX_MOODS})</legend>
+          <legend className="sr-only">Gêneros e climas (até {MAX_MOODS})</legend>
           <ul className="flex flex-wrap gap-2">
             {opcoes.map((m) => {
               const ligado = moods.includes(m);
@@ -307,7 +326,6 @@ export function SobreEMoodsNoLugar() {
             })}
           </ul>
         </fieldset>
-      )}
     </div>
   );
 }
