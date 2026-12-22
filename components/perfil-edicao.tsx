@@ -188,6 +188,88 @@ function Campo({ c, campo, rotulo, vazio, max, multilinha, className }: { c: Ctx
   );
 }
 
+
+/**
+ * Editor focado (#459): tela cheia com texto, teclado, contador sutil e "Pronto". Sem rótulos nem caixas de formulário.
+ * Salva ao tocar em "Pronto" (ou ao fechar com texto alterado).
+ */
+function EditorFocado({ aberto, titulo, valor, max, aoSalvar, aoFechar }: { aberto: boolean; titulo: string; valor: string; max: number; aoSalvar: (v: string) => void; aoFechar: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [texto, setTexto] = useState(valor);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (aberto && !d.open) {
+      setTexto(valor);
+      d.showModal();
+    }
+    if (!aberto && d.open) d.close();
+  }, [aberto, valor]);
+  const pronto = () => {
+    const t = texto.trim();
+    if (t !== valor.trim()) aoSalvar(t);
+    aoFechar();
+  };
+  const perto = texto.length >= max - 20;
+  return (
+    <dialog ref={ref} aria-label={titulo} onClose={aoFechar} className="m-0 h-dvh max-h-none w-screen max-w-none bg-[var(--ds-bg)] p-0 text-[var(--ds-texto)]">
+      <div className="mx-auto flex h-full max-w-md flex-col gap-3 p-4">
+        <div className="flex items-center justify-between gap-3">
+          <button type="button" onClick={aoFechar} className="foco-claro min-h-11 rounded-full px-3 text-sm font-semibold text-[var(--ds-texto-2)]">
+            Cancelar
+          </button>
+          <button type="button" onClick={pronto} data-testid="editor-focado-pronto" className="foco-claro min-h-11 rounded-full bg-[var(--ds-destaque)] px-5 text-sm font-bold text-[var(--ds-sobre-destaque)]">
+            Pronto
+          </button>
+        </div>
+        <textarea
+          aria-label={titulo}
+          name="editor-focado"
+          value={texto}
+          maxLength={max}
+          autoFocus
+          autoComplete="off"
+          onChange={(e) => setTexto(e.target.value)}
+          className="min-h-0 flex-1 resize-none bg-transparent text-lg leading-snug text-[var(--ds-texto)] placeholder:text-[var(--ds-texto-2)] focus-visible:outline-none"
+        />
+        <p aria-live="polite" className={`self-end text-xs tabular-nums ${perto ? "text-[var(--ds-texto)]" : "text-[var(--ds-texto-2)]"}`}>
+          {texto.length}/{max}
+        </p>
+      </div>
+    </dialog>
+  );
+}
+
+/**
+ * Bio (#459): no modo edição, sem campo vazio. Com texto, ele mesmo é o alvo de toque; sem texto, só a linha discreta
+ * "+ Adicionar bio". Tocar abre o editor focado. Fora do modo edição mostra `children` (a versão pública).
+ */
+export function BioNoLugar({ children }: { children?: ReactNode }) {
+  const c = use(Contexto);
+  const [aberto, setAberto] = useState(false);
+  useEffect(() => {
+    const abrir = () => setAberto(true);
+    window.addEventListener("radioon:editar-bio", abrir);
+    return () => window.removeEventListener("radioon:editar-bio", abrir);
+  }, []);
+  if (!c?.editando) return <>{children}</>;
+  const bio = c.valores.frase;
+  return (
+    <>
+      <button
+        type="button"
+        id="campo-frase"
+        data-testid="bio-editar"
+        onClick={() => setAberto(true)}
+        className={`foco-claro min-h-11 text-left ${bio ? "text-pretty text-lg leading-snug text-[var(--ds-texto)]" : "text-sm font-semibold text-[var(--ds-texto-2)] hover:text-[var(--ds-texto)]"}`}
+      >
+        {bio || "+ Adicionar bio"}
+      </button>
+      <EditorFocado aberto={aberto} titulo="Bio" valor={bio} max={150} aoSalvar={(v) => c.salvar("frase", v)} aoFechar={() => setAberto(false)} />
+    </>
+  );
+}
+
 /** Sobre e moods: no modo edição aparecem logo abaixo dos links (o público os vê na aba Artista). */
 export function SobreEMoodsNoLugar() {
   const c = use(Contexto);
@@ -202,7 +284,7 @@ export function SobreEMoodsNoLugar() {
   };
   return (
     <div className="flex flex-col gap-4" data-testid="edicao-extra">
-      <CampoNoLugar campo="sobre" rotulo="Sobre" vazio="Sua história, influências, o que você toca…" max={1000} multilinha className="py-2 text-pretty" />
+      {artista && <SobreFocado />}
       {artista && (
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">Moods (até {MAX_MOODS})</legend>
@@ -230,20 +312,55 @@ export function SobreEMoodsNoLugar() {
   );
 }
 
+function SobreFocado() {
+  const c = use(Contexto);
+  const [aberto, setAberto] = useState(false);
+  useEffect(() => {
+    const abrir = () => setAberto(true);
+    window.addEventListener("radioon:editar-sobre", abrir);
+    return () => window.removeEventListener("radioon:editar-sobre", abrir);
+  }, []);
+  if (!c) return null;
+  const sobre = c.valores.sobre;
+  return (
+    <>
+      <button
+        type="button"
+        id="campo-sobre"
+        data-testid="sobre-editar"
+        onClick={() => setAberto(true)}
+        className={`foco-claro min-h-11 text-left ${sobre ? "line-clamp-3 text-pretty text-[var(--ds-texto)]" : "text-sm font-semibold text-[var(--ds-texto-2)] hover:text-[var(--ds-texto)]"}`}
+      >
+        {sobre || "+ Adicionar sobre"}
+      </button>
+      <EditorFocado aberto={aberto} titulo="Sobre" valor={sobre} max={1000} aoSalvar={(v) => c.salvar("sobre", v)} aoFechar={() => setAberto(false)} />
+    </>
+  );
+}
+
 const ICONE_FALTA: Record<Falta, { I: typeof Camera; rotulo: string }> = {
   foto: { I: Camera, rotulo: "Foto" },
-  frase: { I: Aspas, rotulo: "Frase" },
+  frase: { I: Aspas, rotulo: "Bio" },
   local: { I: Pino, rotulo: "Cidade" },
   links: { I: Elo, rotulo: "Links" },
   sobre: { I: Texto, rotulo: "Sobre" },
 };
+
+/** Cada ícone de "o que falta" leva direto ao alvo de toque (#459): bio e sobre abrem o editor focado. */
+function atalho(f: Falta) {
+  if (f === "frase") return void window.dispatchEvent(new Event("radioon:editar-bio"));
+  if (f === "sobre") return void window.dispatchEvent(new Event("radioon:editar-sobre"));
+  const el = document.getElementById(ID_CAMPO[f]);
+  el?.scrollIntoView({ block: "center" });
+  el?.focus();
+}
 
 /** Perfil incompleto (#405 item 7): só no modo edição, ícones discretos do que falta; tocar leva ao campo. */
 export function FaltasNoPerfil() {
   const c = use(Contexto);
   if (!c?.editando) return null;
   const v = c.valores;
-  const faltas = faltasDoPerfil({ foto: v.foto, frase: v.frase, local: v.local, links: v.links.length, sobre: v.sobre });
+  const faltas = faltasDoPerfil({ foto: v.foto, frase: v.frase, local: v.local, links: v.links.length, sobre: v.sobre }).filter((f) => f !== "sobre" || v.artista);
   if (faltas.length === 0) return null;
   const classe = "foco-claro flex size-11 items-center justify-center rounded-full text-[var(--ds-texto)] hover:bg-[var(--ds-surface-2)]";
   return (
@@ -260,7 +377,7 @@ export function FaltasNoPerfil() {
                 <I aria-hidden="true" className="size-5" />
               </Link>
             ) : (
-              <button type="button" aria-label={`Falta: ${rotulo}`} onClick={() => document.getElementById(ID_CAMPO[f])?.focus()} className={classe}>
+              <button type="button" aria-label={`Falta: ${rotulo}`} onClick={() => atalho(f)} className={classe}>
                 <I aria-hidden="true" className="size-5" />
               </button>
             )}

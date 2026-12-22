@@ -206,3 +206,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 200. #442: editor de playlist v3 em produção
 201. #443: editor de stories v3 em produção
 202. #455/#456: Player On estação contínua; pós-login sempre Rádio
+203. #459 f1/#460: bio única 150 em editor focado; sem galeria de fotos
