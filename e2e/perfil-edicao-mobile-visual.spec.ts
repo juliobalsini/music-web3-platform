@@ -88,3 +88,54 @@ test("dono: foto é alvo de toque com gaveta câmera/galeria e o atalho das falt
   await expect(gaveta.getByTestId("foto-tirar")).toBeVisible();
   await expect(gaveta.getByTestId("foto-escolher")).toBeVisible();
 });
+
+test("dono: fluxo completo por toques — foto, cidade, 3 gêneros e bio em editor focado (#459)", async ({ page, baseURL }) => {
+  test.setTimeout(120_000);
+  await page.context().addCookies([{ name: "radioon_demo_perfil", value: "1", url: baseURL! }]);
+  await page.addInitScript(() => sessionStorage.setItem("radioon_abertura", "1"));
+  await page.goto(LIA);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "Lia Norte" }).first()).toBeVisible({ timeout: 20_000 });
+  const editar = main.getByTestId("editar-perfil");
+  await expect(async () => {
+    await editar.click({ timeout: 1_000 });
+    await expect(main.getByTestId("pronto")).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+
+  // Foto: a gaveta abre e fecha.
+  await main.getByTestId("foto-editar").click();
+  const fotoGaveta = page.getByRole("dialog", { name: "Foto do perfil" });
+  await expect(fotoGaveta.getByTestId("foto-escolher")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(fotoGaveta).toBeHidden();
+
+  // Cidade: salva sozinha.
+  const cidade = main.getByRole("textbox", { name: "Cidade e país" });
+  await cidade.fill("Recife, Brasil");
+  await cidade.press("Enter");
+  await expect(page.getByTestId("salvo")).toHaveText("Salvo", { timeout: 10_000 });
+
+  // Gêneros/climas: três ligados.
+  const chips = main.getByTestId("mood-edicao");
+  const total = await chips.count();
+  expect(total).toBeGreaterThanOrEqual(3);
+  for (let i = 0; i < 3; i++) {
+    const chip = chips.nth(i);
+    if ((await chip.getAttribute("aria-pressed")) === "true") await chip.click();
+    await chip.click();
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+  }
+
+  // Bio: editor focado, limite de 150.
+  await main.getByTestId("bio-editar").click();
+  const editor = page.getByRole("dialog", { name: "Bio" });
+  const campo = editor.getByRole("textbox", { name: "Bio" });
+  await campo.fill("Música de beira de rio. ".repeat(10));
+  expect((await campo.inputValue()).length).toBeLessThanOrEqual(150);
+  await campo.fill("Música de beira de rio.");
+  await editor.getByTestId("editor-focado-pronto").click();
+  await expect(main.getByTestId("bio-editar")).toContainText("Música de beira de rio.");
+
+  await main.getByTestId("pronto").click();
+  await expect(main.getByTestId("editar-perfil")).toBeVisible();
+});
