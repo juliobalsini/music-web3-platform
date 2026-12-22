@@ -13,7 +13,7 @@ import {
 import { useRouter } from "next/navigation";
 import { createContext, use, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
-import { salvarCampoPerfil } from "@/app/perfil/actions";
+import { definirOucaPrimeiro, salvarCampoPerfil } from "@/app/perfil/actions";
 import { PainelInferior } from "@/components/ds/interativos";
 import { GavetaFoto } from "@/components/gaveta-foto";
 import { IconeRede, LinksRedes } from "@/components/perfil-linhas";
@@ -589,6 +589,56 @@ export function FotoNoLugar() {
         <Camera aria-hidden="true" className="size-5" />
       </button>
       <GavetaFoto userId={c.valores.donoId} propria={c.valores.fotoPropria} aberto={aberto} aoFechar={() => setAberto(false)} />
+    </>
+  );
+}
+
+/** Alvo de toque do "Ouça primeiro" (#459): no modo edição, "Trocar" abre a lista das faixas; tocar numa salva e fecha. */
+export function TrocarOucaPrimeiro({ faixas, atual }: { faixas: { id: string; title: string }[]; atual: string | null }) {
+  const c = use(Contexto);
+  const router = useRouter();
+  const [aberto, setAberto] = useState(false);
+  const [pendente, iniciar] = useTransition();
+  const [erro, setErro] = useState("");
+  if (!c?.editando || faixas.length === 0) return null;
+  const escolher = (id: string) =>
+    iniciar(async () => {
+      const r = await definirOucaPrimeiro(id);
+      if (!r.ok) return setErro(r.erro);
+      setErro("");
+      setAberto(false);
+      router.refresh();
+    });
+  return (
+    <>
+      <button
+        type="button"
+        data-testid="ouca-primeiro-trocar"
+        onClick={() => setAberto(true)}
+        className="foco-claro self-start rounded-full bg-[var(--ds-surface)] px-4 min-h-11 text-sm font-semibold text-[var(--ds-texto)]"
+      >
+        Trocar faixa
+      </button>
+      <PainelInferior aberto={aberto} aoFechar={() => setAberto(false)} titulo="Ouça primeiro">
+        <ul className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
+          {faixas.map((f) => (
+            <li key={f.id}>
+              <button
+                type="button"
+                disabled={pendente}
+                aria-pressed={f.id === atual}
+                onClick={() => escolher(f.id)}
+                data-testid="ouca-primeiro-opcao"
+                className="foco-claro flex min-h-14 w-full items-center justify-between gap-3 rounded-xl bg-[var(--ds-surface)] px-4 text-left font-semibold disabled:opacity-60"
+              >
+                <span className="line-clamp-2 break-words">{f.title}</span>
+                {f.id === atual && <Check aria-hidden="true" className="size-5 shrink-0 text-brand" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {erro && <p role="alert" className="text-sm text-[var(--ds-erro,#f87171)]">{erro}</p>}
+      </PainelInferior>
     </>
   );
 }

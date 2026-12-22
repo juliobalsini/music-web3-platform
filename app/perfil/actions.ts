@@ -32,3 +32,28 @@ export async function salvarCampoPerfil(campo: CampoPerfil, valor: unknown): Pro
   } else revalidatePath(`/perfil/${s.userId}`);
   return { ok: true };
 }
+
+/**
+ * "Ouça primeiro" por toque (#459): o artista escolhe uma das próprias faixas publicadas (ou `null` volta à mais tocada).
+ * Valida no servidor que a faixa é do dono e está publicada.
+ */
+export async function definirOucaPrimeiro(faixaId: string | null): Promise<ResultadoEdicao> {
+  const s = await getSessionRole().catch(() => null);
+  if (!s) return (await perfilDemoAtivo()) ? { ok: true } : { ok: false, erro: "Entre na sua conta para continuar." };
+  if (s.role !== "artist") return { ok: false, erro: "Só perfis de artista têm “Ouça primeiro”." };
+  try {
+    const admin = createAdminClient();
+    if (faixaId !== null) {
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(faixaId)) return { ok: false, erro: "Faixa inválida." };
+      const { data } = await admin.from("tracks").select("id").eq("id", faixaId).eq("artist_id", s.userId).eq("status", "published").maybeSingle();
+      if (!data) return { ok: false, erro: "Escolha uma faixa publicada sua." };
+    }
+    const { error } = await admin.from("profiles").update({ ouca_primeiro: faixaId?.toLowerCase() ?? null }).eq("id", s.userId);
+    if (error) return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
+  } catch {
+    return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
+  }
+  catalogoMudou();
+  revalidatePath(`/perfil/${s.userId}`);
+  return { ok: true };
+}
