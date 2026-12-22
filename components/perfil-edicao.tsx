@@ -10,12 +10,12 @@ import {
   TextAlignLeftIcon as Texto,
   WarningCircleIcon as Alerta,
 } from "@phosphor-icons/react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, use, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
 import { salvarCampoPerfil } from "@/app/perfil/actions";
 import { PainelInferior } from "@/components/ds/interativos";
+import { GavetaFoto } from "@/components/gaveta-foto";
 import { IconeRede, LinksRedes } from "@/components/perfil-linhas";
 import { sugerirCidades } from "@/lib/perfil/cidades";
 import { faltasDoPerfil, type CampoPerfil, type Falta } from "@/lib/perfil/edicao";
@@ -37,6 +37,10 @@ export type ValoresPerfil = {
   moods: string[];
   links: LinkPerfil[];
   foto: boolean;
+  /** A foto atual é a própria (enviada na radioOn), não a do Google. */
+  fotoPropria: boolean;
+  /** Id do dono (rota de envio da foto). */
+  donoId: string;
   artista: boolean;
 };
 
@@ -366,6 +370,7 @@ const ICONE_FALTA: Record<Falta, { I: typeof Camera; rotulo: string }> = {
 
 /** Cada ícone de "o que falta" leva direto ao alvo de toque (#459): bio e sobre abrem o editor focado. */
 function atalho(f: Falta) {
+  if (f === "foto") return void window.dispatchEvent(new Event("radioon:editar-foto"));
   if (f === "frase") return void window.dispatchEvent(new Event("radioon:editar-bio"));
   if (f === "sobre") return void window.dispatchEvent(new Event("radioon:editar-sobre"));
   const el = document.getElementById(ID_CAMPO[f]);
@@ -390,15 +395,9 @@ export function FaltasNoPerfil() {
         const { I, rotulo } = ICONE_FALTA[f];
         return (
           <li key={f}>
-            {f === "foto" ? (
-              <Link href="/ajustes#conta" aria-label={`Falta: ${rotulo}`} className={classe}>
-                <I aria-hidden="true" className="size-5" />
-              </Link>
-            ) : (
-              <button type="button" aria-label={`Falta: ${rotulo}`} onClick={() => atalho(f)} className={classe}>
-                <I aria-hidden="true" className="size-5" />
-              </button>
-            )}
+            <button type="button" aria-label={`Falta: ${rotulo}`} onClick={() => atalho(f)} className={classe}>
+              <I aria-hidden="true" className="size-5" />
+            </button>
           </li>
         );
       })}
@@ -565,4 +564,31 @@ function EditorLinks({ c }: { c: Ctx }) {
 export function SoNaEdicao({ children }: { children: ReactNode }) {
   const c = use(BotaoCtx);
   return c?.editando ? <>{children}</> : null;
+}
+
+/** Alvo de toque da foto (#459): câmera sobre a foto, só no modo edição; abre a gaveta com câmera, galeria e Google. */
+export function FotoNoLugar() {
+  const c = use(Contexto);
+  const [aberto, setAberto] = useState(false);
+  useEffect(() => {
+    const abrir = () => setAberto(true);
+    window.addEventListener("radioon:editar-foto", abrir);
+    return () => window.removeEventListener("radioon:editar-foto", abrir);
+  }, []);
+  if (!c?.editando) return null;
+  return (
+    <>
+      <button
+        type="button"
+        id="campo-foto"
+        data-testid="foto-editar"
+        aria-label="Trocar foto do perfil"
+        onClick={() => setAberto(true)}
+        className="foco-claro absolute bottom-0 right-0 z-10 grid size-11 place-items-center rounded-full bg-[var(--ds-destaque)] text-[var(--ds-sobre-destaque)] shadow-md"
+      >
+        <Camera aria-hidden="true" className="size-5" />
+      </button>
+      <GavetaFoto userId={c.valores.donoId} propria={c.valores.fotoPropria} aberto={aberto} aoFechar={() => setAberto(false)} />
+    </>
+  );
 }

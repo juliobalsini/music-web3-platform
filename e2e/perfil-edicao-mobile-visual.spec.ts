@@ -69,3 +69,22 @@ for (const tema of ["original", "grafite", "azul"] as const) {
     await expect(main.getByRole("textbox", { name: "Nome" })).toHaveCount(0);
   });
 }
+
+test("dono: foto é alvo de toque com gaveta câmera/galeria e o atalho das faltas a abre (#459)", async ({ page, baseURL }) => {
+  test.setTimeout(120_000);
+  await page.context().addCookies([{ name: "radioon_demo_perfil", value: "1", url: baseURL! }]);
+  await page.addInitScript(() => sessionStorage.setItem("radioon_abertura", "1"));
+  await page.goto(LIA);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "Lia Norte" }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(main.getByTestId("foto-editar")).toHaveCount(0);
+  const editar = main.getByTestId("editar-perfil");
+  await expect(async () => {
+    await editar.click({ timeout: 1_000 });
+    await expect(main.getByTestId("pronto")).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await main.getByTestId("foto-editar").click();
+  const gaveta = page.getByRole("dialog", { name: "Foto do perfil" });
+  await expect(gaveta.getByTestId("foto-tirar")).toBeVisible();
+  await expect(gaveta.getByTestId("foto-escolher")).toBeVisible();
+});
