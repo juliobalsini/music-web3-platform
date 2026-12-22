@@ -50,7 +50,8 @@ import { CarrosselFaixas } from "@/components/carrossel-faixas";
 import { LinhaPessoas } from "@/components/perfil-linhas";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { getSessionRole } from "@/lib/session";
-import { BioNoLugar, BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, LinksNoLugar, SoNaEdicao, SobreEMoodsNoLugar } from "@/components/perfil-edicao";
+import { caminhoFotoPerfil } from "@/lib/perfil/foto";
+import { BioNoLugar, BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, FotoNoLugar, LinksNoLugar, SoNaEdicao, SobreEMoodsNoLugar } from "@/components/perfil-edicao";
 import { ID_DEMO_PERFIL, perfilDemoAtivo } from "@/lib/perfil/dados";
 import { textoLocal } from "@/lib/perfil/edicao";
 import { MAX_LOCAL } from "@/lib/perfil/sobre";
@@ -271,18 +272,24 @@ async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"
         <TopoArtista nome={nome} className="relative -mx-6 -mt-10 aspect-[4/3] max-h-[60vh] w-[calc(100%+3rem)] overflow-hidden bg-[var(--ds-surface-2)] sm:mx-0 sm:mt-0 sm:w-full sm:rounded-2xl">
           {foto ? <img src={foto} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : <CapaArte title={nome} cobrir className="size-full" />}
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          <FotoNoLugar />
           <h1 translate="no" className="absolute inset-x-4 bottom-4 text-balance text-3xl font-bold text-white drop-shadow">
             <CampoNoLugar campo="nome" rotulo="Nome" vazio="Seu nome" max={80} sobreFoto className="text-2xl">{nome}</CampoNoLugar>
           </h1>
         </TopoArtista>
       )}
       <div className="flex items-center gap-4">
-        {comHero ? null : foto ? (
-          <img src={foto} alt="" width={64} height={64} referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-full bg-[var(--ds-surface-2)] object-cover" />
-        ) : (
-          <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-2xl font-bold text-sobre-destaque">
-            {nome.charAt(0).toUpperCase()}
-          </span>
+        {comHero ? null : (
+          <div className="relative shrink-0">
+            {foto ? (
+              <img src={foto} alt="" width={64} height={64} referrerPolicy="no-referrer" className="size-16 rounded-full bg-[var(--ds-surface-2)] object-cover" />
+            ) : (
+              <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-2xl font-bold text-sobre-destaque">
+                {nome.charAt(0).toUpperCase()}
+              </span>
+            )}
+            <FotoNoLugar />
+          </div>
         )}
         <div className="min-w-0">
           {!comHero && (
@@ -398,6 +405,8 @@ async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"
         moods: identidade.moods,
         links,
         foto: !!foto,
+        fotoPropria: !!caminhoFotoPerfil(foto),
+        donoId: id,
         artista: faixas.length > 0,
       }}
     >
