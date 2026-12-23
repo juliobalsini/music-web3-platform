@@ -122,7 +122,7 @@ test("editor logado: curadoria e Tema da semana", async ({ page, baseURL }, test
   const cura = page.getByRole("dialog", { name: "Ondas curtas" });
   await expect(cura).toBeVisible();
   await cura.getByTestId("curadoria-destacar").click();
-  await expect(cura.getByTestId("curadoria-destacar")).toHaveAttribute("aria-pressed", "true");
+  await expect(cura.getByTestId("curadoria-destacar")).toHaveAttribute("aria-checked", "true");
   await cura.getByTestId("curadoria-nota").fill("Para a estrada.");
   await foto(page, "editor-03-curadoria", testInfo);
   await cura.getByTestId("curadoria-salvar-nota").click();
