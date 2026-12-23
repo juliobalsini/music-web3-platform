@@ -256,7 +256,7 @@ for (const tema of ["original", "grafite", "azul"] as const) {
   }
 }
 
-test("player cheio: capa parada com luz na borda, girando só tocando (#441)", async ({ page }, testInfo) => {
+test("player cheio: vinil girando sem foto, parado na pausa; sem luz âmbar (#473)", async ({ page }, testInfo) => {
   await preparar(page);
   await page.goto("/");
   await page.getByRole("region", { name: "No ar" }).getByTestId("play").click();
@@ -264,16 +264,20 @@ test("player cheio: capa parada com luz na borda, girando só tocando (#441)", a
   await expect(mini.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 15_000 });
   await mini.getByRole("button", { name: /Abrir player/ }).click();
   const cheio = page.getByRole("dialog", { name: /^Tocando:/ });
-  const capa = cheio.getByTestId("capa-luz");
+  const capa = cheio.getByTestId("capa-player");
   await expect(capa).toHaveAttribute("data-tocando", "true");
-  // Sem vinil: capa quadrada parada; só a luz da borda gira, 1 volta a cada 6 s.
+  await expect(cheio.locator(".luz-borda")).toHaveCount(0);
+  if ((await capa.getAttribute("data-tipo")) === "vinil") {
+    const luz = cheio.getByTestId("vinil");
+    await expect(luz).toHaveCSS("animation-duration", "10s");
+    await expect(luz).toHaveCSS("animation-play-state", "running");
+    await foto(page, "player-tocando", testInfo);
+    await cheio.getByRole("button", { name: "Pausar" }).click();
+    await expect(capa).toHaveAttribute("data-tocando", "false");
+    await expect(luz).toHaveCSS("animation-play-state", "paused");
+    await foto(page, "player-pausado", testInfo);
+    return;
+  }
   await expect(cheio.getByTestId("vinil")).toHaveCount(0);
-  const luz = capa.locator(".luz-borda").last();
-  await expect(luz).toHaveCSS("animation-duration", "6s");
-  await expect(luz).toHaveCSS("animation-play-state", "running");
-  await foto(page, "player-tocando", testInfo);
-  await cheio.getByRole("button", { name: "Pausar" }).click();
-  await expect(capa).toHaveAttribute("data-tocando", "false");
-  await expect(luz).toHaveCSS("animation-play-state", "paused");
-  await foto(page, "player-pausado", testInfo);
+  await foto(page, "player-tocando-foto", testInfo);
 });

@@ -122,7 +122,7 @@ test("editor logado: curadoria e Tema da semana", async ({ page, baseURL }, test
   const cura = page.getByRole("dialog", { name: "Ondas curtas" });
   await expect(cura).toBeVisible();
   await cura.getByTestId("curadoria-destacar").click();
-  await expect(cura.getByTestId("curadoria-destacar")).toHaveAttribute("aria-checked", "true");
+  await expect(cura.getByTestId("curadoria-destacar")).toHaveAttribute("aria-pressed", "true");
   await cura.getByTestId("curadoria-nota").fill("Para a estrada.");
   await foto(page, "editor-03-curadoria", testInfo);
   await cura.getByTestId("curadoria-salvar-nota").click();
@@ -134,8 +134,11 @@ test("editor logado: curadoria e Tema da semana", async ({ page, baseURL }, test
   // Tema da semana.
   const tema = page.getByTestId("marcar-tema").filter({ visible: true });
   await tema.scrollIntoViewIfNeeded();
-  await expect(tema).toHaveAttribute("aria-checked", "false");
+  await expect(tema).toHaveAttribute("aria-pressed", "false");
   await tema.click();
-  await expect(tema).toHaveAttribute("aria-checked", "true");
+  await expect(tema).toHaveAttribute("aria-pressed", "true");
+  const chuva = page.getByTestId("clima-chuva").filter({ visible: true });
+  await chuva.click();
+  await expect(chuva).toHaveAttribute("aria-pressed", "true");
   await foto(page, "editor-04-final", testInfo);
 });

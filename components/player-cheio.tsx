@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { PainelCompartilharAlvo } from "@/components/story-paineis";
 import { PainelFila } from "@/components/painel-fila";
 import { Capa } from "@/components/capa";
-import { CapaLuz } from "@/components/capa-luz";
+import { CapaPlayer } from "@/components/capa-player";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 import { Onda } from "@/components/onda";
 import { abrirEq } from "@/lib/player/painel-eq";
@@ -103,7 +103,7 @@ export function PlayerCheio() {
         </div>
 
         {/* Capa parada com luz na borda (#441); visual do player congelado até os dados do beta (DECISIONS 199). */}
-        <CapaLuz capa={<Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-full" />} tocando={tocando} className="w-[min(78vw,20rem)] md:mt-4" />
+        <CapaPlayer hasCover={atual.hasCover} capa={<Capa id={atual.id} title={atual.title} hasCover={atual.hasCover} className="size-full" />} tocando={tocando} className="w-[min(78vw,20rem)] md:mt-4" />
 
         <div className="flex w-[min(86vw,24rem)] flex-col gap-1">
           <h2 className="text-balance text-2xl font-bold">{atual.title}</h2>
