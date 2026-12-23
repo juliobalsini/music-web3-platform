@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import { chaveFotoValida } from "@/lib/perfil/foto";
+import { isStorageConfigured, objetoExiste } from "@/lib/storage/client";
 import { validarCampo, type CampoPerfil } from "@/lib/perfil/edicao";
 import { perfilDemoAtivo } from "@/lib/perfil/dados";
 import { catalogoMudou } from "@/lib/radio/cache-catalogo";
@@ -54,6 +56,28 @@ export async function definirOucaPrimeiro(faixaId: string | null): Promise<Resul
     return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
   }
   catalogoMudou();
+  revalidatePath(`/perfil/${s.userId}`);
+  return { ok: true };
+}
+
+/**
+ * Capa do perfil (#460): chave em covers/<conta>/ enviada pelo navegador (mesma rota de envio da foto), ou `null` para
+ * voltar ao topo com a foto ampliada. Confere no servidor que a chave é da conta e que o arquivo chegou ao bucket.
+ */
+export async function definirCapaPerfil(key: string | null): Promise<ResultadoEdicao> {
+  const s = await getSessionRole().catch(() => null);
+  if (!s) return (await perfilDemoAtivo()) ? { ok: true } : { ok: false, erro: "Entre na sua conta para continuar." };
+  if (key !== null) {
+    if (!chaveFotoValida(key, s.userId)) return { ok: false, erro: "Imagem inválida." };
+    if (!isStorageConfigured()) return { ok: false, erro: "Envio de imagens indisponível agora." };
+    if (!(await objetoExiste(key).catch(() => false))) return { ok: false, erro: "A imagem não chegou. Tente de novo." };
+  }
+  try {
+    const { error } = await createAdminClient().from("profiles").update({ capa_key: key }).eq("id", s.userId);
+    if (error) return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
+  } catch {
+    return { ok: false, erro: "Não foi possível salvar. Tente de novo." };
+  }
   revalidatePath(`/perfil/${s.userId}`);
   return { ok: true };
 }

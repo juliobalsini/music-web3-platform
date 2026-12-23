@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import { urlFotoPerfil } from "@/lib/perfil/foto";
 import { mesclar } from "@/lib/preferencias/rules";
 import { PERFIS_DEMO } from "@/lib/radio/demo";
 import { rotuloGenero } from "@/lib/radio/generos";
@@ -201,4 +202,16 @@ export async function identidadeDePerfil(id: string): Promise<Identidade> {
     /* sem banco */
   }
   return IDENTIDADE_VAZIA;
+}
+
+/** Capa do perfil (#460): URL relativa da rota (a mesma da foto própria) ou null. Sem a migration/banco → null. */
+export async function capaDePerfil(id: string): Promise<string | null> {
+  if (id in PERFIS_DEMO) return null;
+  try {
+    const { data, error } = await createAdminClient().from("profiles").select("capa_key").eq("id", id).maybeSingle();
+    const key = (data as { capa_key?: unknown } | null)?.capa_key;
+    return !error && typeof key === "string" ? urlFotoPerfil(id, key) : null;
+  } catch {
+    return null;
+  }
 }

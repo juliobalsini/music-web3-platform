@@ -34,7 +34,7 @@ import { faixaOucaPrimeiro, generosDoArtista, IDENTIDADE_VAZIA, lancamentos, lig
 import { localDe } from "@/lib/perfil/sobre";
 import { textoOuvintes } from "@/lib/perfil/ouvintes";
 import { ouvintesDoMes } from "@/lib/perfil/ouvintes-queries";
-import { bioDePerfil, identidadeDePerfil, linksDePerfil, perfisResumidos, sobreDePerfil } from "@/lib/stories/bio-queries";
+import { bioDePerfil, capaDePerfil, identidadeDePerfil, linksDePerfil, perfisResumidos, sobreDePerfil } from "@/lib/stories/bio-queries";
 import { LinhaDestaques, LinhaStories } from "@/components/faixa-stories";
 import { carregarDestaques } from "@/lib/stories/destaques-queries";
 import { faixasDosStories as mapaFaixas } from "@/lib/stories/faixas";
@@ -51,7 +51,7 @@ import { LinhaPessoas } from "@/components/perfil-linhas";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { getSessionRole } from "@/lib/session";
 import { caminhoFotoPerfil } from "@/lib/perfil/foto";
-import { BioNoLugar, BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, FotoNoLugar, LinksNoLugar, SoNaEdicao, SobreEMoodsNoLugar, TrocarOucaPrimeiro } from "@/components/perfil-edicao";
+import { BioNoLugar, CapaNoLugar, BotaoEditarPerfil, CampoNoLugar, EdicaoPerfil, FaltasNoPerfil, FotoNoLugar, LinksNoLugar, SoNaEdicao, SobreEMoodsNoLugar, TrocarOucaPrimeiro } from "@/components/perfil-edicao";
 import { ID_DEMO_PERFIL, perfilDemoAtivo } from "@/lib/perfil/dados";
 import { textoLocal } from "@/lib/perfil/edicao";
 import { MAX_LOCAL } from "@/lib/perfil/sobre";
@@ -205,8 +205,9 @@ async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"
   }
   const playlistsVisiveis = playlistsDoPerfil(playlists);
   const oficial = id === PLATAFORMA_ID;
-  const [bio, sobre, identidade, ouvintes, v2] = await Promise.all([
+  const [bio, capa, sobre, identidade, ouvintes, v2] = await Promise.all([
     bioDePerfil(id).catch(() => null),
+    oficial ? null : capaDePerfil(id),
     sobreDePerfil(id),
     faixas.length > 0 ? identidadeDePerfil(id) : IDENTIDADE_VAZIA,
     faixas.length > 0 && !oficial ? ouvintesDoMes(id, faixas.map((f) => f.id)) : null,
@@ -270,14 +271,22 @@ async function Conteudo({ params }: { params: PageProps<"/perfil/[id]">["params"
       {publico && seguir.eu === id && !oficial && (faixas.length > 0 || playlistsVisiveis.length > 0) && <CartaoOgDono alvo="perfil" id={id} />}
       {comHero && (
         <TopoArtista nome={nome} className="relative -mx-6 -mt-10 aspect-[4/3] max-h-[60vh] w-[calc(100%+3rem)] overflow-hidden bg-[var(--ds-surface-2)] sm:mx-0 sm:mt-0 sm:w-full sm:rounded-2xl">
-          {foto ? <img src={foto} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : <CapaArte title={nome} cobrir className="size-full" />}
+          {capa || foto ? <img src={capa ?? foto ?? ""} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : <CapaArte title={nome} cobrir className="size-full" />}
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          <CapaNoLugar temCapa={!!capa} />
           <FotoNoLugar />
           <h1 translate="no" className="absolute inset-x-4 bottom-4 text-balance text-3xl font-bold text-white drop-shadow">
             <CampoNoLugar campo="nome" rotulo="Nome" vazio="Seu nome" max={80} sobreFoto className="text-2xl">{nome}</CampoNoLugar>
           </h1>
         </TopoArtista>
       )}
+      {!comHero && !oficial && capa && (
+        <div className="relative -mx-6 -mt-10 aspect-video overflow-hidden bg-[var(--ds-surface-2)] sm:mx-0 sm:mt-0 sm:rounded-2xl" data-testid="capa-perfil">
+          <img src={capa} alt="" className="size-full object-cover" />
+          <CapaNoLugar temCapa />
+        </div>
+      )}
+      {!comHero && !oficial && !capa && dono && criador && <CapaNoLugar temCapa={false} emLinha />}
       <div className="flex items-center gap-4">
         {comHero ? null : (
           <div className="relative shrink-0">

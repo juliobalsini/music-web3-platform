@@ -15,6 +15,7 @@ import { createContext, use, useEffect, useRef, useState, useTransition, type Re
 
 import { definirOucaPrimeiro, salvarCampoPerfil } from "@/app/perfil/actions";
 import { PainelInferior } from "@/components/ds/interativos";
+import { GavetaCapa } from "@/components/gaveta-capa";
 import { GavetaFoto } from "@/components/gaveta-foto";
 import { IconeRede, LinksRedes } from "@/components/perfil-linhas";
 import { sugerirCidades } from "@/lib/perfil/cidades";
@@ -589,6 +590,26 @@ export function FotoNoLugar() {
         <Camera aria-hidden="true" className="size-5" />
       </button>
       <GavetaFoto userId={c.valores.donoId} propria={c.valores.fotoPropria} aberto={aberto} aoFechar={() => setAberto(false)} />
+    </>
+  );
+}
+
+/** Alvo de toque da capa do perfil (#460): só no modo edição, no canto do topo; abre a gaveta câmera/galeria/remover. */
+export function CapaNoLugar({ temCapa, emLinha = false }: { temCapa: boolean; emLinha?: boolean }) {
+  const c = use(Contexto);
+  const [aberto, setAberto] = useState(false);
+  if (!c?.editando) return null;
+  return (
+    <>
+      <button
+        type="button"
+        data-testid="capa-editar"
+        onClick={() => setAberto(true)}
+        className={`foco-claro flex min-h-11 items-center gap-2 rounded-full bg-black/60 px-4 text-sm font-semibold text-white backdrop-blur ${emLinha ? "self-start bg-[var(--ds-surface-2)] text-[var(--ds-texto)]" : "absolute right-3 top-3 z-10"}`}
+      >
+        <Camera aria-hidden="true" className="size-5" /> {temCapa ? "Trocar capa" : "Adicionar capa"}
+      </button>
+      <GavetaCapa userId={c.valores.donoId} temCapa={temCapa} aberto={aberto} aoFechar={() => setAberto(false)} />
     </>
   );
 }

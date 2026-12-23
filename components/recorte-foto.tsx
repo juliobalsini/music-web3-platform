@@ -4,7 +4,7 @@ import { ArrowsOutCardinalIcon as Move, MagnifyingGlassPlusIcon as ZoomIn, Magni
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { Mensagem, botao } from "@/components/ui";
-import { LADO_CAPA, limitarEnquadramento, recorteQuadrado, ZOOM_MAX, type Enquadramento } from "@/lib/playlists/capa";
+import { LADO_CAPA, larguraBase, limitarEnquadramento, recorteProporcional, ZOOM_MAX, type Enquadramento } from "@/lib/playlists/capa";
 import { dimensoesCapa, MAX_CAPA_ORIGINAL } from "@/lib/storage/formatos";
 import { erroDaRotaDeUpload, erroDoBucket } from "@/lib/storage/messages";
 import { MAX_COVER_BYTES } from "@/lib/storage/rules";
@@ -29,16 +29,16 @@ export async function abrirFoto(f: File): Promise<Foto | string> {
 }
 
 /** Gera o JPEG quadrado no navegador; reduz a qualidade se passar do limite do bucket. */
-async function gerarJpeg({ bmp, w, h }: Foto, e: Enquadramento, ladoMax: number): Promise<Blob | null> {
-  const { sx, sy, lado } = recorteQuadrado(w, h, e);
+async function gerarJpeg({ bmp, w, h }: Foto, e: Enquadramento, ladoMax: number, p: number): Promise<Blob | null> {
+  const { sx, sy, lado, alto } = recorteProporcional(w, h, e, p);
   const canvas = document.createElement("canvas");
   const saida = Math.min(ladoMax, Math.round(lado)) || ladoMax;
   canvas.width = saida;
-  canvas.height = saida;
+  canvas.height = Math.max(1, Math.round(saida / p));
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(bmp, sx, sy, lado, lado, 0, 0, saida, saida);
+  ctx.drawImage(bmp, sx, sy, lado, alto, 0, 0, canvas.width, canvas.height);
   for (const q of [0.86, 0.72, 0.6]) {
     const b = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", q));
     if (b && b.size <= MAX_COVER_BYTES) return b;
@@ -77,6 +77,7 @@ export function RecorteFoto({
   aoTrocar,
   redondo = false,
   ladoMax = LADO_CAPA,
+  proporcao = 1,
 }: {
   foto: Foto;
   rotulo: string;
@@ -87,6 +88,8 @@ export function RecorteFoto({
   aoTrocar: () => void;
   redondo?: boolean;
   ladoMax?: number;
+  /** Largura/altura do quadro (1 = quadrado; 16/9 = capa horizontal do perfil). */
+  proporcao?: number;
 }) {
   const [enq, setEnq] = useState<Enquadramento>(INICIO);
   const [fotoAnterior, setFotoAnterior] = useState(foto);
@@ -109,7 +112,7 @@ export function RecorteFoto({
     c.getContext("2d")?.drawImage(foto.bmp, 0, 0, d.w, d.h);
   }, [foto]);
 
-  const ajustar = (e: Enquadramento) => setEnq(limitarEnquadramento(foto.w, foto.h, e));
+  const ajustar = (e: Enquadramento) => setEnq(limitarEnquadramento(foto.w, foto.h, e, proporcao));
 
   const aoTocar = (e: PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -130,7 +133,7 @@ export function RecorteFoto({
     if (e.key === "-") ajustar({ ...enq, zoom: enq.zoom - 0.1 });
   };
 
-  const menor = Math.min(foto.w, foto.h);
+  const base = larguraBase(foto.w, foto.h, proporcao);
 
   return (
     <div className="flex flex-col gap-4">
@@ -144,18 +147,19 @@ export function RecorteFoto({
         onPointerUp={() => { arraste.current = null; }}
         onPointerCancel={() => { arraste.current = null; }}
         onKeyDown={aoTeclar}
-        className={`relative mx-auto aspect-square w-full max-w-72 cursor-grab touch-none select-none overflow-hidden bg-black/40 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${redondo ? "rounded-full" : "rounded-xl"}`}
+        className={`relative mx-auto w-full ${proporcao === 1 ? "max-w-72" : "max-w-md"} cursor-grab touch-none select-none overflow-hidden bg-black/40 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${redondo ? "rounded-full" : "rounded-xl"}`}
         data-testid="quadro-capa"
+        style={{ aspectRatio: String(proporcao) }}
       >
         <canvas
           ref={previa}
           aria-hidden="true"
           className="pointer-events-none absolute max-w-none"
           style={{
-            width: `${(foto.w / menor) * enq.zoom * 100}%`,
-            height: `${(foto.h / menor) * enq.zoom * 100}%`,
+            width: `${(foto.w / base) * enq.zoom * 100}%`,
+            height: `${((foto.h * proporcao) / base) * enq.zoom * 100}%`,
             left: `${50 + enq.x * 100}%`,
-            top: `${50 + enq.y * 100}%`,
+            top: `${50 + enq.y * proporcao * 100}%`,
             transform: "translate(-50%, -50%)",
           }}
         />
@@ -182,7 +186,7 @@ export function RecorteFoto({
         <ZoomIn className="size-5 shrink-0 text-[var(--ds-texto-2)]" aria-hidden="true" />
       </label>
       {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
-      <button type="button" onClick={async () => aoUsar(await gerarJpeg(foto, enq, ladoMax))} disabled={enviando} className={botao} data-testid="usar-capa">
+      <button type="button" onClick={async () => aoUsar(await gerarJpeg(foto, enq, ladoMax, proporcao))} disabled={enviando} className={botao} data-testid="usar-capa">
         {enviando ? "Enviando…" : usar}
       </button>
       <button type="button" onClick={aoTrocar} disabled={enviando} className="min-h-11 rounded-lg font-semibold text-[var(--ds-texto)] underline-offset-4 hover:underline disabled:opacity-60">
