@@ -134,8 +134,11 @@ test("editor logado: curadoria e Tema da semana", async ({ page, baseURL }, test
   // Tema da semana.
   const tema = page.getByTestId("marcar-tema").filter({ visible: true });
   await tema.scrollIntoViewIfNeeded();
-  await expect(tema).toHaveAttribute("aria-checked", "false");
+  await expect(tema).toHaveAttribute("aria-pressed", "false");
   await tema.click();
-  await expect(tema).toHaveAttribute("aria-checked", "true");
+  await expect(tema).toHaveAttribute("aria-pressed", "true");
+  const chuva = page.getByTestId("clima-chuva").filter({ visible: true });
+  await chuva.click();
+  await expect(chuva).toHaveAttribute("aria-pressed", "true");
   await foto(page, "editor-04-final", testInfo);
 });

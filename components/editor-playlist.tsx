@@ -17,6 +17,7 @@ import type { TemaAtual } from "@/lib/playlists/tema";
 import { MIN_FAIXAS_PUBLICAR, NOTA_MAX, reordenar, type Curadoria } from "@/lib/playlists/rules";
 import { destinoArraste, deveRemoverAoDeslizar, faixasDaAba, generoPredominante, inicioDaPrevia, PREVIA_SEGUNDOS, progressoPublicar } from "@/lib/playlists/sugestoes";
 import { EVENTO, lerLocal } from "@/lib/radio/continuar-local";
+import { CLIMAS, rotuloClima, type ClimaId } from "@/lib/radio/generos";
 import { climaAgora } from "@/lib/radio/home";
 import { buscar, formatDuracao, type FaixaListada } from "@/lib/radio/rules";
 
@@ -145,6 +146,8 @@ export function EditorPlaylist({
   const [salvandoNota, setSalvandoNota] = useState(false);
   const [noTema, setNoTema] = useState(marcadaNoTema);
   const [marcandoTema, setMarcandoTema] = useState(false);
+  /** Clima escolhido (opcional): alimenta o trilho "Agora combina com…". */
+  const [clima, setClima] = useState<ClimaId | null>(null);
   const linhas = useRef(new Map<string, HTMLElement>());
 
   // Rascunho otimista: a chave nasce com a tela (montar duas vezes ou repetir nunca cria duas playlists, #385).
@@ -204,15 +207,16 @@ export function EditorPlaylist({
   const trilhos = useMemo<Trilho[]>(() => {
     const porId = new Map(catalogo.map((f) => [f.id, f]));
     const deIds = (ids: readonly string[]) => [...new Set(ids)].flatMap((i) => porId.get(i) ?? []).slice(0, POR_TRILHO);
-    const base = { fixas: new Set<string>(), clima: climaAgora(agora), genero: generoBase, recentes: [], curtidas: new Set<string>(), tema: [], limite: POR_TRILHO };
+    const base = { fixas: new Set<string>(), clima: clima ?? climaAgora(agora), genero: generoBase, recentes: [], curtidas: new Set<string>(), tema: [], limite: POR_TRILHO };
     const alta = deIds(emAlta);
     return [
       tema ? { id: "tema", titulo: `Tema da semana · ${tema.titulo}`, faixas: deIds(faixasDoTema) } : null,
+      clima ? { id: "clima", titulo: `Agora combina com ${rotuloClima(clima)}`, faixas: catalogo.filter((f) => f.mood === clima).slice(0, POR_TRILHO) } : null,
       { id: "curtiu", titulo: "Que você curtiu", faixas: catalogo.filter((f) => player.reacoes.like.has(f.id)).slice(0, POR_TRILHO) },
       { id: "recentes", titulo: "Ouvidas há pouco", faixas: deIds(recentes ? recentes.split(",") : []) },
       alta.length > 0 ? { id: "alta", titulo: "Em alta", faixas: alta } : { id: "sugestoes", titulo: "Sugestões", faixas: faixasDaAba("sugestoes", catalogo, base) },
     ].filter((t): t is Trilho => !!t && t.faixas.length > 0);
-  }, [catalogo, agora, generoBase, emAlta, tema, faixasDoTema, player.reacoes.like, recentes]);
+  }, [catalogo, agora, clima, generoBase, emAlta, tema, faixasDoTema, player.reacoes.like, recentes]);
 
   async function adicionar(f: FaixaEditor, origem: Element | null) {
     if (naPlaylist.has(f.id)) return;
@@ -384,7 +388,7 @@ export function EditorPlaylist({
             {publicada ? "Publicada · " : "Rascunho privado · "}
             {estado === "salvando" ? "salvando…" : estado === "erro" ? "não foi possível salvar" : "salvo"}
           </p>
-          {tema && <SeloTema titulo={tema.titulo} ligado={noTema} desabilitado={marcandoTema} aoMudar={(v) => void alternarTema(v)} />}
+          <ChipsClima tema={tema} noTema={noTema} desabilitado={marcandoTema} aoTema={(v) => void alternarTema(v)} clima={clima} aoClima={setClima} />
         </div>
       </header>
 
@@ -586,26 +590,36 @@ function BotaoMais({ tem, titulo, sobreCapa = false, aoTocar }: { tem: boolean; 
   );
 }
 
-/** "Tema da semana" como selo compacto com interruptor (#386): entra no hub do tema ao publicar. */
-function SeloTema({ titulo, ligado, desabilitado, aoMudar }: { titulo: string; ligado: boolean; desabilitado: boolean; aoMudar: (v: boolean) => void }) {
+/**
+ * Chips de clima (#473): escolha opcional, um toque; outro toque troca (tocar no escolhido limpa). O 1º chip é o Tema da
+ * semana, destacado com ícone: escolhido, a playlist entra no hub do tema ao publicar (#386). O clima alimenta o "Agora combina com…".
+ */
+function ChipsClima({ tema, noTema, desabilitado, aoTema, clima, aoClima }: { tema: TemaAtual | null; noTema: boolean; desabilitado: boolean; aoTema: (v: boolean) => void; clima: ClimaId | null; aoClima: (c: ClimaId | null) => void }) {
+  const base = "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors disabled:opacity-60";
+  const on = "border-transparent bg-[var(--ds-destaque)] text-[var(--ds-sobre-destaque)]";
+  const off = "border-[var(--ds-borda)] text-[var(--ds-texto-2)] hover:bg-[var(--ds-surface)]";
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={ligado}
-      aria-label={`Entrar no Tema da semana: ${titulo}`}
-      disabled={desabilitado}
-      onClick={() => aoMudar(!ligado)}
-      data-testid="marcar-tema"
-      className="mt-2 flex min-h-11 max-w-full items-center gap-2 self-center rounded-full border border-[var(--ds-borda)] py-1.5 pl-3 pr-1.5 text-sm transition-colors hover:bg-[var(--ds-surface)] disabled:opacity-60"
-    >
-      <CalendarHeart className="size-4 shrink-0 text-[var(--ds-destaque)]" aria-hidden="true" />
-      <span className="shrink-0 font-semibold">Tema da semana</span>
-      <span className="min-w-0 truncate text-[var(--ds-texto-2)]">{titulo}</span>
-      <span aria-hidden="true" className={`ml-1 flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors duration-[var(--ds-mov-rapido)] ${ligado ? "bg-[var(--ds-destaque)]" : "bg-tinta/25"}`}>
-        <span className={`size-5 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.35)] transition-transform duration-[var(--ds-mov-rapido)] ease-[var(--ds-ease)] ${ligado ? "translate-x-4" : ""}`} />
-      </span>
-    </button>
+    <div role="group" aria-label="Clima da playlist" data-testid="chips-clima" className="-mx-4 mt-2 flex max-w-[100vw] gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      {tema && (
+        <button
+          type="button"
+          aria-pressed={noTema}
+          aria-label={`Tema da semana: ${tema.titulo}`}
+          disabled={desabilitado}
+          onClick={() => aoTema(!noTema)}
+          data-testid="marcar-tema"
+          className={`${base} ${noTema ? on : "border-[var(--ds-destaque)] text-[var(--ds-destaque)] hover:bg-[var(--ds-surface)]"}`}
+        >
+          <CalendarHeart className="size-4 shrink-0" aria-hidden="true" />
+          <span className="max-w-[10rem] truncate">{tema.titulo}</span>
+        </button>
+      )}
+      {CLIMAS.map((c) => (
+        <button key={c.id} type="button" aria-pressed={clima === c.id} onClick={() => aoClima(clima === c.id ? null : c.id)} data-testid={`clima-${c.id}`} className={`${base} ${clima === c.id ? on : off}`}>
+          {c.label}
+        </button>
+      ))}
+    </div>
   );
 }
 

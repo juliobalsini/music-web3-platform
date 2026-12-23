@@ -208,3 +208,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 202. #455/#456: Player On estação contínua; pós-login sempre Rádio
 203. #459 f1/#460: bio única 150 em editor focado; sem galeria de fotos
 204. #460: capa do perfil 16:9 (profiles.capa_key, mesma rota de envio da foto)
+205. #473: player por tipo de capa (vinil sem foto, capa parada com foto; sem luz âmbar) e chips de clima no editor de playlist
