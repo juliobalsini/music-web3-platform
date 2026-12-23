@@ -8,7 +8,7 @@ import { Aparencia, SCRIPT_APARENCIA } from "@/components/aparencia";
 import { Cabecalho } from "@/components/cabecalho";
 import { LoginContextualProvider } from "@/components/login-contextual";
 import { MiniPlayer } from "@/components/mini-player";
-import { NavInferior } from "@/components/nav-inferior";
+import { Navegacao } from "@/components/navegacao";
 import { PlayerProvider } from "@/components/player-provider";
 import { Rum } from "@/components/rum";
 import { RegistrarSW } from "@/components/registrar-sw";
@@ -73,7 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="flex flex-1 flex-col pb-[calc(var(--nav-h)+5.5rem+env(safe-area-inset-bottom))]">{children}</div>
           <MiniPlayer />
           <Suspense>
-            <NavInferior />
+            <Navegacao />
           </Suspense>
           </LoginContextualProvider>
         </PlayerProvider>

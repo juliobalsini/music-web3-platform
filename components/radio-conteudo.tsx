@@ -3,6 +3,7 @@ import { lerFaixaCompartilhada } from "@/lib/compartilhar/link-radio";
 import { lerAba } from "@/lib/menu";
 import { PLATAFORMA_ID, selecaoRadioOn } from "@/lib/radio/home";
 import { carregarRadio, continuarOuvindo } from "@/lib/radio/queries";
+import { nav3Ativa } from "@/lib/nav3";
 import { getSessaoAny } from "@/lib/session";
 import { seguidosDe, seguidosDemo } from "@/lib/seguir/queries";
 import { storiesDePlaylist } from "@/lib/stories/playlist";
@@ -47,7 +48,7 @@ export async function RadioConteudo({ searchParams }: { searchParams: Promise<Re
 
   return (
     <>
-      <RadioCliente radio={radio} continuarServidor={continuar} validos={validos} stories={stories} bios={bios} seguidos={seguidos} visitante={visitante} faixasDosStories={faixasDosStories} agora={agora} abaInicial={lerAba(sp.aba)} compartilhada={lerFaixaCompartilhada(sp.tocar)} />
+      <RadioCliente radio={radio} continuarServidor={continuar} validos={validos} stories={stories} bios={bios} seguidos={seguidos} visitante={visitante} faixasDosStories={faixasDosStories} agora={agora} abaInicial={lerAba(sp.aba)} compartilhada={lerFaixaCompartilhada(sp.tocar)} storiesNoTopo={await nav3Ativa()} />
     </>
   );
 }

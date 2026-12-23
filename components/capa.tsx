@@ -33,12 +33,15 @@ export function Capa({
   hasCover,
   className = "size-12",
   redonda = false,
+  cobrir = false,
 }: {
   id: string;
   title: string;
   hasCover: boolean;
   className?: string;
   redonda?: boolean;
+  /** Preenche o espaço (corta as bordas), para fundos de card. */
+  cobrir?: boolean;
 }) {
   const [falhou, setFalhou] = useState(false);
   const forma = redonda ? "rounded-full" : "rounded-md";
@@ -54,5 +57,5 @@ export function Capa({
       />
     );
   }
-  return <CapaArte title={title} className={className} redonda={redonda} />;
+  return <CapaArte title={title} className={className} redonda={redonda} cobrir={cobrir} />;
 }
