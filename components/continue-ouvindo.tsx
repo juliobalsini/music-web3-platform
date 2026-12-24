@@ -36,7 +36,7 @@ export const hrefDoAtalho = (a: Pick<Atalho, "tipo" | "id">) =>
  * Mistura faixas, playlists, álbuns e perfis visitados. Faixa retoma do ponto exato. Some com menos de 2.
  * O histórico fica no aparelho; `servidor` (escutas da conta) completa com faixas ouvidas em outro lugar.
  */
-export function ContinueOuvindo({ faixas, servidor, validos }: { faixas: FaixaListada[]; servidor: FaixaListada[]; validos: string[] }) {
+export function ContinueOuvindo({ faixas, servidor, validos, nivel = 2 }: { nivel?: 2 | 3; faixas: FaixaListada[]; servidor: FaixaListada[]; validos: string[] }) {
   const { atual, estado, tocar } = usePlayer();
   const bruto = useSyncExternalStore(assinar, lerBruto, () => null);
   const porId = useMemo(() => new Map(faixas.map((f) => [f.id, f])), [faixas]);
@@ -56,7 +56,7 @@ export function ContinueOuvindo({ faixas, servidor, validos }: { faixas: FaixaLi
   const fila = itens.filter((a) => a.tipo === "faixa").map((a) => porId.get(a.id)!);
   return (
     <section aria-label="Continue ouvindo" className="flex flex-col gap-2">
-      <h2 className="text-lg font-bold">Continue ouvindo</h2>
+      {nivel === 3 ? <h3 className="text-lg font-bold">Continue ouvindo</h3> : <h2 className="text-lg font-bold">Continue ouvindo</h2>}
       <ul data-testid="continue-grade" className="grid grid-cols-2 gap-2">
         {itens.map((a) => {
           const corpo = (

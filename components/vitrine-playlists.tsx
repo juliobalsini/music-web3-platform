@@ -8,10 +8,10 @@ import type { PlaylistSemana } from "@/lib/radio/queries";
 import { capaGerada } from "@/lib/radio/rules";
 
 /** Carrossel de playlists (#338): capa própria ou mosaico 2×2, nome, curador e nº de faixas. */
-export function CarrosselPlaylists({ titulo, apoio, lista, testId }: { titulo: string; apoio?: string; lista: PlaylistSemana[]; testId?: string }) {
+export function CarrosselPlaylists({ titulo, apoio, lista, testId, nivel }: { nivel?: 2 | 3; titulo: string; apoio?: string; lista: PlaylistSemana[]; testId?: string }) {
   if (lista.length === 0) return null;
   return (
-    <Prateleira titulo={titulo} apoio={apoio} total={lista.length} data-testid={testId}>
+    <Prateleira nivel={nivel} titulo={titulo} apoio={apoio} total={lista.length} data-testid={testId}>
       <Trilho visiveis={2}>
         {lista.map((p) => (
           <li key={p.id}>

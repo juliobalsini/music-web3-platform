@@ -45,7 +45,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 (`radioon_nav3=0` reverte), `/biblioteca` → `/explorar#seus-salvos` (`components/seus-salvos.tsx`), CLAUDE.md atualizado; prints em
 `prints/475-f3`. **Próximo (qualidade, executar direto):** migrar para a v3 os 14 specs que usam `usarNavLegada` (`e2e/nav-legada.ts`;
 stories passam a abrir pelas bolinhas da Rádio, legal/conta pela aba Você) e depois remover `NavInferior`, o menu ☰ e a página antiga
-da Biblioteca. Títulos h2 dos trilhos dentro de "Seus salvos" (hierarquia; achado da revisão web-design-guidelines).
+da Biblioteca. (Títulos dos trilhos em "Seus salvos" já são h3: PR `qualidade-seus-salvos-h3`.)
 Pendente do Julio: #472 (migrations `bio_150` e `capa_perfil` fora da allowlist; produção degrada sem `capa_key`). Sprint 2026-52
 (#464) item 3: PR `qualidade-capa-ouca`. Ler comentários novos do Julio também em issues fechadas da última semana.
 Prints: spec temporária `e2e/zz-prints-mobile-visual.spec.ts` (o projeto `android` só casa `mobile-visual`; `--workers=1`), cookie

@@ -240,17 +240,19 @@ export function Prateleira({
   titulo,
   apoio,
   total,
+  nivel = 2,
   children,
   ...resto
-}: { titulo: ReactNode; apoio?: ReactNode; total: number } & Omit<ComponentPropsWithoutRef<"section">, "title">) {
+}: { titulo: ReactNode; apoio?: ReactNode; total: number; nivel?: 2 | 3 } & Omit<ComponentPropsWithoutRef<"section">, "title">) {
   const [aberta, setAberta] = useState(false);
   const idTitulo = useId();
   const idLista = useId();
+  const Titulo = nivel === 3 ? "h3" : "h2";
   return (
     <section aria-labelledby={idTitulo} {...resto} className={`flex flex-col gap-2 ${resto.className ?? ""}`}>
       <div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col">
-          <h2 id={idTitulo} className="text-lg font-bold">{titulo}</h2>
+          <Titulo id={idTitulo} className="text-lg font-bold">{titulo}</Titulo>
           {apoio && <p className="text-sm text-[var(--ds-texto-2)]">{apoio}</p>}
         </div>
         {total > LIMITE_TRILHO && (

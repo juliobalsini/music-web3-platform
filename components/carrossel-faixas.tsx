@@ -8,11 +8,11 @@ import { usePlayer } from "@/components/player-provider";
 import type { FaixaListada } from "@/lib/radio/rules";
 
 /** Carrossel horizontal de cartões visuais de faixa: capa grande com play, título e artista. `numerar`: posição sobre a capa (Top 5). */
-export function CarrosselFaixas({ titulo, dica, faixas, numerar = false, testId }: { titulo: string; dica?: string; faixas: FaixaListada[]; numerar?: boolean; testId?: string }) {
+export function CarrosselFaixas({ titulo, dica, faixas, numerar = false, testId, nivel }: { nivel?: 2 | 3; titulo: string; dica?: string; faixas: FaixaListada[]; numerar?: boolean; testId?: string }) {
   const { atual, estado, tocar } = usePlayer();
   if (faixas.length === 0) return null;
   return (
-    <Prateleira titulo={titulo} apoio={dica} total={faixas.length} data-testid={testId}>
+    <Prateleira nivel={nivel} titulo={titulo} apoio={dica} total={faixas.length} data-testid={testId}>
       <Trilho visiveis={2}>
         {faixas.map((f, i) => {
           const tocando = atual?.id === f.id && estado === "tocando";
