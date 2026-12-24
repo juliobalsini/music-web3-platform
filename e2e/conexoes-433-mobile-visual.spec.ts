@@ -1,4 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // #433: carrossel de conexões do menu nunca vazio sem motivo. Conta nova vê "Para conhecer" (perfis de teste, nunca
 // simulados em produção); quem tem conexões as vê primeiro; sem outros perfis, a linha não existe.

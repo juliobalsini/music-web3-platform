@@ -8,6 +8,7 @@ import { CarrosselFaixas } from "@/components/carrossel-faixas";
 import { GradeAlbuns } from "@/components/grades";
 import { HubPlaylists } from "@/components/hub-playlists";
 import { ListaFaixas } from "@/components/lista-faixas";
+import { SeusSalvos } from "@/components/seus-salvos";
 import { EstadoVazio, PlaylistersEmAlta, PlaylistsDaSemana } from "@/components/secoes-radio";
 import { TodasAsFaixas } from "@/components/todas-as-faixas";
 import { Tela } from "@/components/ui";
@@ -85,23 +86,10 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
   const generos = contarCampo(radio.faixas, (f) => f.genre).flatMap(({ id, total }) => (rotuloGenero(id) ? [{ id, rotulo: rotuloGenero(id)!, href: `/explorar?genero=${id}`, detalhe: `${total} ${total === 1 ? "faixa" : "faixas"}` }] : []));
   const climas = contarCampo(radio.faixas, (f) => f.mood).flatMap(({ id, total }) => (rotuloClima(id) ? [{ id, rotulo: rotuloClima(id)!, href: `/explorar?clima=${id}`, detalhe: `${total} ${total === 1 ? "faixa" : "faixas"}` }] : []));
   const salvos = await nav3Ativa();
-  const curtidasFaixas = radio.faixas.filter((f) => curtidas.has(f.id));
   return (
     <>
       {/* Navegação v3 (#475): "Seus salvos" na 1ª linha, o que era pessoal na Biblioteca. */}
-      {salvos && (
-        <section aria-label="Seus salvos" data-testid="seus-salvos" className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold text-balance">Seus salvos</h2>
-          <ul className="flex flex-wrap gap-2">
-            {["Curtidas", "Playlists", "Continuar ouvindo"].map((r) => (
-              <li key={r}>
-                <Link href="/biblioteca" className="foco-claro flex min-h-11 items-center rounded-full bg-[var(--ds-surface)] px-4 font-semibold hover:bg-[var(--ds-surface-2)]">{r}</Link>
-              </li>
-            ))}
-          </ul>
-          {curtidasFaixas.length > 0 && <CarrosselFaixas titulo="Curtidas" faixas={curtidasFaixas} />}
-        </section>
-      )}
+      {salvos && <SeusSalvos radio={radio} curtidas={curtidas} />}
       {/* Navegação v3 (#475): sem a linha Stories no Explorar (fica na Rádio). */}
       {!salvos && <LinhaStories modo="explorar" bios={bios} postados={stories} seguidos={seguidos} faixas={faixasDosStories} agora={agora} />}
       <CarrosselFaixas titulo="Para você" dica={curtidas.size > 0 ? "Com base nas faixas e gêneros que você curtiu" : "As mais curtidas e ouvidas, para começar"} faixas={paraVoce} />

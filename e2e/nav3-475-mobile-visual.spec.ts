@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// #475 fatias 1–2: navegação v3 atrás do cookie `radioon_nav3`. Sem o cookie, a barra atual continua; com ele, 5 abas.
-// Com PRINTS_DIR, grava os prints (3 temas) para o checkpoint de design.
+// #475: Navegação v3 é o padrão desde a fatia 3 (cookie `radioon_nav3=0` volta à barra anterior). /biblioteca vai a
+// Explorar › Seus salvos. Com PRINTS_DIR, grava os prints (3 temas) e o 360×640 do Player On.
 
 const TEMAS = ["original", "grafite", "azul"] as const;
 const TELAS = [
@@ -16,10 +16,7 @@ async function preparar(page: import("@playwright/test").Page, baseURL: string, 
     sessionStorage.setItem("radioon_abertura", "1");
     localStorage.setItem("radioon:prefs", JSON.stringify({ tema: t }));
   }, tema);
-  await page.context().addCookies([
-    { name: "radioon_nav3", value: "1", url: baseURL },
-    { name: "radioon_demo_menu", value: "1", url: baseURL },
-  ]);
+  await page.context().addCookies([{ name: "radioon_demo_menu", value: "1", url: baseURL }]);
 }
 
 test("barra v3: Rádio, Explorar, ＋, Vibes e Você; o ＋ abre a folha de criar", async ({ page, baseURL }) => {
@@ -34,10 +31,55 @@ test("barra v3: Rádio, Explorar, ＋, Vibes e Você; o ＋ abre a folha de cria
   for (const nome of ["Enviar música", "Criar playlist", "Story"]) await expect(folha.getByText(nome)).toBeVisible();
 });
 
-test("sem o cookie a barra atual não muda", async ({ page }) => {
+test("padrão sem cookie: barra v3, topo só com a marca e /biblioteca leva a Explorar › Seus salvos", async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("radioon_abertura", "1"));
   await page.goto("/");
+  await expect(page.getByTestId("nav-inferior")).toHaveAttribute("data-nav", "v3");
+  await expect(page.getByRole("banner").getByRole("button", { name: /menu/i })).toHaveCount(0);
+  await page.goto("/biblioteca");
+  await expect(page).toHaveURL(/\/explorar#seus-salvos$/);
+  const salvos = page.getByTestId("seus-salvos").filter({ visible: true });
+  await expect(salvos).toBeVisible({ timeout: 20_000 });
+  // Visitante: convite discreto para entrar (sem convite para criar).
+  await expect(salvos.getByRole("link", { name: "Entre para salvar o que curtir" })).toBeVisible();
+  await page.goto("/voce");
+  await expect(page.getByRole("link", { name: "Entrar" }).first()).toBeVisible();
+});
+
+test("Seus salvos com conta: suas playlists no Explorar, sem botão de criar", async ({ page, baseURL }) => {
+  await page.addInitScript(() => sessionStorage.setItem("radioon_abertura", "1"));
+  await page.context().addCookies([{ name: "radioon_demo_perfil", value: "1", url: baseURL! }]);
+  await page.goto("/explorar");
+  const salvos = page.getByTestId("seus-salvos").filter({ visible: true });
+  await expect(salvos).toBeVisible({ timeout: 20_000 });
+  await expect(salvos.getByTestId("salvos-suas-playlists")).toBeVisible();
+  await expect(salvos.getByRole("button", { name: /criar/i })).toHaveCount(0);
+  await expect(salvos.getByRole("link", { name: /criar/i })).toHaveCount(0);
+});
+
+test("com radioon_nav3=0 volta a barra anterior", async ({ page, baseURL }) => {
+  await page.addInitScript(() => sessionStorage.setItem("radioon_abertura", "1"));
+  await page.context().addCookies([{ name: "radioon_nav3", value: "0", url: baseURL! }]);
+  await page.goto("/");
   await expect(page.getByTestId("nav-inferior").getByRole("link", { name: "Biblioteca" })).toBeVisible();
+});
+
+test("360×640: o play do Player On aparece sem rolar, acima do mini player e da barra", async ({ page, baseURL }, testInfo) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await preparar(page, baseURL!, "original");
+  await page.goto("/");
+  const play = page.getByTestId("cartao-no-ar").filter({ visible: true }).getByTestId("play");
+  await expect(play).toBeVisible({ timeout: 20_000 });
+  await play.click(); // com a faixa tocando o mini player aparece: é o pior caso
+  await page.waitForTimeout(800);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const p = (await play.boundingBox())!;
+  const nav = (await page.getByTestId("nav-inferior").boundingBox())!;
+  const mini = page.getByTestId("mini-player").filter({ visible: true });
+  const limite = (await mini.count()) ? (await mini.boundingBox())!.y : nav.y;
+  expect(p.y + p.height).toBeLessThanOrEqual(Math.min(limite, nav.y));
+  if (process.env.PRINTS_DIR) await page.screenshot({ path: `${process.env.PRINTS_DIR}/original-06-radio-360x640.png` });
+  void testInfo;
 });
 
 test("Rádio abre com as bolinhas de stories acima do Player On; Explorar sem a linha Stories", async ({ page, baseURL }) => {

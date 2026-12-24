@@ -1,5 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // Issue #206: botão "Instalar a radioOn" (PWA) em emulação mobile (projetos "iphone" e "android").
 // Android/Chrome: o evento beforeinstallprompt é simulado (a emulação não instala de verdade) e o toque chama prompt().

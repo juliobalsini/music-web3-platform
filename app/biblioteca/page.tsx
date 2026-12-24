@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { CarrosselFaixas } from "@/components/carrossel-faixas";
@@ -13,6 +14,7 @@ import { dadosDemo, perfilDemoAtivo } from "@/lib/perfil/dados";
 import { urlCapaPlaylist } from "@/lib/playlists/capa";
 import { rotuloGenero } from "@/lib/radio/generos";
 import { kpisOuvinte } from "@/lib/radio/kpis";
+import { nav3Ativa } from "@/lib/nav3";
 import { carregarRadio, continuarOuvindo, reacoesDoUsuario } from "@/lib/radio/queries";
 import { contarCampo, recomendar } from "@/lib/radio/rules";
 import { getSessaoAny } from "@/lib/session";
@@ -154,7 +156,9 @@ async function Conteudo() {
   );
 }
 
-export default function BibliotecaPage() {
+/** Navegação v3 (#475): a aba Biblioteca saiu; o que era pessoal vive em Explorar › Seus salvos. Com `radioon_nav3=0`, a tela antiga. */
+export default async function BibliotecaPage() {
+  if (await nav3Ativa()) redirect("/explorar#seus-salvos");
   return (
     <Tela>
       <Suspense fallback={<h1 className="text-2xl font-semibold">Biblioteca</h1>}>

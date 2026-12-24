@@ -1,4 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // #317: /diagnostico responde 200 sem dado pessoal; topo deslogado em 360 px com ícone de menu alinhado à base da marca.
 test.use({ viewport: { width: 360, height: 740 } });

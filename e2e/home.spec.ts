@@ -1,4 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 test("home carrega com a identidade visual do radioOn", async ({ page }) => {
   const resposta = await page.goto("/");

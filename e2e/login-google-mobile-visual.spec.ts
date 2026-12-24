@@ -1,4 +1,8 @@
 import { expect, test, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // Issues #120 e #332 em emulação mobile: botão "Entrar com Google" nosso; no toque, prompt() do GIS (gaveta de contas
 // do aparelho) com nonce; sem a gaveta, redirecionamento OAuth.

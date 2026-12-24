@@ -1607,3 +1607,14 @@ baixar + copiar link. Trecho do story: ¼ da faixa, máx. 45 s (`inicioSugerido`
 como selo; com foto, capa parada com sombra e halo da cor dominante (`--ambiente`). Substitui a regra da luz da DECISIONS 199. Editor
 de playlist: o interruptor do tema virou chips (Tema da semana primeiro, depois `CLIMAS`); o clima escolhido fica só no estado do editor
 e alimenta o trilho "Agora combina com…" (sem migration; persistir o clima na playlist fica como evolução).
+
+**206. #475 Navegação v3 para todos (24/12, fatia 3).** Aprovada pelo Julio (24/12 09:02 UTC, com ajustes entregues na fatia 2).
+`lib/nav3.ts`: a v3 (Rádio | Explorar | ＋ | Vibes | Você; topo só com a marca) é o padrão; o cookie `radioon_nav3=0` volta à
+barra anterior (reversão sem deploy para quem testa; o código antigo fica até migrar os E2E). `/biblioteca` redireciona (307) para
+`/explorar#seus-salvos`. `components/seus-salvos.tsx` (1ª linha do Explorar): Continue ouvindo, Curtidas, Suas playlists (inclusive
+privadas, sem arquivadas) e Playlists salvas (`playlist_saves` da própria conta, RLS "vê os próprios", só as públicas do catálogo).
+Visitante: histórico do aparelho e o link "Entre para salvar o que curtir". Saíram do caminho principal "Seu som da semana", "Seus
+gêneros" e "Sugestões" da Biblioteca (já cobertos por Seus números, Gêneros e Para você). E2E: 14 specs da barra anterior rodam com
+`radioon_nav3=0` (`e2e/nav-legada.ts`); a v3 é coberta por `nav3-475` (padrão, redirect, Seus salvos, reversão, play do Player On
+visível em 360×640 com mini player) e pelo axe de `/vibes` e `/voce`. CLAUDE.md: telas de consumo incluem Vibes e Você; criar fica
+no ＋ e no Perfil do dono. Prints em `prints/475-f3`.

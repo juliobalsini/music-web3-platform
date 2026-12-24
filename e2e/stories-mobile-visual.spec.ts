@@ -1,4 +1,8 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // Stories v2 em emulação mobile (projetos "iphone" e "android"): visualizador em tela cheia, avanço automático,
 // gestos, troca de perfil, compartilhar e (fase 2) comentar. Screenshots anexadas ao relatório do Playwright.
