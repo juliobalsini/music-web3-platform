@@ -39,6 +39,15 @@ for (const tema of ["original", "grafite", "azul"] as const) {
     await expect(main.getByTestId("sobre-editar")).toBeVisible();
     await expect(main.getByTestId("faltas-perfil")).toBeVisible();
 
+    // Capa (#460): o alvo abre a gaveta com câmera e galeria; sem capa, nada de "Remover".
+    await main.getByTestId("capa-editar").click();
+    const gavetaCapa = page.getByRole("dialog", { name: "Capa do perfil" });
+    await expect(gavetaCapa.getByTestId("capa-tirar")).toBeVisible();
+    await expect(gavetaCapa.getByTestId("capa-escolher")).toBeVisible();
+    await expect(gavetaCapa.getByTestId("capa-remover")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(gavetaCapa).toBeHidden();
+
     // Cidade salva sozinha ao sair do campo.
     await main.getByRole("textbox", { name: "Cidade e país" }).fill("Recife, Brasil");
     await main.getByRole("textbox", { name: "Cidade e país" }).press("Enter");
