@@ -102,7 +102,8 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
           {curtidasFaixas.length > 0 && <CarrosselFaixas titulo="Curtidas" faixas={curtidasFaixas} />}
         </section>
       )}
-      <LinhaStories modo="explorar" bios={bios} postados={stories} seguidos={seguidos} faixas={faixasDosStories} agora={agora} />
+      {/* Navegação v3 (#475): sem a linha Stories no Explorar (fica na Rádio). */}
+      {!salvos && <LinhaStories modo="explorar" bios={bios} postados={stories} seguidos={seguidos} faixas={faixasDosStories} agora={agora} />}
       <CarrosselFaixas titulo="Para você" dica={curtidas.size > 0 ? "Com base nas faixas e gêneros que você curtiu" : "As mais curtidas e ouvidas, para começar"} faixas={paraVoce} />
       <CarrosselFaixas titulo="Descobertas" dica={radio.descobertasCuradas ? "Pouco ouvidas, escolhidas por playlisters" : "As faixas menos ouvidas"} faixas={radio.descobertas} />
       <CarrosselFaixas

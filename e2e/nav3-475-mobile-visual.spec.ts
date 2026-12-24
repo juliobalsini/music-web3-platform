@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// #475 fatia 1: navegação v3 atrás do cookie `radioon_nav3`. Sem o cookie, a barra atual continua; com ele, 5 abas.
+// #475 fatias 1–2: navegação v3 atrás do cookie `radioon_nav3`. Sem o cookie, a barra atual continua; com ele, 5 abas.
 // Com PRINTS_DIR, grava os prints (3 temas) para o checkpoint de design.
 
 const TEMAS = ["original", "grafite", "azul"] as const;
@@ -38,6 +38,40 @@ test("sem o cookie a barra atual não muda", async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("radioon_abertura", "1"));
   await page.goto("/");
   await expect(page.getByTestId("nav-inferior").getByRole("link", { name: "Biblioteca" })).toBeVisible();
+});
+
+test("Rádio abre com as bolinhas de stories acima do Player On; Explorar sem a linha Stories", async ({ page, baseURL }) => {
+  await preparar(page, baseURL!, "original");
+  await page.goto("/");
+  const bolinhas = page.getByTestId("stories-bolinhas").filter({ visible: true });
+  await expect(bolinhas).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("linha-artistas")).toHaveCount(0);
+  const noAr = page.getByTestId("cartao-no-ar").filter({ visible: true });
+  if (await noAr.count()) {
+    await expect(noAr).toBeVisible();
+    const [b, n] = [await bolinhas.boundingBox(), await noAr.boundingBox()];
+    expect(b!.y).toBeLessThan(n!.y);
+    // O Player On fica visível sem rolar.
+    expect(n!.y).toBeLessThan(page.viewportSize()!.height);
+  }
+  await page.goto("/explorar");
+  await expect(page.getByTestId("seus-salvos").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("stories-linha")).toHaveCount(0);
+});
+
+test("Vibes imersivo: card de ponta a ponta, sem topo nem mini player; ao sair, o topo volta", async ({ page, baseURL }) => {
+  await preparar(page, baseURL!, "original");
+  await page.goto("/vibes");
+  const card = page.getByTestId("vibes-card").first();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  const caixa = (await card.boundingBox())!;
+  const navTopo = (await page.getByTestId("nav-inferior").boundingBox())!.y;
+  expect(caixa.y).toBeLessThanOrEqual(1);
+  expect(Math.abs(caixa.y + caixa.height - navTopo)).toBeLessThanOrEqual(2);
+  await expect(page.locator(".topo-fixo")).toBeHidden();
+  await expect(page.getByTestId("mini-player")).toBeHidden();
+  await page.getByTestId("nav-inferior").getByRole("link", { name: "Rádio" }).click();
+  await expect(page.locator(".topo-fixo")).toBeVisible();
 });
 
 test("Vibes mostra cards de música e Você traz perfil, números e configurações", async ({ page, baseURL }) => {

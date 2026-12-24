@@ -88,7 +88,7 @@ export function RadioCliente({
         ) : (
           <>
             {storiesNoTopo && (
-              <LinhaStories modo="home" bios={bios} postados={stories} seguidos={seguidos} visitante={visitante} faixas={faixasDosStories} agora={agora} semBios={<ListaArtistas lista={artistas} />} />
+              <LinhaStories modo="home" formato="bolinhas" titulo="" rotulo="Stories" bios={bios} postados={stories} seguidos={seguidos} visitante={visitante} faixas={faixasDosStories} agora={agora} />
             )}
             <CartaoNoAr
               faixa={recebida ?? radio.noAr!.faixa}
@@ -106,7 +106,9 @@ export function RadioCliente({
               faixas={clima.faixas}
             />
             <SelecaoRadioOn lista={selecao} />
-            {!storiesNoTopo && (
+            {storiesNoTopo ? (
+              bios.length === 0 && <ListaArtistas lista={artistas} />
+            ) : (
               <LinhaStories modo="home" bios={bios} postados={stories} seguidos={seguidos} visitante={visitante} faixas={faixasDosStories} agora={agora} semBios={<ListaArtistas lista={artistas} />} />
             )}
             <ContinueOuvindo faixas={radio.faixas} servidor={continuarServidor} validos={validos} />
