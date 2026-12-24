@@ -21,6 +21,8 @@ export function GavetaCapa({ userId, temCapa, aberto, aoFechar }: { userId: stri
   const [edicao, setEdicao] = useState<Foto | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  /** Remover pede um 2º toque (ação destrutiva sem desfazer). */
+  const [confirmar, setConfirmar] = useState(false);
   const camera = useRef<HTMLInputElement>(null);
   const galeria = useRef<HTMLInputElement>(null);
 
@@ -34,6 +36,7 @@ export function GavetaCapa({ userId, temCapa, aberto, aoFechar }: { userId: stri
     aoFechar();
     trocarEdicao(null);
     setErro(null);
+    setConfirmar(false);
   };
   const escolher = async (f: File | undefined) => {
     setErro(null);
@@ -62,12 +65,14 @@ export function GavetaCapa({ userId, temCapa, aberto, aoFechar }: { userId: stri
     }
   };
   const remover = async () => {
+    if (!confirmar) return setConfirmar(true);
     setEnviando(true);
     setErro(null);
     try {
       await gravar(null);
     } finally {
       setEnviando(false);
+      setConfirmar(false);
     }
   };
 
@@ -104,7 +109,7 @@ export function GavetaCapa({ userId, temCapa, aberto, aoFechar }: { userId: stri
           </button>
           {temCapa && (
             <button type="button" onClick={remover} disabled={enviando} className={item} data-testid="capa-remover">
-              <Lixo className="size-5 shrink-0 text-brand" aria-hidden="true" /> Remover a capa
+              <Lixo className="size-5 shrink-0 text-brand" aria-hidden="true" /> {enviando ? "Removendo…" : confirmar ? "Tocar de novo para remover" : "Remover a capa"}
             </button>
           )}
           {erro && <Mensagem tipo="erro">{erro}</Mensagem>}

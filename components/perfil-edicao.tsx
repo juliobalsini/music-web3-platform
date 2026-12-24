@@ -18,6 +18,7 @@ import { PainelInferior } from "@/components/ds/interativos";
 import { GavetaCapa } from "@/components/gaveta-capa";
 import { GavetaFoto } from "@/components/gaveta-foto";
 import { IconeRede, LinksRedes } from "@/components/perfil-linhas";
+import { Mensagem } from "@/components/ui";
 import { sugerirCidades } from "@/lib/perfil/cidades";
 import { faltasDoPerfil, type CampoPerfil, type Falta } from "@/lib/perfil/edicao";
 import { MAX_MOODS, MOODS } from "@/lib/perfil/identidade";
@@ -605,7 +606,7 @@ export function CapaNoLugar({ temCapa, emLinha = false }: { temCapa: boolean; em
         type="button"
         data-testid="capa-editar"
         onClick={() => setAberto(true)}
-        className={`foco-claro flex min-h-11 items-center gap-2 rounded-full bg-black/60 px-4 text-sm font-semibold text-white backdrop-blur ${emLinha ? "self-start bg-[var(--ds-surface-2)] text-[var(--ds-texto)]" : "absolute right-3 top-3 z-10"}`}
+        className={`foco-claro flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ${emLinha ? "self-start bg-[var(--ds-surface-2)] text-[var(--ds-texto)]" : "absolute right-3 top-3 z-10 bg-black/60 text-white backdrop-blur"}`}
       >
         <Camera aria-hidden="true" className="size-5" /> {temCapa ? "Trocar capa" : "Adicionar capa"}
       </button>
@@ -658,7 +659,7 @@ export function TrocarOucaPrimeiro({ faixas, atual }: { faixas: { id: string; ti
             </li>
           ))}
         </ul>
-        {erro && <p role="alert" className="text-sm text-[var(--ds-erro,#f87171)]">{erro}</p>}
+        {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
       </PainelInferior>
     </>
   );
