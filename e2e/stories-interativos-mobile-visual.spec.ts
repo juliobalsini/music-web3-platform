@@ -1,5 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // #387, fatia 3: figurinhas interativas. Editor (cookie radioon_demo_perfil: abre sem conta e não envia nada), enquete
 // no story "Bem-vindo à rádio" da demonstração (votos simulados aqui: a prévia sem banco não grava) e contagem

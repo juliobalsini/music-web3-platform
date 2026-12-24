@@ -74,7 +74,8 @@ test("axe: Home, stories e player", async ({ page }, testInfo) => {
 
 for (const [caminho, nome] of [
   ["/explorar", "explorar"],
-  ["/biblioteca", "biblioteca"],
+  ["/vibes", "vibes"],
+  ["/voce", "voce"],
   ["/minha-radio", "perfil"],
   ["/ajustes", "configuracoes"],
   ["/enviar", "enviar"],

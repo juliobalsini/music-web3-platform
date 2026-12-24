@@ -1,4 +1,8 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { ligarNavLegada, usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // Navegação limpa (#404) em emulação mobile, com a demonstração das prévias (faixas de 8 s em /demo/tom.wav).
 // 1. Link do Player On abre direto a Rádio · 2. Uma camada de áudio · 3. Biblioteca sem "+" · 4. Sem pontos ·
@@ -160,6 +164,7 @@ for (const tema of ["original", "grafite", "azul"] as const) {
     const conferir = async (largura: string) => {
       // Deslogado: o traço de baixo do ☰ (56/256 acima do pé do ícone) na base do "On"; botão sem fundo visível.
       await page.context().clearCookies();
+      await ligarNavLegada(page.context(), baseURL!);
       await page.goto("/biblioteca");
       const icone = page.getByTestId("menu-icone");
       await expect(icone).toBeVisible({ timeout: 20_000 });

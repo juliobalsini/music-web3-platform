@@ -41,14 +41,11 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-24. **#475** (Navegação v3, `fila`) aprovada pelo Julio em 24/12 09:02 UTC com 3 ajustes. **Fatia 2** (PR #476,
-ainda atrás do cookie `radioon_nav3=1`): stories em bolinhas no topo da Rádio (`LinhaStories formato="bolinhas"`), Explorar
-sem a linha Stories, Vibes imersivo (card de ponta a ponta com snap, topo e mini player escondidos via `data-vibes`, barra de
-progresso, próximo card pré-carregado; ao sair o mini player volta com a faixa). Prints em `prints/475-f2`.
-**Próximo: fatia 3** (encadear): ligar a v3 para todos (`lib/nav3.ts` → padrão ligado, cookie `radioon_nav3=0` desliga),
-remover a aba Biblioteca e redirecionar `/biblioteca` → `/explorar#seus-salvos` (`app/biblioteca/page.tsx`), Seus salvos
-completo (curtidas, playlists salvas e suas, continuar ouvindo; links hoje vão a `/biblioteca`), atualizar os ~10 E2E que citam
-Biblioteca e os 7 que usam o menu ☰, CLAUDE.md (telas de consumo: Vibes; criar só no ＋ e no Perfil) e DECISIONS; então fechar a #475.
+2026-12-24. **#475** (Navegação v3) concluída: fatia 3 (PR `item-475-fatia3`, DECISIONS 206) ligou a v3 para todos
+(`radioon_nav3=0` reverte), `/biblioteca` → `/explorar#seus-salvos` (`components/seus-salvos.tsx`), CLAUDE.md atualizado; prints em
+`prints/475-f3`. **Próximo (qualidade, executar direto):** migrar para a v3 os 14 specs que usam `usarNavLegada` (`e2e/nav-legada.ts`;
+stories passam a abrir pelas bolinhas da Rádio, legal/conta pela aba Você) e depois remover `NavInferior`, o menu ☰ e a página antiga
+da Biblioteca. Títulos h2 dos trilhos dentro de "Seus salvos" (hierarquia; achado da revisão web-design-guidelines).
 Pendente do Julio: #472 (migrations `bio_150` e `capa_perfil` fora da allowlist; produção degrada sem `capa_key`). Sprint 2026-52
 (#464) item 3: PR `qualidade-capa-ouca`. Ler comentários novos do Julio também em issues fechadas da última semana.
 Prints: spec temporária `e2e/zz-prints-mobile-visual.spec.ts` (o projeto `android` só casa `mobile-visual`; `--workers=1`), cookie

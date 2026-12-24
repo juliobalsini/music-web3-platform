@@ -1,4 +1,8 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // Correções do teste de 14/12 (#385) em emulação mobile, com a demonstração das prévias (nada é gravado):
 // 1. gaveta Compartilhar por cima de tudo, sem o mini player; 4. Criar › Playlist abre direto o editor;

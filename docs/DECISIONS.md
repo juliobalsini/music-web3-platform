@@ -205,7 +205,8 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 199. #441: capa com luz no player (vinil fora)
 200. #442: editor de playlist v3 em produção
 201. #443: editor de stories v3 em produção
-202. #455/#456: Player On estação contínua; pós-login sempre Rádio
-203. #459 f1/#460: bio única 150 em editor focado; sem galeria de fotos
-204. #460: capa do perfil 16:9 (profiles.capa_key, mesma rota de envio da foto)
-205. #473: player por tipo de capa (vinil sem foto, capa parada com foto; sem luz âmbar) e chips de clima no editor de playlist
+202. #455/#456: estação contínua; pós-login na Rádio
+203. #459/#460: bio única de 150; sem galeria de fotos
+204. #460: capa do perfil 16:9 (profiles.capa_key)
+205. #473: vinil sem foto, capa parada com foto; chips de clima no editor
+206. #475: Navegação v3 para todos; Biblioteca → Explorar › Seus salvos

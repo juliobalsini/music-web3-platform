@@ -1,4 +1,8 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // Biblioteca v2 (#321) em emulação mobile. Com o cookie `radioon_demo_perfil=1` (só fora de produção) a página usa a
 // artista demo Lia Norte: escutas da semana, playlist publicada e rascunho (lib/perfil/dados.ts). Visitante: gêneros

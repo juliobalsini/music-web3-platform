@@ -1,4 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // Telas do redesenho mobile-first. Rodam em viewport de celular.
 test.use({ viewport: { width: 390, height: 844 } });

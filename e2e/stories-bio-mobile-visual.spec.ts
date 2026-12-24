@@ -1,4 +1,8 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // Issue #156 em emulação mobile (projetos "iphone" e "android"): Home sem círculos de stories, Player On primeiro,
 // "Artistas para conhecer" com cards de story de bio, seguido com story novo primeiro, e a ordem do Explorar.

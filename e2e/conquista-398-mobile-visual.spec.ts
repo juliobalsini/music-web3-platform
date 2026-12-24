@@ -1,4 +1,8 @@
 import { expect, test, type Page, type Route, type TestInfo } from "@playwright/test";
+import { usarNavLegada } from "./nav-legada";
+
+// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
+usarNavLegada(test);
 
 // Identidade intuitiva, fatia 3 (#398) em emulação mobile, com a demonstração das prévias (nada é gravado):
 // celebração "Agora você é Playlister" uma vez só, e a confirmação do nome artístico no 1º envio.
