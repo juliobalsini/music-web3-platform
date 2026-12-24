@@ -68,10 +68,10 @@ export async function SeusSalvos({ radio, curtidas }: { radio: Radio; curtidas: 
   return (
     <section id="seus-salvos" aria-labelledby="seus-salvos-titulo" data-testid="seus-salvos" className="flex scroll-mt-16 flex-col gap-4">
       <h2 id="seus-salvos-titulo" className="text-lg font-bold text-balance">Seus salvos</h2>
-      <ContinueOuvindo faixas={radio.faixas} servidor={continuar} validos={validos} />
-      {curtidasFaixas.length > 0 && <CarrosselFaixas titulo="Curtidas" faixas={curtidasFaixas} />}
-      <CarrosselPlaylists titulo="Suas playlists" lista={suas} testId="salvos-suas-playlists" />
-      <CarrosselPlaylists titulo="Playlists salvas" lista={salvas} testId="salvos-playlists-salvas" />
+      <ContinueOuvindo nivel={3} faixas={radio.faixas} servidor={continuar} validos={validos} />
+      {curtidasFaixas.length > 0 && <CarrosselFaixas nivel={3} titulo="Curtidas" faixas={curtidasFaixas} />}
+      <CarrosselPlaylists nivel={3} titulo="Suas playlists" lista={suas} testId="salvos-suas-playlists" />
+      <CarrosselPlaylists nivel={3} titulo="Playlists salvas" lista={salvas} testId="salvos-playlists-salvas" />
       {!logado ? (
         <Link href="/login?next=/explorar" className="foco-claro flex min-h-11 w-fit items-center rounded-full bg-[var(--ds-surface)] px-4 font-semibold hover:bg-[var(--ds-surface-2)]">
           Entre para salvar o que curtir
