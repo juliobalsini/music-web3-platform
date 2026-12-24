@@ -43,7 +43,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 2026-12-24. **#475** (Navegação v3) concluída: fatia 3 (PR `item-475-fatia3`, DECISIONS 206) ligou a v3 para todos
 (`radioon_nav3=0` reverte), `/biblioteca` → `/explorar#seus-salvos` (`components/seus-salvos.tsx`), CLAUDE.md atualizado; prints em
-`prints/475-f3`. **Próximo (qualidade, executar direto):** migrar para a v3 os 14 specs que usam `usarNavLegada` (`e2e/nav-legada.ts`;
+`prints/475-f3`. **Próximo (qualidade, executar direto):** migrar para a v3 os 13 specs que ainda usam `usarNavLegada` (24/12: `icones-phosphor` já migrado; os demais falham por depender de `menu-avatar`/`menu-abrir`/stories no Explorar — 33 falhas medidas; migrar 1–2 specs por vez, começando por `conexoes-433` e `conquista-398`, que só precisam trocar o `menu-avatar` pelo avatar da aba Você) (`e2e/nav-legada.ts`;
 stories passam a abrir pelas bolinhas da Rádio, legal/conta pela aba Você) e depois remover `NavInferior`, o menu ☰ e a página antiga
 da Biblioteca. (Títulos dos trilhos em "Seus salvos" já são h3: PR `qualidade-seus-salvos-h3`.)
 Pendente do Julio: #472 (migrations `bio_150` e `capa_perfil` fora da allowlist; produção degrada sem `capa_key`). Sprint 2026-52

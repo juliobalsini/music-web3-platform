@@ -1,8 +1,6 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { usarNavLegada } from "./nav-legada";
 
 // #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
-usarNavLegada(test);
 
 // Ícones Phosphor em toda a plataforma (#387, fatia 2): a nav inferior e as telas principais usam Phosphor (viewBox 256),
 // sem nenhum ícone lucide; a aba atual tem o ícone preenchido (peso fill). Prints nos 3 temas a 360 px.
