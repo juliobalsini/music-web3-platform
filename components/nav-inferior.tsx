@@ -22,10 +22,10 @@ const criar: readonly { href: string; label: string; Icone: typeof Upload; motiv
   { href: "/enviar", label: "Enviar música", Icone: Upload, motivo: "Entre para enviar sua música.", torna: { papel: "artista", linha: "seu perfil de artista começa aqui" } },
 ];
 
-const aba = "flex h-full w-full flex-col items-center justify-center gap-1 text-xs font-semibold";
+export const aba = "flex h-full w-full flex-col items-center justify-center gap-1 text-xs font-semibold";
 
 /** Campo de texto focado dentro de `[data-nav-teclado]` num aparelho de toque: o teclado virtual está aberto. */
-function tecladoAberto(): boolean {
+export function tecladoAberto(): boolean {
   const el = document.activeElement;
   if (!(el instanceof HTMLElement) || !el.closest("[data-nav-teclado]")) return false;
   const editavel = el instanceof HTMLTextAreaElement || el.isContentEditable || (el instanceof HTMLInputElement && !["checkbox", "radio", "range", "button", "submit", "file", "color"].includes(el.type));
@@ -35,7 +35,7 @@ function tecladoAberto(): boolean {
  * Ao sair do campo, a navegação só volta depois de 300 ms: o toque que fechou o teclado (ex.: em "Adicionar") termina
  * antes de o rodapé subir, senão o botão foge do dedo e o clique se perde.
  */
-function assinarFoco(aviso: () => void) {
+export function assinarFoco(aviso: () => void) {
   let t: ReturnType<typeof setTimeout> | undefined;
   const mudou = () => {
     clearTimeout(t);
@@ -52,33 +52,23 @@ function assinarFoco(aviso: () => void) {
 }
 
 /** Telas de fluxo com rodapé próprio (Voltar/Continuar): a navegação sai de cena (#386). */
-const SEM_NAV = ["/enviar"];
+export const SEM_NAV = ["/enviar"];
 
-/** Navegação inferior de 4 abas (Rádio, Explorar, Biblioteca, Criar); "Criar" abre um painel inferior. */
-export function NavInferior() {
-  const caminho = usePathname();
-  const [aberto, setAberto] = useState(false);
+/** Folha "Criar" (Enviar música, Criar playlist, Story): abre pela aba ＋ (#404, #475). */
+export function FolhaCriar({ aberto, fechar }: { aberto: boolean; fechar: () => void }) {
   const papeis = usePapeis();
-  const teclado = useSyncExternalStore(assinarFoco, tecladoAberto, () => false);
-  const oculta = teclado || SEM_NAV.some((p) => caminho === p || caminho.startsWith(`${p}/`));
-  useEffect(() => {
-    // `--nav-h` (globals.css) zera: rodapés fixos e o mini player descem até a borda.
-    document.documentElement.toggleAttribute("data-nav-oculta", oculta);
-    return () => document.documentElement.removeAttribute("data-nav-oculta");
-  }, [oculta]);
+  if (!aberto) return null;
   return (
-    <>
-      {aberto && (
-        <div role="dialog" aria-modal="true" aria-label="Criar" className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={() => setAberto(false)}>
+    <div role="dialog" aria-modal="true" aria-label="Criar" className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={() => fechar()}>
           <div className="mx-auto flex w-full max-w-md flex-col gap-1 rounded-t-2xl bg-fundo-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between pb-2">
               <h2 className="text-base font-bold">Criar</h2>
-              <button type="button" onClick={() => setAberto(false)} aria-label="Fechar" className="flex size-11 items-center justify-center rounded-full hover:bg-tinta/10">
+              <button type="button" onClick={() => fechar()} aria-label="Fechar" className="flex size-11 items-center justify-center rounded-full hover:bg-tinta/10">
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
             {criar.map(({ href, label, Icone, motivo, torna }) => (
-              <LinkConta key={href} href={href} motivo={motivo} onClick={() => setAberto(false)} className="flex min-h-12 items-center gap-3 rounded-lg px-3 py-1.5 font-semibold hover:bg-tinta/10">
+              <LinkConta key={href} href={href} motivo={motivo} onClick={() => fechar()} className="flex min-h-12 items-center gap-3 rounded-lg px-3 py-1.5 font-semibold hover:bg-tinta/10">
                 <Icone className="size-5 shrink-0 text-brand" aria-hidden="true" />
                 <span className="flex min-w-0 flex-col">
                   {label}
@@ -90,7 +80,23 @@ export function NavInferior() {
             ))}
           </div>
         </div>
-      )}
+  );
+}
+
+/** Navegação inferior de 4 abas (Rádio, Explorar, Biblioteca, Criar); "Criar" abre um painel inferior. */
+export function NavInferior() {
+  const caminho = usePathname();
+  const [aberto, setAberto] = useState(false);
+  const teclado = useSyncExternalStore(assinarFoco, tecladoAberto, () => false);
+  const oculta = teclado || SEM_NAV.some((p) => caminho === p || caminho.startsWith(`${p}/`));
+  useEffect(() => {
+    // `--nav-h` (globals.css) zera: rodapés fixos e o mini player descem até a borda.
+    document.documentElement.toggleAttribute("data-nav-oculta", oculta);
+    return () => document.documentElement.removeAttribute("data-nav-oculta");
+  }, [oculta]);
+  return (
+    <>
+      <FolhaCriar aberto={aberto} fechar={() => setAberto(false)} />
       <nav
         aria-label="Principal"
         hidden={oculta}

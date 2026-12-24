@@ -36,8 +36,11 @@ export function RadioCliente({
   agora,
   abaInicial,
   compartilhada = null,
+  storiesNoTopo = false,
 }: {
   radio: Radio;
+  /** Navegação v3 (#475): a linha de stories abre a Rádio, acima do Player On. */
+  storiesNoTopo?: boolean;
   /** Escutas da conta (servidor), para completar o histórico local do Continue ouvindo. */
   continuarServidor: FaixaListada[];
   /** Ids de playlists, álbuns e perfis que existem (valida os atalhos locais). */
@@ -84,6 +87,9 @@ export function RadioCliente({
           <EstadoVazio />
         ) : (
           <>
+            {storiesNoTopo && (
+              <LinhaStories modo="home" formato="bolinhas" titulo="" rotulo="Stories" bios={bios} postados={stories} seguidos={seguidos} visitante={visitante} faixas={faixasDosStories} agora={agora} />
+            )}
             <CartaoNoAr
               faixa={recebida ?? radio.noAr!.faixa}
               fila={recebida ? [recebida, ...radio.noAr!.fila.filter((f) => f.id !== recebida.id)] : radio.noAr!.fila}
@@ -100,7 +106,11 @@ export function RadioCliente({
               faixas={clima.faixas}
             />
             <SelecaoRadioOn lista={selecao} />
-            <LinhaStories modo="home" bios={bios} postados={stories} seguidos={seguidos} visitante={visitante} faixas={faixasDosStories} agora={agora} semBios={<ListaArtistas lista={artistas} />} />
+            {storiesNoTopo ? (
+              bios.length === 0 && <ListaArtistas lista={artistas} />
+            ) : (
+              <LinhaStories modo="home" bios={bios} postados={stories} seguidos={seguidos} visitante={visitante} faixas={faixasDosStories} agora={agora} semBios={<ListaArtistas lista={artistas} />} />
+            )}
             <ContinueOuvindo faixas={radio.faixas} servidor={continuarServidor} validos={validos} />
             <section
               aria-label="Faixas"

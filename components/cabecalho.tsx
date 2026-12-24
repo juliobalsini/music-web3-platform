@@ -7,6 +7,7 @@ import { MarcaRolagem } from "@/components/marca-rolagem";
 import { MenuGaveta } from "@/components/menu-gaveta";
 import { cookies } from "next/headers";
 
+import { nav3Ativa } from "@/lib/nav3";
 import { demoAtivo } from "@/lib/radio/demo";
 import { getResumoConta, type ResumoConta } from "@/lib/session";
 
@@ -21,16 +22,21 @@ const DEMO: Record<string, ResumoConta> = {
   playlister: { logado: true, nome: "Teo Sul", foto: null, papel: "playlister", papeis: ["ouvinte", "playlister"], id: "demo-teo" },
 };
 
-async function Menu() {
-  let conta = VISITANTE;
+/** Conta do topo/barra (demo em E2E; sem Supabase, visitante). */
+export async function resolverConta(): Promise<ResumoConta> {
   try {
     const v = demoAtivo() ? ((await cookies()).get("radioon_demo_menu")?.value ?? "") : "";
     const demo = Object.hasOwn(DEMO, v) ? DEMO[v] : undefined;
-    conta = demo ?? (await getResumoConta());
+    return demo ?? (await getResumoConta());
   } catch {
-    // Sem Supabase (testes/prévias): trata como visitante.
+    return VISITANTE; // Sem Supabase (testes/prévias): trata como visitante.
   }
-  return <MenuGaveta conta={conta} />;
+}
+
+async function Menu() {
+  const conta = await resolverConta();
+  // Navegação v3 (#475): o topo fica só com a marca; o menu ☰ vira a aba Você (a conta continua sincronizada aqui).
+  return <MenuGaveta conta={conta} semBotao={await nav3Ativa()} />;
 }
 
 /** Topo de todas as telas: só a logo à esquerda e o menu ☰ à direita (a gaveta traz conta e links legais). */

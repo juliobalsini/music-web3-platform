@@ -336,3 +336,7 @@ html[data-rolou] .topo-fixo {
 html[data-sobreposto] [data-mini-player] {
   display: none;
 }
+
+/* Vibes (#475): imersivo; o topo e o mini player saem de cena (o card é o player). */
+:root[data-vibes] .topo-fixo,
+:root[data-vibes] [data-mini-player] { display: none; }

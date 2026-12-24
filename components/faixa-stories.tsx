@@ -97,6 +97,36 @@ function CartaoStory({ g, tipo, vistos, faixas, visivel, onAbrir }: { g: GrupoSt
   );
 }
 
+/** Bolinha de story (#475): avatar de ~64 px com anel âmbar enquanto houver story não visto e o nome curto embaixo. */
+function Bolinha({ g, vistos, faixas, visivel, onAbrir }: { g: GrupoStories; vistos: ReadonlySet<string>; faixas: Record<string, FaixaDoStory>; visivel: boolean; onAbrir: () => void }) {
+  const visto = tudoVisto(g, vistos);
+  const alvo = g.stories.find((s) => !vistos.has(s.id)) ?? g.stories[g.stories.length - 1];
+  const faixa = alvo.trackId ? (faixas[alvo.trackId] ?? null) : null;
+  const curto = g.isPlatform ? "radioOn" : g.authorName.split(/\s+/)[0];
+  return (
+    <button
+      type="button"
+      onClick={onAbrir}
+      aria-label={alvo.bio ? `Conhecer ${g.authorName}` : `Ver stories de ${g.authorName}`}
+      data-visto={visto ? "sim" : "nao"}
+      className="foco-claro flex w-[4.5rem] flex-col items-center gap-1 rounded-lg"
+    >
+      <span className={`relative size-16 overflow-hidden rounded-full ring-2 ring-offset-2 ring-offset-[var(--ds-bg)] ${visto ? "ring-[var(--ds-borda)]" : "ring-brand"}`} style={{ background: g.isPlatform ? undefined : capaGerada(g.authorName).fundo }}>
+        {g.isPlatform ? (
+          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-night-900">
+            <Logo className="h-8 w-auto" alt="" />
+          </span>
+        ) : g.stories[0]?.bio?.foto || faixa ? (
+          <Fundo story={g.stories[0]?.bio ? g.stories[0] : alvo} faixa={faixa} visivel={visivel} />
+        ) : (
+          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-xl font-bold text-white">{g.authorName.charAt(0).toUpperCase()}</span>
+        )}
+      </span>
+      <span translate="no" className={`w-full truncate text-center text-xs ${visto ? "text-[var(--ds-texto-2)]" : "font-semibold"}`}>{curto}</span>
+    </button>
+  );
+}
+
 /**
  * Linha horizontal de cards de story. Home ("Artistas para conhecer"): bios de artistas, com o story de boas-vindas
  * (visitante novo) e os stories novos de quem a pessoa segue no início. Explorar ("Stories"): postados de quem segue,
@@ -113,8 +143,11 @@ export function LinhaStories({
   faixas,
   agora,
   semBios,
+  formato = "cards",
 }: {
   modo: "home" | "explorar" | "autor";
+  /** "bolinhas" (#475): avatares redondos com anel e nome curto, numa linha só (topo da Rádio, padrão Instagram). */
+  formato?: "cards" | "bolinhas";
   /** Título da seção (padrão por modo). */
   titulo?: string;
   /** Nome acessível da seção quando não há título visível (padrão: o título ou "Stories"). */
@@ -155,7 +188,16 @@ export function LinhaStories({
   return (
     <section aria-label={rotulo ?? (titulo || "Stories")} className="flex flex-col gap-2">
       {titulo && <h2 className="text-lg font-bold">{titulo}</h2>}
-      {cards.length > 0 && <Trilho visiveis={2} data-testid={modo === "home" ? "linha-artistas" : modo === "autor" ? "stories-autor" : "stories-linha"} onPointerDown={precarregar} onFocus={precarregar} className="pt-1">
+      {cards.length > 0 && formato === "bolinhas" && (
+        <ul data-testid="stories-bolinhas" className="-mx-4 flex gap-3 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-1 [scrollbar-width:none]" onPointerDown={precarregar} onFocus={precarregar}>
+          {cards.map((c, idx) => (
+            <li key={c.grupo.authorId} className="shrink-0">
+              <Bolinha g={c.grupo} vistos={vistos} faixas={faixas} visivel={idx < 6} onAbrir={() => abrir(idx)} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {cards.length > 0 && formato === "cards" && <Trilho visiveis={2} data-testid={modo === "home" ? "linha-artistas" : modo === "autor" ? "stories-autor" : "stories-linha"} onPointerDown={precarregar} onFocus={precarregar} className="pt-1">
         {cards.map((c, idx) => (
           <li key={c.grupo.authorId} className="snap-start">
             <CartaoStory g={c.grupo} tipo={c.tipo} vistos={vistos} faixas={faixas} visivel={idx < 3} onAbrir={() => abrir(idx)} />

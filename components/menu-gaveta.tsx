@@ -36,7 +36,7 @@ function Inicial({ nome, className }: { nome: string; className: string }) {
 // aberturas, inclusive depois de navegar. Erro → linha vazia (o servidor já registrou o motivo no log do Worker).
 let pedidoConexoes: Promise<Conexoes> | null = null;
 const SEM_CONEXOES: Conexoes = { itens: [], total: 0 };
-function buscarConexoes(): Promise<Conexoes> {
+export function buscarConexoes(): Promise<Conexoes> {
   pedidoConexoes ??= fetch("/api/conexoes")
     .then((r) => {
       if (!r.ok) console.warn("[conexoes] resposta", r.status);
@@ -55,7 +55,7 @@ function buscarConexoes(): Promise<Conexoes> {
  * completa com sugestões reais "Para conhecer" (#433), sempre no fim. Sem nada para mostrar, a linha não existe; o
  * esqueleto só aparece se a busca passar de 300 ms.
  */
-function CarrosselConexoes({ conexoes, carregando }: { conexoes: Conexoes | null; carregando: boolean }) {
+export function CarrosselConexoes({ conexoes, carregando }: { conexoes: Conexoes | null; carregando: boolean }) {
   if (conexoes ? conexoes.itens.length === 0 : !carregando) return null;
   const proprias = conexoes ? conexoes.itens.filter((c) => !c.sugestao).length : 0;
   const temConexoes = proprias > 0;
@@ -99,7 +99,7 @@ function CarrosselConexoes({ conexoes, carregando }: { conexoes: Conexoes | null
 }
 
 /** Menu ☰ e gaveta lateral (desliza da direita; fecha com toque fora, deslize para a direita, Esc ou ao navegar). */
-export function MenuGaveta({ conta }: { conta: ResumoConta }) {
+export function MenuGaveta({ conta, semBotao = false }: { conta: ResumoConta; semBotao?: boolean }) {
   const conquistados = (conta.logado ? (conta.papeis ?? []) : []).filter((p) => p !== "ouvinte");
   const chavePapeis = conquistados.join();
   useEffect(() => {
@@ -149,6 +149,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
   return (
     <>
       {conta.logado && <AvisoConquista id={conta.id} papeis={conta.papeis} />}
+      {semBotao ? null : (
       <button
         type="button"
         onPointerDown={preBuscar}
@@ -177,6 +178,7 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
           <Menu className="-mb-[5px] size-7" aria-hidden="true" data-testid="menu-icone" />
         )}
       </button>
+      )}
 
       {noCliente && createPortal(
       <div className={`fixed inset-0 z-50 ${aberta ? "" : "pointer-events-none"}`} aria-hidden={!aberta}>
@@ -277,4 +279,17 @@ export function MenuGaveta({ conta }: { conta: ResumoConta }) {
       )}
     </>
   );
+}
+
+/** Conexões na aba Você (#475): mesma linha da gaveta, buscada ao abrir a tela. */
+export function ConexoesDaConta() {
+  const [conexoes, setConexoes] = useState<Conexoes | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void buscarConexoes().then((c) => vivo && setConexoes(c));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  return <CarrosselConexoes conexoes={conexoes} carregando />;
 }

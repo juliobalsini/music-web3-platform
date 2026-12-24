@@ -33,12 +33,18 @@ export function Capa({
   hasCover,
   className = "size-12",
   redonda = false,
+  cobrir = false,
+  prioridade = false,
 }: {
   id: string;
   title: string;
   hasCover: boolean;
   className?: string;
   redonda?: boolean;
+  /** Preenche o espaço (corta as bordas), para fundos de card. */
+  cobrir?: boolean;
+  /** Carrega já (sem `lazy`): card na tela ou o próximo (pré-carregar). */
+  prioridade?: boolean;
 }) {
   const [falhou, setFalhou] = useState(false);
   const forma = redonda ? "rounded-full" : "rounded-md";
@@ -47,12 +53,12 @@ export function Capa({
       <img
         src={`/api/tracks/${id}/capa`}
         alt=""
-        loading="lazy"
+        loading={prioridade ? undefined : "lazy"}
         decoding="async"
         onError={() => setFalhou(true)}
         className={`${className} ${forma} shrink-0 bg-fundo-2 object-cover`}
       />
     );
   }
-  return <CapaArte title={title} className={className} redonda={redonda} />;
+  return <CapaArte title={title} className={className} redonda={redonda} cobrir={cobrir} />;
 }
