@@ -1,8 +1,5 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { usarNavLegada } from "./nav-legada";
 
-// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
-usarNavLegada(test);
 
 // Ícones Phosphor em toda a plataforma (#387, fatia 2): a nav inferior e as telas principais usam Phosphor (viewBox 256),
 // sem nenhum ícone lucide; a aba atual tem o ícone preenchido (peso fill). Prints nos 3 temas a 360 px.
@@ -22,7 +19,7 @@ for (const tema of ["original", "grafite", "azul"] as const) {
       localStorage.setItem("radioon:prefs", JSON.stringify({ tema: t }));
     }, tema);
 
-    for (const [rota, nome] of [["/", "Rádio"], ["/explorar", "Explorar"], ["/biblioteca", "Biblioteca"]] as const) {
+    for (const [rota, nome] of [["/", "Rádio"], ["/explorar", "Explorar"], ["/vibes", "Vibes"]] as const) {
       await page.goto(rota);
       const nav = page.getByTestId("nav-inferior");
       await expect(nav).toBeVisible({ timeout: 20_000 });
@@ -37,7 +34,7 @@ for (const tema of ["original", "grafite", "azul"] as const) {
 
     // Preenchido x regular: o ícone do Explorar muda de desenho ao virar a aba atual.
     const desenho = () => page.getByTestId("nav-inferior").getByRole("link", { name: "Explorar" }).locator("svg").innerHTML();
-    await page.goto("/biblioteca");
+    await page.goto("/vibes");
     await expect(page.getByTestId("nav-inferior")).toBeVisible({ timeout: 20_000 });
     const regular = await desenho();
     await page.goto("/explorar");
