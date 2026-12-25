@@ -1,8 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { usarNavLegada } from "./nav-legada";
-
-// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
-usarNavLegada(test);
 
 test("home carrega com a identidade visual do radioOn", async ({ page }) => {
   const resposta = await page.goto("/");
@@ -19,20 +15,17 @@ test("home carrega com a identidade visual do radioOn", async ({ page }) => {
   await expect(page.locator("[data-testid=play]:visible, [data-testid=play-vazio]:visible").first()).toBeVisible();
 });
 
-test("topo só tem logo e menu; a gaveta do visitante leva ao login", async ({ page }) => {
+// Navegação v3 (#475): sem menu ☰; o visitante chega ao login pela aba Você.
+test("topo só tem logo; a aba Você do visitante leva ao login", async ({ page }) => {
   await page.goto("/");
   const topo = page.getByRole("banner");
   await expect(topo.getByRole("link", { name: "Entrar" })).toHaveCount(0);
   await expect(topo.getByTestId("selo-no-ar")).toHaveCount(0);
-  await topo.getByRole("button", { name: "Abrir menu" }).click();
-  const gaveta = page.getByRole("dialog", { name: "Menu" });
-  await expect(gaveta.getByRole("region", { name: "Crie sua conta" })).toBeVisible();
-  await expect(gaveta.getByRole("button", { name: "Continuar com Google" })).toBeVisible();
-  await expect(gaveta.getByRole("link", { name: "Enviar música" })).toHaveCount(0);
-  await gaveta.getByRole("link", { name: /^Entrar com (código|link) por e-mail$/ }).click();
+  await expect(page.getByTestId("menu-abrir")).toHaveCount(0);
+  await page.getByTestId("nav-voce").click();
   await expect(page).toHaveURL(/\/login/);
   // O logo do cabeçalho volta ao início.
-  await page.getByRole("link", { name: "radioOn, início" }).click();
+  await page.getByRole("link", { name: "radioOn, início" }).first().click();
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -50,7 +43,7 @@ test("estado vazio: play inerte e convite ao artista (catálogo sem faixas)", as
   // Sem faixa não há play.
   await expect(page.getByTestId("play")).toHaveCount(0);
   await expect(vazio).toHaveAttribute("aria-hidden", "true");
-  await expect(page.getByText("Nenhuma faixa ainda")).toBeVisible();
+  await expect(page.getByText("Nenhuma faixa ainda").first()).toBeVisible();
   await expect(page.getByTestId("sessao-lida")).toHaveAttribute("data-conta", "0", { timeout: 20_000 });
   await expect(page.getByRole("link", { name: "Enviar primeira faixa" })).toHaveCount(0);
 });
@@ -96,12 +89,10 @@ test("playlist inexistente dá 404 e /curador exige login", async ({ page }) => 
   await expect(page.getByRole("region", { name: "Entre na radioOn" })).toBeVisible({ timeout: 20_000 });
 });
 
-test("páginas legais são públicas, com contato; links na gaveta e no login", async ({ page }) => {
+test("páginas legais são públicas, com contato; links no login", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
-  await page.getByRole("button", { name: "Abrir menu" }).click();
-  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Privacidade" }).click();
-  await expect(page).toHaveURL(/\/privacidade$/);
+  await page.goto("/privacidade");
   await expect(page.getByRole("heading", { name: "Política de Privacidade" })).toBeVisible();
   await expect(page.getByRole("link", { name: "juliobalsini@gmail.com" }).first()).toBeVisible();
   await page.goto("/termos");
