@@ -16,6 +16,8 @@ async function semGraves(page: Page, escopo: string) {
 
 /** Nav v3 (#475): o item vive na aba Você. Espera a hidratação (o item só aparece depois dela). */
 async function abrirGaveta(page: Page) {
+  // /voce só mostra o item para conta logada: o cookie demo (só fora de produção) faz da Lia Norte a dona.
+  await page.context().addCookies([{ name: "radioon_demo_perfil", value: "1", url: process.env.E2E_BASE_URL ?? "http://localhost:3000" }]);
   await page.goto("/voce");
   await expect(page.getByRole("link", { name: "Privacidade" })).toBeVisible({ timeout: 20_000 });
   await page.waitForLoadState("networkidle");
