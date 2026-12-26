@@ -1,9 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { usarNavLegada } from "./nav-legada";
-
-// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
-usarNavLegada(test);
 
 // Issue #206: botão "Instalar a radioOn" (PWA) em emulação mobile (projetos "iphone" e "android").
 // Android/Chrome: o evento beforeinstallprompt é simulado (a emulação não instala de verdade) e o toque chama prompt().
@@ -18,23 +14,19 @@ async function semGraves(page: Page, escopo: string) {
   expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 }
 
-/** Espera o cabeçalho sair do fallback do Suspense (por um instante há dois botões ☰) e abre o menu. */
-async function abrirMenu(page: Page) {
-  await expect(page.getByTestId("menu-abrir")).toHaveCount(1, { timeout: 20_000 });
-  await page.getByTestId("menu-abrir").click();
-}
-
+/** Nav v3 (#475): o item vive na aba Você. Espera a hidratação (o item só aparece depois dela). */
 async function abrirGaveta(page: Page) {
-  await page.goto("/");
-  await expect(page.getByRole("main").getByTestId("visao-tudo").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
-  await abrirMenu(page);
-  await expect(page.getByTestId("gaveta")).toBeVisible();
+  // /voce só mostra o item para conta logada: o cookie demo de conta (só fora de produção) loga o Teo Sul.
+  await page.context().addCookies([{ name: "radioon_demo_menu", value: "ouvinte", url: process.env.E2E_BASE_URL ?? "http://localhost:3000" }]);
+  await page.goto("/voce");
+  await expect(page.getByRole("link", { name: "Privacidade" })).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(500); // hidratação (o item só aparece depois dela)
 }
 
-test("gaveta: Instalar a radioOn abre a instalação nativa (Android) ou os 3 passos (iPhone)", async ({ page }, testInfo) => {
+test("Você: Instalar a radioOn abre a instalação nativa (Android) ou os 3 passos (iPhone)", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   await abrirGaveta(page);
-  const item = page.getByTestId("instalar-gaveta");
+  const item = page.getByRole("main").getByTestId("instalar-gaveta");
   await expect(item).toHaveText("Instalar a radioOn");
 
   if (testInfo.project.name === "android") {
@@ -85,7 +77,7 @@ test.describe("navegador interno (Instagram)", () => {
     test.setTimeout(90_000);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
     await abrirGaveta(page);
-    await page.getByTestId("instalar-gaveta").click();
+    await page.getByRole("main").getByTestId("instalar-gaveta").click();
     const painel = page.getByRole("dialog", { name: "Instalar a radioOn" });
     await expect(painel.getByTestId("instalar-interno")).toContainText("Abra no navegador para instalar");
     await expect(painel.getByRole("textbox", { name: "Link" })).toHaveValue(/\/$/);
@@ -102,8 +94,9 @@ test("app já instalado (standalone): nada de instalar", async ({ page }) => {
     window.matchMedia = (q: string) => (q.includes("display-mode: standalone") ? ({ ...original(q), matches: true, media: q, addEventListener() {}, removeEventListener() {} } as MediaQueryList) : original(q));
   });
   await abrirGaveta(page);
-  await expect(page.getByTestId("gaveta").getByRole("link", { name: "Privacidade" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Privacidade" })).toBeVisible();
   await expect(page.getByTestId("instalar-gaveta")).toHaveCount(0);
+  await page.waitForTimeout(1000); // hidratação
   await expect(page.getByTestId("instalar-aviso")).toHaveCount(0);
 });
 
@@ -111,8 +104,7 @@ test("Home: aviso só a partir da 2ª visita; fechado, não volta", async ({ pag
   test.setTimeout(90_000);
   await page.goto("/");
   await expect(page.getByRole("main").getByTestId("visao-tudo").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
-  await abrirMenu(page); // garante a hidratação
-  await page.keyboard.press("Escape");
+  await page.waitForTimeout(1000); // hidratação
   await expect(page.getByTestId("instalar-aviso")).toHaveCount(0); // 1ª visita
 
   // 2ª visita: nova sessão (o contador soma uma vez por sessão do navegador).
@@ -131,6 +123,6 @@ test("Home: aviso só a partir da 2ª visita; fechado, não volta", async ({ pag
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
   await expect(page.getByRole("main").getByTestId("visao-tudo").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
-  await abrirMenu(page);
+  await page.waitForTimeout(1000); // hidratação
   await expect(page.getByTestId("instalar-aviso")).toHaveCount(0);
 });

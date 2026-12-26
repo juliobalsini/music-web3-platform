@@ -41,6 +41,8 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+2026-12-26: `instalar-mobile-visual` migrou para a v3 (PR `qualidade-e2e-instalar-v3`: item em `/voce`; sem rodar local, Playwright não instala no runner, valida o gate). Restam 10 specs com `usarNavLegada`.
+
 2026-12-24. **#475** (Navegação v3) concluída: fatia 3 (PR `item-475-fatia3`, DECISIONS 206) ligou a v3 para todos
 (`radioon_nav3=0` reverte), `/biblioteca` → `/explorar#seus-salvos` (`components/seus-salvos.tsx`), CLAUDE.md atualizado; prints em
 `prints/475-f3`. **Próximo (qualidade, executar direto):** migrar para a v3 os 11 specs que ainda usam `usarNavLegada` (`e2e/nav-legada.ts`;
