@@ -16,11 +16,11 @@ async function semGraves(page: Page, escopo: string) {
 
 /** Nav v3 (#475): o item vive na aba Você. Espera a hidratação (o item só aparece depois dela). */
 async function abrirGaveta(page: Page) {
-  // /voce só mostra o item para conta logada: o cookie demo (só fora de produção) faz da Lia Norte a dona.
-  await page.context().addCookies([{ name: "radioon_demo_perfil", value: "1", url: process.env.E2E_BASE_URL ?? "http://localhost:3000" }]);
+  // /voce só mostra o item para conta logada: o cookie demo de conta (só fora de produção) loga o Teo Sul.
+  await page.context().addCookies([{ name: "radioon_demo_menu", value: "ouvinte", url: process.env.E2E_BASE_URL ?? "http://localhost:3000" }]);
   await page.goto("/voce");
   await expect(page.getByRole("link", { name: "Privacidade" })).toBeVisible({ timeout: 20_000 });
-  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(500); // hidratação (o item só aparece depois dela)
 }
 
 test("Você: Instalar a radioOn abre a instalação nativa (Android) ou os 3 passos (iPhone)", async ({ page }, testInfo) => {
@@ -96,6 +96,7 @@ test("app já instalado (standalone): nada de instalar", async ({ page }) => {
   await abrirGaveta(page);
   await expect(page.getByRole("link", { name: "Privacidade" })).toBeVisible();
   await expect(page.getByTestId("instalar-gaveta")).toHaveCount(0);
+  await page.waitForTimeout(1000); // hidratação
   await expect(page.getByTestId("instalar-aviso")).toHaveCount(0);
 });
 
@@ -103,7 +104,7 @@ test("Home: aviso só a partir da 2ª visita; fechado, não volta", async ({ pag
   test.setTimeout(90_000);
   await page.goto("/");
   await expect(page.getByRole("main").getByTestId("visao-tudo").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
-  await page.waitForLoadState("networkidle"); // garante a hidratação
+  await page.waitForTimeout(1000); // hidratação
   await expect(page.getByTestId("instalar-aviso")).toHaveCount(0); // 1ª visita
 
   // 2ª visita: nova sessão (o contador soma uma vez por sessão do navegador).
@@ -122,6 +123,6 @@ test("Home: aviso só a partir da 2ª visita; fechado, não volta", async ({ pag
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
   await expect(page.getByRole("main").getByTestId("visao-tudo").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
-  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1000); // hidratação
   await expect(page.getByTestId("instalar-aviso")).toHaveCount(0);
 });
