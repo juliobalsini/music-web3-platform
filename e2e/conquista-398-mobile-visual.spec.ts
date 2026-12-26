@@ -1,8 +1,6 @@
 import { expect, test, type Page, type Route, type TestInfo } from "@playwright/test";
-import { usarNavLegada } from "./nav-legada";
 
-// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
-usarNavLegada(test);
+// #475: Navegação v3 (o papel conquistado aparece na aba Você; o ＋ central abre o Criar).
 
 // Identidade intuitiva, fatia 3 (#398) em emulação mobile, com a demonstração das prévias (nada é gravado):
 // celebração "Agora você é Playlister" uma vez só, e a confirmação do nome artístico no 1º envio.
@@ -36,15 +34,13 @@ for (const t of TEMAS) {
     // 1º acesso como ouvinte: o aparelho só registra, sem aviso.
     await menu(page, baseURL, "ouvinte");
     await page.goto("/");
-    await expect(page.getByTestId("menu-avatar")).toBeVisible({ timeout: 20_000 });
-    await page.waitForFunction(() => localStorage.getItem("radioon:papeis:demo-teo") !== null);
+    await page.waitForFunction(() => localStorage.getItem("radioon:papeis:demo-teo") !== null, undefined, { timeout: 20_000 });
     await expect(aviso).toHaveCount(0);
-    // #445: só ouvinte → sem rótulo no menu; a aba Criar mostra os dois caminhos.
-    await page.getByTestId("menu-abrir").click();
-    await expect(page.getByTestId("gaveta-conta")).toBeVisible();
-    await expect(page.getByTestId("gaveta-papel")).toHaveCount(0);
-    await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Criar", exact: true }).click();
+    // #445: só ouvinte → sem rótulo na aba Você; o ＋ mostra os dois caminhos.
+    await page.getByTestId("nav-voce").click();
+    await expect(page.getByTestId("voce-conta")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("voce-conta")).not.toContainText("Playlister");
+    await page.getByTestId("nav-criar").click();
     const criar = page.getByRole("dialog", { name: "Criar" });
     await expect(criar.getByTestId("caminho-playlister")).toHaveText("vire playlister");
     await expect(criar.getByTestId("caminho-artista")).toHaveText("seu perfil de artista começa aqui");
@@ -62,14 +58,13 @@ for (const t of TEMAS) {
 
     // Uma vez só: recarregar não repete.
     await page.reload();
-    await expect(page.getByTestId("menu-avatar")).toBeVisible({ timeout: 20_000 });
+    await page.waitForFunction(() => localStorage.getItem("radioon:papeis:demo-teo") !== null, undefined, { timeout: 20_000 });
     await page.waitForTimeout(1000);
     await expect(aviso).toHaveCount(0);
-    await page.getByTestId("menu-abrir").click();
-    await expect(page.getByTestId("gaveta-papel")).toHaveText("Playlister");
+    await page.getByTestId("nav-voce").click();
+    await expect(page.getByTestId("voce-conta")).toContainText("Playlister", { timeout: 20_000 });
     // #445: com Playlister conquistado, a linha "vire playlister" some; a de artista fica.
-    await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Criar", exact: true }).click();
+    await page.getByTestId("nav-criar").click();
     const criar2 = page.getByRole("dialog", { name: "Criar" });
     await expect(criar2.getByTestId("caminho-artista")).toBeVisible();
     await expect(criar2.getByTestId("caminho-playlister")).toHaveCount(0);
