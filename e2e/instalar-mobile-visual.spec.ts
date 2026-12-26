@@ -26,7 +26,7 @@ async function abrirGaveta(page: Page) {
 test("Você: Instalar a radioOn abre a instalação nativa (Android) ou os 3 passos (iPhone)", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   await abrirGaveta(page);
-  const item = page.getByTestId("instalar-gaveta");
+  const item = page.getByRole("main").getByTestId("instalar-gaveta");
   await expect(item).toHaveText("Instalar a radioOn");
 
   if (testInfo.project.name === "android") {
@@ -77,7 +77,7 @@ test.describe("navegador interno (Instagram)", () => {
     test.setTimeout(90_000);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
     await abrirGaveta(page);
-    await page.getByTestId("instalar-gaveta").click();
+    await page.getByRole("main").getByTestId("instalar-gaveta").click();
     const painel = page.getByRole("dialog", { name: "Instalar a radioOn" });
     await expect(painel.getByTestId("instalar-interno")).toContainText("Abra no navegador para instalar");
     await expect(painel.getByRole("textbox", { name: "Link" })).toHaveValue(/\/$/);
