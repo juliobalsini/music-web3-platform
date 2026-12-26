@@ -1,8 +1,4 @@
 import { expect, test, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
-import { usarNavLegada } from "./nav-legada";
-
-// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
-usarNavLegada(test);
 
 // Issues #120 e #332 em emulação mobile: botão "Entrar com Google" nosso; no toque, prompt() do GIS (gaveta de contas
 // do aparelho) com nonce; sem a gaveta, redirecionamento OAuth.
@@ -106,21 +102,6 @@ test("Visitante abre o app sem nenhum convite automático do Google", async ({ p
   await expect(page.getByTestId("sessao-lida")).toHaveAttribute("data-conta", "0", { timeout: 20_000 });
   await page.waitForTimeout(4_000);
   expect((await gis(page))?.prompts ?? 0).toBe(0);
-});
-
-test("Gaveta do visitante: Continuar com Google abre a gaveta de contas só no toque", async ({ page, context, baseURL }, testInfo) => {
-  await preparar(page, context, baseURL!);
-  await page.goto("/");
-  await page.getByRole("button", { name: "Abrir menu" }).click();
-  const gaveta = page.getByRole("dialog", { name: "Menu" });
-  const botao = gaveta.getByRole("button", { name: "Continuar com Google" });
-  await expect(botao).toBeVisible({ timeout: 20_000 });
-  await expect.poll(() => page.evaluate(() => !!(window as unknown as { __gis?: Gis }).__gis), { timeout: 20_000 }).toBe(true);
-  expect((await gis(page))?.prompts).toBe(0);
-  await foto(page, "gaveta-google", testInfo);
-  await page.evaluate(() => ((window as unknown as { __antes?: boolean }).__antes = true));
-  await botao.click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __antes?: boolean }).__antes ?? false).catch(() => true), { timeout: 20_000 }).toBe(false);
 });
 
 test("Último recurso (retorno próprio desligado): redirecionamento OAuth do Supabase, sem loop", async ({ page, context, baseURL }) => {
