@@ -41,6 +41,8 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+2026-12-27: `navegacao-404-mobile-visual` migrou (PR `qualidade-e2e-navegacao-v3`; story pela bolinha da Rádio com cookie `radioon_demo_segue`; testes de Biblioteca/gaveta ☰/topo removidos; sem rodar local, valida o gate). Restam 6 specs com `usarNavLegada`; conferir com `grep -l usarNavLegada e2e/*`.
+
 2026-12-26 (4): `correcoes-385-mobile-visual` migrou (PR `qualidade-e2e-correcoes-v3`; teste da gaveta ☰ e da foto do menu removidos, ficam Compartilhar, Criar › Playlist e Suas faixas; sem rodar local, valida o gate). Restam 7 specs com `usarNavLegada`; próximo: `navegacao-404-mobile-visual`.
 
 2026-12-26 (3): `conquista-398-mobile-visual` migrou (PR `qualidade-e2e-conquista-v3`; papel na aba Você, ＋ via `nav-criar`; sem rodar local, valida o gate). Restam 8 specs com `usarNavLegada`; próximo: `correcoes-385`.
