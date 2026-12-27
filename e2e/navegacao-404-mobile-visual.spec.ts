@@ -61,8 +61,8 @@ test("2. uma camada de áudio: o story pausa o Player On e o devolve ao fechar; 
   await expect(mini.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 15_000 });
 
   // Abre, pela Rádio (nav v3), um story com trecho de música.
-  await page.getByRole("button", { name: "Ver stories de Lia Norte" }).first().click();
-  const visor = page.getByRole("dialog", { name: "Stories de Lia Norte" });
+  await page.getByRole("button", { name: "Ver stories de radioOn" }).click();
+  const visor = page.getByRole("dialog", { name: "Stories de radioOn" });
   await expect(visor).toBeVisible();
   await expect(mini.getByRole("button", { name: "Tocar" })).toBeAttached({ timeout: 10_000 });
   await expect.poll(() => tocandoAgora(page), { timeout: 10_000 }).toBe(1);
