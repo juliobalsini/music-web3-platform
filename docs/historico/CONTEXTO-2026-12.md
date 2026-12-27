@@ -162,3 +162,10 @@ catálogo sem cache persistente no Worker (OpenNext sem incrementalCache; avalia
 - [x] **#371 Encadear até o teto** — #372 mergeado (trava aprovada); #365 e #369 fechadas.
 - [x] **Sprint 2026-49 item 1 (JS do caminho crítico)** — PR `sprint49-js-caminho-critico` (DECISIONS 157): sem polyfill de `Buffer` no cliente e player cheio sob demanda; e2e "nome na barra" espera o streaming (instável no CI); `/termos` −21 KB gz, `/explorar` −13, `/` −9,5. Itens 2–3 sem pendência.
 - [x] **#188 Eficiência** — fechada em 2026-11-23 (medição na #71: PRs/item 6,9 → 3,0; minutos/item 67 → 36).
+2026-12-26 (4): `correcoes-385-mobile-visual` migrou (PR `qualidade-e2e-correcoes-v3`; teste da gaveta ☰ e da foto do menu removidos, ficam Compartilhar, Criar › Playlist e Suas faixas; sem rodar local, valida o gate). Restam 7 specs com `usarNavLegada`; próximo: `navegacao-404-mobile-visual`.
+
+2026-12-26 (3): `conquista-398-mobile-visual` migrou (PR `qualidade-e2e-conquista-v3`; papel na aba Você, ＋ via `nav-criar`; sem rodar local, valida o gate). Restam 8 specs com `usarNavLegada`; próximo: `correcoes-385`.
+
+2026-12-26 (2): `login-google-mobile-visual` migrou (PR `qualidade-e2e-login-v3`; teste da gaveta ☰ removido, o do painel de Seguir cobre). Restam 9 specs com `usarNavLegada`.
+
+2026-12-26: `instalar-mobile-visual` migrou para a v3 (PR `qualidade-e2e-instalar-v3`: item em `/voce`; sem rodar local, Playwright não instala no runner, valida o gate). Restam 10 specs com `usarNavLegada`.
