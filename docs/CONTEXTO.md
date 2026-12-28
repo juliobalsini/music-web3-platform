@@ -41,6 +41,8 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+2026-12-28 (3): `stories-interativos-mobile-visual` migrou (PR `qualidade-e2e-interativos-v3`; testes do visor abrem pela Rádio com cookie `radioon_demo_segue`; sem rodar local, valida o gate). Resta `radio.spec.ts` com `usarNavLegada` (+ `nav-legada.ts`); próximo: migrar `radio.spec.ts` e remover `nav-legada.ts`.
+
 2026-12-28 (2): `stories-mobile-visual` migrou (PR `qualidade-e2e-stories-v3`; abre pela Rádio com cookie `radioon_demo_segue`; asserts específicos da Lia e "visto" removidos; sem rodar local, valida o gate). Restam 3 specs com `usarNavLegada` (stories-interativos-mobile-visual, radio, + nav-legada.ts); próximo: `stories-interativos-mobile-visual`.
 
 2026-12-28: `stories-bio-mobile-visual` migrou (PR `qualidade-e2e-stories-bio-v3`; testes dos cards de bio da Home removidos, a Rádio v3 tem bolinhas; fica só o do Explorar; sem rodar local, valida o gate). Restam 3 specs com `usarNavLegada` (stories-interativos, stories, radio); próximo: `stories-mobile-visual`.
