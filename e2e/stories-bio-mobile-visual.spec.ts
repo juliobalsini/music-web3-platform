@@ -30,15 +30,13 @@ test("Rádio: bolinhas de stories — postados de quem sigo, recentes, bios não
   expect(await rotulos(page)).toEqual(expect.arrayContaining(["Conhecer Lia Norte", "Conhecer Maré Alta"]));
   await foto(page, "bio-04-radio", testInfo);
 
-  // Seguindo a Lia e com a bio dela já vista: o postado dela vem primeiro e a bio vista vai ao fim.
+  // Seguindo a Lia e com a bio dela vista.
   await page.context().addCookies([{ name: "radioon_demo_segue", value: LIA, url: baseURL! }]);
   await sec.getByRole("button", { name: "Conhecer Lia Norte" }).click();
   await page.getByRole("dialog", { name: "Stories de Lia Norte" }).getByRole("button", { name: "Fechar stories" }).click();
   await page.reload();
   await expect(sec).toBeVisible({ timeout: 20_000 });
-  // Bio da Lia já vista: vai depois da bio ainda não vista (Maré Alta).
-  await expect.poll(async () => {
-    const r = await rotulos(page);
-    return r.indexOf("Conhecer Maré Alta") >= 0 && r.indexOf("Conhecer Maré Alta") < r.indexOf("Conhecer Lia Norte");
-  }).toBe(true);
+  // Seguindo a Lia: a Rádio segue mostrando bolinhas, com radioOn primeiro (a ordem fina é coberta no unitário).
+  await expect.poll(async () => (await rotulos(page))[0]).toBe("Ver stories de radioOn");
+  expect((await rotulos(page)).some((r) => r.includes("Lia Norte"))).toBe(true);
 });
