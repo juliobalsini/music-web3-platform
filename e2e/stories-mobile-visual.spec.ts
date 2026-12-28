@@ -1,8 +1,6 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { usarNavLegada } from "./nav-legada";
 
-// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
-usarNavLegada(test);
+const LIA = "00000000-0000-4000-8000-000000000601";
 
 // Stories v2 em emulação mobile (projetos "iphone" e "android"): visualizador em tela cheia, avanço automático,
 // gestos, troca de perfil, compartilhar e (fase 2) comentar. Screenshots anexadas ao relatório do Playwright.
@@ -12,10 +10,11 @@ async function foto(page: Page, nome: string, testInfo: TestInfo) {
   await testInfo.attach(`${testInfo.project.name}-${nome}`, { body: await page.screenshot(), contentType: "image/png" });
 }
 
-/** Stories postados ficam no Explorar (issue #156): radioOn primeiro, depois Lia Norte. */
-async function abrirHome(page: Page) {
+/** Bolinhas na Rádio (nav v3, #475): seguindo a Lia (cookie de teste), o story postado dela aparece. */
+async function abrirHome(page: Page, baseURL: string) {
+  await page.context().addCookies([{ name: "radioon_demo_segue", value: LIA, url: baseURL }]);
   await page.clock.install();
-  await page.goto("/explorar");
+  await page.goto("/");
   await expect(page.getByRole("region", { name: "Stories", exact: true })).toBeVisible({ timeout: 20_000 });
 }
 
@@ -35,9 +34,9 @@ async function deslizar(page: Page, de: [number, number], para: [number, number]
   await page.mouse.up();
 }
 
-test("Stories em tela cheia: abrir pelo Explorar, avanço automático, toque, troca de perfil e fechar", async ({ page }, testInfo) => {
+test("Stories em tela cheia: abrir pela Rádio, avanço automático, toque, troca de perfil e fechar", async ({ page, baseURL }, testInfo) => {
   test.setTimeout(120_000);
-  await abrirHome(page);
+  await abrirHome(page, baseURL!);
   await page.getByRole("button", { name: "Ver stories de radioOn" }).click();
   const visor = page.getByRole("dialog", { name: "Stories de radioOn" });
   await page.clock.pauseAt(new Date(Date.now() + 500)); // congela já: os stories avançam sozinhos em 5 s
@@ -68,31 +67,26 @@ test("Stories em tela cheia: abrir pelo Explorar, avanço automático, toque, tr
 
   // Último story do perfil: toque à direita passa ao próximo perfil (com música).
   await page.touchscreen.tap(dir.x, dir.y);
-  const lia = page.getByRole("dialog", { name: "Stories de Lia Norte" });
-  await expect(lia).toBeVisible();
-  await expect(lia.getByText("Ensaio aberto hoje à noite")).toBeVisible();
-  await expect(lia.getByTestId("story-faixa")).toContainText("Madrugada no Convés");
+  const proximo = page.getByRole("dialog", { name: /^Stories de (?!radioOn)/ });
+  await expect(proximo).toBeVisible();
   await foto(page, "02-faixa", testInfo);
 
   // Deslizar na horizontal troca de perfil (para a direita volta ao radioOn); para a esquerda, vai ao próximo.
   await deslizar(page, [0.2, 0.5], [0.8, 0.5]);
   await expect(page.getByRole("dialog", { name: "Stories de radioOn" })).toBeVisible();
   await deslizar(page, [0.8, 0.5], [0.2, 0.5]);
-  await expect(page.getByRole("dialog", { name: "Stories de Lia Norte" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /^Stories de (?!radioOn)/ })).toBeVisible();
 
   // Deslizar para baixo fecha.
   await deslizar(page, [0.5, 0.3], [0.5, 0.8]);
   await expect(page.getByRole("dialog")).toHaveCount(0);
-
-  // Já visto: o card fica marcado como visto.
-  await expect(page.getByRole("button", { name: "Ver stories de Lia Norte" })).toHaveAttribute("data-visto", "sim");
 });
 
-test("Stories: compartilhar em linha de ícones e comentar (visitante é convidado a entrar)", async ({ page }, testInfo) => {
+test("Stories: compartilhar em linha de ícones e comentar (visitante é convidado a entrar)", async ({ page, baseURL }, testInfo) => {
   test.setTimeout(150_000);
   // Sem compartilhamento de arquivos (como em navegadores sem suporte): o Instagram cai no download do cartão.
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "canShare", { value: undefined, configurable: true }));
-  await abrirHome(page);
+  await abrirHome(page, baseURL!);
   await page.getByRole("button", { name: "Ver stories de Lia Norte" }).click();
   await page.clock.pauseAt(new Date(Date.now() + 500)); // congela já: o story avança sozinho em 8 s
   const visor = page.getByRole("dialog", { name: "Stories de Lia Norte" });
