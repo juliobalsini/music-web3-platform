@@ -41,6 +41,8 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+2026-12-28: `stories-bio-mobile-visual` migrou (PR `qualidade-e2e-stories-bio-v3`; testes dos cards de bio da Home removidos, a Rádio v3 tem bolinhas; fica só o do Explorar; sem rodar local, valida o gate). Restam 3 specs com `usarNavLegada` (stories-interativos, stories, radio); próximo: `stories-mobile-visual`.
+
 2026-12-27 (3): `conexoes-433-mobile-visual` removido (só testava a gaveta ☰ legada, sem equivalente na v3). PR `qualidade-e2e-conexoes-v3`. Restam 4 specs com `usarNavLegada` (stories-interativos, stories, stories-bio, radio); próximo: `stories-bio-mobile-visual`.
 
 2026-12-27 (2): `biblioteca-mobile-visual` removido (só testava a Biblioteca legada; `nav3-475` cobre `/biblioteca` → Seus salvos). PR `qualidade-e2e-biblioteca-v3`. Restam 5 specs com `usarNavLegada`; próximo: `conexoes-433-mobile-visual` (testa a gaveta ☰, sem equivalente na v3: remover os testes da gaveta, migrar o resto).
