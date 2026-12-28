@@ -169,3 +169,30 @@ catálogo sem cache persistente no Worker (OpenNext sem incrementalCache; avalia
 2026-12-26 (2): `login-google-mobile-visual` migrou (PR `qualidade-e2e-login-v3`; teste da gaveta ☰ removido, o do painel de Seguir cobre). Restam 9 specs com `usarNavLegada`.
 
 2026-12-26: `instalar-mobile-visual` migrou para a v3 (PR `qualidade-e2e-instalar-v3`: item em `/voce`; sem rodar local, Playwright não instala no runner, valida o gate). Restam 10 specs com `usarNavLegada`.
+
+
+## Próximo passo — registros antigos (movidos em 28/12)
+
+2026-12-28: `stories-bio-mobile-visual` migrou (PR `qualidade-e2e-stories-bio-v3`; testes dos cards de bio da Home removidos, a Rádio v3 tem bolinhas; fica só o do Explorar; sem rodar local, valida o gate). Restam 3 specs com `usarNavLegada` (stories-interativos, stories, radio); próximo: `stories-mobile-visual`.
+
+2026-12-27 (3): `conexoes-433-mobile-visual` removido (só testava a gaveta ☰ legada, sem equivalente na v3). PR `qualidade-e2e-conexoes-v3`. Restam 4 specs com `usarNavLegada` (stories-interativos, stories, stories-bio, radio); próximo: `stories-bio-mobile-visual`.
+
+2026-12-27 (2): `biblioteca-mobile-visual` removido (só testava a Biblioteca legada; `nav3-475` cobre `/biblioteca` → Seus salvos). PR `qualidade-e2e-biblioteca-v3`. Restam 5 specs com `usarNavLegada`; próximo: `conexoes-433-mobile-visual` (testa a gaveta ☰, sem equivalente na v3: remover os testes da gaveta, migrar o resto).
+
+2026-12-27: `navegacao-404-mobile-visual` migrou (PR `qualidade-e2e-404-v3`; testes da gaveta ☰, topo legado e 4b removidos; teste 2 abre o story pela Rádio; sem rodar local, valida o gate). Restam 6 specs com `usarNavLegada`; próximo: `biblioteca-mobile-visual`.
+
+2026-12-24. **#475** (Navegação v3) concluída: fatia 3 (PR `item-475-fatia3`, DECISIONS 206) ligou a v3 para todos
+(`radioon_nav3=0` reverte), `/biblioteca` → `/explorar#seus-salvos` (`components/seus-salvos.tsx`), CLAUDE.md atualizado; prints em
+`prints/475-f3`. **Próximo (qualidade, executar direto):** migrar para a v3 os 11 specs que ainda usam `usarNavLegada` (`e2e/nav-legada.ts`;
+stories passam a abrir pelas bolinhas da Rádio, legal/conta pela aba Você). `diagnostico-topo`, `icones-phosphor` e `home` já migraram; `radio.spec.ts` (701 linhas) tem 5 testes a reescrever na v3: 3 abas (l.13), Home sem círculos (l.25), stories no Explorar (l.357), gaveta lateral (l.533), Biblioteca visitante (l.575); o teste Player On (l.54) já falha local na nav antiga (investigar). Já migraram (PR
+`qualidade-e2e-nav-v3`); `biblioteca-mobile-visual` e `conexoes-433` testam a Biblioteca e a gaveta ☰ (sem equivalente na v3): saem junto
+com a remoção de `NavInferior`, do menu ☰ e da página antiga da Biblioteca. (Títulos dos trilhos em "Seus salvos" já são h3: PR `qualidade-seus-salvos-h3`.)
+Pendente do Julio: #472 (migrations `bio_150` e `capa_perfil` fora da allowlist; produção degrada sem `capa_key`). Sprint 2026-52
+(#464) item 3: PR `qualidade-capa-ouca`. Ler comentários novos do Julio também em issues fechadas da última semana.
+Prints: spec temporária `e2e/zz-prints-mobile-visual.spec.ts` (o projeto `android` só casa `mobile-visual`; `--workers=1`), cookie
+`radioon_demo_perfil=1` para ser dono da Lia Norte.
+E2E local: build e start com `APP_ENV=test NEXT_PUBLIC_SUPABASE_URL=https://e2e.invalid
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key` e `E2E_BASE_URL=http://localhost:3000` (antes: `pnpm exec playwright
+install chromium`; antes de novo build, matar o servidor por PID com `for p in $(pgrep next-server); do kill $p; done`;
+`pkill -f` mata o próprio shell). `/api/health` falha local (sem SHA): esperado.
+
