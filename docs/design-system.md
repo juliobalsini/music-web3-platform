@@ -60,3 +60,10 @@ Rádio/Home, Explorar, player, visualizador de stories e páginas públicas de f
 descobrir e compartilhar: nenhuma chamada para criar ou editar. Criação fica em Criar (+) da barra inferior, Meus envios, Perfil do
 dono (abas Artista e Playlister), ícone + da Biblioteca e "Enviar música" da gaveta. O Tema da semana é seção comum (playlists
 marcadas), sem banner de convite.
+
+## Vibes: escala de referência (#497)
+
+Vibes segue a escala do mini player e do perfil do artista (sem tokens próprios): título 18 px semibold, artista 14 px com
+`BotaoSeguir compacto` (pílula de 28 px, toque de 44 px) ao lado, ações laterais só ícone de 24 px com sombra, barra de progresso
+de 2 px e margens de 16 px. Arte gerada de ponta a ponta usa `Capa cobrir glifoContido`: o fundo cobre o card e o ícone fica
+contido (≈ 32 % da largura).

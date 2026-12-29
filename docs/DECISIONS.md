@@ -4,20 +4,20 @@ Uma linha por decisão (≤ 10 KB); texto completo no fim de `docs/historico/dec
 (`grep -n '^\*\*<n>\.' docs/historico/decisoes.md`; ler só o tema da tarefa).
 
 1. Protótipo arquivado em legacy-vite
-2. Next.js 16 (App Router) com Turbopack, pnpm via corepack, No…
+2. Next.js 16 + Turbopack, pnpm via corepack
 3. Chaves Supabase novas e legadas
 4. Três clientes Supabase
-5. Escrita restrita ao servidor por desenho de RLS + GRANTs
+5. Escrita só no servidor (RLS + GRANTs)
 6. points_ledger append-only em três camadas
-7. Faixa só pode ser published com rights_confirmed = true
+7. published exige rights_confirmed
 8. Testes com node --test
 9. vercel.json com regions: ["pdx1"]
 10. Limite diário de pontos “configurável”
 11. Migration aplicada sem supabase link
 12. Projeto Vercel radioon
-13. Agente agendado no GitHub Actions
+13. Agente agendado no Actions
 14. PAT do agente = fine-grained do Julio
-15. Aprovação das travas por ambiente com revisor
+15. Travas: ambiente com revisor
 16. Ruleset na main
 17. Scripts de trava rodam da main
 18. Allowlist de SQL
@@ -210,5 +210,6 @@ Uma linha por decisão (≤ 10 KB); texto completo no fim de `docs/historico/dec
 205. #473: vinil só sem foto; chips de clima
 206. #475: Navegação v3 para todos; Biblioteca → Salvos
 207. #496: Player On âncora da Rádio (stories: ver 210)
+208. #497: Vibes na escala do mini player; ícone ≤ 35 %, Seguir pílula
 209. #498: pinça 40–200 % no editor de stories
 210. #504: Rádio/Explorar como antes da nav v3; Salvos em Você
