@@ -210,3 +210,4 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 204. #460: capa do perfil 16:9 (profiles.capa_key)
 205. #473: vinil sem foto, capa parada com foto; chips de clima no editor
 206. #475: Navegação v3 para todos; Biblioteca → Explorar › Seus salvos
+207. #496: Player On volta a ser a âncora da Rádio; stories em linha "Stories" (bolinhas de 56 px) logo abaixo dele. Revoga o posicionamento no topo da 206.

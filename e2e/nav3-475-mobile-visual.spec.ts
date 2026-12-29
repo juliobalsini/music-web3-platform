@@ -82,7 +82,7 @@ test("360×640: o play do Player On aparece sem rolar, acima do mini player e da
   void testInfo;
 });
 
-test("Rádio abre com as bolinhas de stories acima do Player On; Explorar sem a linha Stories", async ({ page, baseURL }) => {
+test("Rádio abre com o Player On como âncora e as bolinhas de stories logo abaixo; Explorar sem a linha Stories", async ({ page, baseURL }) => {
   await preparar(page, baseURL!, "original");
   await page.goto("/");
   const bolinhas = page.getByTestId("stories-bolinhas").filter({ visible: true });
@@ -92,7 +92,7 @@ test("Rádio abre com as bolinhas de stories acima do Player On; Explorar sem a 
   if (await noAr.count()) {
     await expect(noAr).toBeVisible();
     const [b, n] = [await bolinhas.boundingBox(), await noAr.boundingBox()];
-    expect(b!.y).toBeLessThan(n!.y);
+    expect(n!.y).toBeLessThan(b!.y);
     // O Player On fica visível sem rolar.
     expect(n!.y).toBeLessThan(page.viewportSize()!.height);
   }

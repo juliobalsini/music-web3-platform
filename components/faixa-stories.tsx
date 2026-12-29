@@ -109,9 +109,9 @@ function Bolinha({ g, vistos, faixas, visivel, onAbrir }: { g: GrupoStories; vis
       onClick={onAbrir}
       aria-label={alvo.bio ? `Conhecer ${g.authorName}` : `Ver stories de ${g.authorName}`}
       data-visto={visto ? "sim" : "nao"}
-      className="foco-claro flex w-[4.5rem] flex-col items-center gap-1 rounded-lg"
+      className="foco-claro flex w-16 flex-col items-center gap-1 rounded-lg"
     >
-      <span className={`relative size-16 overflow-hidden rounded-full ring-2 ring-offset-2 ring-offset-[var(--ds-bg)] ${visto ? "ring-[var(--ds-borda)]" : "ring-brand"}`} style={{ background: g.isPlatform ? undefined : capaGerada(g.authorName).fundo }}>
+      <span className={`relative size-14 overflow-hidden rounded-full ring-2 ring-offset-2 ring-offset-[var(--ds-bg)] ${visto ? "ring-[var(--ds-borda)]" : "ring-brand"}`} style={{ background: g.isPlatform ? undefined : capaGerada(g.authorName).fundo }}>
         {g.isPlatform ? (
           <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-night-900">
             <Logo className="h-8 w-auto" alt="" />
