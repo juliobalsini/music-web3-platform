@@ -16,23 +16,28 @@ const FORMAS: Record<Glifo, string> = {
 const GIRA: ReadonlySet<Glifo> = new Set<Glifo>(["nota", "colcheias", "vinil"]);
 
 const TEXTURAS = {
-  linhas: (id: string) => `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="1.4" fill="white"/></pattern>`,
-  pontos: (id: string) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="white"/></pattern>`,
-  diagonais: (id: string) => `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="7" fill="white"/></pattern>`,
-  ondas: (id: string) => `<pattern id="${id}" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4 q4 -4 8 0 t8 0" fill="none" stroke="white" stroke-width="1"/></pattern>`,
+  linhas: (id: string, t = "") => `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse"${t && ` patternTransform="${t}"`}><rect width="6" height="1.4" fill="white"/></pattern>`,
+  pontos: (id: string, t = "") => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"${t && ` patternTransform="${t}"`}><circle cx="2" cy="2" r="1.1" fill="white"/></pattern>`,
+  diagonais: (id: string, t = "") => `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="${t && `${t} `}rotate(45)"><rect width="2" height="7" fill="white"/></pattern>`,
+  ondas: (id: string, t = "") => `<pattern id="${id}" width="16" height="8" patternUnits="userSpaceOnUse"${t && ` patternTransform="${t}"`}><path d="M0 4 q4 -4 8 0 t8 0" fill="none" stroke="white" stroke-width="1"/></pattern>`,
 } as const;
+
+/** Camadas da capa: `tudo` (padrão), só o `fundo` (gradiente e textura miúda) ou só o `glifo` (anéis e ícone, fundo transparente). */
+export type PartesCapa = "tudo" | "fundo" | "glifo";
 
 /**
  * Conteúdo SVG (viewBox 100x100) da capa gerada: gradiente do par de cores, textura, anéis e glifo.
  * Só usa números e cores derivados do título (nenhum texto do usuário entra no markup).
+ * Fundos de ponta a ponta (Vibes, #497) usam `fundo` cobrindo o card e `glifo` num quadrado contido, para o ícone
+ * não estourar a tela; no `fundo` a textura é reduzida porque o SVG é ampliado ao cobrir.
  */
-export function capaSvgInterno(titulo: string, uid = "c"): string {
+export function capaSvgInterno(titulo: string, uid = "c", partes: PartesCapa = "tudo"): string {
   const c = capaGerada(titulo);
   const aneis = Array.from({ length: c.aneis }, (_, i) => `<circle cx="50" cy="50" r="${40 + c.aneis - i * 9}" fill="none" stroke="white" stroke-opacity="0.16" stroke-width="1.2"/>`).join("");
-  return (
-    `<defs><linearGradient id="g${uid}" gradientTransform="rotate(${c.angulo} .5 .5)"><stop offset="0" stop-color="${c.cor}"/><stop offset="1" stop-color="${c.cor2}"/></linearGradient>${TEXTURAS[c.textura](`t${uid}`)}</defs>` +
-    `<rect width="100" height="100" fill="url(#g${uid})"/><rect width="100" height="100" fill="url(#t${uid})" opacity="0.13"/>${aneis}` +
-    `<g transform="translate(50 50) rotate(${GIRA.has(c.glifo) ? (c.rotacao % 41) - 20 : 0})" fill="white" stroke="white" fill-opacity="0.9" stroke-opacity="0.9">${FORMAS[c.glifo]}</g>`
-  );
+  const glifo = `<g transform="translate(50 50) rotate(${GIRA.has(c.glifo) ? (c.rotacao % 41) - 20 : 0})" fill="white" stroke="white" fill-opacity="0.9" stroke-opacity="0.9">${FORMAS[c.glifo]}</g>`;
+  if (partes === "glifo") return aneis + glifo;
+  const fundo =
+    `<defs><linearGradient id="g${uid}" gradientTransform="rotate(${c.angulo} .5 .5)"><stop offset="0" stop-color="${c.cor}"/><stop offset="1" stop-color="${c.cor2}"/></linearGradient>${TEXTURAS[c.textura](`t${uid}`, partes === "fundo" ? "scale(0.25)" : "")}</defs>` +
+    `<rect width="100" height="100" fill="url(#g${uid})"/><rect width="100" height="100" fill="url(#t${uid})" opacity="0.13"/>`;
+  return partes === "fundo" ? fundo : fundo + aneis + glifo;
 }
-

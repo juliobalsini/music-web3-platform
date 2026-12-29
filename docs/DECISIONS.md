@@ -1,8 +1,7 @@
 # Decisões — índice
 
-Uma linha por decisão. Texto completo em `docs/historico/decisoes.md`:
-ler só a decisão do tema da tarefa (`grep -n '^<n>\.' docs/historico/decisoes.md`).
-Nova decisão: texto completo no fim do histórico + uma linha aqui. Limite: 10 KB.
+Uma linha por decisão (≤ 10 KB); texto completo no fim de `docs/historico/decisoes.md`
+(`grep -n '^\*\*<n>\.' docs/historico/decisoes.md`; ler só o tema da tarefa).
 
 1. Protótipo arquivado em legacy-vite
 2. Next.js 16 (App Router) com Turbopack, pnpm via corepack, No…
@@ -211,3 +210,4 @@ Nova decisão: texto completo no fim do histórico + uma linha aqui. Limite: 10 
 205. #473: vinil só sem foto; chips de clima no editor
 206. #475: Navegação v3 para todos; Biblioteca → Explorar › Salvos
 207. #496: Player On âncora da Rádio; stories abaixo (revoga topo da 206)
+208. #497: Vibes na escala do mini player; ícone ≤ 35 %, Seguir pílula
