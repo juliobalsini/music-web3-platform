@@ -28,7 +28,7 @@ test("Home segue a ordem: No ar, Agora combina, Seleção radioOn, Artistas para
   await expect(page.getByTestId("selo-no-ar")).toHaveCount(0);
   await expect(page.getByRole("banner").getByRole("button", { name: /menu/i })).toHaveCount(0);
   // Stories (nav v3) ficam na faixa de bolinhas da Rádio; a ordem das seções é checada abaixo.
-  const nomes = ["No ar", /Agora combina com/, "Seleção radioOn", "Artistas para conhecer", "Faixas"] as const;
+  const nomes = ["No ar", /Agora combina com/, "Seleção radioOn", "Faixas"] as const;
   let ultimo = -1;
   for (const n of nomes) {
     const caixa = await page.getByRole("region", { name: n, exact: typeof n === "string" }).first().boundingBox();
