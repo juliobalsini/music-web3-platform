@@ -1620,3 +1620,11 @@ visível em 360×640 com mini player) e pelo axe de `/vibes` e `/voce`. CLAUDE.m
 no ＋ e no Perfil do dono. Prints em `prints/475-f3`.
 
 **207. #496 Player On volta a ser a âncora (29/12).** Decisão do Julio: nada acima do Player On além da marca. Revoga a parte da 206 que pôs as bolinhas de stories no topo da Rádio; a linha "Stories" (bolinhas de 56 px) fica logo abaixo do Player On e continua em Vibes.
+
+**209. #498 Gestos do editor de stories como sticker (29/12).** Arrastar, pinça, giro, guias de centro com vibração e lixeira já
+existiam (#443). Mudou: (1) limites da pinça em `limitarPinca` (`lib/stories/cena-v3.ts`): 40–200 % do tamanho base — escala 0,4–2
+para música, enquete/contagem e figurinhas de marca; lado 6,4–32 cqw para figurinhas de elemento (base 16); textos seguem 2–32 cqw
+(o tamanho é a fonte do estilo, não um "base"). (2) Durante o gesto o item anda por `transform` pintado direto no DOM (`pintar`,
+com `will-change`), sem estado do React por quadro; guias e lixeira só re-renderizam quando mudam. Ao soltar, a cena recebe
+posição, escala e giro (um passo do Desfazer) e um `useLayoutEffect` devolve o item ao transform do React. Visualizador e cartão
+compartilhado já respeitavam escala e giro. E2E: pinça e giro com dois toques reais via CDP (iPhone/Android). GIF em `prints/498-f1`.
