@@ -41,7 +41,7 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-29 (3): #497 só Vibes (correção do Julio): PR #500 aberto com prints antes/depois em `prints/497-f1`, **aguarda o "aprovado" do Julio na issue #497 antes do merge** (checkpoint; DECISIONS 208). Ao aprovar: `git rebase origin/main` no branch `item-497-vibes-escala` (conflito esperado só em DECISIONS.md: manter 208 e 209), gate verde, merge, fechar #497. #498 entregue (PR `item-498-gestos`: pinça 40–200 %, gesto por transform direto, E2E com dois toques via CDP; GIF em `prints/498-f1`; DECISIONS 209). Depois: fila vazia → propor itens do `docs/PLANO.md`.
+2026-12-29 (3): #497 só Vibes (correção do Julio): o gate mergeou o 1º PR (#500) sozinho por não estar em rascunho; revertido no #502. Mudança refeita no **PR #503 em rascunho** (prints em `prints/497-f1`; DECISIONS 208), **aguarda o "aprovado" do Julio na issue #497**. Ao aprovar: `git rebase origin/main` no branch `item-497-vibes-escala-v2` (conflito esperado só em DECISIONS.md: manter 208 e 209), `gh pr ready 503`, gate mergeia, fechar #497. **Regra: item com checkpoint "aprovado antes do merge" abre PR com `--draft`.** #498 entregue (PR #501: pinça 40–200 %, gesto por transform direto, E2E com dois toques via CDP; GIF em `prints/498-f1`; DECISIONS 209). Depois: fila vazia → propor itens do `docs/PLANO.md`.
 
 2026-12-29 (2): #496 feita (PR `item-496-player-ancora`: Player On âncora, stories abaixo; DECISIONS 207; sem prints locais, gate valida). Fila: #497 (complexa, 1ª fatia com checkpoint do Julio: Vibes, mini player e perfil do artista) e #498 (gestos no editor de stories, GIF antes do merge).
 
