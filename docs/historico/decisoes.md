@@ -1618,3 +1618,5 @@ gêneros" e "Sugestões" da Biblioteca (já cobertos por Seus números, Gêneros
 `radioon_nav3=0` (`e2e/nav-legada.ts`); a v3 é coberta por `nav3-475` (padrão, redirect, Seus salvos, reversão, play do Player On
 visível em 360×640 com mini player) e pelo axe de `/vibes` e `/voce`. CLAUDE.md: telas de consumo incluem Vibes e Você; criar fica
 no ＋ e no Perfil do dono. Prints em `prints/475-f3`.
+
+**207. #496 Player On volta a ser a âncora (29/12).** Decisão do Julio: nada acima do Player On além da marca. Revoga a parte da 206 que pôs as bolinhas de stories no topo da Rádio; a linha "Stories" (bolinhas de 56 px) fica logo abaixo do Player On e continua em Vibes.

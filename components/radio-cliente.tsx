@@ -87,9 +87,6 @@ export function RadioCliente({
           <EstadoVazio />
         ) : (
           <>
-            {storiesNoTopo && (
-              <LinhaStories modo="home" formato="bolinhas" titulo="" rotulo="Stories" bios={bios} postados={stories} seguidos={seguidos} visitante={visitante} faixas={faixasDosStories} agora={agora} />
-            )}
             <CartaoNoAr
               faixa={recebida ?? radio.noAr!.faixa}
               fila={recebida ? [recebida, ...radio.noAr!.fila.filter((f) => f.id !== recebida.id)] : radio.noAr!.fila}
@@ -99,6 +96,9 @@ export function RadioCliente({
               proximo={radio.programa.proximo}
               ouvindo={radio.ouvindo}
             />
+            {storiesNoTopo && (
+              <LinhaStories modo="home" formato="bolinhas" titulo="Stories" bios={bios} postados={stories} seguidos={seguidos} visitante={visitante} faixas={faixasDosStories} agora={agora} />
+            )}
             <AvisoInstalar />
             <CarrosselFaixas
               titulo={`Agora combina com ${rotuloClima(clima.clima)}`}

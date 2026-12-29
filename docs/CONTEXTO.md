@@ -41,6 +41,8 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
+2026-12-29 (2): #496 feita (PR `item-496-player-ancora`: Player On âncora, stories abaixo; DECISIONS 207; sem prints locais, gate valida). Fila: #497 (complexa, 1ª fatia com checkpoint do Julio: Vibes, mini player e perfil do artista) e #498 (gestos no editor de stories, GIF antes do merge).
+
 2026-12-29: `radio.spec.ts` migrou para a nav v3 e `e2e/nav-legada.ts` foi removido (PR `qualidade-e2e-radio-v3`; sem Supabase local não deu para rodar o spec, o gate valida: se falhar, ajustar o teste apontado — nav v3, Biblioteca→Explorar › Seus salvos, "Home segue a ordem"). Removidos: Stories na linha do Explorar e gaveta ☰ (sem equivalente v3; visor coberto por `stories-mobile-visual`). Item #475 de migração de E2E concluído; próximo: fila vazia, propor itens do `docs/PLANO.md`.
 
 2026-12-28 (3): `stories-interativos-mobile-visual` migrou (PR `qualidade-e2e-interativos-v3`; testes do visor abrem pela Rádio com cookie `radioon_demo_segue`; sem rodar local, valida o gate). Resta `radio.spec.ts` com `usarNavLegada` (+ `nav-legada.ts`); próximo: migrar `radio.spec.ts` e remover `nav-legada.ts`.

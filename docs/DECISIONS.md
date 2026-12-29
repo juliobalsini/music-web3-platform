@@ -2,7 +2,7 @@
 
 Uma linha por decisão. Texto completo em `docs/historico/decisoes.md`:
 ler só a decisão do tema da tarefa (`grep -n '^<n>\.' docs/historico/decisoes.md`).
-Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite deste arquivo: 10 KB.
+Nova decisão: texto completo no fim do histórico + uma linha aqui. Limite: 10 KB.
 
 1. Protótipo arquivado em legacy-vite
 2. Next.js 16 (App Router) com Turbopack, pnpm via corepack, No…
@@ -208,5 +208,6 @@ Nova decisão: texto completo no fim do histórico e uma linha aqui. Limite dest
 202. #455/#456: estação contínua; pós-login na Rádio
 203. #459/#460: bio única de 150; sem galeria de fotos
 204. #460: capa do perfil 16:9 (profiles.capa_key)
-205. #473: vinil sem foto, capa parada com foto; chips de clima no editor
-206. #475: Navegação v3 para todos; Biblioteca → Explorar › Seus salvos
+205. #473: vinil só sem foto; chips de clima no editor
+206. #475: Navegação v3 para todos; Biblioteca → Explorar › Salvos
+207. #496: Player On âncora da Rádio; stories abaixo (revoga topo da 206)
