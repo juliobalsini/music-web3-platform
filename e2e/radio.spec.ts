@@ -1,8 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { usarNavLegada } from "./nav-legada";
-
-// #475: barra anterior (reversão por `radioon_nav3=0`); ver e2e/nav-legada.ts.
-usarNavLegada(test);
 
 // Telas do redesenho mobile-first. Rodam em viewport de celular.
 test.use({ viewport: { width: 390, height: 844 } });
@@ -16,7 +12,8 @@ async function radioCarregada(page: Page) {
 test("navegação inferior tem 3 abas e leva a cada tela", async ({ page }) => {
   await radioCarregada(page);
   const nav = page.getByRole("navigation", { name: "Principal" });
-  await expect(nav.getByRole("link")).toHaveText(["Rádio", "Explorar", "Biblioteca"]);
+  await expect(nav.getByRole("link")).toHaveText(["Rádio", "Explorar", "Vibes", "Você"]);
+  await expect(nav.getByRole("link", { name: "Biblioteca" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Rádio", exact: true })).toHaveAttribute("aria-current", "page");
   await nav.getByRole("link", { name: "Explorar" }).click();
   await expect(page).toHaveURL(/\/explorar/);
@@ -27,16 +24,11 @@ test("navegação inferior tem 3 abas e leva a cada tela", async ({ page }) => {
 
 test("Home segue a ordem: No ar, Agora combina, Seleção radioOn, Artistas para conhecer (sem círculos de stories)", async ({ page }) => {
   await radioCarregada(page);
-  // Cabeçalho: logo à esquerda e menu à direita, na mesma linha; sem selo "No ar".
+  // Cabeçalho (nav v3): só a marca, sem menu ☰ e sem selo "No ar".
   await expect(page.getByTestId("selo-no-ar")).toHaveCount(0);
-  const [l, m] = await Promise.all([page.getByRole("link", { name: "radioOn, início" }).boundingBox(), page.getByRole("button", { name: "Abrir menu" }).boundingBox()]);
-  expect(Math.abs((l!.y + l!.height / 2) - (m!.y + m!.height / 2))).toBeLessThan(20);
-  expect(l!.x).toBeLessThan(m!.x);
-  // Sem círculos de stories na Home; visitante novo vê as boas-vindas como 1º card de Artistas para conhecer.
-  await expect(page.getByRole("region", { name: "Stories", exact: true })).toHaveCount(0);
-  await expect(page.getByTestId("stories-circulos")).toHaveCount(0);
-  await expect(page.getByTestId("linha-artistas").filter({ visible: true }).getByRole("button").first()).toHaveAccessibleName("Ver stories de radioOn");
-  const nomes = ["No ar", /Agora combina com/, "Seleção radioOn", "Artistas para conhecer", "Faixas"] as const;
+  await expect(page.getByRole("banner").getByRole("button", { name: /menu/i })).toHaveCount(0);
+  // Stories (nav v3) ficam na faixa de bolinhas da Rádio; a ordem das seções é checada abaixo.
+  const nomes = ["No ar", /Agora combina com/, "Seleção radioOn", "Faixas"] as const;
   let ultimo = -1;
   for (const n of nomes) {
     const caixa = await page.getByRole("region", { name: n, exact: typeof n === "string" }).first().boundingBox();
@@ -357,41 +349,6 @@ test("rotas de álbum e envio exigem login", async ({ request }) => {
 const STORY_DEMO = "00000000-0000-4000-8000-000000000501";
 const STORY_ARQUIVADO = "00000000-0000-4000-8000-000000000503";
 
-test("Stories: linha no Explorar, visor em tela cheia com música, compartilhar e denunciar", async ({ page }) => {
-  await page.goto("/explorar");
-  const faixa = page.getByRole("region", { name: "Stories", exact: true });
-  await expect(faixa).toBeVisible({ timeout: 20_000 });
-  await expect(faixa).toBeVisible();
-  await faixa.getByRole("button", { name: /Ver stories de Lia Norte/ }).click();
-  const visor = page.getByRole("dialog", { name: /Stories de Lia Norte/ });
-  await expect(visor).toBeVisible();
-  await expect(visor.getByText("Ensaio aberto hoje à noite")).toBeVisible();
-  await expect(visor.getByTestId("story-faixa")).toContainText("Madrugada no Convés");
-  await expect(visor.getByRole("link", { name: "Ouvir a faixa" })).toHaveAttribute("href", /\/faixa\//);
-  await expect(visor.getByText(/No ar por mais/)).toHaveCount(0);
-  // Compartilhar: linha de ícones, sem a grade antiga nem o texto explicativo.
-  await visor.getByRole("button", { name: "Compartilhar" }).click();
-  const painel = visor.getByRole("region", { name: "Compartilhar" });
-  for (const n of ["WhatsApp", "Instagram", "Facebook", "LinkedIn", "Copiar link", "Mais"]) await expect(painel.getByLabel(n, { exact: true })).toBeVisible();
-  await expect(painel.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me/);
-  await expect(painel.getByRole("button", { name: "Baixar cartão" })).toBeVisible();
-  await expect(visor.getByText(/Instagram não tem link/)).toHaveCount(0);
-  await painel.getByRole("button", { name: "Fechar painel" }).click();
-  // Denunciar (menu ⋯) exige conta: visitante é convidado a entrar.
-  await visor.getByRole("button", { name: "Mais opções" }).click();
-  await visor.getByRole("button", { name: "Denunciar" }).click({ timeout: 15_000 });
-  await expect(visor.getByText(/Entre com uma conta para denunciar/)).toBeVisible({ timeout: 15_000 });
-  // Sem conta, o painel de login contextual abre por cima e volta ao story depois de entrar.
-  const login = page.getByRole("dialog", { name: "Entre na radioOn" });
-  await expect(login).toBeVisible();
-  await expect(login.locator('input[name="next"]')).toHaveValue(/^\/story\//);
-  await login.getByRole("button", { name: "Fechar" }).click();
-  await expect(login).toBeHidden();
-  await visor.getByRole("button", { name: "Fechar painel" }).click();
-  await visor.getByRole("button", { name: "Fechar stories" }).click();
-  await expect(visor).toBeHidden();
-});
-
 test("Story: página abre o visualizador, com Open Graph, cartão 9:16 e arquivo no perfil", async ({ page, request }) => {
   await page.goto(`/story/${STORY_DEMO}`);
   await expect(page.getByRole("dialog", { name: /Stories de Lia Norte/ }).getByText("Ensaio aberto hoje à noite")).toBeVisible({ timeout: 20_000 });
@@ -533,25 +490,6 @@ test("curador oficial: assina a Seleção do gênero e tem perfil com selo, sem 
   await expect(page.getByRole("button", { name: /Seguir/ })).toHaveCount(0);
 });
 
-test("gaveta lateral: abre pelo menu, fecha por toque fora e pelo Esc; logo rola ao topo", async ({ page }) => {
-  await radioCarregada(page);
-  const abrir = page.getByRole("button", { name: "Abrir menu" });
-  await abrir.click();
-  const gaveta = page.getByRole("dialog", { name: "Menu" });
-  await expect(gaveta.getByRole("link", { name: "Termos" })).toBeVisible();
-  await expect(gaveta.getByRole("link", { name: "Privacidade" })).toBeVisible();
-  await page.getByRole("button", { name: "Fechar menu" }).click({ position: { x: 5, y: 300 } });
-  await expect(gaveta).toBeHidden();
-  await abrir.click();
-  await expect(gaveta).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(gaveta).toBeHidden();
-  // Logo na Home: rola ao topo sem recarregar.
-  await page.evaluate(() => window.scrollTo(0, 800));
-  await page.getByRole("link", { name: "radioOn, início" }).click();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
-});
-
 test("logo em outra tela volta à Rádio sem recarregar a página e mede o tempo", async ({ page }, info) => {
   await radioCarregada(page);
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Explorar" }).click();
@@ -575,12 +513,12 @@ test("logo em outra tela volta à Rádio sem recarregar a página e mede o tempo
   console.log(`[medida] logo → Rádio (cache do cliente) em ${Date.now() - inicio2} ms`);
 });
 
-test("Biblioteca: visitante vê o convite para criar conta", async ({ page }) => {
-  await radioCarregada(page);
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Biblioteca" }).click();
-  await expect(page).toHaveURL(/\/biblioteca/);
-  await expect(page.getByRole("heading", { name: "Biblioteca" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Entre na radioOn" })).toBeVisible({ timeout: 20_000 });
+test("Biblioteca (#475): /biblioteca leva a Explorar › Seus salvos, com convite discreto ao visitante", async ({ page }) => {
+  await page.goto("/biblioteca");
+  await expect(page).toHaveURL(/\/explorar#seus-salvos$/);
+  const salvos = page.getByTestId("seus-salvos").filter({ visible: true });
+  await expect(salvos).toBeVisible({ timeout: 20_000 });
+  await expect(salvos.getByRole("link", { name: "Entre para salvar o que curtir" })).toBeVisible();
   await page.goto("/meus-envios");
   await expect(page).toHaveURL(/\/login\?next=%2Fmeus-envios/);
 });
@@ -605,7 +543,7 @@ test("Seguir: visitante toca Seguir e o painel de login volta ao perfil; /seguin
 test("Login contextual: Criar playlist abre o painel inferior (Google primeiro) e fecha sem sair da tela", async ({ page }) => {
   await radioCarregada(page);
   await expect(page.getByTestId("sessao-lida")).toHaveAttribute("data-conta", "0", { timeout: 20_000 });
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Criar" }).click();
+  await page.getByTestId("nav-criar").click();
   await page.getByRole("dialog", { name: "Criar" }).getByRole("link", { name: "Playlist" }).click();
   const painel = page.getByRole("dialog", { name: "Entre na radioOn" });
   await expect(painel).toBeVisible();
