@@ -27,10 +27,7 @@ test("Home segue a ordem: No ar, Agora combina, Seleção radioOn, Artistas para
   // Cabeçalho (nav v3): só a marca, sem menu ☰ e sem selo "No ar".
   await expect(page.getByTestId("selo-no-ar")).toHaveCount(0);
   await expect(page.getByRole("banner").getByRole("button", { name: /menu/i })).toHaveCount(0);
-  // Sem círculos de stories na Home; visitante novo vê as boas-vindas como 1º card de Artistas para conhecer.
-  await expect(page.getByRole("region", { name: "Stories", exact: true })).toHaveCount(0);
-  await expect(page.getByTestId("stories-circulos")).toHaveCount(0);
-  await expect(page.getByTestId("linha-artistas").filter({ visible: true }).getByRole("button").first()).toHaveAccessibleName("Ver stories de radioOn");
+  // Stories (nav v3) ficam na faixa de bolinhas da Rádio; a ordem das seções é checada abaixo.
   const nomes = ["No ar", /Agora combina com/, "Seleção radioOn", "Artistas para conhecer", "Faixas"] as const;
   let ultimo = -1;
   for (const n of nomes) {
