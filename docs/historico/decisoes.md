@@ -1620,11 +1620,3 @@ visível em 360×640 com mini player) e pelo axe de `/vibes` e `/voce`. CLAUDE.m
 no ＋ e no Perfil do dono. Prints em `prints/475-f3`.
 
 **207. #496 Player On volta a ser a âncora (29/12).** Decisão do Julio: nada acima do Player On além da marca. Revoga a parte da 206 que pôs as bolinhas de stories no topo da Rádio; a linha "Stories" (bolinhas de 56 px) fica logo abaixo do Player On e continua em Vibes.
-
-**208. #497 Vibes na escala do mini player e do perfil (29/12).** Correção de escopo do Julio: só a tela Vibes muda; tokens globais
-e outras telas ficam como estão (mini player e perfil do artista são a referência). Card: título 18 px semibold (`leading-6`, alvo
-≥ 24 px), artista 14 px com Seguir em pílula de 28 px ao lado (`BotaoSeguir compacto`, área de toque de 44 px), ações laterais só
-ícone de 24 px com sombra (sem disco), play de pausa 56 px, barra de progresso de 2 px, margens de 16 px. Arte gerada em fundo de
-ponta a ponta: `Capa glifoContido` desenha só o fundo (gradiente, textura em `scale(0.25)`) cobrindo o card e o glifo com anéis num
-quadrado de 50 % da largura (ícone ≈ 32 %), acima do centro para não colidir com o play (`capaSvgInterno(…, partes)`). Prints
-antes/depois em `prints/497-f1`; merge só com o aprovado do Julio (checkpoint).

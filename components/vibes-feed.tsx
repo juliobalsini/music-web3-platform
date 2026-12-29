@@ -10,8 +10,7 @@ import { Capa } from "@/components/capa";
 import { usePlayer, useTempo } from "@/components/player-provider";
 import type { FaixaListada } from "@/lib/radio/rules";
 
-/** Ações discretas na lateral (#497): só o ícone (24 px) com sombra, sem disco; área de toque de 44 px. */
-const lateral = "flex size-11 items-center justify-center rounded-full text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] transition-colors hover:text-white";
+const lateral = "flex size-12 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur";
 
 /** Barra fina de progresso do card ativo (só ele assina o relógio do player). */
 function Progresso() {
@@ -59,8 +58,8 @@ function Card({ faixa, fila, seguindo, perto, aoEntrar }: { faixa: FaixaListada;
       className="relative flex h-full w-full shrink-0 snap-start snap-always flex-col justify-end overflow-hidden bg-black text-white"
     >
       {/* Os 2 cards perto da tela carregam já (pré-carregar o próximo); os demais, só ao chegar perto. */}
-      <Capa id={faixa.id} title={faixa.title} hasCover={faixa.hasCover} className="absolute inset-0 size-full !rounded-none" cobrir glifoContido prioridade={perto} />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-black/20" />
+      <Capa id={faixa.id} title={faixa.title} hasCover={faixa.hasCover} className="absolute inset-0 size-full !rounded-none" cobrir prioridade={perto} />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/30" />
       <button
         type="button"
         onClick={() => (ativo ? p.alternar() : p.tocar(faixa, fila, false))}
@@ -68,31 +67,26 @@ function Card({ faixa, fila, seguindo, perto, aoEntrar }: { faixa: FaixaListada;
         className="foco-claro absolute inset-0 flex items-center justify-center"
       >
         {ativo && !tocando && (
-          <span className="flex size-14 items-center justify-center rounded-full bg-black/40 backdrop-blur">
-            <Play className="size-6" weight="fill" aria-hidden="true" />
+          <span className="flex size-16 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+            <Play className="size-8" weight="fill" aria-hidden="true" />
           </span>
         )}
       </button>
-      {/* Escala do mini player e do perfil do artista (#497): título 18 px, nome 14 px, Seguir em pílula ao lado do nome. */}
-      <div className="pointer-events-none relative flex items-end justify-between gap-2 px-4 pb-3">
+      <div className="pointer-events-none relative flex items-end justify-between gap-3 px-4 pb-5">
         <div className="pointer-events-auto flex min-w-0 flex-col">
-          <Link href={`/faixa/${faixa.id}`} translate="no" className="foco-claro block truncate text-lg leading-6 font-semibold drop-shadow">
+          <Link href={`/faixa/${faixa.id}`} translate="no" className="foco-claro truncate text-xl font-bold drop-shadow">
             {faixa.title}
           </Link>
-          <div className="flex min-w-0 items-center gap-2">
-            <Link href={`/perfil/${faixa.artistId}`} translate="no" className="foco-claro inline-flex min-h-11 min-w-0 items-center truncate text-sm font-medium text-white/85 underline-offset-2 hover:underline">
-              {faixa.artistName}
-            </Link>
-            <div className="shrink-0">
-              <BotaoSeguir id={faixa.artistId} seguindo={seguindo} compacto />
-            </div>
-          </div>
+          <Link href={`/perfil/${faixa.artistId}`} translate="no" className="foco-claro inline-flex min-h-11 items-center truncate font-semibold text-white/90 underline-offset-2 hover:underline">
+            {faixa.artistName}
+          </Link>
         </div>
-        <div className="pointer-events-auto flex shrink-0 flex-col items-center gap-1 pb-0.5">
-          <button type="button" aria-pressed={curtida} aria-label={curtida ? "Descurtir" : "Curtir"} onClick={() => void p.reagir("like", faixa.id)} className={`foco-claro ${lateral} ${curtida ? "!text-brand" : ""}`}>
+        <div className="pointer-events-auto flex shrink-0 flex-col items-center gap-3">
+          <BotaoSeguir id={faixa.artistId} seguindo={seguindo} />
+          <button type="button" aria-pressed={curtida} aria-label={curtida ? "Descurtir" : "Curtir"} onClick={() => void p.reagir("like", faixa.id)} className={`foco-claro ${lateral} ${curtida ? "text-brand" : ""}`}>
             <Coracao className="size-6" weight={curtida ? "fill" : "regular"} aria-hidden="true" />
           </button>
-          <BotaoCompartilhar caminho={`/faixa/${faixa.id}`} texto={`${faixa.title} · ${faixa.artistName}`} escuro discreto icone="size-6 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]" />
+          <BotaoCompartilhar caminho={`/faixa/${faixa.id}`} texto={`${faixa.title} · ${faixa.artistName}`} escuro discreto />
         </div>
       </div>
       {ativo && <Progresso />}
