@@ -130,6 +130,20 @@ export const limitarPosicao = (v: number) => Math.min(98, Math.max(2, v));
 /** Escala/tamanho dentro de um intervalo (pinça). */
 export const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
+/**
+ * Pinça (#498): 40 % a 200 % do tamanho base de cada tipo. Música, enquete/contagem e figurinhas de marca usam escala
+ * (base 1); figurinhas de elemento, lado em cqw (base 16, o tamanho com que entram). Textos ficam fora: o tamanho é a
+ * fonte escolhida por estilo (2–32 cqw).
+ */
+export const PINCA = { min: 0.4, max: 2 } as const;
+export const BASE_ELEMENTO = 16;
+export type TipoPinca = "escala" | "elemento" | "texto";
+export function limitarPinca(tipo: TipoPinca, v: number): number {
+  if (tipo === "texto") return limitar(v, 2, 32);
+  const base = tipo === "elemento" ? BASE_ELEMENTO : 1;
+  return limitar(v, base * PINCA.min, base * PINCA.max);
+}
+
 /** Camadas padrão (sem `z`): figurinhas 1, música 2, enquete/contagem 4 (fixa), textos 3. */
 export const CAMADA = { figurinha: 1, musica: 2, texto: 3, interativo: 4 } as const;
 

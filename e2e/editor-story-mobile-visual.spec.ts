@@ -137,3 +137,47 @@ test("Editor v3: foto da galeria vira fundo e o PNG exportado tem 1080 × 1920",
   expect(saida.readUInt32BE(16)).toBe(1080);
   expect(saida.readUInt32BE(20)).toBe(1920);
 });
+
+// #498: dois dedos no cartão da música (toques reais via CDP, viewport de celular). Pinça amplia até 200 % e reduz até 40 %;
+// o giro acompanha. Durante o gesto o item anda por transform direto (sem re-render); ao soltar, a cena guarda escala e giro.
+test("Editor v3: pinça e giro com dois dedos no cartão da música, com limites de 40 % a 200 %", async ({ page, context, baseURL }) => {
+  test.setTimeout(90_000);
+  const editor = await abrir(page, context, baseURL);
+  const item = editor.locator('[data-alvo="musica"]');
+  const musica = editor.getByTestId("musica-story");
+  await expect(musica).toHaveAttribute("style", /scale\(1\)/);
+  const c = centro((await musica.boundingBox())!);
+  const cdp = await context.newCDPSession(page);
+  const quadros = process.env.GIF_DIR;
+  let n = 0;
+  const toque = (type: "touchStart" | "touchMove" | "touchEnd", pts: { x: number; y: number }[]) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map((p, id) => ({ x: Math.round(p.x), y: Math.round(p.y), id })) });
+  async function pinca(r0: number, r1: number, giro: number, a0 = 0) {
+    const pontos = (r: number, a: number) => [
+      { x: c.x - r * Math.cos(a), y: c.y - r * Math.sin(a) },
+      { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) },
+    ];
+    await toque("touchStart", pontos(r0, a0));
+    for (let i = 1; i <= 12; i++) {
+      await toque("touchMove", pontos(r0 + ((r1 - r0) * i) / 12, a0 + (giro * i) / 12));
+      await page.waitForTimeout(30);
+      if (i === 6) await expect(item).toHaveAttribute("style", /translate\(-?[\d.]+px/); // pintado direto, sem novo estado
+      if (quadros) await page.screenshot({ path: `${quadros}/q${String(n++).padStart(3, "0")}.png` });
+    }
+    await toque("touchEnd", []);
+  }
+  // Abre bem mais que 200 %: para no limite; gira ~25°.
+  await pinca(40, 160, (25 * Math.PI) / 180);
+  await expect(musica).toHaveAttribute("style", /scale\(2\)/);
+  const estilo = (await item.getAttribute("style")) ?? "";
+  const rot = Number(/rotate\((-?[\d.]+)deg\)/.exec(estilo)?.[1]);
+  expect(rot).toBeGreaterThan(15);
+  expect(estilo).not.toMatch(/px/); // de volta ao transform do React
+  // Fecha muito (na vertical, longe dos botões da lateral): para em 40 %.
+  await pinca(150, 10, 0, Math.PI / 2);
+  await expect(musica).toHaveAttribute("style", /scale\(0\.4\)/);
+  if (quadros) await page.screenshot({ path: `${quadros}/q${String(n++).padStart(3, "0")}.png` });
+  // Desfazer volta ao tamanho anterior (o gesto virou um passo).
+  await page.getByRole("button", { name: "Desfazer" }).click();
+  await expect(musica).toHaveAttribute("style", /scale\(2\)/);
+});

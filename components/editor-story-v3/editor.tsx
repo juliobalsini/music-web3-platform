@@ -18,7 +18,7 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
 import { Capa } from "@/components/capa";
 import { usePlayer } from "@/components/player-provider";
@@ -34,7 +34,7 @@ import {
   encaixar,
   ehElemento,
   inicioSugerido,
-  limitar,
+  limitarPinca,
   limitarPosicao,
   MODELOS,
   POSICAO_CONTAGEM_MODELO,
@@ -48,6 +48,7 @@ import {
   type EstiloTexto,
   type TextoCena,
   type TipoFigurinha,
+  type TipoPinca,
 } from "@/lib/stories/cena-v3";
 import { ALTURA, LARGURA } from "@/lib/stories/editor";
 import { interativoNovo, type Interativo, type TipoInterativo } from "@/lib/stories/interativos";
@@ -71,6 +72,11 @@ type Gesto = {
   /** Último estado do item no gesto e se o dedo está sobre a lixeira (o estado de tela anda um quadro atrás). */
   ultimo: Base | null;
   sobre: boolean;
+  /** Item no DOM, seu transform do React (âncora + giro) e a base no início do gesto (referência do transform pintado). */
+  el: HTMLElement | null;
+  transform: string;
+  ancora: string;
+  orig: Base;
 };
 
 function vibrar(ms: number) {
@@ -90,16 +96,41 @@ function baseDe(c: Cena, alvo: string): Base | null {
   return f ? { x: f.x, y: f.y, s: f.tam ?? (ehElemento(f.tipo) ? 14 : 1), rot: f.rot ?? 0 } : null;
 }
 
+/** Como a pinça limita o tamanho do item (40–200 % do base; textos pela fonte). */
+function tipoPinca(c: Cena, alvo: string): TipoPinca {
+  if (alvo[0] === "t") return "texto";
+  if (alvo[0] === "f") {
+    const f = c.figurinhas[Number(alvo.slice(1))];
+    return f && ehElemento(f.tipo) ? "elemento" : "escala";
+  }
+  return "escala";
+}
+
+/** Transform de arrasto/pinça pintado direto no item (#498): sem re-render do React por quadro; o estado só muda ao soltar. */
+function pintar(g: Gesto, prox: Base) {
+  if (!g.el) return;
+  const dx = ((prox.x - g.orig.x) / 100) * g.rect.width;
+  const dy = ((prox.y - g.orig.y) / 100) * g.rect.height;
+  const fator = g.orig.s > 0 ? prox.s / g.orig.s : 1;
+  g.el.style.willChange = "transform";
+  g.el.style.transform = `translate(${dx}px, ${dy}px) ${g.ancora} rotate(${prox.rot}deg) scale(${fator})`;
+}
+
+/** Devolve o item ao transform do React (cancelamento, ou quando o estado novo não mudou o `transform` dele). */
+function despintar(el: HTMLElement | null, transform: string) {
+  if (!el || !/^translate\(-?[\d.e+-]+px/.test(el.style.transform)) return;
+  el.style.transform = transform;
+  el.style.willChange = "";
+}
+
 function aplicar(c: Cena, alvo: string, b: Base): Cena {
-  if (alvo === "musica") return c.musica ? { ...c, musica: { ...c.musica, x: b.x, y: b.y, escala: limitar(b.s, 0.3, 2.4), rot: b.rot } } : c;
+  const s = limitarPinca(tipoPinca(c, alvo), b.s);
+  if (alvo === "musica") return c.musica ? { ...c, musica: { ...c.musica, x: b.x, y: b.y, escala: s, rot: b.rot } } : c;
   if (alvo === "inter")
-    return c.interativo ? { ...c, interativo: { ...c.interativo, x: Math.round((b.x / 100) * LARGURA), y: Math.round((b.y / 100) * ALTURA), escala: limitar(b.s, 0.4, 2.5), rotacao: (b.rot * Math.PI) / 180 } } : c;
+    return c.interativo ? { ...c, interativo: { ...c.interativo, x: Math.round((b.x / 100) * LARGURA), y: Math.round((b.y / 100) * ALTURA), escala: s, rotacao: (b.rot * Math.PI) / 180 } } : c;
   const i = Number(alvo.slice(1));
-  if (alvo[0] === "t") return { ...c, textos: c.textos.map((t, k) => (k === i ? { ...t, x: b.x, y: b.y, tam: limitar(b.s, 2, 32), rot: b.rot } : t)) };
-  return {
-    ...c,
-    figurinhas: c.figurinhas.map((f, k) => (k === i ? { ...f, x: b.x, y: b.y, tam: ehElemento(f.tipo) ? limitar(b.s, 5, 60) : limitar(b.s, 0.4, 3), rot: b.rot } : f)),
-  };
+  if (alvo[0] === "t") return { ...c, textos: c.textos.map((t, k) => (k === i ? { ...t, x: b.x, y: b.y, tam: s, rot: b.rot } : t)) };
+  return { ...c, figurinhas: c.figurinhas.map((f, k) => (k === i ? { ...f, x: b.x, y: b.y, tam: s, rot: b.rot } : f)) };
 }
 
 function remover(c: Cena, alvo: string): Cena {
@@ -132,7 +163,6 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
     () => faixas.find((f) => f.id === faixaInicial) ?? faixas.find((f) => f.id === player.atual?.id) ?? faixas[0] ?? null,
   );
   const [hist, setHist] = useState<{ pilha: Cena[]; i: number }>(() => ({ pilha: [faixa ? CENA_INICIAL : { ...CENA_INICIAL, musica: null }], i: 0 }));
-  const [vivo, setVivo] = useState<Cena | null>(null);
   const [guias, setGuias] = useState<Guias>(null);
   const [lixeira, setLixeira] = useState<"visivel" | "ativa" | null>(null);
   const [editando, setEditando] = useState<number | null>(null);
@@ -150,9 +180,15 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
   const gesto = useRef<Gesto | null>(null);
   const ponteiros = useRef(new Map<number, { x: number; y: number }>());
   const quadro = useRef(0);
+  const restaurar = useRef<{ el: HTMLElement; transform: string } | null>(null);
 
   const salvo = hist.pilha[hist.i]!;
-  const cena = vivo ?? salvo;
+  const cena = salvo;
+  useLayoutEffect(() => {
+    const r = restaurar.current;
+    restaurar.current = null;
+    if (r) despintar(r.el, r.transform);
+  }, [hist]);
   const agora = useAgora(30_000, cena.interativo?.tipo === "contagem" || painelInter === "contagem");
 
   // Capa da faixa (cores do gradiente e o desenho do PNG); a foto do aparelho é liberada ao sair.
@@ -221,9 +257,28 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const g = gesto.current;
     if (!g) {
-      const alvo = (e.target as Element).closest<HTMLElement>("[data-alvo]")?.dataset.alvo ?? null;
+      const el = (e.target as Element).closest<HTMLElement>("[data-alvo]");
+      const alvo = el?.dataset.alvo ?? null;
       const base = alvo ? baseDe(salvo, alvo) : null;
-      const novo: Gesto = { alvo: base ? alvo : null, inicio: { x: e.clientX, y: e.clientY }, base: base ?? { x: 0, y: 0, s: 1, rot: 0 }, dois: null, moveu: false, segurou: false, timer: null, rect: e.currentTarget.getBoundingClientRect(), encaixe: { cx: false, cy: false }, ultimo: null, sobre: false };
+      const transform = el?.style.transform ?? "";
+      const b0 = base ?? { x: 0, y: 0, s: 1, rot: 0 };
+      const novo: Gesto = {
+        alvo: base ? alvo : null,
+        inicio: { x: e.clientX, y: e.clientY },
+        base: b0,
+        dois: null,
+        moveu: false,
+        segurou: false,
+        timer: null,
+        rect: e.currentTarget.getBoundingClientRect(),
+        encaixe: { cx: false, cy: false },
+        ultimo: null,
+        sobre: false,
+        el: base ? el : null,
+        transform,
+        ancora: transform.replace(/\s*rotate\([^)]*\)\s*$/, ""),
+        orig: b0,
+      };
       if (novo.alvo && novo.alvo !== "inter") {
         novo.timer = setTimeout(() => {
           const atual = gesto.current;
@@ -260,7 +315,7 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
       const d0 = Math.hypot(g.dois.b.x - g.dois.a.x, g.dois.b.y - g.dois.a.y);
       const fator = d0 > 0 ? Math.hypot(b.x - a.x, b.y - a.y) / d0 : 1;
       const ang = (Math.atan2(b.y - a.y, b.x - a.x) - Math.atan2(g.dois.b.y - g.dois.a.y, g.dois.b.x - g.dois.a.x)) * (180 / Math.PI);
-      prox = { ...g.dois.base, s: g.dois.base.s * fator, rot: g.dois.base.rot + ang };
+      prox = { ...g.dois.base, s: limitarPinca(tipoPinca(salvo, alvo), g.dois.base.s * fator), rot: g.dois.base.rot + ang };
       g.ultimo = prox;
     } else {
       if (!g.moveu && Math.hypot(e.clientX - g.inicio.x, e.clientY - g.inicio.y) < 8) return;
@@ -280,17 +335,18 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
       g.sobre = sobre;
       cancelAnimationFrame(quadro.current);
       quadro.current = requestAnimationFrame(() => {
-        setGuias({ cx: enc.cx, cy: enc.cy });
+        pintar(g, prox);
+        // Guias e lixeira só re-renderizam quando mudam (o item anda por transform direto).
+        setGuias((v) => (v?.cx === enc.cx && v?.cy === enc.cy ? v : { cx: enc.cx, cy: enc.cy }));
         setLixeira((l) => {
           if (sobre && l !== "ativa") vibrar(8);
           return sobre ? "ativa" : "visivel";
         });
-        setVivo(aplicar(salvo, alvo, prox));
       });
       return;
     }
     cancelAnimationFrame(quadro.current);
-    quadro.current = requestAnimationFrame(() => setVivo(aplicar(salvo, alvo, prox)));
+    quadro.current = requestAnimationFrame(() => pintar(g, prox));
   }
 
   function aoSoltar(e: PointerEvent<HTMLDivElement>) {
@@ -311,10 +367,11 @@ export function EditorStoryV3({ faixas, faixaInicial = null, teste = false }: { 
     gesto.current = null;
     const final = g.alvo && g.ultimo ? aplicar(salvo, g.alvo, g.ultimo) : null;
     const apagar = g.sobre;
-    setVivo(null);
     setGuias(null);
     setLixeira(null);
-    if (e.type === "pointercancel") return;
+    if (e.type === "pointercancel") return despintar(g.el, g.transform);
+    // Depois do novo estado, o item volta ao transform do React (se o React não o reescreveu).
+    if (g.el) restaurar.current = { el: g.el, transform: g.transform };
     if (!g.moveu && !g.segurou) return tocar(g.alvo);
     if (!g.alvo) return;
     if (apagar) {

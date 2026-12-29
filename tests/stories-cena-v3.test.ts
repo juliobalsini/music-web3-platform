@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { camadaMaxima, CENA_INICIAL, encaixar, inicioSugerido, MODELOS, proximoEstilo, proximoFundo, resumoDaCena, sobreLixeira, type Cena } from "../lib/stories/cena-v3.ts";
+import { camadaMaxima, CENA_INICIAL, encaixar, inicioSugerido, limitarPinca, MODELOS, proximoEstilo, proximoFundo, resumoDaCena, sobreLixeira, type Cena } from "../lib/stories/cena-v3.ts";
 
 describe("editor de stories v3 (#443)", () => {
   it("tocar no fundo alterna gradiente → desfocado → marca; foto só com foto escolhida", () => {
@@ -47,5 +47,14 @@ describe("editor de stories v3 (#443)", () => {
     assert.equal(inicioSugerido(20), 0);
     assert.equal(inicioSugerido(120), 30);
     assert.equal(inicioSugerido(400), 45);
+  });
+  it("pinça (#498): 40 % a 200 % do tamanho base; textos pela fonte", () => {
+    assert.equal(limitarPinca("escala", 0.1), 0.4);
+    assert.equal(limitarPinca("escala", 3), 2);
+    assert.equal(limitarPinca("escala", 1.3), 1.3);
+    assert.equal(limitarPinca("elemento", 2), 6.4);
+    assert.equal(limitarPinca("elemento", 99), 32);
+    assert.equal(limitarPinca("texto", 1), 2);
+    assert.equal(limitarPinca("texto", 40), 32);
   });
 });
