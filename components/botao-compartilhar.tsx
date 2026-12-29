@@ -19,7 +19,6 @@ export function BotaoCompartilhar({
   rotulo = "Compartilhar",
   escuro = false,
   discreto = false,
-  icone = "size-5",
 }: {
   caminho: string;
   texto: string;
@@ -28,8 +27,6 @@ export function BotaoCompartilhar({
   rotulo?: string;
   escuro?: boolean;
   discreto?: boolean;
-  /** Classe de tamanho do ícone (padrão 20 px). */
-  icone?: string;
 }) {
   const [aberto, setAberto] = useState(false);
   useEffect(() => {
@@ -54,7 +51,7 @@ export function BotaoCompartilhar({
         aria-label={rotulo}
         className={`flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${cor}`}
       >
-        <Share2 className={icone} aria-hidden="true" />
+        <Share2 className="size-5" aria-hidden="true" />
       </button>
       {aberto && (
         <SobreTudo className="tema-escuro text-white">
