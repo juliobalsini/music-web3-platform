@@ -36,14 +36,14 @@ for (const t of TEMAS) {
     await page.goto("/");
     await page.waitForFunction(() => localStorage.getItem("radioon:papeis:demo-teo") !== null, undefined, { timeout: 20_000 });
     await expect(aviso).toHaveCount(0);
-    // #445: só ouvinte → sem rótulo na aba Você; o ＋ mostra os dois caminhos.
+    // #445: só ouvinte → sem rótulo na aba Você. #507: o ＋ mostra só ícone + palavra (sem a linha do caminho).
     await page.getByTestId("nav-voce").click();
     await expect(page.getByTestId("voce-conta")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId("voce-conta")).not.toContainText("Playlister");
     await page.getByTestId("nav-criar").click();
     const criar = page.getByRole("dialog", { name: "Criar" });
-    await expect(criar.getByTestId("caminho-playlister")).toHaveText("vire playlister");
-    await expect(criar.getByTestId("caminho-artista")).toHaveText("seu perfil de artista começa aqui");
+    await expect(criar.getByRole("link", { name: "Playlist", exact: true })).toBeVisible();
+    await expect(criar.getByTestId(/^caminho-/)).toHaveCount(0);
     await criar.getByRole("button", { name: "Fechar" }).click();
 
     // Publicou a 1ª playlist pública: o servidor passa a derivar Playlister → aviso com o selo.
@@ -63,11 +63,6 @@ for (const t of TEMAS) {
     await expect(aviso).toHaveCount(0);
     await page.getByTestId("nav-voce").click();
     await expect(page.getByTestId("voce-conta")).toContainText("Playlister", { timeout: 20_000 });
-    // #445: com Playlister conquistado, a linha "vire playlister" some; a de artista fica.
-    await page.getByTestId("nav-criar").click();
-    const criar2 = page.getByRole("dialog", { name: "Criar" });
-    await expect(criar2.getByTestId("caminho-artista")).toBeVisible();
-    await expect(criar2.getByTestId("caminho-playlister")).toHaveCount(0);
   });
 }
 

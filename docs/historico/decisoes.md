@@ -1639,3 +1639,22 @@ compartilhado já respeitavam escala e giro. E2E: pinça e giro com dois toques 
 
 ### 210. #504: Rádio e Explorar como antes da nav v3; Salvos em Você (30/12)
 Decisão do Julio. Rádio: sem bolinhas, LinhaStories em cartões depois de SelecaoRadioOn (o Player On âncora da 207 fica). Explorar: sem "Seus salvos", LinhaStories na 1ª linha. Salvos: `/voce/salvos` (item na aba Você entre Seu perfil e Seus números) com o `SeusSalvos`; `/biblioteca` redireciona para lá. Revoga da 206/207 só o que é sobre stories na Rádio e Seus salvos no Explorar. E2E ajustados; `stories-bio-mobile-visual` volta à versão de cartões.
+
+### 211. #506: Vibes v2 — cards por tipo e mistura no servidor (30/12)
+Decisão do Julio + advisor. Vibes é o feed da plataforma: `lib/vibes/mistura.ts` (puro, testado) intercala músicas, stories,
+artistas e playlists pelos pesos 50/20/15/15 (a cada posição, o tipo mais atrasado na cota), no máx. 2 iguais seguidos; tipo
+sem itens sai da conta; só um tipo restante segue repetido (nunca vazio). Prioridade: novidades ("Novidade"), pouco ouvidas
+("Pra você"); stories das últimas 24 h, um card por autor (até 5 segmentos; sem bio, playlist automática nem boas-vindas);
+artistas menos ouvidos primeiro, seguidos no fim, perfil privado fora (`user_settings`, só servidor); playlists mais recentes
+com faixa tocável. `lib/vibes/queries.ts`: 1 consulta de perfis (bio, cidade, foto, capa_key). "Salvar" da música = reação
+`save` (Salvos), igual ao player cheio. Story: tocar avança; barra anima 5 s (texto) ou 15 s (trecho); com movimento reduzido,
+só o toque avança. Checkpoint: PR #509 em rascunho; prints em `prints/506-f1` (+ GIF).
+
+### 212. #507: Você abre o próprio perfil; gaveta ☰ só nele; folha do ＋ enxuta (30/12)
+Decisão do Julio + advisor. Aba Você → `/perfil/<id>` (conta com id uuid); `/voce` redireciona para lá (a lista só sobra para
+as contas demo do E2E sem perfil, id fora do formato uuid). Na nav v3 o `MenuGaveta` mostra o ☰ só quando a rota é o próprio
+perfil; a gaveta (aberta assim) não repete o topo da conta nem "Seu perfil": carrossel (conexões + "Para conhecer"), Seus
+números, Salvos (`/voce/salvos`; `/biblioteca` segue indo para lá), Configurações, Instalar, Privacidade · Termos, Sair.
+Folha do ＋: "Criar" com Música, Playlist e Story (sem a linha "vire playlister"/"seu perfil de artista" da #445). Demo `1`
+(Lia) passou a usar o id real do demo (…0601) para o E2E abrir o perfil. Prints em `prints/507-f1`.
+
