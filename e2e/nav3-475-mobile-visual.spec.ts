@@ -31,13 +31,13 @@ test("barra v3: Rádio, Explorar, ＋, Vibes e Você; o ＋ abre a folha de cria
   for (const nome of ["Enviar música", "Criar playlist", "Story"]) await expect(folha.getByText(nome)).toBeVisible();
 });
 
-test("padrão sem cookie: barra v3, topo só com a marca e /biblioteca leva a Explorar › Seus salvos", async ({ page }) => {
+test("padrão sem cookie: barra v3, topo só com a marca e /biblioteca leva a Você › Salvos", async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("radioon_abertura", "1"));
   await page.goto("/");
   await expect(page.getByTestId("nav-inferior")).toHaveAttribute("data-nav", "v3");
   await expect(page.getByRole("banner").getByRole("button", { name: /menu/i })).toHaveCount(0);
   await page.goto("/biblioteca");
-  await expect(page).toHaveURL(/\/explorar#seus-salvos$/);
+  await expect(page).toHaveURL(/\/voce\/salvos$/);
   const salvos = page.getByTestId("seus-salvos").filter({ visible: true });
   await expect(salvos).toBeVisible({ timeout: 20_000 });
   // Visitante: convite discreto para entrar (sem convite para criar).
@@ -46,10 +46,10 @@ test("padrão sem cookie: barra v3, topo só com a marca e /biblioteca leva a Ex
   await expect(page.getByRole("link", { name: "Entrar" }).first()).toBeVisible();
 });
 
-test("Seus salvos com conta: suas playlists no Explorar, sem botão de criar", async ({ page, baseURL }) => {
+test("Salvos com conta: suas playlists em Você › Salvos, sem botão de criar", async ({ page, baseURL }) => {
   await page.addInitScript(() => sessionStorage.setItem("radioon_abertura", "1"));
   await page.context().addCookies([{ name: "radioon_demo_perfil", value: "1", url: baseURL! }]);
-  await page.goto("/explorar");
+  await page.goto("/voce/salvos");
   const salvos = page.getByTestId("seus-salvos").filter({ visible: true });
   await expect(salvos).toBeVisible({ timeout: 20_000 });
   await expect(salvos.getByTestId("salvos-suas-playlists")).toBeVisible();
@@ -82,23 +82,19 @@ test("360×640: o play do Player On aparece sem rolar, acima do mini player e da
   void testInfo;
 });
 
-test("Rádio abre com o Player On como âncora e as bolinhas de stories logo abaixo; Explorar sem a linha Stories", async ({ page, baseURL }) => {
+test("Rádio abre com o Player On como âncora e a linha de stories em cartões abaixo; Explorar com Stories e sem Salvos", async ({ page, baseURL }) => {
   await preparar(page, baseURL!, "original");
   await page.goto("/");
-  const bolinhas = page.getByTestId("stories-bolinhas").filter({ visible: true });
-  await expect(bolinhas).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId("linha-artistas")).toHaveCount(0);
+  await expect(page.getByTestId("stories-bolinhas")).toHaveCount(0);
   const noAr = page.getByTestId("cartao-no-ar").filter({ visible: true });
   if (await noAr.count()) {
     await expect(noAr).toBeVisible();
-    const [b, n] = [await bolinhas.boundingBox(), await noAr.boundingBox()];
-    expect(n!.y).toBeLessThan(b!.y);
     // O Player On fica visível sem rolar.
-    expect(n!.y).toBeLessThan(page.viewportSize()!.height);
+    expect((await noAr.boundingBox())!.y).toBeLessThan(page.viewportSize()!.height);
   }
   await page.goto("/explorar");
-  await expect(page.getByTestId("seus-salvos").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId("stories-linha")).toHaveCount(0);
+  await expect(page.getByTestId("seus-salvos")).toHaveCount(0);
+  await expect(page.getByTestId("stories-linha").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
 });
 
 test("Vibes imersivo: card de ponta a ponta, sem topo nem mini player; ao sair, o topo volta", async ({ page, baseURL }) => {

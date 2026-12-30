@@ -8,12 +8,10 @@ import { CarrosselFaixas } from "@/components/carrossel-faixas";
 import { GradeAlbuns } from "@/components/grades";
 import { HubPlaylists } from "@/components/hub-playlists";
 import { ListaFaixas } from "@/components/lista-faixas";
-import { SeusSalvos } from "@/components/seus-salvos";
 import { EstadoVazio, PlaylistersEmAlta, PlaylistsDaSemana } from "@/components/secoes-radio";
 import { TodasAsFaixas } from "@/components/todas-as-faixas";
 import { Tela } from "@/components/ui";
 import { CarrosselPlaylists, QuemFaz } from "@/components/vitrine-playlists";
-import { nav3Ativa } from "@/lib/nav3";
 import { quemFaz } from "@/lib/playlists/vitrine";
 import { fotosDePerfis } from "@/lib/stories/bio-queries";
 import { carregarRadio, reacoesDoUsuario } from "@/lib/radio/queries";
@@ -85,13 +83,9 @@ async function Conteudo({ q, genero, clima }: { q: string; genero: string | null
   const paraVoce = recomendar(radio.faixas, curtidas);
   const generos = contarCampo(radio.faixas, (f) => f.genre).flatMap(({ id, total }) => (rotuloGenero(id) ? [{ id, rotulo: rotuloGenero(id)!, href: `/explorar?genero=${id}`, detalhe: `${total} ${total === 1 ? "faixa" : "faixas"}` }] : []));
   const climas = contarCampo(radio.faixas, (f) => f.mood).flatMap(({ id, total }) => (rotuloClima(id) ? [{ id, rotulo: rotuloClima(id)!, href: `/explorar?clima=${id}`, detalhe: `${total} ${total === 1 ? "faixa" : "faixas"}` }] : []));
-  const salvos = await nav3Ativa();
   return (
     <>
-      {/* Navegação v3 (#475): "Seus salvos" na 1ª linha, o que era pessoal na Biblioteca. */}
-      {salvos && <SeusSalvos radio={radio} curtidas={curtidas} />}
-      {/* Navegação v3 (#475): sem a linha Stories no Explorar (fica na Rádio). */}
-      {!salvos && <LinhaStories modo="explorar" bios={bios} postados={stories} seguidos={seguidos} faixas={faixasDosStories} agora={agora} />}
+      <LinhaStories modo="explorar" bios={bios} postados={stories} seguidos={seguidos} faixas={faixasDosStories} agora={agora} />
       <CarrosselFaixas titulo="Para você" dica={curtidas.size > 0 ? "Com base nas faixas e gêneros que você curtiu" : "As mais curtidas e ouvidas, para começar"} faixas={paraVoce} />
       <CarrosselFaixas titulo="Descobertas" dica={radio.descobertasCuradas ? "Pouco ouvidas, escolhidas por playlisters" : "As faixas menos ouvidas"} faixas={radio.descobertas} />
       <CarrosselFaixas

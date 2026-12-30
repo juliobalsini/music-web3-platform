@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google), sem otimizador (cota). */
-import { ChartBarIcon as Numeros, GearSixIcon as Cog, SignOutIcon as LogOut, UserCircleIcon as Pessoa } from "@phosphor-icons/react/ssr";
+import { BookmarkSimpleIcon as Salvos, ChartBarIcon as Numeros, GearSixIcon as Cog, SignOutIcon as LogOut, UserCircleIcon as Pessoa } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -47,6 +47,7 @@ async function Conteudo() {
       <ConexoesDaConta />
       <nav aria-label="Conta" className="flex flex-col">
         <Link href={perfil} className={item}><Pessoa className="size-5 text-brand" aria-hidden="true" />Seu perfil</Link>
+        <Link href="/voce/salvos" className={item}><Salvos className="size-5 text-brand" aria-hidden="true" />Salvos</Link>
         <Link href="/minha-radio" className={item}><Numeros className="size-5 text-brand" aria-hidden="true" />Seus números</Link>
         <Link href="/ajustes" className={item}><Cog className="size-5 text-brand" aria-hidden="true" />Configurações</Link>
       </nav>

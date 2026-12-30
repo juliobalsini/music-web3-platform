@@ -11,9 +11,9 @@ import { getSessaoAny } from "@/lib/session";
 type Crua = { id: string; title: string; is_public: boolean; cover_path: string | null; faixas: string[] };
 
 /**
- * Seus salvos (#475, Navegação v3): o que era pessoal na Biblioteca, na 1ª linha do Explorar. Continue ouvindo, curtidas,
+ * Seus salvos (#475, Navegação v3): o que era pessoal na Biblioteca, na página Você › Salvos. Continue ouvindo, curtidas,
  * suas playlists (inclusive privadas) e as playlists salvas. Visitante: só o histórico do aparelho e um link para entrar.
- * `/biblioteca` redireciona para cá (`#seus-salvos`). Tela de consumo: nada de criar (#404).
+ * `/biblioteca` redireciona para `/voce/salvos`. Tela de consumo: nada de criar (#404).
  */
 export async function SeusSalvos({ radio, curtidas }: { radio: Radio; curtidas: Set<string> }) {
   const agora = new Date().getTime();
@@ -67,13 +67,13 @@ export async function SeusSalvos({ radio, curtidas }: { radio: Radio; curtidas: 
 
   return (
     <section id="seus-salvos" aria-labelledby="seus-salvos-titulo" data-testid="seus-salvos" className="flex scroll-mt-16 flex-col gap-4">
-      <h2 id="seus-salvos-titulo" className="text-lg font-bold text-balance">Seus salvos</h2>
+      <h1 id="seus-salvos-titulo" className="text-2xl font-semibold text-balance">Salvos</h1>
       <ContinueOuvindo nivel={3} faixas={radio.faixas} servidor={continuar} validos={validos} />
       {curtidasFaixas.length > 0 && <CarrosselFaixas nivel={3} titulo="Curtidas" faixas={curtidasFaixas} />}
       <CarrosselPlaylists nivel={3} titulo="Suas playlists" lista={suas} testId="salvos-suas-playlists" />
       <CarrosselPlaylists nivel={3} titulo="Playlists salvas" lista={salvas} testId="salvos-playlists-salvas" />
       {!logado ? (
-        <Link href="/login?next=/explorar" className="foco-claro flex min-h-11 w-fit items-center rounded-full bg-[var(--ds-surface)] px-4 font-semibold hover:bg-[var(--ds-surface-2)]">
+        <Link href="/login?next=/voce/salvos" className="foco-claro flex min-h-11 w-fit items-center rounded-full bg-[var(--ds-surface)] px-4 font-semibold hover:bg-[var(--ds-surface-2)]">
           Entre para salvar o que curtir
         </Link>
       ) : (

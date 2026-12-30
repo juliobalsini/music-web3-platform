@@ -513,9 +513,9 @@ test("logo em outra tela volta à Rádio sem recarregar a página e mede o tempo
   console.log(`[medida] logo → Rádio (cache do cliente) em ${Date.now() - inicio2} ms`);
 });
 
-test("Biblioteca (#475): /biblioteca leva a Explorar › Seus salvos, com convite discreto ao visitante", async ({ page }) => {
+test("Biblioteca (#475): /biblioteca leva a Você › Salvos, com convite discreto ao visitante", async ({ page }) => {
   await page.goto("/biblioteca");
-  await expect(page).toHaveURL(/\/explorar#seus-salvos$/);
+  await expect(page).toHaveURL(/\/voce\/salvos$/);
   const salvos = page.getByTestId("seus-salvos").filter({ visible: true });
   await expect(salvos).toBeVisible({ timeout: 20_000 });
   await expect(salvos.getByRole("link", { name: "Entre para salvar o que curtir" })).toBeVisible();
