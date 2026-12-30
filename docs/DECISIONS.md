@@ -211,3 +211,4 @@ Uma linha por decisão (≤ 10 KB); texto completo no fim de `docs/historico/dec
 206. #475: Navegação v3 para todos; Biblioteca → Explorar › Salvos
 207. #496: Player On âncora da Rádio; stories abaixo (revoga topo da 206)
 209. #498: pinça 40–200 % e gesto por transform direto no editor
+210. #504: Rádio e Explorar voltam ao que eram antes da nav v3; Salvos na aba Você (revoga a parte de stories/Seus salvos das 206 e 207)

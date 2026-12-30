@@ -1628,3 +1628,6 @@ para música, enquete/contagem e figurinhas de marca; lado 6,4–32 cqw para fig
 com `will-change`), sem estado do React por quadro; guias e lixeira só re-renderizam quando mudam. Ao soltar, a cena recebe
 posição, escala e giro (um passo do Desfazer) e um `useLayoutEffect` devolve o item ao transform do React. Visualizador e cartão
 compartilhado já respeitavam escala e giro. E2E: pinça e giro com dois toques reais via CDP (iPhone/Android). GIF em `prints/498-f1`.
+
+### 210. #504: Rádio e Explorar como antes da nav v3; Salvos em Você (30/12)
+Decisão do Julio. Rádio: sem bolinhas, LinhaStories em cartões depois de SelecaoRadioOn (o Player On âncora da 207 fica). Explorar: sem "Seus salvos", LinhaStories na 1ª linha. Salvos: `/voce/salvos` (item na aba Você entre Seu perfil e Seus números) com o `SeusSalvos`; `/biblioteca` redireciona para lá. Revoga da 206/207 só o que é sobre stories na Rádio e Seus salvos no Explorar. E2E ajustados; `stories-bio-mobile-visual` volta à versão de cartões.
