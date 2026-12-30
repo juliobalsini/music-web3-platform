@@ -1,20 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
+
 // #387, fatia 3: figurinhas interativas. Editor (cookie radioon_demo_perfil: abre sem conta e não envia nada), enquete
 // no story "Bem-vindo à rádio" da demonstração (votos simulados aqui: a prévia sem banco não grava) e contagem
 // regressiva no destaque "Bastidores" de Clara Sintonia (lançamento daqui a 2 dias e 5 horas).
 
-const LIA = "00000000-0000-4000-8000-000000000601";
 const CLARA = "00000000-0000-4000-8000-000000000201";
 
 async function foto(page: Page, nome: string, testInfo: TestInfo) {
   await testInfo.attach(`${testInfo.project.name}-${nome}`, { body: await page.screenshot(), contentType: "image/png" });
-}
-
-/** Bolinhas na Rádio (nav v3, #475): o cookie de teste segue a Lia, então a faixa de stories aparece. */
-async function abrirRadio(page: Page, baseURL: string) {
-  await page.context().addCookies([{ name: "radioon_demo_segue", value: LIA, url: baseURL }]);
 }
 
 async function semViolacoes(page: Page, seletor: string) {
@@ -81,9 +76,8 @@ test("Editor: enquete e contagem entram pelo pacote, com prévia ao digitar, e t
   await expect(editor.getByRole("button", { name: /^Enquete:/ })).toBeVisible();
 });
 
-test("Visualizador: enquete recebe o voto, mostra o resultado e não vota de novo", async ({ page, baseURL }, testInfo) => {
+test("Visualizador: enquete recebe o voto, mostra o resultado e não vota de novo", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
-  await abrirRadio(page, baseURL!);
   let posts = 0;
   await page.route("**/api/stories/*/enquete", async (route) => {
     if (route.request().method() === "POST") {
@@ -94,7 +88,7 @@ test("Visualizador: enquete recebe o voto, mostra o resultado e não vota de nov
     return route.fulfill({ json: { votos: [3, 1], meu: null, dono: false } });
   });
   await page.clock.install();
-  await page.goto("/");
+  await page.goto("/explorar");
   await expect(page.getByRole("region", { name: "Stories", exact: true })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Ver stories de radioOn" }).click();
   const visor = page.getByRole("dialog", { name: "Stories de radioOn" });
@@ -118,10 +112,9 @@ test("Visualizador: enquete recebe o voto, mostra o resultado e não vota de nov
 
 });
 
-test("Visualizador: enquete sem violações de acessibilidade (story pausado ao segurar)", async ({ page, baseURL }) => {
-  await abrirRadio(page, baseURL!);
+test("Visualizador: enquete sem violações de acessibilidade (story pausado ao segurar)", async ({ page }) => {
   await page.route("**/api/stories/*/enquete", (route) => route.fulfill({ json: { votos: [3, 1], meu: 0, dono: false } }));
-  await page.goto("/");
+  await page.goto("/explorar");
   await expect(page.getByRole("region", { name: "Stories", exact: true })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Ver stories de radioOn" }).click();
   const visor = page.getByRole("dialog", { name: "Stories de radioOn" });
