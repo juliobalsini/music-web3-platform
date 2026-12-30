@@ -41,14 +41,11 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2026-12-30 (2): #497 aprovada e mergeada (#503). Caixa 8232363068 → issues #506 (Vibes v2, complexa, PR em RASCUNHO com prints 360 px e GIF; **depois de ready, empurrar commit novo** pois o gate lê o evento de rascunho antigo e pula o merge) e #507 (aba Você = perfil + gaveta ☰; ajusta #504). Próximo: #507 (menor), depois #506.
+2026-12-30 (2): Fila: #506 e #507 (issues `fila` do Julio de 30/12). **#506 Vibes v2** no **PR #509 em rascunho** (DECISIONS 211;
+prints e GIF em `prints/506-f1`): aguarda o "aprovado" do Julio na issue #506. Ao aprovar: `git rebase origin/main` no branch
+`item-506-vibes-v2` (o PR não toca docs: sem conflito esperado), `gh pr ready 509` e **empurrar um commit novo** (o gate lê o evento de rascunho antigo e pula o merge), gate mergeia, fechar #506. **#507** entregue
+no PR `item-507-voce-perfil` (DECISIONS 212; prints em `prints/507-f1`): Você abre o próprio perfil, ☰ só nele, folha do ＋ com
+Música/Playlist/Story. Pendente: prints 360 px da #504 (pedidos na issue). Depois: fila vazia → propor itens do `docs/PLANO.md`.
+E2E local funciona com o modo demo (ver `docs/historico/CONTEXTO-2026-12.md`, "E2E local"); GIF: `sharp` com `join.animated`.
 
-2026-12-30: #504 (urgente, da Caixa) feita no PR `item-504-radio-explorar-antes` (DECISIONS 210): Rádio e Explorar como antes da nav v3, Salvos em `/voce/salvos`. Sem Supabase local: sem prints nem E2E locais; o gate valida (se falhar, ajustar `e2e/stories-bio-mobile-visual.spec.ts`, restaurado da versão de cartões, e `nav3-475`). Prints 360 px dos 3 temas pendentes (pedidos na issue). #497 segue aguardando o aprovado do Julio (PR #503 rascunho).
-
-2026-12-29 (3): #497 só Vibes (correção do Julio): o gate mergeou o 1º PR (#500) sozinho por não estar em rascunho; revertido no #502. Mudança refeita no **PR #503 em rascunho** (prints em `prints/497-f1`; DECISIONS 208), **aguarda o "aprovado" do Julio na issue #497**. Ao aprovar: `git rebase origin/main` no branch `item-497-vibes-escala-v2` (conflito esperado só em DECISIONS.md: manter 208 e 209), `gh pr ready 503`, gate mergeia, fechar #497. **Regra: item com checkpoint "aprovado antes do merge" abre PR com `--draft`.** #498 entregue (PR #501: pinça 40–200 %, gesto por transform direto, E2E com dois toques via CDP; GIF em `prints/498-f1`; DECISIONS 209). Depois: fila vazia → propor itens do `docs/PLANO.md`.
-
-2026-12-29 (2): #496 feita (PR `item-496-player-ancora`: Player On âncora, stories abaixo; DECISIONS 207; sem prints locais, gate valida). Fila: #497 (complexa, 1ª fatia com checkpoint do Julio: Vibes, mini player e perfil do artista) e #498 (gestos no editor de stories, GIF antes do merge).
-
-2026-12-29: `radio.spec.ts` migrou para a nav v3 e `e2e/nav-legada.ts` foi removido (PR `qualidade-e2e-radio-v3`; sem Supabase local não deu para rodar o spec, o gate valida: se falhar, ajustar o teste apontado — nav v3, Biblioteca→Explorar › Seus salvos, "Home segue a ordem"). Removidos: Stories na linha do Explorar e gaveta ☰ (sem equivalente v3; visor coberto por `stories-mobile-visual`). Item #475 de migração de E2E concluído; próximo: fila vazia, propor itens do `docs/PLANO.md`.
-
-2026-12-28 (3): `stories-interativos-mobile-visual` migrou (PR `qualidade-e2e-interativos-v3`; testes do visor abrem pela Rádio com cookie `radioon_demo_segue`; sem rodar local, valida o gate). Resta `radio.spec.ts` com `usarNavLegada` (+ `nav-legada.ts`); próximo: migrar `radio.spec.ts` e remover `nav-legada.ts`.
+2026-12-30: #504 (urgente, da Caixa) feita (PR #505, DECISIONS 210). #497 aprovada e mergeada (PR #503).

@@ -7,6 +7,7 @@ import { MarcaRolagem } from "@/components/marca-rolagem";
 import { MenuGaveta } from "@/components/menu-gaveta";
 import { cookies } from "next/headers";
 
+import { ID_DEMO_PERFIL } from "@/lib/perfil/dados";
 import { nav3Ativa } from "@/lib/nav3";
 import { demoAtivo } from "@/lib/radio/demo";
 import { getResumoConta, type ResumoConta } from "@/lib/session";
@@ -17,7 +18,7 @@ const VISITANTE: ResumoConta = { logado: false, nome: null, foto: null };
  * `1` = artista; `ouvinte` e `playlister` simulam a conquista (aviso "Agora você é Playlister").
  */
 const DEMO: Record<string, ResumoConta> = {
-  "1": { logado: true, nome: "Lia Norte", foto: "/demo/artista-lia.svg", papel: "artista", papeis: ["ouvinte", "artista"], id: "demo-lia" },
+  "1": { logado: true, nome: "Lia Norte", foto: "/demo/artista-lia.svg", papel: "artista", papeis: ["ouvinte", "artista"], id: ID_DEMO_PERFIL },
   ouvinte: { logado: true, nome: "Teo Sul", foto: null, papel: "ouvinte", papeis: ["ouvinte"], id: "demo-teo" },
   playlister: { logado: true, nome: "Teo Sul", foto: null, papel: "playlister", papeis: ["ouvinte", "playlister"], id: "demo-teo" },
 };

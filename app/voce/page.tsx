@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google), sem otimizador (cota). */
 import { BookmarkSimpleIcon as Salvos, ChartBarIcon as Numeros, GearSixIcon as Cog, SignOutIcon as LogOut, UserCircleIcon as Pessoa } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { sair } from "@/app/login/actions";
@@ -12,6 +13,7 @@ import { ROTULO_PAPEL } from "@/lib/identidade/papeis";
 
 export const metadata = { title: "Você · radioOn" };
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const item = "foco-claro flex min-h-12 items-center gap-3 rounded-lg px-3 text-base font-semibold hover:bg-tinta/10";
 
 async function Conteudo() {
@@ -26,6 +28,9 @@ async function Conteudo() {
       </section>
     );
   }
+  // #507: Você é o próprio perfil (a gaveta ☰ dele traz números, Salvos e Configurações). A lista abaixo só sobra para
+  // as contas de demonstração do E2E, que não têm perfil próprio (id fora do formato uuid).
+  if (conta.id && UUID.test(conta.id)) redirect(`/perfil/${conta.id}`);
   const conquistados = (conta.papeis ?? []).filter((p) => p !== "ouvinte");
   const perfil = conta.id ? `/perfil/${conta.id}` : "/minha-radio";
   return (

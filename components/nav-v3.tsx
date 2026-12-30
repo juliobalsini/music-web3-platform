@@ -9,11 +9,12 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { aba, assinarFoco, FolhaCriar, SEM_NAV, tecladoAberto } from "@/components/nav-inferior";
 import type { ResumoConta } from "@/lib/session";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ativaClasse = (ativa: boolean) => (ativa ? "text-brand" : "text-tinta/70 hover:text-tinta");
 
 /**
  * Navegação v3 (#475): Rádio | Explorar | ＋ | Vibes | Você (padrão mental do Instagram). O ＋ central, só ícone e maior,
- * abre a folha de criar; Você mostra a foto da pessoa (deslogado: ícone de pessoa → login).
+ * abre a folha de criar; Você mostra a foto da pessoa e abre o próprio perfil (deslogado: ícone de pessoa → login).
  */
 export function NavV3({ conta }: { conta: ResumoConta }) {
   const caminho = usePathname();
@@ -33,7 +34,9 @@ export function NavV3({ conta }: { conta: ResumoConta }) {
       </Link>
     </li>
   );
-  const voce = e("/voce");
+  // #507: Você abre o PRÓPRIO perfil (dono, com edição por toque); /voce redireciona para ele. Visitante: login.
+  const meuPerfil = conta.logado && conta.id && UUID.test(conta.id) ? `/perfil/${conta.id}` : null;
+  const voce = e("/voce") || (!!meuPerfil && caminho === meuPerfil);
   return (
     <>
       <FolhaCriar aberto={aberto} fechar={() => setAberto(false)} />
@@ -55,7 +58,7 @@ export function NavV3({ conta }: { conta: ResumoConta }) {
           </li>
           {item("/vibes", "Vibes", Vibes)}
           <li>
-            <Link href={conta.logado ? "/voce" : "/login?next=/voce"} aria-current={voce ? "page" : undefined} data-testid="nav-voce" className={`${aba} ${ativaClasse(voce)}`}>
+            <Link href={meuPerfil ?? (conta.logado ? "/voce" : "/login?next=/voce")} aria-current={voce ? "page" : undefined} data-testid="nav-voce" className={`${aba} ${ativaClasse(voce)}`}>
               {conta.logado && conta.foto ? (
                 <img src={conta.foto} alt="" width={26} height={26} referrerPolicy="no-referrer" className={`size-[26px] rounded-full object-cover ring-2 ${voce ? "ring-brand" : "ring-transparent"}`} />
               ) : conta.logado ? (

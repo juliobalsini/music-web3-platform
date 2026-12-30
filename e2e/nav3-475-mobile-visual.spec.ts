@@ -9,6 +9,7 @@ const TELAS = [
   ["02-explorar", "/explorar"],
   ["04-vibes", "/vibes"],
   ["05-voce", "/voce"],
+  ["06-voce-gaveta", "/voce"],
 ] as const;
 
 async function preparar(page: import("@playwright/test").Page, baseURL: string, tema: string) {
@@ -28,7 +29,9 @@ test("barra v3: Rádio, Explorar, ＋, Vibes e Você; o ＋ abre a folha de cria
   await expect(nav.getByRole("link", { name: "Biblioteca" })).toHaveCount(0);
   await page.getByTestId("nav-criar").click();
   const folha = page.getByRole("dialog", { name: "Criar" });
-  for (const nome of ["Enviar música", "Criar playlist", "Story"]) await expect(folha.getByText(nome)).toBeVisible();
+  // #507: título "Criar" e só ícone + palavra.
+  for (const nome of ["Música", "Playlist", "Story"]) await expect(folha.getByRole("link", { name: nome, exact: true })).toBeVisible();
+  await expect(folha.getByTestId(/^caminho-/)).toHaveCount(0);
 });
 
 test("padrão sem cookie: barra v3, topo só com a marca e /biblioteca leva a Você › Salvos", async ({ page }) => {
@@ -112,23 +115,45 @@ test("Vibes imersivo: card de ponta a ponta, sem topo nem mini player; ao sair, 
   await expect(page.locator(".topo-fixo")).toBeVisible();
 });
 
-test("Vibes mostra cards de música e Você traz perfil, números e configurações", async ({ page, baseURL }) => {
+test("Vibes mostra cards e Você abre o próprio perfil com a gaveta ☰ (#507)", async ({ page, baseURL }) => {
   await preparar(page, baseURL!, "original");
   await page.goto("/vibes");
   await expect(page.getByTestId("vibes-card").first()).toBeVisible({ timeout: 20_000 });
   expect(await page.getByTestId("vibes-card").count()).toBeGreaterThanOrEqual(2);
+  // Tocar em Você abre o perfil da conta (demo: Lia Norte); /voce também leva até ele.
+  await page.getByTestId("nav-voce").click();
+  await expect(page).toHaveURL(/\/perfil\/00000000-0000-4000-8000-000000000601$/);
+  await expect(page.getByTestId("nav-voce")).toHaveAttribute("aria-current", "page");
   await page.goto("/voce");
-  for (const nome of ["Seu perfil", "Seus números", "Configurações"]) await expect(page.getByRole("link", { name: nome })).toBeVisible();
+  await expect(page).toHaveURL(/\/perfil\/00000000-0000-4000-8000-000000000601$/);
+  // ☰ no topo direito do próprio perfil abre a gaveta.
+  const abrir = page.getByRole("banner").getByTestId("menu-abrir");
+  await expect(abrir).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(500); // hidratação
+  await abrir.click();
+  const gaveta = page.getByTestId("gaveta");
+  for (const nome of ["Seus números", "Salvos", "Configurações", "Privacidade", "Termos"]) await expect(gaveta.getByRole("link", { name: nome, exact: true })).toBeVisible();
+  await expect(gaveta.getByRole("button", { name: "Sair" })).toBeVisible();
+  await expect(gaveta.getByRole("link", { name: "Seu perfil" })).toHaveCount(0);
+  // Em outras telas o topo fica só com a marca.
+  await page.keyboard.press("Escape");
+  await page.goto("/explorar");
+  await expect(page.getByRole("banner").getByTestId("menu-abrir")).toHaveCount(0);
 });
 
 test("prints do checkpoint (3 temas)", async ({ page, baseURL }, testInfo) => {
   test.skip(!process.env.PRINTS_DIR, "só com PRINTS_DIR");
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 360, height: 780 });
   for (const tema of TEMAS) {
     await preparar(page, baseURL!, tema);
     for (const [nome, rota] of TELAS) {
       await page.goto(rota);
       await page.waitForTimeout(1500);
+      if (nome === "06-voce-gaveta") {
+        await page.getByRole("banner").getByTestId("menu-abrir").click();
+        await page.waitForTimeout(400);
+      }
       await page.screenshot({ path: `${process.env.PRINTS_DIR}/${tema}-${nome}.png` });
     }
     await page.goto("/");

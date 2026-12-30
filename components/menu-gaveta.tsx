@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- avatar externo (Google), sem otimizador (cota). */
 
-import { CaretRightIcon as CaretRight, ChartBarIcon as Numeros, GearSixIcon as Cog, SignOutIcon as LogOut, ListIcon as Menu, UserCircleIcon as UserRound, XIcon as X } from "@phosphor-icons/react";
+import { BookmarkSimpleIcon as Salvos, CaretRightIcon as CaretRight, ChartBarIcon as Numeros, GearSixIcon as Cog, SignOutIcon as LogOut, ListIcon as Menu, UserCircleIcon as UserRound, XIcon as X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -109,6 +109,9 @@ export function MenuGaveta({ conta, semBotao = false }: { conta: ResumoConta; se
   // A gaveta vai para o <body>: o topo sticky com desfoque criaria um bloco de contenção para o `fixed`.
   const noCliente = useSyncExternalStore(semInscricao, () => true, () => false);
   const caminho = usePathname();
+  // #507 (nav v3): o ☰ mora no topo direito do PRÓPRIO perfil (a aba Você abre o perfil); nas outras telas, só a marca.
+  const noMeuPerfil = conta.logado && !!conta.id && caminho === `/perfil/${conta.id}`;
+  const mostrarBotao = !semBotao || noMeuPerfil;
   const inicioX = useRef<number | null>(null);
   const [conexoes, setConexoes] = useState<Conexoes | null>(null);
   const [carregando, setCarregando] = useState(false);
@@ -149,7 +152,7 @@ export function MenuGaveta({ conta, semBotao = false }: { conta: ResumoConta; se
   return (
     <>
       {conta.logado && <AvisoConquista id={conta.id} papeis={conta.papeis} />}
-      {semBotao ? null : (
+      {!mostrarBotao ? null : (
       <button
         type="button"
         onPointerDown={preBuscar}
@@ -158,7 +161,7 @@ export function MenuGaveta({ conta, semBotao = false }: { conta: ResumoConta; se
         aria-haspopup="dialog"
         aria-expanded={aberta}
         data-testid="menu-abrir"
-        className={`foco-claro flex min-h-11 min-w-11 items-end justify-center self-end rounded-full ${conta.logado ? "pb-[1.5px]" : ""}`}
+        className={`foco-claro flex min-h-11 min-w-11 items-end justify-center self-end rounded-full ${conta.logado && !semBotao ? "pb-[1.5px]" : ""}`}
       >
         {/* #431: referência = ponto MAIS BAIXO da logo, a base do bloco laranja "On" (258/270 da altura da imagem, onde o
             gramofone se apoia) ≈ 1,1 px acima do pé do botão (a logo tem 48 px e desce 1 px). Tamanhos mantidos (foto 40 px,
@@ -166,7 +169,9 @@ export function MenuGaveta({ conta, semBotao = false }: { conta: ResumoConta; se
             da linha (compensação óptica: círculo apoiado em reta parece flutuar). ☰: sem fundo (nem no hover, que "gruda"
             no toque); o traço de baixo fica a 56/256 do pé do ícone (6,1 px em 28 px), daí −5 px: −5 + 6,1 ≈ 1,1 px.
             Alvo de toque ≥ 44 px, invisível. */}
-        {conta.logado ? (
+        {semBotao ? (
+          <Menu className="-mb-[5px] size-7" aria-hidden="true" data-testid="menu-icone" />
+        ) : conta.logado ? (
           conta.foto ? (
             <img src={conta.foto} alt="" width={40} height={40} referrerPolicy="no-referrer" data-testid="menu-avatar" className="size-10 rounded-full object-cover ring-2 ring-brand" />
           ) : (
@@ -208,7 +213,17 @@ export function MenuGaveta({ conta, semBotao = false }: { conta: ResumoConta; se
             </button>
           </div>
 
-          {conta.logado ? (
+          {conta.logado && semBotao ? (
+            <>
+              {/* #507: aberta do próprio perfil: sem o topo da conta; "Para conhecer", números, Salvos e Configurações. */}
+              <CarrosselConexoes conexoes={conexoes} carregando={carregando} />
+              <nav aria-label="Conta" className="flex flex-col">
+                <Link href="/minha-radio" className={item}><Numeros className="size-5 text-brand" aria-hidden="true" />Seus números</Link>
+                <Link href="/voce/salvos" className={item}><Salvos className="size-5 text-brand" aria-hidden="true" />Salvos</Link>
+                <Link href="/ajustes" className={item}><Cog className="size-5 text-brand" aria-hidden="true" />Configurações</Link>
+              </nav>
+            </>
+          ) : conta.logado ? (
             <>
               {/* Topo (#385, #398, #445): foto, nome e os papéis conquistados (sem pontos); tocar abre o perfil. */}
               <Link href={conta.id ? `/perfil/${conta.id}` : "/minha-radio"} data-testid="gaveta-conta" className="foco-claro flex items-center gap-3 rounded-2xl p-2 hover:bg-tinta/10">

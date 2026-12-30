@@ -6,8 +6,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { LinkConta } from "@/components/login-contextual";
-import type { Papel } from "@/lib/identidade/papeis";
-import { usePapeis } from "@/lib/identidade/papeis-cliente";
 
 const abas = [
   { href: "/", label: "Rádio", Icone: Radio },
@@ -15,11 +13,11 @@ const abas = [
   { href: "/biblioteca", label: "Biblioteca", Icone: Library },
 ] as const;
 
-// #445: cada caminho diz, numa linha discreta, o que a pessoa se torna; conquistado o papel, a linha some.
-const criar: readonly { href: string; label: string; Icone: typeof Upload; motivo: string; torna?: { papel: Papel; linha: string } }[] = [
-  { href: "/playlist/nova", label: "Criar playlist", Icone: ListMusic, motivo: "Entre para criar e publicar suas playlists.", torna: { papel: "playlister", linha: "vire playlister" } },
+// #507: só ícone + palavra, sem texto de apoio (a linha "o que você se torna" da #445 saiu).
+const criar: readonly { href: string; label: string; Icone: typeof Upload; motivo: string }[] = [
+  { href: "/enviar", label: "Música", Icone: Upload, motivo: "Entre para enviar sua música." },
+  { href: "/playlist/nova", label: "Playlist", Icone: ListMusic, motivo: "Entre para criar e publicar suas playlists." },
   { href: "/stories/novo", label: "Story", Icone: MessageCircle, motivo: "Entre para publicar stories." },
-  { href: "/enviar", label: "Enviar música", Icone: Upload, motivo: "Entre para enviar sua música.", torna: { papel: "artista", linha: "seu perfil de artista começa aqui" } },
 ];
 
 export const aba = "flex h-full w-full flex-col items-center justify-center gap-1 text-xs font-semibold";
@@ -54,9 +52,8 @@ export function assinarFoco(aviso: () => void) {
 /** Telas de fluxo com rodapé próprio (Voltar/Continuar): a navegação sai de cena (#386). */
 export const SEM_NAV = ["/enviar"];
 
-/** Folha "Criar" (Enviar música, Criar playlist, Story): abre pela aba ＋ (#404, #475). */
+/** Folha "Criar" (Música, Playlist, Story): abre pela aba ＋ (#404, #475). */
 export function FolhaCriar({ aberto, fechar }: { aberto: boolean; fechar: () => void }) {
-  const papeis = usePapeis();
   if (!aberto) return null;
   return (
     <div role="dialog" aria-modal="true" aria-label="Criar" className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={() => fechar()}>
@@ -67,15 +64,10 @@ export function FolhaCriar({ aberto, fechar }: { aberto: boolean; fechar: () => 
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
-            {criar.map(({ href, label, Icone, motivo, torna }) => (
+            {criar.map(({ href, label, Icone, motivo }) => (
               <LinkConta key={href} href={href} motivo={motivo} onClick={() => fechar()} className="flex min-h-12 items-center gap-3 rounded-lg px-3 py-1.5 font-semibold hover:bg-tinta/10">
-                <Icone className="size-5 shrink-0 text-brand" aria-hidden="true" />
-                <span className="flex min-w-0 flex-col">
-                  {label}
-                  {torna && !papeis.includes(torna.papel) && (
-                    <span data-testid={`caminho-${torna.papel}`} className="text-sm font-normal text-[var(--ds-texto-2)]">{torna.linha}</span>
-                  )}
-                </span>
+                <Icone className="size-6 shrink-0 text-brand" aria-hidden="true" />
+                {label}
               </LinkConta>
             ))}
           </div>

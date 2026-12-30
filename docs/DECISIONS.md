@@ -209,7 +209,9 @@ Uma linha por decisão (≤ 10 KB); texto completo no fim de `docs/historico/dec
 204. #460: capa do perfil 16:9 (profiles.capa_key)
 205. #473: vinil só sem foto; chips de clima
 206. #475: Navegação v3 para todos; Biblioteca → Salvos
-207. #496: Player On âncora da Rádio (stories: ver 210)
-208. #497: Vibes na escala do mini player; ícone ≤ 35 %, Seguir pílula
+207. #496: Player On âncora da Rádio (ver 210)
+208. #497: Vibes na escala do mini player
 209. #498: pinça 40–200 % no editor de stories
-210. #504: Rádio/Explorar como antes da nav v3; Salvos em Você
+210. #504: Rádio/Explorar como antes da nav v3
+211. #506: Vibes v2, cards por tipo
+212. #507: Você = próprio perfil + ☰
