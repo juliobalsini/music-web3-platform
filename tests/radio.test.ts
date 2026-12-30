@@ -124,6 +124,16 @@ describe("capaGerada", () => {
     assert.equal(vistos.size, 8);
     for (const t of ["Aurora", "Faróis", "Vitrola azul"]) assert.ok(!capaSvgInterno(t).includes("<text"));
   });
+  it("camadas separadas para Vibes (#497): fundo sem glifo e textura miúda; glifo sem fundo; tudo = fundo + glifo", () => {
+    for (let i = 0; i < 50; i++) {
+      const t = `faixa ${i}`;
+      const fundo = capaSvgInterno(t, "c", "fundo");
+      const glifo = capaSvgInterno(t, "c", "glifo");
+      assert.ok(!fundo.includes("translate(50 50)") && fundo.includes("scale(0.25)"));
+      assert.ok(!glifo.includes("linearGradient") && glifo.includes("translate(50 50)"));
+      assert.ok(!capaSvgInterno(t).includes("scale(0.25)") && capaSvgInterno(t).endsWith(glifo));
+    }
+  });
   it("só nota, colcheias e vinil giram, no máximo ±20°", () => {
     for (let i = 0; i < 200; i++) {
       const t = `faixa ${i}`;
