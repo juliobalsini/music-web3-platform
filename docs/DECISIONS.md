@@ -217,3 +217,4 @@ Uma linha por decisão (≤ 10 KB); texto completo no fim de `docs/historico/dec
 212. #507: Você = próprio perfil + ☰
 213. LCP: abertura no HTML do servidor
 214. Layout: gaveta ☰ e login sob demanda
+215. Compartilhar sob demanda

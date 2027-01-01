@@ -41,12 +41,12 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2027-01-01 (2): Sem aprovação nova na #506 (**PR #509 em rascunho**, passos em 30/12 (2)). Qualidade direta: JS do layout
-57,4 → 38,3 KB gzip (PR `item-layout-js`, DECISIONS 214: gaveta ☰ em `components/gaveta-conta.tsx` e painel de login sob
-demanda). **Próximo de desempenho:** grupo da Home (`app/page`, 83 KB gzip: `radio-cliente`, `AvisoInstalar`, stories)
-com o mesmo método (medir `entryJSFiles` em `.next/server/app/page_client-reference-manifest.js`, gzip por chunk) e
-conferir o LCP no job `lighthouse` (`gh run download <id> -n lighthouse`). Segunda 04/01: abrir Sprint 2027-01, fechar
-#464, auditoria semanal. Vercel volta em 02/01.
+2027-01-01 (3): Sem aprovação nova na #506 (**PR #509 em rascunho**, passos em 30/12 (2)). Qualidade direta: painel de
+compartilhar sob demanda (PR `item-home-js`, DECISIONS 215): Home 83,3 → 71,5 KB gzip, faixa −13,6, Vibes −15, playlist −9,8.
+**Próximo de desempenho:** o resto da Home (`radio-cliente`, `CartaoNoAr` + `PainelFila`, `AvisoInstalar` com o painel de passos,
+`ds/interativos`) e a playlist (92,8 KB), mesmo método (`node` lendo `entryJSFiles` do `*_client-reference-manifest.js`, gzip
+por chunk; `grep` de textos no chunk acha o módulo). Segunda 04/01: abrir Sprint 2027-01, fechar #464, auditoria semanal.
+Vercel volta em 02/01.
 
 2027-01-01: Dependabot #511 (minimatch, patch) mergeado; LCP da abertura (#512, DECISIONS 213).
 

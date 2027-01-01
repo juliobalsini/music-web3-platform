@@ -8,7 +8,7 @@ import { useState, useTransition } from "react";
 import { alternarSalvar, apagarPlaylist, arquivarPlaylist } from "@/app/playlist/actions";
 import { PainelInferior } from "@/components/ds/interativos";
 import { usePlayer } from "@/components/player-provider";
-import { PainelCompartilharAlvo, SobreTudo } from "@/components/story-paineis";
+import { PainelCompartilharSobDemanda } from "@/components/compartilhar-sob-demanda";
 import { cartaoDaPlaylist } from "@/lib/compartilhar/cartao";
 import type { FaixaListada } from "@/lib/radio/rules";
 
@@ -122,15 +122,13 @@ export function AcoesPlaylist({
         </PainelInferior>
       )}
       {compartilhar && (
-        <SobreTudo>
-          <PainelCompartilharAlvo
-            caminho={`/playlist/${id}`}
-            texto={`${titulo}${autor ? ` · ${autor}` : ""} na radioOn`}
-            cartao={cartaoDaPlaylist({ titulo, curador: autor, faixas, capa })}
-            arquivo={`playlist-radioon-${id}.jpg`}
-            onFechar={() => setCompartilhar(false)}
-          />
-        </SobreTudo>
+        <PainelCompartilharSobDemanda
+          caminho={`/playlist/${id}`}
+          texto={`${titulo}${autor ? ` · ${autor}` : ""} na radioOn`}
+          cartao={cartaoDaPlaylist({ titulo, curador: autor, faixas, capa })}
+          arquivo={`playlist-radioon-${id}.jpg`}
+          onFechar={() => setCompartilhar(false)}
+        />
       )}
     </div>
   );

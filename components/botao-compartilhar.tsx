@@ -3,7 +3,7 @@
 import { ShareNetworkIcon as Share2 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
-import { PainelCompartilharAlvo, SobreTudo } from "@/components/story-paineis";
+import { PainelCompartilharSobDemanda, precarregarCompartilhar } from "@/components/compartilhar-sob-demanda";
 import type { CartaoDados } from "@/lib/compartilhar/cartao";
 
 /**
@@ -51,15 +51,15 @@ export function BotaoCompartilhar({
         type="button"
         data-testid="botao-compartilhar"
         onClick={() => setAberto(true)}
+        onPointerDown={precarregarCompartilhar}
+        onFocus={precarregarCompartilhar}
         aria-label={rotulo}
         className={`flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${cor}`}
       >
         <Share2 className={icone} aria-hidden="true" />
       </button>
       {aberto && (
-        <SobreTudo className="tema-escuro text-white">
-          <PainelCompartilharAlvo caminho={caminho} texto={texto} cartao={cartao} arquivo={arquivo} onFechar={() => setAberto(false)} />
-        </SobreTudo>
+        <PainelCompartilharSobDemanda className="tema-escuro text-white" caminho={caminho} texto={texto} cartao={cartao} arquivo={arquivo} onFechar={() => setAberto(false)} />
       )}
     </>
   );
