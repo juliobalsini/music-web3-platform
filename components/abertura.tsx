@@ -6,19 +6,17 @@ import { Logo } from "@/components/logo";
 
 /**
  * Tela de abertura: logo inteiro, centralizado, no mesmo tamanho do ícone da splash do Android (transição contínua), por ~1,4 s na primeira visita da sessão.
- * Nunca bloqueia toque (pointer-events: none) e some sozinha.
+ * Vem no HTML do servidor e pinta junto com a página; o script do <head> (`SCRIPT_ABERTURA`, lib/abertura.ts) a esconde por CSS
+ * quando a sessão já a viu. A animação termina invisível; depois o componente sai do DOM. Nunca bloqueia toque (pointer-events: none).
  */
 export function Abertura() {
-  const [visivel, setVisivel] = useState(false);
+  const [visivel, setVisivel] = useState(true);
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem("radioon_abertura")) return;
-      sessionStorage.setItem("radioon_abertura", "1");
-    } catch {
+    if (document.documentElement.getAttribute("data-abertura") === "vista") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a marca do <head> só existe no cliente
+      setVisivel(false);
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- depende de sessionStorage (só no cliente)
-    setVisivel(true);
     const t = setTimeout(() => setVisivel(false), 1400);
     return () => clearTimeout(t);
   }, []);
@@ -30,7 +28,7 @@ export function Abertura() {
       className="tema-escuro abertura pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-night-900"
     >
       {/* Mesma posição e proporção da splash do Android (ícone "any": logo a 64% do lado, centrado em 12 rem). */}
-      <Logo className="h-auto w-[7.68rem] object-contain" />
+      <Logo className="h-auto w-[7.68rem] object-contain" prioridade />
     </div>
   );
 }
