@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { sair } from "@/app/login/actions";
 import { resolverConta } from "@/components/cabecalho";
 import { ItemInstalar } from "@/components/instalar-app";
-import { ConexoesDaConta } from "@/components/menu-gaveta";
+import { ConexoesDaConta } from "@/components/gaveta-conta";
 import { Tela } from "@/components/ui";
 import { ROTULO_PAPEL } from "@/lib/identidade/papeis";
 
