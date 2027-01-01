@@ -41,12 +41,14 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2027-01-01: Dependabot #511 (minimatch, patch) mergeado. Fila sem item livre: **#506** segue no **PR #509 em rascunho**
-aguardando o "aprovado" do Julio (passos abaixo, em 30/12 (2)). Qualidade direta: LCP da abertura (PR `item-lcp-abertura`,
-DECISIONS 213; LCP observado = FCP). **Próximo de desempenho:** cortar JS inicial do layout (`app/layout.tsx`: `MiniPlayer`,
-`Navegacao`, `LoginContextualProvider`, `Rum`) com `next/dynamic`/import sob demanda e medir no job `lighthouse` do CI
-(artefato `lighthouse`; baixar com `gh run download <id> -n lighthouse`). Segunda 04/01: abrir Sprint 2027-01, fechar #464,
-auditoria de segurança semanal. Vercel volta em 02/01.
+2027-01-01 (2): Sem aprovação nova na #506 (**PR #509 em rascunho**, passos em 30/12 (2)). Qualidade direta: JS do layout
+57,4 → 38,3 KB gzip (PR `item-layout-js`, DECISIONS 214: gaveta ☰ em `components/gaveta-conta.tsx` e painel de login sob
+demanda). **Próximo de desempenho:** grupo da Home (`app/page`, 83 KB gzip: `radio-cliente`, `AvisoInstalar`, stories)
+com o mesmo método (medir `entryJSFiles` em `.next/server/app/page_client-reference-manifest.js`, gzip por chunk) e
+conferir o LCP no job `lighthouse` (`gh run download <id> -n lighthouse`). Segunda 04/01: abrir Sprint 2027-01, fechar
+#464, auditoria semanal. Vercel volta em 02/01.
+
+2027-01-01: Dependabot #511 (minimatch, patch) mergeado; LCP da abertura (#512, DECISIONS 213).
 
 2026-12-30 (2): Fila: #506 e #507 (issues `fila` do Julio de 30/12). **#506 Vibes v2** no **PR #509 em rascunho** (DECISIONS 211;
 prints e GIF em `prints/506-f1`): aguarda o "aprovado" do Julio na issue #506. Ao aprovar: `git rebase origin/main` no branch

@@ -49,7 +49,7 @@ Uma linha por decisão (≤ 10 KB); texto completo no fim de `docs/historico/dec
 44. Login
 45. PWA
 46. Curadoria de playlists (item m)
-47. Ranking de playlists por escutas (item n; substitui a decisã…
+47. Ranking de playlists por escutas
 48. Visitante ouve sem entrar, com sessão anônima do Supabase
 49. Teto de pontos do anônimo
 50. Vínculo ao entrar
@@ -216,3 +216,4 @@ Uma linha por decisão (≤ 10 KB); texto completo no fim de `docs/historico/dec
 211. #506: Vibes v2, cards por tipo
 212. #507: Você = próprio perfil + ☰
 213. LCP: abertura no HTML do servidor
+214. Layout: gaveta ☰ e login sob demanda

@@ -1668,3 +1668,13 @@ visível no HTML; `SCRIPT_ABERTURA` (lib/abertura.ts, no `<head>`, junto do da a
 (Lighthouse mobile simulado): LCP observado = FCP (antes vinha depois da hidratação); LCP simulado 3,5/3,2/2,9 s (antes
 3,8/3,5/3,3 s no CI). O que sobra é o volume de JS inicial (~270 KB em chunks assíncronos) entrando no grafo simulado:
 próximo passo de desempenho é reduzir JS do layout (player, login contextual, navegação) com import dinâmico.
+
+### 214. JS inicial do layout: gaveta ☰ e painel de login sob demanda (01/01/2027)
+Qualidade (PLANO, "Desempenho", #185; próximo passo da 213). Medição no build (`*_client-reference-manifest`, gzip): o grupo
+do `app/layout` tinha 57,4 KB, com a gaveta ☰ inteira (botão do Google/GIS, instalar, conexões, server actions) e o
+`ds/interativos` (só pelo `PainelInferior` do login contextual). Agora `components/gaveta-conta.tsx` (gaveta, carrossel de
+conexões, `ConexoesDaConta`) carrega por import manual na intenção sobre o ☰ (pointerdown/hover/foco/clique), montada
+fechada e aberta no quadro seguinte (a 1ª abertura também desliza); `buscarConexoes` foi para `lib/seguir/conexoes-cliente.ts`.
+O login contextual baixa painel + formulário juntos no `pedirLogin` (falha do chunk → `/entrar?next=`). A captura do
+`beforeinstallprompt` segue no `RegistrarSW`. Resultado: layout 38,3 KB gzip (−33%), Home 92,9 → 83,3 KB. `MiniPlayer`,
+`PlayerProvider` e a barra ficam (aparecem na 1ª pintura). Sem mudança visual.
