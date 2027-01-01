@@ -7,7 +7,7 @@ import { useState, useTransition } from "react";
 import { apagarPlaylist } from "@/app/playlist/actions";
 import { CapaPlaylist } from "@/components/capa-playlist";
 import { MenuMais } from "@/components/ds/interativos";
-import { PainelCompartilharAlvo, SobreTudo } from "@/components/story-paineis";
+import { PainelCompartilharSobDemanda } from "@/components/compartilhar-sob-demanda";
 import { FILTROS, filtrarPlaylists, subtituloPlaylist, type FiltroPlaylists } from "@/lib/playlists/lista";
 
 export type ItemPlaylist = {
@@ -79,15 +79,13 @@ export function ListaPlaylists({ itens }: { itens: ItemPlaylist[] }) {
         </ul>
       )}
       {compartilhar && (
-        <SobreTudo>
-          <PainelCompartilharAlvo
-            caminho={`/playlist/${compartilhar.id}`}
-            texto={`${compartilhar.title} na radioOn`}
-            cartaoUrl={`/api/playlists/${compartilhar.id}/cartao`}
-            arquivo={`playlist-radioon-${compartilhar.id}.png`}
-            onFechar={() => setCompartilhar(null)}
-          />
-        </SobreTudo>
+        <PainelCompartilharSobDemanda
+          caminho={`/playlist/${compartilhar.id}`}
+          texto={`${compartilhar.title} na radioOn`}
+          cartaoUrl={`/api/playlists/${compartilhar.id}/cartao`}
+          arquivo={`playlist-radioon-${compartilhar.id}.png`}
+          onFechar={() => setCompartilhar(null)}
+        />
       )}
     </div>
   );

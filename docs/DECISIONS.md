@@ -1,7 +1,7 @@
 # Decisões — índice
 
-Uma linha por decisão (≤ 10 KB); texto completo no fim de `docs/historico/decisoes.md`
-(`grep -n '^\*\*<n>\.' docs/historico/decisoes.md`; ler só o tema da tarefa).
+Uma linha por decisão (≤ 10 KB); texto no fim de `docs/historico/decisoes.md`
+(ler só o tema da tarefa).
 
 1. Protótipo arquivado em legacy-vite
 2. Next.js 16 + Turbopack, pnpm via corepack
@@ -217,3 +217,4 @@ Uma linha por decisão (≤ 10 KB); texto completo no fim de `docs/historico/dec
 212. #507: Você = próprio perfil + ☰
 213. LCP: abertura no HTML do servidor
 214. Layout: gaveta ☰ e login sob demanda
+215. Compartilhar sob demanda

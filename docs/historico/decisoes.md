@@ -1678,3 +1678,12 @@ fechada e aberta no quadro seguinte (a 1ª abertura também desliza); `buscarCon
 O login contextual baixa painel + formulário juntos no `pedirLogin` (falha do chunk → `/entrar?next=`). A captura do
 `beforeinstallprompt` segue no `RegistrarSW`. Resultado: layout 38,3 KB gzip (−33%), Home 92,9 → 83,3 KB. `MiniPlayer`,
 `PlayerProvider` e a barra ficam (aparecem na 1ª pintura). Sem mudança visual.
+
+### 215. Painel de compartilhar sob demanda (01/01/2027)
+Qualidade (PLANO, "Desempenho", #185; próximo passo da 214). O `BotaoCompartilhar` (Player On da Home, faixa, álbum, perfil),
+`AcoesPlaylist` e `ListaPlaylists` importavam `story-paineis` só pelo `PainelCompartilharAlvo`, levando junto comentários,
+menu do story, login contextual, rasterização do cartão e a server action de preferências. Agora `SobreTudo` mora em
+`components/sobre-tudo.tsx` (reexportado por `story-paineis`) e `components/compartilhar-sob-demanda.tsx`
+(`PainelCompartilharSobDemanda`) baixa o painel por import manual ao abrir (pré-carga no pointerdown/foco do botão), com
+cache do módulo; até baixar nada aparece. Resultado (gzip, grupo da rota com layout): Home 83,3 → 71,5 KB, faixa
+64,3 → 50,7, Vibes 63,6 → 48,6, playlist 102,6 → 92,8; Explorar igual. Sem mudança visual.
