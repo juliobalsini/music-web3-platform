@@ -253,7 +253,12 @@ input[type="file"]::file-selector-button {
   }
   100% {
     opacity: 0;
+    visibility: hidden;
   }
+}
+/* Sessão que já viu a abertura (marca do <head>, lib/abertura.ts): nem pinta. */
+:root[data-abertura="vista"] .abertura {
+  display: none;
 }
 
 /* Stories em tela cheia: barra de progresso e painéis deslizantes. */

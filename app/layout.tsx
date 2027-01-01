@@ -12,6 +12,7 @@ import { Navegacao } from "@/components/navegacao";
 import { PlayerProvider } from "@/components/player-provider";
 import { Rum } from "@/components/rum";
 import { RegistrarSW } from "@/components/registrar-sw";
+import { SCRIPT_ABERTURA } from "@/lib/abertura";
 import { resolverAudioBaseUrl } from "@/lib/audio/base-url";
 
 const geistSans = Geist({
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_APARENCIA }} />
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_ABERTURA }} />
         {ORIGEM_AUDIO && <link rel="preconnect" href={ORIGEM_AUDIO} crossOrigin="anonymous" />}
       </head>
       <body className="flex min-h-full flex-col font-sans">

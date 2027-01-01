@@ -1658,3 +1658,13 @@ números, Salvos (`/voce/salvos`; `/biblioteca` segue indo para lá), Configura�
 Folha do ＋: "Criar" com Música, Playlist e Story (sem a linha "vire playlister"/"seu perfil de artista" da #445). Demo `1`
 (Lia) passou a usar o id real do demo (…0601) para o E2E abrir o perfil. Prints em `prints/507-f1`.
 
+
+### 213. LCP: abertura vem no HTML do servidor (01/01/2027)
+Qualidade (PLANO, "Desempenho", issue #185). O Lighthouse da `main` dava LCP ~3,3–3,8 s em Rádio, Explorar e faixa com FCP
+~1,1 s: a abertura (logo grande, 1ª visita da sessão) só montava após a hidratação e virava o LCP. Agora o `Abertura` nasce
+visível no HTML; `SCRIPT_ABERTURA` (lib/abertura.ts, no `<head>`, junto do da aparência) grava a marca da sessão ou marca
+`<html data-abertura="vista">`, e o CSS a esconde. A animação termina com `visibility: hidden`; o componente sai do DOM
+1,4 s após hidratar (os E2E seguem esperando `toHaveCount(0)`). Logo da abertura com `fetchpriority="high"`. Medição local
+(Lighthouse mobile simulado): LCP observado = FCP (antes vinha depois da hidratação); LCP simulado 3,5/3,2/2,9 s (antes
+3,8/3,5/3,3 s no CI). O que sobra é o volume de JS inicial (~270 KB em chunks assíncronos) entrando no grafo simulado:
+próximo passo de desempenho é reduzir JS do layout (player, login contextual, navegação) com import dinâmico.
