@@ -7,11 +7,14 @@ import { useState } from "react";
 import { BotaoCompartilhar } from "@/components/botao-compartilhar";
 import { Capa } from "@/components/capa";
 import { Equalizador } from "@/components/equalizador";
-import { PainelFila } from "@/components/painel-fila";
 import { usePlayer, useTempo } from "@/components/player-provider";
 import { proximasDaFila } from "@/lib/player/fila";
 import { capaGerada, formatDuracao, type FaixaListada, type Programa } from "@/lib/radio/rules";
-import { cartaoDaFaixa } from "@/lib/compartilhar/cartao";
+import { cartaoDaFaixa } from "@/lib/compartilhar/cartao-dados";
+import { sobDemanda } from "@/lib/sob-demanda";
+
+// A fila completa só baixa ao tocar em "Ver fila" (DECISIONS 216).
+const filaCompleta = sobDemanda(() => import("@/components/painel-fila"));
 
 /** O selo "Ao vivo" só aparece com público de verdade (evita "1 ouvindo"). */
 export const LIMITE_AO_VIVO = 10;
@@ -91,6 +94,7 @@ export function CartaoNoAr({
 }) {
   const p = usePlayer();
   const [filaAberta, setFilaAberta] = useState(false);
+  const modFila = filaCompleta.useModulo(filaAberta);
   const faixa = p.atual ?? sugerida;
   const tocandoAlgo = p.atual !== null;
   const tocando = tocandoAlgo && p.estado === "tocando";
@@ -178,7 +182,7 @@ export function CartaoNoAr({
           <div className="-my-1 flex min-h-11 items-center justify-between gap-3">
             <h2 className="text-sm font-bold text-white/90">A seguir</h2>
             {tocandoAlgo && (
-              <button type="button" onClick={() => setFilaAberta(true)} className="-mr-1 flex min-h-11 items-center px-1 text-sm font-semibold text-brand underline-offset-2 hover:underline">
+              <button type="button" onClick={() => setFilaAberta(true)} onPointerDown={filaCompleta.carregar} onFocus={filaCompleta.carregar} className="-mr-1 flex min-h-11 items-center px-1 text-sm font-semibold text-brand underline-offset-2 hover:underline">
                 Ver fila
               </button>
             )}
@@ -209,7 +213,7 @@ export function CartaoNoAr({
           Próximo programa: {proximo.title} · {hora(proximo.startHour)}
         </p>
       )}
-      {tocandoAlgo && <PainelFila aberto={filaAberta} aoFechar={() => setFilaAberta(false)} />}
+      {tocandoAlgo && modFila && <modFila.PainelFila aberto={filaAberta} aoFechar={() => setFilaAberta(false)} />}
     </section>
   );
 }

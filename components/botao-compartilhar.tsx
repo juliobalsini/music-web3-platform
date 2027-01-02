@@ -4,7 +4,7 @@ import { ShareNetworkIcon as Share2 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
 import { PainelCompartilharSobDemanda, precarregarCompartilhar } from "@/components/compartilhar-sob-demanda";
-import type { CartaoDados } from "@/lib/compartilhar/cartao";
+import type { CartaoDados } from "@/lib/compartilhar/cartao-dados";
 
 /**
  * Botão Compartilhar das telas de consumo (faixa, álbum, Player On): abre o painel de link com prévia (#308).

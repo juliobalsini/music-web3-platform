@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import type { CartaoDados } from "@/lib/compartilhar/cartao";
+import type { CartaoDados } from "@/lib/compartilhar/cartao-dados";
 import type { AlvoOg } from "@/lib/compartilhar/og";
 import { rasterizarCartao } from "@/lib/compartilhar/rasterizar";
 

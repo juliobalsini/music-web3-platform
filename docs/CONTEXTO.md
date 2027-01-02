@@ -41,12 +41,12 @@ Legenda: `[ ]` livre · `[~]` em andamento · `[x]` concluído · `[!]` bloquead
 
 ## Próximo passo (arranque rápido)
 
-2027-01-01 (3): Sem aprovação nova na #506 (**PR #509 em rascunho**, passos em 30/12 (2)). Qualidade direta: painel de
-compartilhar sob demanda (PR `item-home-js`, DECISIONS 215): Home 83,3 → 71,5 KB gzip, faixa −13,6, Vibes −15, playlist −9,8.
-**Próximo de desempenho:** o resto da Home (`radio-cliente`, `CartaoNoAr` + `PainelFila`, `AvisoInstalar` com o painel de passos,
-`ds/interativos`) e a playlist (92,8 KB), mesmo método (`node` lendo `entryJSFiles` do `*_client-reference-manifest.js`, gzip
-por chunk; `grep` de textos no chunk acha o módulo). Segunda 04/01: abrir Sprint 2027-01, fechar #464, auditoria semanal.
-Vercel volta em 02/01.
+2027-01-02: Sem aprovação nova na #506 (**PR #509 em rascunho**, passos em 30/12 (2)). Qualidade direta: fila, passos de
+instalar e gerador do cartão sob demanda (PR `item-home-js-2`, DECISIONS 216; helper `lib/sob-demanda.ts`): Home 73,8 → 66,9 KB gzip.
+**Próximo de desempenho:** playlist (95,2 KB: `acoes-playlist`, `editor-playlist`, `ds/interativos`) e o resto da Home
+(`home-prateleiras` 4,7 KB, `faixa-stories` 3,1, `ds/interativos` 3,9), mesmo método (`node` lendo `entryJSFiles` do
+`*_client-reference-manifest.js`, gzip por chunk; módulos do chunk separados por `,<id>,a=>`; `grep` de textos acha o módulo).
+Segunda 04/01: abrir Sprint 2027-01, fechar #464, auditoria semanal. Vercel volta em 02/01.
 
 2027-01-01: Dependabot #511 (minimatch, patch) mergeado; LCP da abertura (#512, DECISIONS 213).
 

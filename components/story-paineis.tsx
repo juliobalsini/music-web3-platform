@@ -11,7 +11,7 @@ import { linksRedes } from "@/lib/stories/viewer";
 import { gravarPreferencias } from "@/lib/preferencias/cliente";
 import type { Story } from "@/lib/stories/rules";
 import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
-import type { CartaoDados } from "@/lib/compartilhar/cartao";
+import type { CartaoDados } from "@/lib/compartilhar/cartao-dados";
 import { rasterizarCartao } from "@/lib/compartilhar/rasterizar";
 
 export { SobreTudo } from "@/components/sobre-tudo";

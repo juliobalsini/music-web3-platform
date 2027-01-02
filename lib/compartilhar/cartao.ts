@@ -1,11 +1,9 @@
 // Modelo único do "cartão player" (1200x630) das prévias de compartilhamento (#341).
 // Função pura: devolve o SVG; quem rasteriza (sharp no Actions ou canvas no navegador) fica de fora.
-export type CartaoDados =
-  | { tipo: "faixa"; titulo: string; artista: string; capa?: string }
-  | { tipo: "playlist"; titulo: string; curador: string; faixas: number; capas?: string[] }
-  | { tipo: "album"; titulo: string; artista: string; ano?: number | null; capa?: string }
-  | { tipo: "perfil"; nome: string; papel: "Artista" | "Playlister"; generos?: string[]; foto?: string }
-  | { tipo: "marca" };
+import type { CartaoDados } from "./cartao-dados.ts";
+
+export type { CartaoDados } from "./cartao-dados.ts";
+export { cartaoDaFaixa, cartaoDaPlaylist } from "./cartao-dados.ts";
 
 export const CARTAO = { largura: 1200, altura: 630, kbMax: 300 } as const;
 export const LEMA = "Música independente para os melhores ouvintes";
@@ -94,17 +92,4 @@ export function cartaoSvg(d: CartaoDados): string {
       (generos ? texto(quebrar(generos, 38, 1), 560, 395, 30, 400, "#C9D4E6") : "") + texto(["Ouça na radioOn"], 560, 480, 30, 700, "#fff");
   }
   return `${abre}${corpo}${logo}</svg>`;
-}
-
-type FaixaDoCartao = { id: string; title: string; artistName: string; hasCover: boolean };
-
-/** Dados do cartão de uma faixa para desenhar no navegador (capa pela rota do app, que redireciona ao proxy). */
-export function cartaoDaFaixa(f: FaixaDoCartao): CartaoDados {
-  return { tipo: "faixa", titulo: f.title, artista: f.artistName, capa: f.hasCover ? `/api/tracks/${f.id}/capa` : undefined };
-}
-
-/** Dados do cartão de uma playlist: capa própria ou as capas das 4 primeiras faixas (mosaico). */
-export function cartaoDaPlaylist(p: { titulo: string; curador: string | null; faixas: FaixaDoCartao[]; capa?: string | null }): CartaoDados {
-  const capas = p.capa ? [p.capa] : p.faixas.filter((f) => f.hasCover).slice(0, 4).map((f) => `/api/tracks/${f.id}/capa`);
-  return { tipo: "playlist", titulo: p.titulo, curador: p.curador ?? "radioOn", faixas: p.faixas.length, capas };
 }
