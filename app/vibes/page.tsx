@@ -5,20 +5,23 @@ import { EstadoVazio } from "@/components/secoes-radio";
 import { carregarRadio } from "@/lib/radio/queries";
 import { seguidosDe, seguidosDemo } from "@/lib/seguir/queries";
 import { getSessaoAny } from "@/lib/session";
+import { carregarStories } from "@/lib/stories/queries";
+import { montarVibes } from "@/lib/vibes/queries";
 
 export const metadata = { title: "Vibes · radioOn" };
 
 async function Conteudo() {
-  const [radio, sessao] = await Promise.all([carregarRadio(), getSessaoAny().catch(() => null)]);
+  const [radio, todosStories, sessao] = await Promise.all([carregarRadio(), carregarStories().catch(() => []), getSessaoAny().catch(() => null)]);
   const [reais, demo] = await Promise.all([
     sessao && !sessao.anonimo ? seguidosDe(sessao.supabase, sessao.userId).catch(() => [] as string[]) : ([] as string[]),
     seguidosDemo(),
   ]);
-  // Descoberta primeiro: pouco ouvidas, depois novidades, depois o resto (sem algoritmo pago). Nunca vazio enquanto houver faixas.
-  const vistos = new Set<string>();
-  const ordem = [...radio.descobertas, ...radio.novidades, ...radio.faixas].filter((f) => !vistos.has(f.id) && vistos.add(f.id)).slice(0, 20);
-  if (ordem.length === 0) return <EstadoVazio />;
-  return <VibesFeed faixas={ordem} seguidos={[...new Set([...reais, ...demo])]} />;
+  const seguidos = [...new Set([...reais, ...demo])];
+  const agora = new Date().getTime();
+  // Feed da plataforma (#506): músicas, stories, artistas e playlists misturados no servidor; nunca vazio enquanto houver faixas.
+  const itens = await montarVibes(radio, todosStories, new Set(seguidos), agora);
+  if (itens.length === 0) return <EstadoVazio />;
+  return <VibesFeed itens={itens} seguidos={seguidos} agora={agora} />;
 }
 
 export default function VibesPage() {
