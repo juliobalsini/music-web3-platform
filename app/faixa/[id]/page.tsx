@@ -9,7 +9,7 @@ import { MenuDono } from "@/components/menu-dono";
 import { Tela } from "@/components/ui";
 import { isUuid } from "@/lib/playlists/rules";
 import { metaCompartilhavel } from "@/lib/compartilhar/meta";
-import { cartaoDaFaixa } from "@/lib/compartilhar/cartao";
+import { cartaoDaFaixa } from "@/lib/compartilhar/cartao-dados";
 import { imagemOg } from "@/lib/compartilhar/og-servidor";
 import { carregarRadio } from "@/lib/radio/queries";
 

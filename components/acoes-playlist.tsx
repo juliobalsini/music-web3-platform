@@ -9,7 +9,7 @@ import { alternarSalvar, apagarPlaylist, arquivarPlaylist } from "@/app/playlist
 import { PainelInferior } from "@/components/ds/interativos";
 import { usePlayer } from "@/components/player-provider";
 import { PainelCompartilharSobDemanda } from "@/components/compartilhar-sob-demanda";
-import { cartaoDaPlaylist } from "@/lib/compartilhar/cartao";
+import { cartaoDaPlaylist } from "@/lib/compartilhar/cartao-dados";
 import type { FaixaListada } from "@/lib/radio/rules";
 
 const btn = "flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold";

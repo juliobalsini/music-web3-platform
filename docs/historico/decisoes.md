@@ -1687,3 +1687,14 @@ menu do story, login contextual, rasterização do cartão e a server action de 
 (`PainelCompartilharSobDemanda`) baixa o painel por import manual ao abrir (pré-carga no pointerdown/foco do botão), com
 cache do módulo; até baixar nada aparece. Resultado (gzip, grupo da rota com layout): Home 83,3 → 71,5 KB, faixa
 64,3 → 50,7, Vibes 63,6 → 48,6, playlist 102,6 → 92,8; Explorar igual. Sem mudança visual.
+
+### 216. Fila, passos de instalar e cartão sob demanda (02/01/2027)
+Qualidade (PLANO, "Desempenho", #185; próximo passo da 215). Três módulos saíram do JS inicial da Home: o `PainelFila` do
+Player On (baixa ao tocar em "Ver fila", pré-carga no pointerdown/foco), os passos ilustrados do painel "Instalar a radioOn"
+(`components/instalar-passos.tsx`, baixados ao abrir o painel; vale também para a gaveta ☰ e o Você) e o gerador de SVG do
+cartão, que vinha junto só por `cartaoDaFaixa` (dados em `lib/compartilhar/cartao-dados.ts`, reexportados por `cartao.ts`).
+O padrão virou `lib/sob-demanda.ts` (`sobDemanda(import)` → `carregar` + `useModulo(ativo)`, cache do módulo, nova
+tentativa após falha de rede), o mesmo método da 215 (import manual, sem Suspense). O `player-cheio` segue com a fila
+estática (ele já é sob demanda). Resultado (gzip, rota + layout): Home 73,8 → 66,9 KB, Você 57,7 → 56,5; faixa, Vibes,
+Explorar e playlist +0,1 a +0,5 só por redistribuição dos mesmos módulos entre arquivos do layout (bruto +33 B). Sem
+mudança visual.

@@ -11,7 +11,7 @@ import { BotaoEntrar, useLoginContextual } from "@/components/login-contextual";
 import { Onda } from "@/components/onda";
 import { abrirEq } from "@/lib/player/painel-eq";
 import { usePlayer, useTempo, type TipoReacao } from "@/components/player-provider";
-import { cartaoDaFaixa } from "@/lib/compartilhar/cartao";
+import { cartaoDaFaixa } from "@/lib/compartilhar/cartao-dados";
 
 const MOTIVO_REACAO: Record<TipoReacao, string> = {
   like: "Entre para curtir e guardar suas favoritas.",
